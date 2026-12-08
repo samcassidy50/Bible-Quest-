@@ -8,7 +8,8 @@ so after changing a verse, re-run this script (a unit test fails until you do).
 
 It also records the read-aloud lines of every question (content/encounters/*/*.json): the prompt
 (true/false statements get a "True or false?" lead-in, like spokenPrompt in narrationClips.ts)
-and each answer choice. Clips go to src/assets/narration/lines/<hash of the text>.mp3, listed
+each answer choice, and the line read after a wrong answer (the right answer and the verse
+phrase). Clips go to src/assets/narration/lines/<hash of the text>.mp3, listed
 by text in src/assets/narration/lines.json. Identical lines share one clip.
 
 Setup once (Kokoro needs Python 3.10–3.12 and eSpeak NG):
@@ -69,6 +70,9 @@ def read_question_lines() -> list[str]:
             lines[f"True or false? {prompt}" if q["type"] == "true_false" else prompt] = None
             for choice in q["choices"]:
                 lines[choice] = None
+            # What the card reads after a wrong answer (spokenFeedback in narrationClips.ts).
+            answer = q["choices"][q["answerIndex"]]
+            lines[f"The answer is {answer}. The verse says: {q['highlight']}."] = None
     return list(lines)
 
 

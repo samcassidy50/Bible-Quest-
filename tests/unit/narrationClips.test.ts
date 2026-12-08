@@ -5,6 +5,7 @@ import {
   clipKey,
   findClip,
   findLineClip,
+  spokenFeedback,
   spokenPrompt,
   type ClipManifest,
   type LineManifest,
@@ -50,7 +51,7 @@ describe('narration clips', () => {
     const recorded = lines as LineManifest;
     for (const e of ENCOUNTERS)
       for (const q of e.questions) {
-        for (const text of [spokenPrompt(q), ...q.choices]) {
+        for (const text of [spokenPrompt(q), ...q.choices, spokenFeedback(q)]) {
           const clip = findLineClip(recorded, text);
           expect(clip, `${q.id}: ${text}`).toBeDefined();
           expect(

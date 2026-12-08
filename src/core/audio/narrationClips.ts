@@ -53,3 +53,12 @@ export function spokenPrompt(q: { type: string; prompt: string }): string {
 export function findLineClip(manifest: LineManifest, text: string): LineEntry | undefined {
   return Object.hasOwn(manifest, text) ? manifest[text] : undefined;
 }
+
+/** What the voice reads after a wrong answer or when time runs out: the right answer and why. */
+export function spokenFeedback(q: {
+  choices: readonly string[];
+  answerIndex: number;
+  highlight: string;
+}): string {
+  return `The answer is ${q.choices[q.answerIndex]}. The verse says: ${q.highlight}.`;
+}

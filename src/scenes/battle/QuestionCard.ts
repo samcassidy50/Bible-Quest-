@@ -4,7 +4,7 @@ import type { Question } from '../../core/content/types';
 import { Button } from '../ui/Button';
 import { FONT_READ, FONT_VERSE, tweenAsync, wait } from '../util';
 import { COLOR } from './actionInfo';
-import { spokenPrompt } from '../../core/audio/narrationClips';
+import { spokenFeedback, spokenPrompt } from '../../core/audio/narrationClips';
 
 const ANSWER_FILL = 0x3c3366;
 const SELECTED_FILL = 0xc98a1a;
@@ -240,6 +240,8 @@ export class QuestionCard extends Phaser.GameObjects.Container {
       },
     );
     this.add([fb, quote]);
+    // Read-aloud mode: say the right answer and the verse phrase while the card waits.
+    this.voice?.say(spokenFeedback(q));
     const bottom = this.growTo(Math.max(quote.y + quote.height + 24, this.feedbackTop + 102));
 
     if (autoContinue) {
