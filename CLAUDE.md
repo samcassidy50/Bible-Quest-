@@ -30,7 +30,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 ## Scripture and content rules (non-negotiable)
 
 - Verse text is a **kid-friendly retelling** in `content/source/retelling/` (one verse per line; see its README). Retell from a public-domain translation open beside you, never from memory: simple words, same meaning, nothing added or left out that changes the passage. Each retold passage is a **draft** until a human reviews it; say so when you commit.
-- After changing any retold verse, re-record its narration: `.venv-narration/bin/python scripts/audio/narrate.py` (Bella voice, Kokoro, setup in the script's header). A unit test fails while a verse has no up-to-date clip.
+- After changing any retold verse, or any question prompt or answer choice, re-record the narration (questions and answers are recorded to `src/assets/narration/lines/`): `.venv-narration/bin/python scripts/audio/narrate.py` (Bella voice, Kokoro, setup in the script's header). A unit test fails while a verse has no up-to-date clip.
 - Passages follow the plan in `docs/genesis-encounters.md`; an encounter's id is its number there (`gen-019`). The map is a tree of paths (`after` in `src/core/map/worldMap.ts`): add a new encounter there too.
 - Encounter files (`content/encounters/<book>/<id>.json`) store a passage reference like `"GEN 1:1-2"`, never verse text. The Zod schema rejects a `verses` field. `src/content/index.ts` resolves the text and validates every rule at startup.
 - Run `npm run validate:content` after editing content. It checks the schema, that every `highlight` and orb `word` appears in the verse text, unique ids, and canonical order.

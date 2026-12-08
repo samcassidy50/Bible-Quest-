@@ -6,7 +6,7 @@ import {
   recordAsked,
   recordVictory,
 } from '../../core/progress/progress';
-import { createNarration, type Narration } from '../../services/narration';
+import { createNarration, lineClip, type Narration } from '../../services/narration';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
 import { pickAction } from '../../core/battle/simulate';
@@ -513,7 +513,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Read-aloud mode: questions use the device voice (there are no recorded clips for them). The
+   * Read-aloud mode: questions and answers play their recorded clips (scripts/audio/narrate.py), or the device voice for a line without one. The
    * voice is silent under ?narration=off and ?fast=1, but the card still asks for Confirm.
    */
   private createVoice(): CardVoice | undefined {
@@ -529,7 +529,7 @@ export class BattleScene extends Phaser.Scene {
       say: (text) => {
         this.spoken.push(text);
         narration.stop();
-        void narration.speak(text);
+        void narration.speak(text, lineClip(text));
         this.sync();
       },
       stop: () => narration.stop(),

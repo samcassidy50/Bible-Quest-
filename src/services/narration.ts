@@ -1,9 +1,21 @@
 import { Capacitor } from '@capacitor/core';
 import { estimateNarrationMs } from '../core/scripture/timing';
-import { findClip, type ClipManifest } from '../core/audio/narrationClips';
+import {
+  findClip,
+  findLineClip,
+  type ClipManifest,
+  type LineManifest,
+} from '../core/audio/narrationClips';
 import clipManifest from '../assets/narration/manifest.json';
+import lineManifest from '../assets/narration/lines.json';
 
 const CLIP_URLS = import.meta.glob('../assets/narration/*.mp3', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const LINE_URLS = import.meta.glob('../assets/narration/lines/*.mp3', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -134,6 +146,13 @@ export interface VerseClip {
 export function verseClip(book: string, ref: string, text: string): VerseClip | undefined {
   const entry = findClip(clipManifest as ClipManifest, book, ref, text);
   const url = entry && CLIP_URLS[`../assets/narration/${entry.file}`];
+  return entry && url ? { url, ms: entry.ms } : undefined;
+}
+
+/** The recorded clip for a question prompt or answer, if there is one for exactly this text. */
+export function lineClip(text: string): VerseClip | undefined {
+  const entry = findLineClip(lineManifest as LineManifest, text);
+  const url = entry && LINE_URLS[`../assets/narration/lines/${entry.file}`];
   return entry && url ? { url, ms: entry.ms } : undefined;
 }
 

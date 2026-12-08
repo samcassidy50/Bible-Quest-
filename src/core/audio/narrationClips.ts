@@ -32,3 +32,24 @@ export function findClip(
   const entry = manifest[clipKey(book, ref)];
   return entry && entry.text === text ? entry : undefined;
 }
+
+/** A recorded question line (prompt or answer choice). */
+export interface LineEntry {
+  /** File name in src/assets/narration/lines/. */
+  file: string;
+  /** Clip length at normal speed, in ms. */
+  ms: number;
+}
+
+/** Spoken text → clip, for what the read-aloud mode says about questions. */
+export type LineManifest = Readonly<Record<string, LineEntry>>;
+
+/** What the voice reads for a question: true/false statements get a lead-in. */
+export function spokenPrompt(q: { type: string; prompt: string }): string {
+  return q.type === 'true_false' ? `True or false? ${q.prompt}` : q.prompt;
+}
+
+/** The clip for a question line, or undefined when it was never recorded. */
+export function findLineClip(manifest: LineManifest, text: string): LineEntry | undefined {
+  return Object.hasOwn(manifest, text) ? manifest[text] : undefined;
+}

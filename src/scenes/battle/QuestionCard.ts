@@ -4,6 +4,7 @@ import type { Question } from '../../core/content/types';
 import { Button } from '../ui/Button';
 import { FONT_READ, FONT_VERSE, tweenAsync, wait } from '../util';
 import { COLOR } from './actionInfo';
+import { spokenPrompt } from '../../core/audio/narrationClips';
 
 const ANSWER_FILL = 0x3c3366;
 const SELECTED_FILL = 0xc98a1a;
@@ -16,10 +17,7 @@ export interface CardVoice {
   stop(): void;
 }
 
-/** What the voice reads for a question: true/false statements get a lead-in. */
-export function spokenPrompt(q: Pick<Question, 'type' | 'prompt'>): string {
-  return q.type === 'true_false' ? `True or false? ${q.prompt}` : q.prompt;
-}
+export { spokenPrompt };
 
 /**
  * Question card shown before every hero action except the ultimate (docs/DESIGN.md §2.2).

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Records the verse narration with the Kokoro voice model (Apache 2.0, runs offline).
+"""Records the verse and question narration with the Kokoro voice model (Apache 2.0, runs offline).
 
 Reads every verse in content/source/retelling/*.txt and writes one MP3 per verse to
 src/assets/narration/<BOOK>-<chapter>-<verse>.mp3, plus manifest.json with the exact text each
 clip reads and its length. The game plays a clip only while its manifest text matches the verse,
 so after changing a verse, re-run this script (a unit test fails until you do).
+
+It also records the read-aloud lines of every question (content/encounters/*/*.json): the prompt
+(true/false statements get a "True or false?" lead-in, like spokenPrompt in narrationClips.ts)
+and each answer choice. Clips go to src/assets/narration/lines/<hash of the text>.mp3, listed
+by text in src/assets/narration/lines.json. Identical lines share one clip.
 
 Setup once (Kokoro needs Python 3.10–3.12 and eSpeak NG):
     brew install espeak-ng
@@ -17,6 +22,7 @@ Run:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -25,6 +31,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "content" / "source" / "retelling"
 OUT = ROOT / "src" / "assets" / "narration"
 MANIFEST = OUT / "manifest.json"
+ENCOUNTERS = ROOT / "content" / "encounters"
+LINES_DIR = OUT / "lines"
+LINES_MANIFEST = OUT / "lines.json"
 
 VOICE = "af_bella"
 SPEED = 0.9  # matches NARRATION_RATE in src/services/narration.ts
@@ -49,6 +58,22 @@ def clip_name(ref: str) -> str:
     book, cv = ref.split(" ")
     ch, v = cv.split(":")
     return f"{book}-{ch}-{v}.mp3"
+
+
+def read_question_lines() -> list[str]:
+    """Every text the game reads aloud for a question, in file order, without repeats."""
+    lines: dict[str, None] = {}
+    for path in sorted(ENCOUNTERS.glob("*/*.json")):
+        for q in json.loads(path.read_text(encoding="utf-8")).get("questions", []):
+            prompt = q["prompt"]
+            lines[f"True or false? {prompt}" if q["type"] == "true_false" else prompt] = None
+            for choice in q["choices"]:
+                lines[choice] = None
+    return list(lines)
+
+
+def line_name(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] + ".mp3"
 
 
 def main() -> None:
@@ -87,6 +112,27 @@ def main() -> None:
             (OUT / str(entry["file"])).unlink(missing_ok=True)
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(manifest)} clips in {MANIFEST.relative_to(ROOT)}")
+
+    old_lines = json.loads(LINES_MANIFEST.read_text()) if LINES_MANIFEST.exists() else {}
+    LINES_DIR.mkdir(parents=True, exist_ok=True)
+    lines: dict[str, dict[str, object]] = {}
+    for text in read_question_lines():
+        name = line_name(text)
+        prev = old_lines.get(text)
+        if not args.all and prev and prev.get("file") == name and (LINES_DIR / name).exists():
+            lines[text] = prev
+            continue
+        audio = np.concatenate([a for _, _, a in pipe(text, voice=VOICE, speed=SPEED)])
+        sf.write(LINES_DIR / name, audio, SAMPLE_RATE, format="MP3")
+        lines[text] = {"file": name, "ms": round(len(audio) / SAMPLE_RATE * 1000)}
+        print(f"{text}: {lines[text]['ms']} ms")
+    for text, entry in old_lines.items():  # drop clips for lines no question reads any more
+        if text not in lines and entry["file"] not in {e["file"] for e in lines.values()}:
+            (LINES_DIR / str(entry["file"])).unlink(missing_ok=True)
+    LINES_MANIFEST.write_text(
+        json.dumps(lines, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"{len(lines)} question lines in {LINES_MANIFEST.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

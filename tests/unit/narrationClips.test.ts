@@ -1,8 +1,16 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clipKey, findClip, type ClipManifest } from '../../src/core/audio/narrationClips';
+import {
+  clipKey,
+  findClip,
+  findLineClip,
+  spokenPrompt,
+  type ClipManifest,
+  type LineManifest,
+} from '../../src/core/audio/narrationClips';
 import manifest from '../../src/assets/narration/manifest.json';
+import lines from '../../src/assets/narration/lines.json';
 import { ENCOUNTERS } from '../../src/content';
 
 describe('narration clips', () => {
@@ -28,6 +36,27 @@ describe('narration clips', () => {
         expect(clip, `${e.id} ${v.ref}`).toBeDefined();
         expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
         expect(clip!.ms).toBeGreaterThan(1000);
+      }
+  });
+
+  it('finds question lines by their exact text only', () => {
+    const l: LineManifest = { 'The garden': { file: 'a.mp3', ms: 900 } };
+    expect(findLineClip(l, 'The garden')?.file).toBe('a.mp3');
+    expect(findLineClip(l, 'the garden')).toBeUndefined();
+    expect(findLineClip(l, 'toString')).toBeUndefined();
+  });
+
+  it('has an up-to-date recording of every question and answer read aloud (re-run narrate.py)', () => {
+    const recorded = lines as LineManifest;
+    for (const e of ENCOUNTERS)
+      for (const q of e.questions) {
+        for (const text of [spokenPrompt(q), ...q.choices]) {
+          const clip = findLineClip(recorded, text);
+          expect(clip, `${q.id}: ${text}`).toBeDefined();
+          expect(
+            existsSync(resolve(__dirname, '../../src/assets/narration/lines', clip!.file)),
+          ).toBe(true);
+        }
       }
   });
 });
