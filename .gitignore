@@ -25,3 +25,4 @@ builds/
 
 # Python environment for recording narration (scripts/audio/narrate.py)
 .venv-narration/
+dist-share/
