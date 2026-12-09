@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foe comparison: original vs AI-drafted</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #14161f;
+        --card: #1d2030;
+        --line: #2f3450;
+        --text: #e8e6f0;
+        --muted: #9a9cb5;
+        --accent: #f2b84b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.45 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      p.sub {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 20px;
+        position: sticky;
+        top: 0;
+        padding: 10px 0;
+        background: var(--bg);
+        z-index: 2;
+      }
+      button {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        color: #1b1405;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      label {
+        color: var(--muted);
+        margin-left: 12px;
+      }
+      .pair {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 18px;
+      }
+      .pair h2 {
+        margin: 0 0 2px;
+        font-size: 17px;
+      }
+      .pair .where {
+        color: var(--muted);
+        margin: 0 0 12px;
+        font-size: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .cell {
+        background: repeating-conic-gradient(#262a3d 0% 25%, #20233a 0% 50%) 0 0 / 24px 24px;
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+      }
+      .cell canvas {
+        image-rendering: pixelated;
+        width: 100%;
+        max-width: 384px;
+        aspect-ratio: 1;
+      }
+      .cap {
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .cap b {
+        color: var(--text);
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .sheets {
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .sheets img {
+        image-rendering: pixelated;
+        width: 100%;
+        background: #262a3d;
+        border-radius: 8px;
+      }
+      @media (max-width: 640px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Foe comparison</h1>
+    <p class="sub">
+      Left: the painted original. Right: the AI-drafted restyle now used in the game. Both play the
+      same frames at the same time. AI drafts need human review.
+    </p>
+
+    <div class="controls">
+      <span id="rows"></span>
+      <button id="play" aria-pressed="true">Pause</button>
+      <label>Speed <input id="speed" type="range" min="40" max="300" value="220" /></label>
+    </div>
+
+    <div id="pairs"></div>
+
+    <script>
+      // Sheets share one layout: 128px cells, 8 columns, rows idle / attack / hurt / death.
+      const CELL = 128;
+      const ROWS = [
+        { name: 'Idle', frames: 8 },
+        { name: 'Attack', frames: 8 },
+        { name: 'Hurt', frames: 4 },
+        { name: 'Death', frames: 8 },
+      ];
+      const PAIRS = [
+        {
+          title: 'Serpent → Viper',
+          where: 'False Tongue · gen-126 (Joseph in Prison)',
+          a: 'serpent',
+          b: 'viper',
+        },
+        {
+          title: 'Storm cloud → Thunder cloud',
+          where: 'Night Worry · gen-127 (Two Dreams in Prison)',
+          a: 'storm-cloud',
+          b: 'thunder-cloud',
+        },
+        {
+          title: 'Flood surge → Deluge',
+          where: 'The Deluge · gen-023 (Water Everywhere)',
+          a: 'flood-surge',
+          b: 'deluge',
+        },
+        {
+          title: 'Tempest → Whirlwind',
+          where: 'Troubled Mind · gen-130 (Pharaoh’s Dreams)',
+          a: 'tempest',
+          b: 'whirlwind',
+        },
+      ];
+      const url = (id) => `/src/assets/foes/${id}.png`;
+
+      let row = 0;
+      let playing = true;
+      let delay = 120;
+      let frame = 0;
+      const sprites = []; // { img, ctx }
+
+      const rowsEl = document.getElementById('rows');
+      ROWS.forEach((r, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = r.name;
+        btn.setAttribute('aria-pressed', i === row);
+        btn.onclick = () => {
+          row = i;
+          frame = 0;
+          [...rowsEl.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+        };
+        rowsEl.append(btn);
+        rowsEl.append(' ');
+      });
+
+      const pairsEl = document.getElementById('pairs');
+      for (const p of PAIRS) {
+        const card = document.createElement('section');
+        card.className = 'pair';
+        card.innerHTML = `<h2>${p.title}</h2><p class="where">${p.where}</p><div class="row"></div>`;
+        const row_ = card.querySelector('.row');
+        for (const [id, label] of [
+          [p.a, 'Original'],
+          [p.b, 'New'],
+        ]) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const canvas = document.createElement('canvas');
+          canvas.width = CELL;
+          canvas.height = CELL;
+          const cap = document.createElement('div');
+          cap.className = 'cap';
+          cap.innerHTML = `<b>${label}</b> · ${id}`;
+          cell.append(canvas, cap);
+          row_.append(cell);
+          const img = new Image();
+          img.src = url(id);
+          sprites.push({ img, ctx: canvas.getContext('2d') });
+        }
+        const det = document.createElement('details');
+        det.innerHTML = `<summary>Full sheets (rows: idle, attack, hurt, death)</summary>
+          <div class="sheets"><img src="${url(p.a)}" alt="${p.a} sheet" /><img src="${url(p.b)}" alt="${p.b} sheet" /></div>`;
+        card.append(det);
+        pairsEl.append(card);
+      }
+
+      // Death plays once and holds on its last frame for a few beats before looping, like the game.
+      const DEATH_HOLD = 4;
+
+      function draw() {
+        const n = ROWS[row].frames;
+        const shown = row === 3 ? Math.min(frame, n - 1) : frame % n;
+        for (const { img, ctx } of sprites) {
+          ctx.clearRect(0, 0, CELL, CELL);
+          if (img.complete && img.naturalWidth)
+            ctx.drawImage(img, shown * CELL, row * CELL, CELL, CELL, 0, 0, CELL, CELL);
+        }
+      }
+
+      let last = 0;
+      function tick(t) {
+        if (playing && t - last >= delay) {
+          last = t;
+          frame++;
+          if (row === 3 && frame >= ROWS[3].frames + DEATH_HOLD) frame = 0;
+        }
+        draw();
+        requestAnimationFrame(tick);
+      }
+
+      document.getElementById('play').onclick = (e) => {
+        playing = !playing;
+        e.target.textContent = playing ? 'Pause' : 'Play';
+        e.target.setAttribute('aria-pressed', playing);
+      };
+      document.getElementById('speed').oninput = (e) => {
+        delay = 340 - Number(e.target.value); // slider right = faster
+      };
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

@@ -13,7 +13,7 @@
         "attack": 10,
         "color": "#3a2f4a",
         "size": 0.85,
-        "sprite": "dusk-hound"
+        "sprite": "night-bat"
       },
       "orbs": [
         {
@@ -50,7 +50,7 @@
         "attack": 12,
         "color": "#241a2e",
         "size": 1.4,
-        "sprite": "shadow-wolf"
+        "sprite": "stone-golem"
       },
       "orbs": [
         {

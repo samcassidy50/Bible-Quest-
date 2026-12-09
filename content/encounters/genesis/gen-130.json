@@ -13,7 +13,7 @@
         "attack": 12,
         "color": "#5a4a3a",
         "size": 0.9,
-        "sprite": "shadow-wolf"
+        "sprite": "grain-scarab"
       },
       "orbs": [
         {
@@ -33,7 +33,7 @@
         "attack": 13,
         "color": "#3a4a6a",
         "size": 1.4,
-        "sprite": "tempest"
+        "sprite": "whirlwind"
       },
       "orbs": [
         {

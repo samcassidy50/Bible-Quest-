@@ -13,7 +13,7 @@
         "attack": 10,
         "color": "#3a2f4f",
         "size": 0.8,
-        "sprite": "dusk-hound"
+        "sprite": "night-bat"
       },
       "orbs": [
         {
@@ -36,7 +36,7 @@
         "attack": 13,
         "color": "#1a1426",
         "size": 1.25,
-        "sprite": "shadow-wolf"
+        "sprite": "shade-wisp"
       },
       "orbs": [
         {

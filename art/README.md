@@ -110,6 +110,37 @@ re-run it.
   generator's fake checkerboard, shrinks each frame to native pixels and writes the same 128px
   painted layout as above. Never edit the PNG in `src/assets/foes/` by hand.
 
+- `viper` (False Tongue, gen-126), `thunder-cloud` (Night Worry, gen-127), `deluge` (The
+  Deluge, gen-023) and `whirlwind` (Troubled Mind, gen-130) are **AI-drafted** restyles of the
+  painted `serpent`, `storm-cloud`, `flood-surge` and `tempest`: their own idle and attack frames
+  re-rendered in Stable Diffusion XL (img2img, strength 0.5, seed 7, `pixel-art-xl` LoRA by nerijs,
+  CreativeML OpenRAIL-M) through a local ComfyUI. `scripts/art/comfy/gen_i2i.py <game sheet>
+  <comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
+  server address assume the author's ComfyUI install); run it for row 0 (idle) and row 1
+  (attack). `scripts/art/comfy/build_foe.py <out.png> <game sheet> <idle prefix> <attack prefix>`
+  keys out the background with the original's silhouette as a guide, snaps every frame to one
+  shared palette (plus a small accent palette for eyes and lightning) and writes the 128px sheet;
+  its hurt and death rows are built in code from the first idle frame (white flash, then a
+  dissolve) because the originals' death rows are smoke or scattering puffs. `gen_i2i.py` also
+  reads `EXTRA_NEG` (more "avoid" terms), and `build_foe.py` with `KEEP_EYES=1` copies the
+  original's yellow eye pixels onto every frame (only for sprites without yellow lightning). The
+  deluge uses strength 0.58 and `KEEP_EYES=1` (generated eyes came out round or scary); the viper
+  and cloud use 0.5; the whirlwind uses 0.42, because higher strengths made its cloud lumpy and its
+  face inconsistent. Same layout as
+  the painted foes. Needs human review.
+
+- `grain-scarab` (Greedy Hoarder, gen-136) is a **brand-new AI-drafted creature**, not a restyle: a
+  golden scarab beetle seen from the side, facing left. `scripts/art/comfy/gen_txt2img.py "<prompt>"
+  <seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
+  avoid-terms). SDXL draws beetles from above and toads facing the camera unless the prompt asks
+  for a strict side profile at ground level and the negative prompt rules out top-down and front
+  views; even then only three of eight were side-on. The chosen one was enlarged and redrawn by
+  `zoom_refine.py` (img2img, strength 0.42, seed 31) so it has native-pixel detail, then
+  `EYES_YELLOW=1 build_from_scratch.py <image> <out.png>` keys out the background, turns the blue
+  eye glint yellow, snaps it to one 28-colour palette and builds every row in code: a breathing
+  idle, a crouch-lunge-slam attack, a white-flash knock-back hurt and a flatten-and-dissolve
+  death. Same layout as the painted foes. Needs human review.
+
 - `demon`, `shade` and `thornbeast` are original too, painted by
   `python3 scripts/art/paint_monsters.py --preview`. They are not used in the game yet.
 
@@ -150,3 +181,7 @@ Every passage has its own environment, painted by `python3 scripts/art/paint_bac
 (previews in `art/backdrop-previews/`): deep, light, shore, wilds, garden, grove, wilderness,
 fields, shipyard, flood-storm, flood-clearing, babel, sodom, plain and brimstone; for Joseph in Egypt
 canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See the Backgrounds section of `CLAUDE.md`.
+
+- `rock-rhino` (replaces the minotaur in gen-031, 053, 124, 138, 146, 161) is a **brand-new AI-drafted creature**: a stone-plated rhinoceros in side profile. `gen_txt2img.py` (prompt asking for a strict side profile and four legs; `EXTRA_NEG` rules out front and top-down views), the chosen candidate mirrored to face left, `zoom_refine.py` (strength 0.42, seed 31), then `key_flat.py` (its grey body matches the grey background, so flat areas are keyed to magenta first) and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A first try, a stone golem, came out front-facing and was dropped. Needs human review.
+
+- `stone-golem` (not assigned to a fight yet) is a **brand-new AI-drafted creature**: a boulder golem in side profile, its raised arm recoloured from moss green to stone. SDXL only draws a standing humanoid front-on, so `golem_guide.py` draws a crude side-on silhouette that `zoom_refine.py` redraws (img2img, strength 0.7, seed 13), then `MIN_AREA=300 SHADOW_Y=820 key_flat.py`, `stone_arm.py` and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A version with two full arms (seed 21) looked worse and was dropped. Needs human review.
