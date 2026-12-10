@@ -84,7 +84,7 @@ export class IntroScene extends Phaser.Scene {
   private advance?: () => void;
   private leaving = false;
   private done = false;
-  private skipTarget = { x: 0, y: 0 };
+  private nextButton!: Button;
 
   constructor() {
     super('intro');
@@ -141,16 +141,16 @@ export class IntroScene extends Phaser.Scene {
       .on('pointerdown', () => this.onTap());
 
     this.buildBubble();
-    const skip = new Button(this, W - this.insets.right - 90, H - this.insets.bottom - 46, {
+    this.nextButton = new Button(this, W - this.insets.right - 90, H - this.insets.bottom - 46, {
       width: 150,
       height: 56,
       radius: 28,
-      label: 'Skip ›',
+      label: 'Next ›',
       fontSize: 22,
       fill: 0x2a2350,
-      onTap: () => void this.leave(true),
+      onTap: () => this.onTap(),
     }).setDepth(60);
-    this.skipTarget = { x: Math.round(skip.x), y: Math.round(skip.y) };
+    this.nextButton.setVisible(false);
 
     const settings = progress.save.settings;
     this.voice = createNarration({
@@ -183,7 +183,7 @@ export class IntroScene extends Phaser.Scene {
       this.sync();
       await this.playStep(INTRO_STEPS[i]!);
     }
-    await this.leave(false);
+    await this.leave();
   }
 
   private async playStep(step: IntroStep): Promise<void> {
@@ -465,7 +465,10 @@ export class IntroScene extends Phaser.Scene {
       const foe = new FoeSprite(this, id, 1).setDepth(8 - i);
       this.add.existing(foe);
       const x = Phaser.Math.Linear(left, right, i / (INTRO_FOES.length - 1));
-      foe.setPosition(x, this.groundY + 50).setAlpha(0).setScale(0.75);
+      foe
+        .setPosition(x, this.groundY + 50)
+        .setAlpha(0)
+        .setScale(0.75);
       foe.idle();
       this.foes.push(foe);
       sfx.play('foeAttack');
@@ -618,8 +621,8 @@ export class IntroScene extends Phaser.Scene {
     ]);
   }
 
-  /** Marks the intro seen and moves on; at the end the camera rises into the sky first. */
-  private async leave(skipped: boolean): Promise<void> {
+  /** Marks the intro seen and moves on once the script ends: the camera rises into the sky first. */
+  private async leave(): Promise<void> {
     if (this.leaving) return;
     this.leaving = true;
     this.waiting = null;
@@ -630,20 +633,16 @@ export class IntroScene extends Phaser.Scene {
     progress.update(markIntroSeen);
     this.done = true;
     this.sync();
-    if (skipped) {
-      this.cameras.main.fadeOut(250, 0, 0, 0);
-    } else {
-      void this.hideBubble();
-      sfx.play('wave');
-      void tweenAsync(this, {
-        targets: this.cameras.main,
-        scrollY: -this.H * 0.5,
-        duration: 1400,
-        ease: 'Sine.in',
-      });
-      await wait(this, 500);
-      this.cameras.main.fadeOut(900, 0, 0, 0);
-    }
+    void this.hideBubble();
+    sfx.play('wave');
+    void tweenAsync(this, {
+      targets: this.cameras.main,
+      scrollY: -this.H * 0.5,
+      duration: 1400,
+      ease: 'Sine.in',
+    });
+    await wait(this, 500);
+    this.cameras.main.fadeOut(900, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.registry.set('introNext', undefined);
       this.scene.start(this.next);
@@ -762,9 +761,10 @@ export class IntroScene extends Phaser.Scene {
   }
 
   private sync(): void {
-    const targets: Record<string, { x: number; y: number }> = { skip: this.skipTarget };
+    const targets: Record<string, { x: number; y: number }> = {};
+    this.nextButton.setVisible(this.waiting === 'tap');
     if (this.waiting === 'tap') {
-      targets['next'] = { x: Math.round(this.W / 2), y: Math.round(this.groundY + 40) };
+      targets['next'] = { x: Math.round(this.nextButton.x), y: Math.round(this.nextButton.y) };
     }
     if (this.orb?.active) targets['orb'] = { x: Math.round(this.orb.x), y: Math.round(this.orb.y) };
     this.answers.forEach((b, i) => {

@@ -3,7 +3,7 @@
 Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`); the lines live in `src/core/intro/introScript.ts`, which is the source of truth if this page and the code differ. All dialog and the retold verse are AI drafts until a human reviews them. Debug: `?scene=intro`. The angel's lines are read by the device voice for now (no recorded clip yet).
 
 - **When:** after the Choose your hero screen on first launch, before the map. Replayable from Settings.
-- **Controls:** tap to advance each line; **Skip** in the corner.
+- **Controls:** tap to advance each line; a **Next** button in the corner (there is no skip).
 - **Where:** the `light` backdrop (First Light). The chosen hero on the left, the angel (`src/scenes/angel/Angel.ts`) on the right.
 - **Length:** about 90 seconds when tapped through.
 

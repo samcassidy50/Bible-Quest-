@@ -67,7 +67,9 @@ test('the angel intro plays through: orbs, a question and the prayer, then the m
   expect(s.sounds).toContain('foeDefeat');
 });
 
-test('a new player meets the angel after choosing a hero, and can skip', async ({ page }) => {
+test('a new player meets the angel after choosing a hero, and plays on to the map', async ({
+  page,
+}) => {
   await page.goto('/?narration=off&fast=1');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?narration=off&fast=1');
@@ -75,8 +77,8 @@ test('a new player meets the angel after choosing a hero, and can skip', async (
   await page.locator('#game canvas').tap();
   await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:girl']");
   await tap(page, 'hero:girl');
-  await waitFor(page, "s.scene === 'intro' && !!s.targets['skip']");
-  await tap(page, 'skip');
+  await waitFor(page, "s.scene === 'intro' && !!s.intro");
+  await playIntro(page, false);
   await waitFor(page, "s.scene === 'map'");
   expect((await state(page)).save?.introSeen).toBe(true);
 
@@ -92,7 +94,7 @@ test('Settings plays the intro again and returns to Settings', async ({ page }) 
   await waitFor(page, "s.scene === 'settings' && !!s.targets['intro']");
   await tap(page, 'intro');
   await waitFor(page, "s.scene === 'intro' && s.intro && s.intro.waiting === 'tap'");
-  await tap(page, 'skip');
+  await playIntro(page, false);
   await waitFor(page, "s.scene === 'settings'");
 });
 
