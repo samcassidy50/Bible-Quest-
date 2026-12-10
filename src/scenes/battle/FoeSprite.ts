@@ -127,13 +127,13 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   },
   'fire-spirit': {
     url: fireSpiritUrl,
-    cell: 256, // restyled at twice the resolution (restyle_sheet.py), so measures are double
+    cell: 128,
     cols: 14,
     frames: { idle: 6, attack: 14, hurt: 3, death: 5 },
-    feet: { x: 128, y: 202 }, // it hovers just above the ground
-    bodyHeight: 104,
-    scale: 2,
-    shadow: 44,
+    feet: { x: 64, y: 101 }, // it hovers just above the ground
+    bodyHeight: 52,
+    scale: 4,
+    shadow: 22,
     gait: 'glide',
   },
   'shadow-wolf': {
