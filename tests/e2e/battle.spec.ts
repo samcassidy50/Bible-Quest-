@@ -201,7 +201,6 @@ test('sprite foes play their attack, hurt and death frames', async ({ page }) =>
   const foes = [
     ['gen-006', 'flame-wisp'],
     ['gen-011', 'thorn-plant'],
-    ['gen-010', 'dusk-hound'],
     ['gen-031', 'fire-spirit'],
   ] as const;
   for (const [encounter, sprite] of foes) {
@@ -210,15 +209,6 @@ test('sprite foes play their attack, hurt and death frames', async ({ page }) =>
     expect((await battle(page)).foeSprite).toBe(sprite);
     await snap(page, test.info().outputPath(`${sprite}.png`));
   }
-
-  // The Babel boss is the fourth wave.
-  await page.goto('/?scene=battle&encounter=gen-031&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(
-    page,
-    "s.battle && s.battle.wave === 3 && s.battle.foeSprite === 'minotaur' && !s.busy",
-    60_000,
-  );
-  await snap(page, test.info().outputPath('minotaur.png'));
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
   await waitFor(page, "s.battle && s.battle.foeSprite === 'shade-wisp'");
@@ -249,13 +239,8 @@ test('painted foes open the serpent, storm and flood passages', async ({ page })
 test('painted bosses arrive on the last wave and play their defeat frames', async ({ page }) => {
   test.setTimeout(240_000);
   const bosses = [
-    ['gen-009', 'serpent'],
-    ['gen-024', 'flood-surge'],
     ['gen-021', 'storm-wisp'],
-    ['gen-022', 'flood-surge'],
-    ['gen-027', 'tempest'],
     ['gen-007', 'hissling'],
-    ['gen-031', 'minotaur'],
   ] as const;
   for (const [encounter, boss] of bosses) {
     await page.goto(
@@ -266,7 +251,6 @@ test('painted bosses arrive on the last wave and play their defeat frames', asyn
       `s.battle && s.battle.wave === s.battle.waveCount - 1 && s.battle.foeSprite === '${boss}'`,
       60_000,
     );
-    if (encounter === 'gen-009') await snap(page, test.info().outputPath(`${boss}.png`));
     await waitFor(page, "s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
     expect((await battle(page)).foeAnims).toContain('death');
   }

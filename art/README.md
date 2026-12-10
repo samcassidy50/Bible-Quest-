@@ -63,8 +63,6 @@ re-run it.
   | ---------------------------- | ---------------------------------------------- | ------------------ |
   | `slime-blue`, `slime-lava`   | Free Slime Mobs Pixel Art Top-Down Sprite Pack | Slime2, Slime3     |
   | `thorn-plant`, `fire-spirit` | Free Fantasy Enemies Pixel Art Sprite Pack     | Plent, Fire_Spirit |
-  | `shadow-wolf`                | Free Werewolf Sprite Sheets Pixel Art          | Black_Werewolf     |
-  | `minotaur`                   | Free Minotaur Sprite Sheet Pixel Art Pack      | Minotaur_1         |
 
 - These sheets in `src/assets/foes/` are **third-party art** from Admurin's "Enemy Galore I"
   (https://opengameart.org/content/enemy-galore-i), under **CC-BY 4.0** — the credits screen must
@@ -72,7 +70,6 @@ re-run it.
 
   | Sheet          | Character      |
   | -------------- | -------------- |
-  | `dusk-hound`   | Canine (Black) |
   | `night-bat`    | Bat            |
   | `spiked-slime` | Spiked Slime   |
 
@@ -91,10 +88,10 @@ re-run it.
 
   | Sheet                 | Passage               | Foe                             |
   | --------------------- | --------------------- | ------------------------------- |
-  | `hissling`, `serpent` | Gen 3:1–6 (gen-005)   | Hissling, The Serpent (boss)    |
-  | `gust`, `storm-cloud` | Gen 6:13–14 (gen-008) | Gust, Storm Cloud (boss)        |
-  | `wave`, `flood-surge` | Gen 7:11–12 (gen-009) | Rising Wave, Flood Surge (boss) |
-  | `squall`, `tempest`   | Gen 9:12–13 (gen-010) | Squall, Tempest (boss)          |
+  | `hissling`            | Gen 3:1–6 (gen-005)   | Hissling                        |
+  | `gust`                | Gen 6:13–14 (gen-008) | Gust                            |
+  | `wave`                | Gen 7:11–12 (gen-009) | Rising Wave                     |
+  | `squall`              | Gen 9:12–13 (gen-010) | Squall                          |
 
   Each is a grid of 128px cells, 8 wide, with rows idle, attack, hurt and death (8, 8, 4 and 8
   frames), facing left, the ground line 8px above the bottom of the cell. Shapes are lit round
@@ -112,7 +109,7 @@ re-run it.
 
 - `viper` (False Tongue, gen-126), `thunder-cloud` (Night Worry, gen-127), `deluge` (The
   Deluge, gen-023) and `whirlwind` (Troubled Mind, gen-130) are **AI-drafted** restyles of the
-  painted `serpent`, `storm-cloud`, `flood-surge` and `tempest`: their own idle and attack frames
+  painted `serpent`, `storm-cloud`, `flood-surge` and `tempest` (those sheets are since removed; git history has them): their own idle and attack frames
   re-rendered in Stable Diffusion XL (img2img, strength 0.5, seed 7, `pixel-art-xl` LoRA by nerijs,
   CreativeML OpenRAIL-M) through a local ComfyUI. `scripts/art/comfy/gen_i2i.py <game sheet>
   <comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
@@ -142,9 +139,6 @@ re-run it.
   death. Same layout as the painted foes. Needs human review.
 
 - `slime-lava` (Dust Wraith) is the CraftPix slime redrawn at 4x resolution, frame by frame, keeping its original animation: `scripts/art/comfy/upscale_sheet.py` runs each 64px frame through img2img (SDXL + pixel-art-xl, strength 0.4, one seed and prompt for every frame), keys out the grey and reduces to 256px cells. Shown at scale 1.5. AI-drafted; needs human review.
-
-- `demon`, `shade` and `thornbeast` are original too, painted by
-  `python3 scripts/art/paint_monsters.py --preview`. They are not used in the game yet.
 
 # UI art
 
