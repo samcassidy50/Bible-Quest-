@@ -57,8 +57,6 @@ export const FOE_SPRITES = [
   'rock-rhino',
   'stone-golem',
   'dusk-hound',
-  'night-bat',
-  'spiked-slime',
   'wind-wisp',
   'flame-wisp',
   'tide-wisp',

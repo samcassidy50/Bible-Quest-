@@ -221,7 +221,7 @@ test('sprite foes play their attack, hurt and death frames', async ({ page }) =>
   await snap(page, test.info().outputPath('minotaur.png'));
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, "s.battle && s.battle.foeSprite === 'night-bat'");
+  await waitFor(page, "s.battle && s.battle.foeSprite === 'shade-wisp'");
   await waitFor(page, "s.battle.foeAnims.includes('hurt') && s.battle.foeAnims.includes('attack')");
   // Foes walk up to the hero, attack there, then walk back to their spot.
   await waitFor(page, "s.battle.foeAnims.join(' ').includes('move attack move')");

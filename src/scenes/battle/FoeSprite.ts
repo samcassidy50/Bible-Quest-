@@ -22,8 +22,6 @@ import tempestUrl from '../../assets/foes/tempest.png';
 import whirlwindUrl from '../../assets/foes/whirlwind.png';
 import grainScarabUrl from '../../assets/foes/grain-scarab.png';
 import duskHoundUrl from '../../assets/foes/dusk-hound.png';
-import nightBatUrl from '../../assets/foes/night-bat.png';
-import spikedSlimeUrl from '../../assets/foes/spiked-slime.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
 import tideWispUrl from '../../assets/foes/tide-wisp.png';
@@ -222,27 +220,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     scale: 7,
     shadow: 30,
     front: 14,
-  },
-  'night-bat': {
-    url: nightBatUrl,
-    cell: 64,
-    cols: 11,
-    frames: { idle: 4, attack: 7, hurt: 5, death: 11 },
-    feet: { x: 32, y: 54 }, // it flies, so it hangs above the ground line
-    bodyHeight: 19,
-    scale: 8,
-    shadow: 14,
-    gait: 'glide',
-  },
-  'spiked-slime': {
-    url: spikedSlimeUrl,
-    cell: 64,
-    cols: 6,
-    frames: { idle: 4, attack: 4, hurt: 4, death: 6 },
-    feet: { x: 30, y: 48 },
-    bodyHeight: 18,
-    scale: 8,
-    shadow: 22,
   },
   // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
   // it hovers, so its lowest wisp sits above the ground line.
