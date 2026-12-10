@@ -29,3 +29,9 @@ To use it, copy it over `src/assets/foes/slime-blue.png` and set the `slime-blue
 - [ ] Watch the attack (splash), hurt and death animations in a real fight (`?scene=battle&encounter=gen-005`).
 - [ ] Move it into `src/assets/foes/` as above, update `art/README.md` (list it as AI-drafted, needs
       human review) and delete this section.
+- [ ] Fire spirit (already restyled in the game, `src/assets/foes/fire-spirit.png`): the new flames are
+      richer but its face is weaker than the original's (crisp white eyes and sharp zigzag grin
+      became dim eyes and a soft wavy mouth; hard to read in the comet attack frames). Redo it with the
+      original's eyes and mouth copied back on (like the wave and squall `EYE_BOX` fix) or restore the
+      original from git (`git show ea62482:src/assets/foes/fire-spirit.png`, with the 128px cell
+      geometry in `FoeSprite.ts`). Side-by-side: `art/foe-previews/compare-fire-spirit.png`.

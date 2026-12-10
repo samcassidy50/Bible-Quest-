@@ -115,18 +115,15 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cols: 10,
     frames: { idle: 6, attack: 9, hurt: 5, death: 10 },
   },
-  // Restyled at twice the resolution (scripts/art/comfy/restyle_sheet.py): 256px cells, so every
-  // measure is double the original sheet's and the scale is halved.
   'thorn-plant': {
     url: thornPlantUrl,
-    cell: 256,
+    cell: 128,
     cols: 6,
     frames: { idle: 5, attack: 6, hurt: 3, death: 2 },
-    feet: { x: 128, y: GROUNDED * 2 },
-    bodyHeight: 116,
-    scale: 1.5,
-    smooth: true,
-    shadow: 92,
+    feet: { x: 64, y: GROUNDED },
+    bodyHeight: 58,
+    scale: 3,
+    shadow: 46,
   },
   'fire-spirit': {
     url: fireSpiritUrl,
