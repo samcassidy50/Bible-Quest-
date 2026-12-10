@@ -17,7 +17,7 @@ import { updateTestState } from '../../services/testHooks';
 const IDLE_MS = 5000;
 /** Idle time between the attack, the hurt and the death. */
 const GAP_MS = 2000;
-/** How long a defeated foe lies there before it stands up again. */
+/** How long the stage stays empty after a foe dies, before it stands up again. */
 const DEAD_MS = 1000;
 
 export class FoeGalleryScene extends Phaser.Scene {
@@ -60,8 +60,10 @@ export class FoeGalleryScene extends Phaser.Scene {
       if (!foe.active) return;
       await foe.foeAct('death');
       if (!foe.active) return;
+      foe.foeSprite?.setVisible(false); // nothing (puddle, smoke, shadow) is left behind
       await wait(DEAD_MS);
       if (!foe.active) return;
+      foe.foeSprite?.setVisible(true);
       foe.foeRevive();
     }
   }
