@@ -111,6 +111,11 @@ export class Fighter extends Phaser.GameObjects.Container {
     return Math.max(150, (this.foeSprite?.frontReach ?? 0) + 90);
   }
 
+  /** Stands a defeated sprite foe back up in its idle loop. */
+  foeRevive(): void {
+    this.foeSprite?.revive();
+  }
+
   /** Plays a sprite foe's attack, hurt or death frames (no-op for placeholder foes). */
   foeAct(anim: Exclude<FoeAnim, 'idle'>, ms?: number): Promise<void> {
     return this.foeSprite ? this.foeSprite.play(anim, ms) : Promise.resolve();

@@ -450,6 +450,12 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     });
   }
 
+  /** Brings a foe that has died back to its idle loop (the foe gallery replays the whole cycle). */
+  revive(): void {
+    this.dead = false;
+    this.idle();
+  }
+
   /** Sheets face left; facing right mirrors the cell about the feet so the foe stays put. */
   private face(dir: 1 | -1): void {
     const flip = dir === 1;
