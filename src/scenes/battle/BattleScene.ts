@@ -833,7 +833,9 @@ export class BattleScene extends Phaser.Scene {
     // then walks back to its spot.
     const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
     const startX = attacker.x;
-    const reach = Math.max(150, (attacker.foeSprite?.frontReach ?? 0) + 70);
+    // A foe that throws an energy ball stops a good way off and lets the ball cross the gap.
+    const throws = !!attacker.foeSprite?.projectile;
+    const reach = Math.max(150, (attacker.foeSprite?.frontReach ?? 0) + 70) + (throws ? 110 : 0);
     const strikeX = Math.min(startX, this.hero.x + reach);
     attacker.foeMove(-1);
     await tweenAsync(this, {
@@ -844,6 +846,7 @@ export class BattleScene extends Phaser.Scene {
     });
     attacker.foeStop();
     sfx.play('foeAttack', { vary: true });
+    const aim = throws ? { x: this.hero.x + 30, y: this.hero.y - 110 } : undefined;
     await attacker.foeStrike(() => {
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
@@ -858,7 +861,7 @@ export class BattleScene extends Phaser.Scene {
         this.heroBar.setValue(this.engine.heroHp);
       }
       this.sync();
-    });
+    }, aim);
     attacker.foeMove(1);
     await tweenAsync(this, {
       targets: attacker,

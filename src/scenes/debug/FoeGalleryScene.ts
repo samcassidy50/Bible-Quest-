@@ -52,7 +52,8 @@ export class FoeGalleryScene extends Phaser.Scene {
     while (foe.active) {
       await wait(IDLE_MS);
       if (!foe.active) return;
-      await foe.foeAct('attack');
+      // Foes that throw an energy ball send it across the screen, as in a fight.
+      await foe.foeStrike(() => undefined, { x: foe.x - 260, y: foe.y - 110 });
       await wait(GAP_MS);
       if (!foe.active) return;
       await foe.foeAct('hurt');
