@@ -141,6 +141,8 @@ re-run it.
   idle, a crouch-lunge-slam attack, a white-flash knock-back hurt and a flatten-and-dissolve
   death. Same layout as the painted foes. Needs human review.
 
+- `slime-lava` (Dust Wraith) is the CraftPix slime redrawn at 4x resolution, frame by frame, keeping its original animation: `scripts/art/comfy/upscale_sheet.py` runs each 64px frame through img2img (SDXL + pixel-art-xl, strength 0.4, one seed and prompt for every frame), keys out the grey and reduces to 256px cells. Shown at scale 1.5. AI-drafted; needs human review.
+
 - `demon`, `shade` and `thornbeast` are original too, painted by
   `python3 scripts/art/paint_monsters.py --preview`. They are not used in the game yet.
 

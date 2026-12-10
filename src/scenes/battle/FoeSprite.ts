@@ -67,6 +67,8 @@ interface Sheet {
   gait?: FoeGait;
   /** Attack frame on which the blow lands (default: about 60% through the attack row). */
   impact?: number;
+  /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
+  smooth?: boolean;
 }
 
 /** The slimes are tiny, so they are shown at twice the hero's pixel size. */
@@ -100,9 +102,16 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cols: 11,
     frames: { idle: 6, attack: 11, hurt: 5, death: 10 },
   },
+  // The original slime redrawn at 4x resolution, frame by frame (scripts/art/comfy/upscale_sheet.py).
   'slime-lava': {
     ...SLIME,
     url: slimeLavaUrl,
+    cell: 256,
+    feet: { x: 134, y: 160 },
+    bodyHeight: 112,
+    scale: 1.5,
+    smooth: true,
+    shadow: 104,
     cols: 10,
     frames: { idle: 6, attack: 9, hurt: 5, death: 10 },
   },
@@ -324,7 +333,13 @@ export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
 export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager): void {
   for (const id of Object.keys(SHEETS) as FoeSpriteId[])
     if (textures.exists(textureKey(id)))
-      textures.get(textureKey(id)).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      textures
+        .get(textureKey(id))
+        .setFilter(
+          SHEETS[id].smooth
+            ? Phaser.Textures.FilterMode.LINEAR
+            : Phaser.Textures.FilterMode.NEAREST,
+        );
 }
 
 /**

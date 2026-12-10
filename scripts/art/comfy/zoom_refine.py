@@ -5,7 +5,7 @@ from PIL import Image
 
 SRC, INPUT_DIR, NAME, PROMPT, DENOISE = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5])
 SEEDS = [int(x) for x in sys.argv[6].split(",")]
-FILL = 640          # target sprite height in the 1024 canvas (-> 80px native after /8)
+FILL = int(os.environ.get("FILL", 640))          # target sprite height in the 1024 canvas (-> FILL/8 native pixels)
 NEG = ("blurry, photo, realistic, 3d render, gradient, smooth shading, anti-aliasing, text, watermark, "
        "multiple characters, background scenery, human, person, ground shadow" + os.environ.get("EXTRA_NEG", ""))
 
