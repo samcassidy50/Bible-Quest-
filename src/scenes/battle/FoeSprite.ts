@@ -224,10 +224,7 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   // it hovers, so its lowest wisp sits above the ground line.
   'wind-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
     ...GLIDE,
-    frames: { idle: 8, attack: 9, hurt: 4, death: 8 },
-    impact: 8, // the ball arrives
     url: windWispUrl,
     feet: { x: 64, y: 112 },
     bodyHeight: 61,
@@ -236,11 +233,9 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   },
   'flame-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
     ...GLIDE,
-    frames: { idle: 8, attack: 10, hurt: 4, death: 6 },
-    impact: 9, // the ball arrives
     url: flameWispUrl,
+    frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 64, y: 112 },
     bodyHeight: 62,
     shadow: 34,
@@ -249,51 +244,46 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   // The blast is fully out on frame 4.
   'storm-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
     ...GLIDE,
-    frames: { idle: 8, attack: 10, hurt: 4, death: 8 },
-    impact: 9, // the ball arrives
     url: stormWispUrl,
     feet: { x: 64, y: 112 },
     bodyHeight: 63,
     shadow: 36,
     front: 30,
+    impact: 4,
   },
   // Hovering green spirit: its orb flies off on the last attack frame.
   'leaf-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
     ...GLIDE,
-    frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
-    impact: 7, // the ball arrives
     url: leafWispUrl,
+    frames: { idle: 8, attack: 4, hurt: 4, death: 6 },
     feet: { x: 64, y: 112 },
     bodyHeight: 61,
     shadow: 34,
     front: 28,
+    impact: 3,
   },
   'shade-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
     ...GLIDE,
-    frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
-    impact: 7, // the ball arrives
     url: shadeWispUrl,
+    frames: { idle: 8, attack: 4, hurt: 4, death: 6 },
     feet: { x: 64, y: 112 },
     bodyHeight: 64,
     shadow: 34,
     front: 28,
+    impact: 3,
   },
   // Stands on its splash; the blast is out from attack frame 4.
   'surf-wisp': {
     ...PAINTED,
-    cols: 12, // the attack row is longer: the energy ball flies across the cell
-    frames: { idle: 8, attack: 10, hurt: 4, death: 6 },
-    impact: 9, // the ball arrives
     url: surfWispUrl,
+    frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     bodyHeight: 56,
     shadow: 32,
     front: 30,
+    impact: 4,
   },
 };
 
