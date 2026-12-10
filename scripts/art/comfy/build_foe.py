@@ -125,7 +125,7 @@ def keep_eyes(frame, game_cell):
         if white.any():
             o = out[by0:by1, bx0:bx1]
             o[..., :3][dark] = (22, 28, 48); o[..., 3][dark] = 255
-            o[..., :3][white] = (240, 210, 70); o[..., 3][white] = 255
+            o[..., :3][white] = tuple(int(v) for v in os.environ.get("EYE_COLOR", "240,210,70").split(",")); o[..., 3][white] = 255
         return out
     yellow = (g[..., 3] > 0) & (g[..., 0] > 200) & (g[..., 1] > 170) & (g[..., 2] < 175)
     if yellow.sum() < 2:
