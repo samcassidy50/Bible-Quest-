@@ -189,3 +189,7 @@ canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See t
 - `stone-golem` (not assigned to a fight yet) is a **brand-new AI-drafted creature**: a boulder golem in side profile, its raised arm recoloured from moss green to stone. SDXL only draws a standing humanoid front-on, so `golem_guide.py` draws a crude side-on silhouette that `zoom_refine.py` redraws (img2img, strength 0.7, seed 13), then `MIN_AREA=300 SHADOW_Y=820 key_flat.py`, `stone_arm.py` and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A version with two full arms (seed 21) looked worse and was dropped. Needs human review.
 
 - `hissling`, `wave` and `squall` were restyled in place with the same recipe as the viper (SDXL img2img, strength 0.5, seed 7, `pixel-art-xl`, `KEEP_EYES=1`; see above), so `src/assets/foes/*.png` for these three are now **AI-drafted** and no longer what `paint_foes.py` produces (the painter would overwrite them; the originals are in git history). Previews in `art/foe-previews/*-restyle.png`. A `gust` restyle was tried and dropped: its face changed from frame to frame. Needs human review.
+  The restyled wave and squall lost their eyes (the originals' are white or dark, not yellow, so
+  `KEEP_EYES` found none): `build_foe.py` with `EYE_BOX=x0,y0,x1,y1` (and `EYE_GROW=1` for tiny glints)
+  redraws the original's white/blue eye pixels in yellow, and its dark brow pixels, inside that box
+  (wave `50,84,70,96`; squall `50,81,68,88` with `EYE_GROW=1`).

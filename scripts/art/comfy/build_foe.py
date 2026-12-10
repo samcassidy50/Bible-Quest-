@@ -112,6 +112,20 @@ import os
 def keep_eyes(frame, game_cell):
     out = frame.copy()
     g = game_cell.astype(int)
+    if os.environ.get("EYE_BOX"):   # eyes that are white/dark in the original: redraw them yellow inside this box (x0,y0,x1,y1)
+        bx0, by0, bx1, by1 = [int(v) for v in os.environ["EYE_BOX"].split(",")]
+        sub = g[by0:by1, bx0:bx1]
+        glum = sub[..., :3].mean(2)
+        white = (sub[..., 3] > 0) & ((glum > 215) | ((sub[..., 2] > 200) & (sub[..., 0] < 170) & (sub[..., 2] - sub[..., 0] > 60)))   # white or blue glints
+        dark = (sub[..., 3] > 0) & (glum < 70)
+        if os.environ.get("EYE_GROW") and white.any():   # tiny glints: make each a 2x2 glow
+            gr = white.copy(); gr[:, 1:] |= white[:, :-1]; gr[1:, :] |= white[:-1, :]; gr[1:, 1:] |= white[:-1, :-1]
+            white = gr & (sub[..., 3] > 0)
+        if white.any():
+            o = out[by0:by1, bx0:bx1]
+            o[..., :3][dark] = (22, 28, 48); o[..., 3][dark] = 255
+            o[..., :3][white] = (240, 210, 70); o[..., 3][white] = 255
+        return out
     yellow = (g[..., 3] > 0) & (g[..., 0] > 200) & (g[..., 1] > 170) & (g[..., 2] < 175)
     if yellow.sum() < 2:
         return out
