@@ -193,3 +193,4 @@ canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See t
   `KEEP_EYES` found none): `build_foe.py` with `EYE_BOX=x0,y0,x1,y1` (and `EYE_GROW=1` for tiny glints)
   redraws the original's white/blue eye pixels in yellow, and its dark brow pixels, inside that box
   (wave `50,84,70,96`; squall `50,81,68,88` with `EYE_GROW=1`).
+- `gust` was restyled in place too (img2img strength 0.38, seed 7, `EXTRA_NEG=", multiple faces, human face, realistic face, nose, mouth, teeth"`, prompt asks for a simple angry face), with `EYE_BLUE=1 EYE_GROW=1 EYE_BOX=48,78,70,88 KEEP_EYES=1` to redraw its blue glint eyes in yellow. An earlier try at strength 0.5 gave a different face every frame. A night-bat redraw with `upscale_sheet.py` was tried and dropped (muddy dark-on-dark, tiny in its cell). AI-drafted; needs human review.

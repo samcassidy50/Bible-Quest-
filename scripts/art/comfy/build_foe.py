@@ -117,6 +117,7 @@ def keep_eyes(frame, game_cell):
         sub = g[by0:by1, bx0:bx1]
         glum = sub[..., :3].mean(2)
         white = (sub[..., 3] > 0) & ((glum > 215) | ((sub[..., 2] > 200) & (sub[..., 0] < 170) & (sub[..., 2] - sub[..., 0] > 60)))   # white or blue glints
+        if os.environ.get("EYE_BLUE"): white &= ~(glum > 215)   # light body: only the blue glints count as eyes
         dark = (sub[..., 3] > 0) & (glum < 70)
         if os.environ.get("EYE_GROW") and white.any():   # tiny glints: make each a 2x2 glow
             gr = white.copy(); gr[:, 1:] |= white[:, :-1]; gr[1:, :] |= white[:-1, :]; gr[1:, 1:] |= white[:-1, :-1]
