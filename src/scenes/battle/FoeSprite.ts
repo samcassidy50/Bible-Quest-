@@ -44,15 +44,6 @@ export type FoeGait = 'hop' | 'glide';
  * scripts/art/paint_foes.py (see art/README.md). One row per state, facing left; keep cells, columns and frame counts in sync with that
  * script's output.
  */
-export interface Projectile {
-  frame: number;
-  dx: number;
-  dy: number;
-  r: number;
-  color: number;
-  core: number;
-}
-
 interface Sheet {
   url: string;
   /** Square cell size in native pixels. */
@@ -73,12 +64,6 @@ interface Sheet {
   gait?: FoeGait;
   /** Attack frame on which the blow lands (default: about 60% through the attack row). */
   impact?: number;
-  /**
-   * An energy ball the foe throws: on attack frame `frame` (the last one that has the ball drawn
-   * on the foe) the scene starts a flying ball at (`dx`, `dy`) native pixels from the foe's feet,
-   * radius `r`, so it keeps going toward the hero while the foe's own frames put it away.
-   */
-  projectile?: Projectile;
   /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
   smooth?: boolean;
 }
@@ -245,7 +230,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     bodyHeight: 61,
     shadow: 34,
     front: 22,
-    projectile: { frame: 4, dx: -12, dy: -32, r: 10, color: 0xcfe9f5, core: 0xffffff },
   },
   'flame-wisp': {
     ...PAINTED,
@@ -256,7 +240,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     bodyHeight: 62,
     shadow: 34,
     front: 24,
-    projectile: { frame: 5, dx: -20, dy: -32, r: 7, color: 0xff9a1f, core: 0xfff0a0 },
   },
   // The blast is fully out on frame 4.
   'storm-wisp': {
@@ -268,7 +251,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 36,
     front: 30,
     impact: 4,
-    projectile: { frame: 5, dx: -16, dy: -30, r: 9, color: 0xf2dc8a, core: 0xfffbe0 },
   },
   // Hovering green spirit: its orb flies off on the last attack frame.
   'leaf-wisp': {
@@ -281,7 +263,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 34,
     front: 28,
     impact: 3,
-    projectile: { frame: 3, dx: -23, dy: -36, r: 8, color: 0x9bd62a, core: 0xe6ff8a },
   },
   'shade-wisp': {
     ...PAINTED,
@@ -293,7 +274,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 34,
     front: 28,
     impact: 3,
-    projectile: { frame: 3, dx: -18, dy: -35, r: 9, color: 0x9b6bff, core: 0xe4d4ff },
   },
   // Stands on its splash; the blast is out from attack frame 4.
   'surf-wisp': {
@@ -304,7 +284,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 32,
     front: 30,
     impact: 4,
-    projectile: { frame: 5, dx: -26, dy: -16, r: 10, color: 0x3fa4ff, core: 0xe8f8ff },
   },
 };
 
@@ -410,22 +389,6 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     if (this.dead) return;
     if (this.looping) this.idle();
     else this.show('idle', 0);
-  }
-
-  /** The energy ball this foe throws, if any (see `Sheet.projectile`). */
-  get projectile(): Projectile | undefined {
-    return this.sheet.projectile;
-  }
-
-  /** Screen position of the thrown ball's start (the ball drawn on the foe), and its screen radius. */
-  projectileStart(): { x: number; y: number; r: number } | undefined {
-    const p = this.sheet.projectile;
-    if (!p) return undefined;
-    const pt = this.getWorldTransformMatrix().transformPoint(
-      p.dx * this.pixelScale,
-      p.dy * this.pixelScale,
-    );
-    return { x: pt.x, y: pt.y, r: p.r * this.pixelScale };
   }
 
   /** Frame of the attack row on which the blow lands. */

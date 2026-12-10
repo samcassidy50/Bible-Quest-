@@ -149,7 +149,7 @@ export class Fighter extends Phaser.GameObjects.Container {
    * Plays a foe's attack and calls `onImpact` on the frame where the blow lands (once, and at
    * the latest when the attack ends). Placeholder foes lunge a little and land halfway.
    */
-  async foeStrike(onImpact: () => void, aim?: { x: number; y: number }): Promise<void> {
+  async foeStrike(onImpact: () => void): Promise<void> {
     let landed = false;
     const land = () => {
       if (landed) return;
@@ -157,15 +157,10 @@ export class Fighter extends Phaser.GameObjects.Container {
       onImpact();
     };
     if (this.foeSprite) {
-      const sprite = this.foeSprite;
-      const ball = aim ? sprite.projectile : undefined;
-      const impact = sprite.impactFrame;
-      let flight: Promise<void> | undefined;
-      await sprite.play('attack', undefined, (k) => {
-        if (ball && k === ball.frame) flight = this.throwBall(aim!, land);
-        else if (!ball && k >= impact) land();
+      const impact = this.foeSprite.impactFrame;
+      await this.foeSprite.play('attack', undefined, (k) => {
+        if (k >= impact) land();
       });
-      await flight;
     } else {
       await new Promise<void>((resolve) =>
         this.scene.tweens.add({
@@ -180,45 +175,6 @@ export class Fighter extends Phaser.GameObjects.Container {
       );
     }
     land();
-  }
-
-  /**
-   * Sends the foe's energy ball from where it is drawn on the foe to `aim`; the blow lands when it
-   * arrives. Resolves when the ball is gone.
-   */
-  private throwBall(aim: { x: number; y: number }, land: () => void): Promise<void> {
-    const start = this.foeSprite?.projectileStart();
-    const spec = this.foeSprite?.projectile;
-    if (!start || !spec) {
-      land();
-      return Promise.resolve();
-    }
-    const glow = this.scene.add.circle(0, 0, start.r * 1.7, spec.color, 0.35);
-    const body = this.scene.add.circle(0, 0, start.r, spec.color, 1);
-    const core = this.scene.add.circle(0, 0, start.r * 0.55, spec.core, 1);
-    const ball = this.scene.add.container(start.x, start.y, [glow, body, core]).setDepth(this.depth + 5);
-    return new Promise<void>((resolve) => {
-      const dist = Phaser.Math.Distance.Between(start.x, start.y, aim.x, aim.y);
-      this.scene.tweens.add({
-        targets: ball,
-        x: aim.x,
-        y: aim.y,
-        duration: Math.max(260, dist * 0.9),
-        ease: 'Sine.in',
-        onComplete: () => {
-          ball.destroy();
-          land();
-          resolve();
-        },
-      });
-      this.scene.tweens.add({
-        targets: glow,
-        scale: 1.25,
-        duration: 140,
-        yoyo: true,
-        repeat: -1,
-      });
-    });
   }
 
   get foeAnimHistory(): string[] {
