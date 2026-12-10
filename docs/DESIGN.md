@@ -51,7 +51,7 @@ The target _layout and feel_ is the screenshot the project started from: a side-
       └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Planned first-launch intro (2026-12-11, not built):** after Choose your hero and before the map, the guardian angel introduces the Word's power, orb collecting, the armor, the foes, and the Lord's Prayer revive. Script and staging: `docs/intro-script.md` (draft).
+**First-launch intro (2026-12-11):** after a new player chooses their hero and before the map, the guardian angel introduces the Word's power, orb collecting, the armor, the foes (with one practice question), and the Lord's Prayer revive (the real ReviveScene). It plays once (`introSeen` in the save), can be skipped, and Settings → ▶ Intro plays it again. Script and staging: `docs/intro-script.md` (draft lines in `core/intro/introScript.ts`).
 
 ### 2.1 Scripture intro scene
 

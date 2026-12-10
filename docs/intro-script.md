@@ -1,6 +1,6 @@
 # Intro: "Your Guardian Angel" (script draft)
 
-Status: **draft, not built yet.** All dialog and the retold verse lines are AI drafts until a human reviews them.
+Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`); the lines live in `src/core/intro/introScript.ts`, which is the source of truth if this page and the code differ. All dialog and the retold verse are AI drafts until a human reviews them. Debug: `?scene=intro`. The angel's lines are read by the device voice for now (no recorded clip yet).
 
 - **When:** after the Choose your hero screen on first launch, before the map. Replayable from Settings.
 - **Controls:** tap to advance each line; **Skip** in the corner.
@@ -49,7 +49,11 @@ Status: **draft, not built yet.** All dialog and the retold verse lines are AI d
 >
 > **Angel:** "But don't worry. I'll be watching. I will ask you questions about what you've read. Answer them rightly, and the Lord's strength will fill you!"
 
-**On screen:** A sample question panel slides in. The player taps the right answer, the hero swings, and the nearest silhouette bursts into light. The sky clears.
+> **Angel:** "Let's try one together."
+
+**On screen:** The question _"God's word is sharper than any…"_ with three answers (Feather, Sword, Pillow). A wrong tap shakes the button and the angel reminds the player of the verse. The right answer: the hero raises their hands, a bolt of light hits the nearest foe and it falls.
+
+> **Angel:** "That's it! Every right answer makes you stronger." _(the other foes vanish and the sky clears)_
 
 ## Scene 6: If you fall, the Lord's Prayer
 

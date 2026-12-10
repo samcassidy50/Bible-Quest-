@@ -20,6 +20,7 @@ export const SCENE_KEYS = [
   'foes',
   'heroSelect',
   'character',
+  'intro',
 ] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 

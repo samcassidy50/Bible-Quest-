@@ -16,7 +16,8 @@ const HEROES: HeroKind[] = ['boy', 'girl'];
 
 /**
  * "Choose your hero": both heroes side by side on parchment cards. New players see it after the
- * title; Settings opens it again. Tapping a hero saves the choice and moves on.
+ * title; Settings opens it again. Tapping a hero saves the choice and moves on (the first time,
+ * through the guardian angel's intro).
  * Registry `heroSelectNext` names the scene to go to afterwards (default: the map).
  */
 export class HeroSelectScene extends Phaser.Scene {
@@ -104,11 +105,18 @@ export class HeroSelectScene extends Phaser.Scene {
   private async choose(kind: HeroKind, hero: HeroSprite, next: string): Promise<void> {
     if (this.choosing) return;
     this.choosing = true;
+    const firstTime = progress.save.settings.hero === null;
     progress.update((s) => updateSettings(s, { hero: kind }));
     updateTestState({ save: progress.save });
     sfx.play('start');
     await hero.act('victory');
     this.cameras.main.fadeOut(200, 27, 21, 48);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(next));
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      // A new player meets their guardian angel before the journey starts.
+      if (firstTime && !progress.save.introSeen) {
+        this.registry.set('introNext', next);
+        this.scene.start('intro');
+      } else this.scene.start(next);
+    });
   }
 }

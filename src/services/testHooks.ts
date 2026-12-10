@@ -131,6 +131,21 @@ export interface TestState {
    * whether the hero has risen at full life.
    */
   revive: { prayed: number; phrases: number; ready: boolean; revived: boolean } | null;
+  /**
+   * The guardian angel's intro: the step playing (index into INTRO_STEPS), what it waits for
+   * (a tap on the angel's words, orbs, an answer, the prayer), the line shown, energy gathered,
+   * foes on screen, and whether it has finished (or was skipped).
+   */
+  intro: {
+    step: number;
+    steps: number;
+    kind: string;
+    waiting: 'tap' | 'orbs' | 'question' | 'prayer' | null;
+    line: string | null;
+    energy: number;
+    foes: number;
+    done: boolean;
+  } | null;
 }
 
 declare global {
@@ -168,6 +183,7 @@ let state: TestState = {
   character: null,
   runes: null,
   revive: null,
+  intro: null,
 };
 
 export function updateTestState(patch: Partial<TestState>): void {

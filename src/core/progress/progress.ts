@@ -62,6 +62,8 @@ export const saveSchema = z.object({
   asked: z.array(z.string()).catch([]),
   /** Map locations whose reveal animation has played. */
   seenOnMap: z.array(z.string()).catch([]),
+  /** The guardian angel's intro has played (docs/intro-script.md). */
+  introSeen: z.boolean().catch(false),
   /**
    * Blessings set in each item's slots. Saves from before blessings had `upgrades` instead; that field
    * is dropped on load (zod strips unknown keys) and the stars stay as the passage scores.
@@ -212,6 +214,10 @@ export function resetProgress(save: SaveData): SaveData {
 export function markSeenOnMap(save: SaveData, ids: readonly string[]): SaveData {
   const add = ids.filter((id) => !save.seenOnMap.includes(id));
   return add.length === 0 ? save : { ...save, seenOnMap: [...save.seenOnMap, ...add] };
+}
+
+export function markIntroSeen(save: SaveData): SaveData {
+  return save.introSeen ? save : { ...save, introSeen: true };
 }
 
 /**

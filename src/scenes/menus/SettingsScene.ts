@@ -156,6 +156,21 @@ export class SettingsScene extends Phaser.Scene {
     });
     targets['hero'] = center(heroBtn);
 
+    // Watch the guardian angel's intro again.
+    const introBtn = new Button(this, heroBtn.x - 120 - 16 - 90, insets.top + 50, {
+      width: 180,
+      height: 60,
+      radius: 30,
+      label: '▶ Intro',
+      fontSize: 22,
+      fill: 0x8e6bd8,
+      onTap: () => {
+        this.registry.set('introNext', 'settings');
+        this.scene.start('intro');
+      },
+    });
+    targets['intro'] = center(introBtn);
+
     const reset = new Button(this, W / 2, H - insets.bottom - 50, {
       width: 300,
       height: 56,

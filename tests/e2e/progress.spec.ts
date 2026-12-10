@@ -11,6 +11,7 @@ const base = (): SaveData => ({
   heard: [],
   asked: [],
   seenOnMap: [],
+  introSeen: true,
   runes: {
     sword: [null, null],
     shield: [null, null],
@@ -252,6 +253,9 @@ test('a new player chooses a hero after the title; the choice is saved and used'
   expect((await state(page)).targets['back']).toBeUndefined(); // a new player must pick
   await snap(page, test.info().outputPath('hero-select.png'));
   await tap(page, 'hero:girl');
+  // The guardian angel's intro comes next (tests/e2e/intro.spec.ts plays it); skip it.
+  await waitFor(page, "s.scene === 'intro' && !!s.targets['skip']", 30_000);
+  await tap(page, 'skip');
   await waitFor(page, "s.scene === 'map' && s.save.settings.hero === 'girl'", 30_000);
 
   // Later screens draw her, and Settings can change it back.

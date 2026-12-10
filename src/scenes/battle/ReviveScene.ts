@@ -14,6 +14,11 @@ export interface ReviveData {
   onPrayed: () => Promise<void>;
   /** Prays each phrase without a tap (debug `?autoAnswer`). */
   autoPray: boolean;
+  /**
+   * Called once the hero has risen, in place of fading to the map (the intro prays with the
+   * player and carries on). The prayer scene stops itself first.
+   */
+  onFinished?: () => void;
 }
 
 const DARK_KEY = 'revive-dark';
@@ -195,6 +200,13 @@ export class ReviveScene extends Phaser.Scene {
     words.setX(Phaser.Math.Clamp(words.x, words.width / 2 + 20, W - words.width / 2 - 20));
     await tweenAsync(this, { targets: words, alpha: 1, y: words.y - 16, duration: 400 });
     await wait(this, 1400);
+    const finished = this.data_.onFinished;
+    if (finished) {
+      await tweenAsync(this, { targets: this.children.list, alpha: 0, duration: 600 });
+      this.scene.stop();
+      finished();
+      return;
+    }
     this.cameras.main.fadeOut(700, 0, 0, 0);
     await wait(this, 800);
     this.scene.stop('battle');

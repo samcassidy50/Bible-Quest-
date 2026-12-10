@@ -19,6 +19,7 @@ import { JournalScene } from './scenes/menus/JournalScene';
 import { SettingsScene } from './scenes/menus/SettingsScene';
 import { HeroSelectScene } from './scenes/menus/HeroSelectScene';
 import { CharacterScene } from './scenes/menus/CharacterScene';
+import { IntroScene } from './scenes/intro/IntroScene';
 import { AnimViewerScene } from './scenes/hero/AnimViewerScene';
 import { SoundBoardScene } from './scenes/debug/SoundBoardScene';
 import { BackdropViewerScene } from './scenes/debug/BackdropViewerScene';
@@ -68,6 +69,7 @@ async function start(): Promise<void> {
       SettingsScene,
       HeroSelectScene,
       CharacterScene,
+      IntroScene,
       ScriptureScene,
       BattleScene,
       ReviveScene,
