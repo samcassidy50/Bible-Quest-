@@ -654,7 +654,7 @@ export class IntroScene extends Phaser.Scene {
 
   private buildBubble(): void {
     this.bubbleName = this.add
-      .text(0, 0, '😇 Your guardian angel', {
+      .text(0, 0, 'Gabriel, your guardian angel', {
         fontFamily: FONT_UI,
         fontSize: '18px',
         fontStyle: 'bold',

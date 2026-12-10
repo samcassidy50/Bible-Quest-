@@ -50,7 +50,7 @@ export const INTRO_STEPS: readonly IntroStep[] = [
   {
     kind: 'say',
     cue: 'arrive',
-    text: 'Peace be with you! Don’t be afraid. I am your guardian angel. The Lord sent me to watch over you on your journey.',
+    text: 'Peace be with you! Don’t be afraid. I am Gabriel, your guardian angel. The Lord sent me to watch over you on your journey.',
   },
   {
     kind: 'say',
