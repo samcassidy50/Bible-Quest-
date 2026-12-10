@@ -10,11 +10,13 @@ import { updateTestState } from '../../services/testHooks';
 /**
  * Foe gallery (dev builds, `?scene=foes`): one passage per screen, with its foes lined up in
  * that passage's backdrop and named. Every foe loops its whole cycle: idle for 5 seconds, then
- * attack, hurt and death, then stands up and starts again. Tap (or press →) for the next passage;
+ * attack, hurt and death (2 seconds of idle between each), then stands up and starts again. Tap (or press →) for the next passage;
  * `&encounter=gen-005` starts on a given one and `&freeze=1` holds still for screenshots.
  */
 /** How long each foe idles before it attacks, is hurt and dies. */
 const IDLE_MS = 5000;
+/** Idle time between the attack, the hurt and the death. */
+const GAP_MS = 2000;
 /** How long a defeated foe lies there before it stands up again. */
 const DEAD_MS = 1000;
 
@@ -51,8 +53,10 @@ export class FoeGalleryScene extends Phaser.Scene {
       await wait(IDLE_MS);
       if (!foe.active) return;
       await foe.foeAct('attack');
+      await wait(GAP_MS);
       if (!foe.active) return;
       await foe.foeAct('hurt');
+      await wait(GAP_MS);
       if (!foe.active) return;
       await foe.foeAct('death');
       if (!foe.active) return;
