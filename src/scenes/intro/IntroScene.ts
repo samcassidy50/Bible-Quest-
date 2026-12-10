@@ -11,13 +11,12 @@ import {
 } from '../../core/intro/introScript';
 import { markIntroSeen, READING_SPEEDS } from '../../core/progress/progress';
 import { hapticTap } from '../../services/haptics';
-import { createNarration, type Narration } from '../../services/narration';
+import { createNarration, introClip, type Narration } from '../../services/narration';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { Angel } from '../angel/Angel';
-import { Backdrop } from '../backdrop/Backdrop';
 import { COLOR } from '../battle/actionInfo';
 import { FoeSprite } from '../battle/FoeSprite';
 import type { ReviveData } from '../battle/ReviveScene';
@@ -59,7 +58,6 @@ export class IntroScene extends Phaser.Scene {
   private angelX = 0;
   private angelY = 0;
 
-  private backdrop?: Backdrop;
   private hero!: HeroSprite;
   private angel!: Angel;
   private beam!: Phaser.GameObjects.Graphics;
@@ -123,9 +121,9 @@ export class IntroScene extends Phaser.Scene {
     this.angelX = Math.min(W - this.insets.right - 170, W * 0.66);
     this.angelY = this.groundY - 40;
 
-    this.backdrop = new Backdrop(this, 'light', undefined, this.frozen);
-    this.backdrop.layout(W, H, this.groundY);
-    this.dark = this.add.rectangle(0, 0, W, H, 0x120a24, 0).setOrigin(0).setDepth(1);
+    // The whole intro plays against a black sky; the angel's beam is the only light.
+    this.cameras.main.setBackgroundColor(0x000000);
+    this.dark = this.add.rectangle(0, 0, W, H, 0x000000, 0).setOrigin(0).setDepth(1);
     this.beam = this.add.graphics().setDepth(2).setAlpha(0);
     this.drawBeam(this.angelX);
 
@@ -162,7 +160,6 @@ export class IntroScene extends Phaser.Scene {
     });
     this.events.once('shutdown', () => {
       this.voice.stop();
-      this.backdrop?.destroy();
       if (this.scene.isActive('revive')) this.scene.stop('revive');
       updateTestState({ intro: null });
     });
@@ -634,7 +631,7 @@ export class IntroScene extends Phaser.Scene {
     this.done = true;
     this.sync();
     if (skipped) {
-      this.cameras.main.fadeOut(250, 27, 21, 48);
+      this.cameras.main.fadeOut(250, 0, 0, 0);
     } else {
       void this.hideBubble();
       sfx.play('wave');
@@ -645,7 +642,7 @@ export class IntroScene extends Phaser.Scene {
         ease: 'Sine.in',
       });
       await wait(this, 500);
-      this.cameras.main.fadeOut(900, 255, 244, 214);
+      this.cameras.main.fadeOut(900, 0, 0, 0);
     }
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.registry.set('introNext', undefined);
@@ -716,7 +713,7 @@ export class IntroScene extends Phaser.Scene {
     if (this.bubble.alpha < 1)
       void tweenAsync(this, { targets: this.bubble, alpha: 1, duration: 250 });
     this.voice.stop();
-    void this.voice.speak(text);
+    void this.voice.speak(text, introClip(text));
     this.sync();
   }
 

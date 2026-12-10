@@ -125,3 +125,17 @@ export function introLine(step: IntroStep): string | null {
   if (step.kind === 'question') return step.question;
   return null;
 }
+
+/**
+ * Every line the angel speaks, in script order (each step's words, then a question's hint).
+ * scripts/audio/narrate.py records these (clips 'INTRO n'); a unit test checks each has a clip.
+ */
+export function introSpokenLines(): string[] {
+  const lines: string[] = [];
+  for (const step of INTRO_STEPS) {
+    const line = introLine(step);
+    if (line) lines.push(line);
+    if (step.kind === 'question') lines.push(step.hint);
+  }
+  return lines;
+}

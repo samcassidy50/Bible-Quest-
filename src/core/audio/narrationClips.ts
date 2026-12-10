@@ -62,3 +62,13 @@ export function spokenFeedback(q: {
 }): string {
   return `The answer is ${q.choices[q.answerIndex]}. The verse says: ${q.highlight}.`;
 }
+
+/** Manifest keys of the guardian angel's intro lines start with this ('INTRO 0', 'INTRO 1', …). */
+export const INTRO_CLIP_PREFIX = 'INTRO ';
+
+/** The clip for one of the angel's intro lines, matched by its exact text. */
+export function findIntroClip(manifest: ClipManifest, text: string): ClipEntry | undefined {
+  for (const [key, entry] of Object.entries(manifest))
+    if (key.startsWith(INTRO_CLIP_PREFIX) && entry.text === text) return entry;
+  return undefined;
+}

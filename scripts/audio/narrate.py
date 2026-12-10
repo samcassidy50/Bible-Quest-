@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Records the verse and question narration with the Kokoro voice model (Apache 2.0, runs offline).
 
-Reads every verse in content/source/retelling/*.txt and writes one MP3 per verse to
+Reads every verse in content/source/retelling/*.txt, and every line the guardian angel says in the
+intro (src/core/intro/introScript.ts, clips intro-<n>.mp3), and writes one MP3 per verse to
 src/assets/narration/<BOOK>-<chapter>-<verse>.mp3, plus manifest.json with the exact text each
 clip reads and its length. The game plays a clip only while its manifest text matches the verse,
 so after changing a verse, re-run this script (a unit test fails until you do).
@@ -25,7 +26,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,8 +43,9 @@ VOICE = "af_bella"
 SPEED = 0.9  # matches NARRATION_RATE in src/services/narration.ts
 SAMPLE_RATE = 24000
 # eSpeak NG from Homebrew: the copy bundled with Kokoro's phonemizer has broken paths on macOS.
-ESPEAK_LIB = "/opt/homebrew/opt/espeak-ng/lib/libespeak-ng.dylib"
-ESPEAK_DATA = "/opt/homebrew/opt/espeak-ng/share/espeak-ng-data"
+ESPEAK_LIB = os.environ.get("ESPEAK_LIB", "/opt/homebrew/opt/espeak-ng/lib/libespeak-ng.dylib")
+ESPEAK_DATA = os.environ.get("ESPEAK_DATA", "/opt/homebrew/opt/espeak-ng/share/espeak-ng-data")
+# (On Windows set ESPEAK_LIB to libespeak-ng.dll and ESPEAK_DATA to the espeak-ng-data folder.)
 
 
 def read_verses() -> dict[str, str]:
@@ -55,7 +59,16 @@ def read_verses() -> dict[str, str]:
     return verses
 
 
+def read_intro_lines() -> dict[str, str]:
+    """The guardian angel's intro lines (src/core/intro/introScript.ts), keyed "INTRO n"."""
+    code = "import('./src/core/intro/introScript.ts').then(m=>console.log(JSON.stringify(m.introSpokenLines())))"
+    out = subprocess.run(["node", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True, encoding="utf-8")
+    return {f"INTRO {i}": line for i, line in enumerate(json.loads(out.stdout))}
+
+
 def clip_name(ref: str) -> str:
+    if ref.startswith("INTRO "):
+        return f"intro-{ref.split(' ')[1]}.mp3"
     book, cv = ref.split(" ")
     ch, v = cv.split(":")
     return f"{book}-{ch}-{v}.mp3"
@@ -94,8 +107,8 @@ def main() -> None:
     EspeakWrapper.set_data_path(ESPEAK_DATA)
     from kokoro import KPipeline
 
-    verses = read_verses()
-    old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    verses = {**read_verses(), **read_intro_lines()}
+    old = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     OUT.mkdir(parents=True, exist_ok=True)
     pipe = KPipeline(lang_code=VOICE[0], repo_id="hexgrad/Kokoro-82M")
 
