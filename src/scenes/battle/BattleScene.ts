@@ -874,12 +874,14 @@ export class BattleScene extends Phaser.Scene {
     sfx.play('foeDefeat');
     this.tweens.killTweensOf(foe.figure);
     if (foe.foeSprite) {
-      // Sprite foes have their own defeat frames; just fade what is left.
+      // Sprite foes have their own defeat frames; when they end nothing is left: the last frame
+      // (a puddle, a wisp of smoke), the shadow and the health bar all go at once.
       await foe.foeAct('death');
-      await tweenAsync(this, { targets: foe, alpha: 0, duration: 200 });
-      return;
+      foe.setVisible(false);
+    } else {
+      await tweenAsync(this, { targets: foe, alpha: 0, y: foe.y - 40, duration: 450 });
     }
-    await tweenAsync(this, { targets: foe, alpha: 0, y: foe.y - 40, duration: 450 });
+    if (foe === this.foe) this.foeBar.setVisible(false);
   }
 
   /** The back foe of a pair falls (a sweep got it); its bar goes with it. */
@@ -952,6 +954,7 @@ export class BattleScene extends Phaser.Scene {
     this.back?.setPosition(this.backX, this.groundY).setAlpha(0);
     this.children.moveBelow(this.foe, this.foeBar);
     this.foeBar.reset(spec.name, spec.maxHp);
+    this.foeBar.setVisible(true);
     this.placeFoeBar();
     if (!this.debug.freeze) this.foe.idle();
     this.drawWaves();
