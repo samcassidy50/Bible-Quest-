@@ -24,7 +24,6 @@ import grainScarabUrl from '../../assets/foes/grain-scarab.png';
 import duskHoundUrl from '../../assets/foes/dusk-hound.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
-import tideWispUrl from '../../assets/foes/tide-wisp.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp.png';
@@ -241,15 +240,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     bodyHeight: 62,
     shadow: 34,
     front: 24,
-  },
-  // Stands on its own puddle, so its feet are on the ground line.
-  'tide-wisp': {
-    ...PAINTED,
-    url: tideWispUrl,
-    frames: { idle: 8, attack: 5, hurt: 4, death: 6 },
-    bodyHeight: 58,
-    shadow: 34,
-    front: 30,
   },
   // The blast is fully out on frame 4.
   'storm-wisp': {

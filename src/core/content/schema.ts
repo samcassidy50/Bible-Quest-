@@ -59,7 +59,6 @@ export const FOE_SPRITES = [
   'dusk-hound',
   'wind-wisp',
   'flame-wisp',
-  'tide-wisp',
   'storm-wisp',
   'leaf-wisp',
   'shade-wisp',
