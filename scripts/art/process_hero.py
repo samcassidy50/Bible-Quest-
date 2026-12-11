@@ -356,7 +356,7 @@ def write_preview(sheet: Image.Image, cell_w: int, cell_h: int, oy: int, n: int)
 GIRL_IDLE_SOURCE_HEIGHT = 415
 GIRL_STRIPS = [
     Strip('idle.png', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
-    Strip('run.png', [f'run_{i}' for i in range(8)], 0.68, anchor='body'),
+    Strip('run.png', [f'run_{i}' for i in range(8)], 0.64, anchor='body'),
     Strip('slash.png', [f'slash_{i}' for i in range(6)], 0.69),
     Strip('slash-powered.png', [f'power_{i}' for i in range(6)], 0.67),
     Strip('victory.png', [f'win_{i}' for i in range(5)], 0.91),
