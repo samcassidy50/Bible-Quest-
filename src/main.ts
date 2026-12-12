@@ -6,6 +6,7 @@ import { parseDebugParams, type DebugParams } from './core/debugParams';
 import { randomSeed } from './core/rng';
 import { initPlatform, onAppActiveChange, platformName } from './services/platform';
 import { updateTestState } from './services/testHooks';
+import { music } from './services/music';
 import { sfx } from './services/sfx';
 import { progress } from './services/progress';
 import { BootScene } from './scenes/BootScene';
@@ -88,7 +89,10 @@ async function start(): Promise<void> {
   });
 
   // The sound manager exists once the game has booted.
-  game.events.once(Phaser.Core.Events.READY, () => sfx.attach(game));
+  game.events.once(Phaser.Core.Events.READY, () => {
+    sfx.attach(game);
+    music.attach(game);
+  });
   updateTestState({ platform: platformName(), seed });
 
   await onAppActiveChange((active) => {

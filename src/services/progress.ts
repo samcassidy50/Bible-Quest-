@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { loadSave, newSave, type SaveData } from '../core/progress/progress';
+import { music } from './music';
 import { sfx } from './sfx';
 import { updateTestState } from './testHooks';
 
@@ -73,6 +74,7 @@ class ProgressStore {
 
   private applySideEffects(): void {
     sfx.setMuted(!this.data.settings.sound);
+    music.setEnabled(this.data.settings.music);
     updateTestState({ save: this.data });
   }
 }

@@ -79,6 +79,8 @@ export const saveSchema = z.object({
   settings: z
     .object({
       sound: z.boolean().catch(true),
+      /** Background music (separate from the sound effects). */
+      music: z.boolean().catch(true),
       narration: z.boolean().catch(true),
       readingSpeed: z.enum(['slow', 'normal', 'fast']).catch('normal'),
       autoCollect: z.boolean().catch(false),
@@ -97,6 +99,7 @@ export const saveSchema = z.object({
     })
     .catch({
       sound: true,
+      music: true,
       narration: true,
       readingSpeed: 'normal',
       autoCollect: false,

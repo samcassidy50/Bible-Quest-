@@ -34,6 +34,13 @@ const ROWS: Row[] = [
     next: (s) => ({ sound: !s.sound }),
   },
   {
+    key: 'music',
+    label: 'Music',
+    hint: 'Background music while you play',
+    value: (s) => (s.music ? 'On' : 'Off'),
+    next: (s) => ({ music: !s.music }),
+  },
+  {
     key: 'narration',
     label: 'Read verses aloud',
     hint: 'The verse is still shown on screen',

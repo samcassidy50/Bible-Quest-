@@ -20,6 +20,7 @@ const base = (): SaveData => ({
   },
   settings: {
     sound: true,
+    music: true,
     narration: true,
     readingSpeed: 'normal',
     autoCollect: false,

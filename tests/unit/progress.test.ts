@@ -71,6 +71,7 @@ describe('save data', () => {
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.settings).toEqual({
       sound: true,
+      music: true,
       narration: true,
       readingSpeed: 'normal',
       autoCollect: false,
@@ -151,6 +152,7 @@ describe('save data', () => {
     });
     expect(s.settings).toEqual({
       sound: true,
+      music: true,
       narration: false,
       readingSpeed: 'normal',
       autoCollect: true,

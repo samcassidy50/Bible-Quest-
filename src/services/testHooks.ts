@@ -93,6 +93,8 @@ export interface TestState {
   scripture: ScriptureTestState | null;
   /** Sound effect cues played, newest last. */
   sounds: string[];
+  /** The background music track playing (or waiting for the first tap), null if none. */
+  music: string | null;
   /** The player's save as currently held in memory. */
   save: SaveData | null;
   /** Passage select: each passage, whether it is open, and its best stars. */
@@ -167,6 +169,7 @@ let state: TestState = {
   battle: null,
   scripture: null,
   sounds: [],
+  music: null,
   save: null,
   map: null,
   mapId: null,
