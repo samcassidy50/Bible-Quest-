@@ -72,3 +72,13 @@ export function findIntroClip(manifest: ClipManifest, text: string): ClipEntry |
     if (key.startsWith(INTRO_CLIP_PREFIX) && entry.text === text) return entry;
   return undefined;
 }
+
+/** Manifest keys of the angel's armor-presenting lines start with this ('ANGEL sword', …). */
+export const ANGEL_CLIP_PREFIX = 'ANGEL ';
+
+/** The clip for one of the angel's armor lines, matched by its exact text. */
+export function findAngelClip(manifest: ClipManifest, text: string): ClipEntry | undefined {
+  for (const [key, entry] of Object.entries(manifest))
+    if (key.startsWith(ANGEL_CLIP_PREFIX) && entry.text === text) return entry;
+  return undefined;
+}

@@ -1,4 +1,5 @@
 import {
+  canMergeKind,
   ITEM_IDS,
   RUNE_SLOTS,
   RUNES,
@@ -6,6 +7,8 @@ import {
   type ItemId,
   type RuneId,
   type RuneLoadout,
+  type RuneTier,
+  type SetRune,
 } from '../battle/runes';
 import type { SpecialId } from '../battle/types';
 import { ownedArmor, type SaveData } from './progress';
@@ -28,23 +31,51 @@ export interface OwnedRune {
   id: string;
   kind: RuneId;
   item: ItemId;
+  /** 2 once another blessing of its kind has been merged into it. */
+  tier: RuneTier;
   /** Where it is set, or null while it waits in the bag. */
   slot: { item: ItemId; index: number } | null;
 }
 
+/**
+ * The merges that still make sense: both blessings earned, of one mergeable kind, neither used
+ * twice. (kept id → absorbed id.) Hand-edited saves can't merge what the rules don't allow.
+ */
+export function activeMerges(
+  save: SaveData,
+  encounters: readonly RuneSource[],
+): Map<string, string> {
+  const kindOf = new Map(
+    encounters.filter((e) => e.rune && e.id in save.completed).map((e) => [e.id, e.rune!]),
+  );
+  const out = new Map<string, string>();
+  const used = new Set<string>();
+  for (const [keep, gone] of Object.entries(save.merges)) {
+    const kind = kindOf.get(keep);
+    if (!kind || kind !== kindOf.get(gone) || !canMergeKind(kind)) continue;
+    if (keep === gone || used.has(keep) || used.has(gone) || gone in save.merges) continue;
+    used.add(keep).add(gone);
+    out.set(keep, gone);
+  }
+  return out;
+}
+
 /** Blessings earned so far, in the order they were awarded along the map. */
 export function ownedRunes(save: SaveData, encounters: readonly RuneSource[]): OwnedRune[] {
+  const merges = activeMerges(save, encounters);
+  const absorbed = new Set(merges.values());
   const placed = new Map<string, { item: ItemId; index: number }>();
   for (const item of ITEM_IDS)
     validSlots(save, encounters)[item].forEach((id, index) => {
       if (id) placed.set(id, { item, index });
     });
   return encounters
-    .filter((e) => e.rune && e.id in save.completed)
+    .filter((e) => e.rune && e.id in save.completed && !absorbed.has(e.id))
     .map((e) => ({
       id: e.id,
       kind: e.rune!,
       item: RUNES[e.rune!].item,
+      tier: merges.has(e.id) ? 2 : 1,
       slot: placed.get(e.id) ?? null,
     }));
 }
@@ -63,8 +94,11 @@ export function validSlots(
   save: SaveData,
   encounters: readonly RuneSource[],
 ): Record<ItemId, (string | null)[]> {
+  const absorbed = new Set(activeMerges(save, encounters).values());
   const kindOf = new Map(
-    encounters.filter((e) => e.rune && e.id in save.completed).map((e) => [e.id, e.rune!]),
+    encounters
+      .filter((e) => e.rune && e.id in save.completed && !absorbed.has(e.id))
+      .map((e) => [e.id, e.rune!]),
   );
   const seen = new Set<string>();
   const out = {} as Record<ItemId, (string | null)[]>;
@@ -88,9 +122,48 @@ export function setRuneKinds(save: SaveData, encounters: readonly RuneSource[]):
     .map((r) => r.kind);
 }
 
+/** The blessings set in the hero's items, with their tiers. */
+export function setRunes(save: SaveData, encounters: readonly RuneSource[]): SetRune[] {
+  return ownedRunes(save, encounters)
+    .filter((r) => r.slot)
+    .map((r) => ({ kind: r.kind, tier: r.tier }));
+}
+
 /** What the set blessings add to a fight (hero stats and bonuses for BattleConfig). */
 export function heroLoadout(save: SaveData, encounters: readonly RuneSource[]): RuneLoadout {
-  return runeLoadout(setRuneKinds(save, encounters));
+  return runeLoadout(setRunes(save, encounters));
+}
+
+/** How many pairs of tier-1 blessings could merge right now (per kind, two of a kind make a pair). */
+export function mergePairs(save: SaveData, encounters: readonly RuneSource[]): number {
+  const count = new Map<RuneId, number>();
+  for (const r of ownedRunes(save, encounters))
+    if (r.tier === 1 && canMergeKind(r.kind)) count.set(r.kind, (count.get(r.kind) ?? 0) + 1);
+  return [...count.values()].reduce((n, c) => n + Math.floor(c / 2), 0);
+}
+
+/**
+ * Merges two blessings of the same mergeable kind (both tier 1) into one tier-2 blessing: `keepId`
+ * stays and grows, `absorbId` is used up. The result takes the slot of whichever was set (the kept
+ * one's own slot if both were). Returns the save unchanged when the merge is not allowed.
+ */
+export function mergeRunes(
+  save: SaveData,
+  encounters: readonly RuneSource[],
+  keepId: string,
+  absorbId: string,
+): SaveData {
+  const owned = ownedRunes(save, encounters);
+  const keep = owned.find((r) => r.id === keepId);
+  const gone = owned.find((r) => r.id === absorbId);
+  if (!keep || !gone || keep.id === gone.id) return save;
+  if (keep.kind !== gone.kind || !canMergeKind(keep.kind)) return save;
+  if (keep.tier !== 1 || gone.tier !== 1) return save;
+  const slots = validSlots(save, encounters);
+  if (gone.slot) {
+    slots[gone.slot.item][gone.slot.index] = keep.slot ? null : keep.id;
+  }
+  return { ...save, merges: { ...save.merges, [keepId]: absorbId }, runes: slots };
 }
 
 /** Blessings waiting in the bag that could be set right now (an open item has a free slot). */

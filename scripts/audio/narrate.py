@@ -2,7 +2,8 @@
 """Records the verse and question narration with the Kokoro voice model (Apache 2.0, runs offline).
 
 Reads every verse in content/source/retelling/*.txt, and every line the guardian angel says in the
-intro (src/core/intro/introScript.ts, clips intro-<n>.mp3), and writes one MP3 per verse to
+intro (src/core/intro/introScript.ts, clips intro-<n>.mp3) and when presenting armor
+(src/core/angel/angelLines.ts, clips angel-<id>.mp3), and writes one MP3 per verse to
 src/assets/narration/<BOOK>-<chapter>-<verse>.mp3, plus manifest.json with the exact text each
 clip reads and its length. The game plays a clip only while its manifest text matches the verse,
 so after changing a verse, re-run this script (a unit test fails until you do).
@@ -66,7 +67,22 @@ def read_intro_lines() -> dict[str, str]:
     return {f"INTRO {i}": line for i, line in enumerate(json.loads(out.stdout))}
 
 
+def read_angel_lines() -> dict[str, str]:
+    """What the angel says when presenting armor (src/core/angel/angelLines.ts), keyed "ANGEL <id>"."""
+    code = "import('./src/core/angel/angelLines.ts').then(m=>console.log(JSON.stringify(m.ANGEL_LINES)))"
+    out = subprocess.run(["node", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True, encoding="utf-8")
+    lines = {f"ANGEL {k}": line for k, line in json.loads(out.stdout).items()}
+    # Each line of the revive prayer (src/core/content/prayer.ts), read as it is prayed.
+    code = "import('./src/core/content/prayer.ts').then(m=>console.log(JSON.stringify(m.REVIVE_PRAYER.phrases)))"
+    out = subprocess.run(["node", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True, encoding="utf-8")
+    for i, phrase in enumerate(json.loads(out.stdout)):
+        lines[f"ANGEL prayer-{i}"] = phrase
+    return lines
+
+
 def clip_name(ref: str) -> str:
+    if ref.startswith("ANGEL "):
+        return f"angel-{ref.split(' ')[1]}.mp3"
     if ref.startswith("INTRO "):
         return f"intro-{ref.split(' ')[1]}.mp3"
     book, cv = ref.split(" ")
@@ -107,7 +123,7 @@ def main() -> None:
     EspeakWrapper.set_data_path(ESPEAK_DATA)
     from kokoro import KPipeline
 
-    verses = {**read_verses(), **read_intro_lines()}
+    verses = {**read_verses(), **read_intro_lines(), **read_angel_lines()}
     old = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     OUT.mkdir(parents=True, exist_ok=True)
     pipe = KPipeline(lang_code=VOICE[0], repo_id="hexgrad/Kokoro-82M")

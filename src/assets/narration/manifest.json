@@ -2938,5 +2938,60 @@
     "file": "intro-16.mp3",
     "text": "Amen! Remember, you never walk alone. Now come, your journey begins in the beginning…",
     "ms": 6875
+  },
+  "ANGEL sword": {
+    "file": "angel-sword.mp3",
+    "text": "Well done, little pilgrim! You listened closely. Take the Sword of the Spirit.",
+    "ms": 5700
+  },
+  "ANGEL shield": {
+    "file": "angel-shield.mp3",
+    "text": "You are growing brave. Here is the Shield of Faith to guard you.",
+    "ms": 4525
+  },
+  "ANGEL breastplate": {
+    "file": "angel-breastplate.mp3",
+    "text": "Your heart is true. Wear the Breastplate of Righteousness.",
+    "ms": 4200
+  },
+  "ANGEL sandals": {
+    "file": "angel-sandals.mp3",
+    "text": "Walk on in peace, friend. These are the Sandals of Peace.",
+    "ms": 4525
+  },
+  "ANGEL ultimate": {
+    "file": "angel-ultimate.mp3",
+    "text": "You carry every piece now. Stand strong in the Full Armor of God!",
+    "ms": 5125
+  },
+  "ANGEL comfort": {
+    "file": "angel-comfort.mp3",
+    "text": "Don't worry, little pilgrim. The Lord your God will surely help you if you pray to Him. Pray with me.",
+    "ms": 7050
+  },
+  "ANGEL prayer-0": {
+    "file": "angel-prayer-0.mp3",
+    "text": "Our Father in heaven,",
+    "ms": 2100
+  },
+  "ANGEL prayer-1": {
+    "file": "angel-prayer-1.mp3",
+    "text": "may Your name be kept holy.",
+    "ms": 2475
+  },
+  "ANGEL prayer-2": {
+    "file": "angel-prayer-2.mp3",
+    "text": "May Your kingdom come.",
+    "ms": 2125
+  },
+  "ANGEL prayer-3": {
+    "file": "angel-prayer-3.mp3",
+    "text": "May Your will be done",
+    "ms": 2025
+  },
+  "ANGEL prayer-4": {
+    "file": "angel-prayer-4.mp3",
+    "text": "on earth as it is in heaven.",
+    "ms": 2550
   }
 }

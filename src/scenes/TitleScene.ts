@@ -134,6 +134,10 @@ export class TitleScene extends Phaser.Scene {
         if (progress.save.settings.hero === null) {
           this.registry.set('heroSelectNext', 'map');
           this.scene.start('heroSelect');
+        } else if (!progress.save.introSeen) {
+          // The app was closed before the guardian angel's intro finished: play it again.
+          this.registry.set('introNext', 'map');
+          this.scene.start('intro');
         } else this.scene.start('map');
       });
     };

@@ -4,11 +4,11 @@ export type MusicTrack = (typeof MUSIC_TRACKS)[number];
 
 /** Playback volume per track (0–1); kept low so verse narration stays easy to hear. */
 export const MUSIC_VOLUME: Record<MusicTrack, number> = {
-  title: 0.45,
-  map: 0.4,
-  scripture: 0.25,
-  intro: 0.4,
-  battle: 0.4,
+  title: 0.22,
+  map: 0.2,
+  scripture: 0.12,
+  intro: 0.2,
+  battle: 0.2,
 };
 
 const BY_SCENE: Record<string, MusicTrack | null> = {
@@ -20,8 +20,10 @@ const BY_SCENE: Record<string, MusicTrack | null> = {
   journal: 'map',
   character: 'map',
   runes: 'map',
-  scripture: 'scripture',
-  battle: 'battle',
+  merge: 'map',
+  // Reading and battle are silent so the narration and sound effects stand alone.
+  scripture: null,
+  battle: null,
   // The revive screen follows a lost battle: keep whatever is playing.
 };
 

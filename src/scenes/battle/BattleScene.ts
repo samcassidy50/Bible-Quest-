@@ -6,7 +6,8 @@ import {
   recordAsked,
   recordVictory,
 } from '../../core/progress/progress';
-import { createNarration, lineClip, type Narration } from '../../services/narration';
+import { createNarration, lineClip, type Narration, angelClip } from '../../services/narration';
+import type { RuneId } from '../../core/battle/runes';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
 import { pickAction } from '../../core/battle/simulate';
@@ -33,13 +34,15 @@ import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
 import { HpBar } from './HpBar';
 import { QuestionCard, type CardVoice } from './QuestionCard';
+import { BlessingCard } from './BlessingCard';
 import { ResultPanel } from './ResultPanel';
 import type { ReviveData } from './ReviveScene';
 import { ArmorPage } from './ArmorPage';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
-import { Angel, ANGEL_LINES } from '../angel/Angel';
+import { Angel } from '../angel/Angel';
+import { ANGEL_LINES } from '../../core/angel/angelLines';
 import { itemSprite } from '../items';
 import { EnergyCount } from '../icons';
 import { Button } from '../ui/Button';
@@ -103,6 +106,9 @@ export class BattleScene extends Phaser.Scene {
   /** Everything the question voice read this fight, oldest first. */
   private spoken: string[] = [];
   private result?: ResultPanel;
+  /** The new-blessing card shown over the victory card after a first win. */
+  private blessingCard?: BlessingCard;
+  private blessing: string | null = null;
   /** Top-right button that leaves the fight for the map, and its confirm prompt while open. */
   private leaveButton!: Button;
   private leaveConfirm?: { root: Phaser.GameObjects.Container; leave: Button; stay: Button };
@@ -129,6 +135,8 @@ export class BattleScene extends Phaser.Scene {
     this.armorPage = undefined;
     this.card = undefined;
     this.result = undefined;
+    this.blessingCard = undefined;
+    this.blessing = null;
     this.leaveConfirm = undefined;
     this.busy = true;
     this.reviving = false;
@@ -394,6 +402,7 @@ export class BattleScene extends Phaser.Scene {
     this.leaveConfirm?.root.setPosition(W / 2, H / 2);
     this.card?.setPosition(W / 2, H / 2);
     this.result?.setPosition(W / 2, H / 2);
+    this.blessingCard?.setPosition(W / 2, H / 2);
     this.drawWaves();
     this.sync();
   }
@@ -1034,6 +1043,15 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(153)
       .setAlpha(0);
     await tweenAsync(this, { targets: bubble, alpha: 1, duration: 300 });
+    // The angel speaks her line aloud (recorded voice; the device voice if there is no clip).
+    const settings = progress.save.settings;
+    const voice = createNarration({
+      enabled: settings.narration && !this.debug.narrationOff && !this.debug.fast,
+      wait: (ms) => wait(this, ms),
+      rate: READING_SPEEDS[settings.readingSpeed],
+    });
+    const spoken = ANGEL_LINES[unlock]!;
+    void voice.speak(spoken, angelClip(spoken));
 
     await new Promise<void>((resolve) => {
       this.giftContinue = new Button(
@@ -1055,6 +1073,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.giftContinue?.destroy();
     this.giftContinue = undefined;
+    voice.stop();
 
     // The gift flies to the hero; the angel rises away.
     const m = item.getWorldTransformMatrix();
@@ -1150,6 +1169,10 @@ export class BattleScene extends Phaser.Scene {
       heroTop: H / 2 - (figure * zoom) / 2,
       heroFeet: H / 2 + (figure * zoom) / 2,
       autoPray: this.debug.autoAnswer !== undefined,
+      angel: {
+        enabled: progress.save.settings.narration && !this.debug.narrationOff && !this.debug.fast,
+        rate: READING_SPEEDS[progress.save.settings.readingSpeed],
+      },
       onPrayed: async () => {
         this.engine.revive();
         this.heroBar.setValue(this.engine.heroHp);
@@ -1195,7 +1218,6 @@ export class BattleScene extends Phaser.Scene {
         asked: this.asked,
         stars: result.stars,
         newBest: result.newBest,
-        rune: firstWin ? this.encounter.rune : undefined,
       },
       atFork
         ? { label: 'Choose your path', onTap: () => this.scene.start('map') }
@@ -1203,6 +1225,34 @@ export class BattleScene extends Phaser.Scene {
       { label: 'Passages', onTap: () => this.scene.start('map') },
     );
     await this.result.appear();
+    this.sync();
+    if (firstWin && this.encounter.rune) await this.showBlessing(this.encounter.rune);
+  }
+
+  /**
+   * After the victory card: the blessing this first win awarded gets a card of its own. The victory
+   * card steps aside while it shows, then comes back with its buttons.
+   */
+  private async showBlessing(rune: RuneId): Promise<void> {
+    await wait(this, 900);
+    const victory = this.result;
+    await tweenAsync(this, { targets: victory, alpha: 0, duration: 200 });
+    victory?.setVisible(false);
+    sfx.play('poweredUp');
+    this.blessing = rune;
+    await new Promise<void>((resolve) => {
+      this.blessingCard = new BlessingCard(this, rune, () => resolve());
+      void this.blessingCard.appear().then(() => this.sync());
+      this.sync();
+      if (this.debug.autoAnswer) this.time.delayedCall(1500, resolve);
+    });
+    const card = this.blessingCard;
+    this.blessingCard = undefined;
+    this.blessing = null;
+    this.sync();
+    await card?.disappear();
+    victory?.setVisible(true);
+    await tweenAsync(this, { targets: victory, alpha: 1, duration: 250 });
     this.sync();
   }
 
@@ -1282,6 +1332,7 @@ export class BattleScene extends Phaser.Scene {
       targets['leave-confirm'] = center(this.leaveConfirm.leave);
       targets['leave-stay'] = center(this.leaveConfirm.stay);
     }
+    if (this.blessingCard) targets['blessing-ok'] = center(this.blessingCard.okButton);
     if (this.result) {
       targets['primary'] = center(this.result.primaryButton);
       targets['secondary'] = center(this.result.secondaryButton);
@@ -1316,6 +1367,7 @@ export class BattleScene extends Phaser.Scene {
         unlocked: e.specialsAvailable.concat(),
         energy: e.energy,
         gift: this.gift,
+        blessing: this.blessing,
         ultimateUnlocked: e.ultimateUnlocked,
         question: this.question
           ? {

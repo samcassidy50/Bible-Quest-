@@ -5,9 +5,12 @@ describe('trackForScene', () => {
   it('maps the main scenes to tracks', () => {
     expect(trackForScene('title')).toBe('title');
     expect(trackForScene('map')).toBe('map');
-    expect(trackForScene('scripture')).toBe('scripture');
-    expect(trackForScene('battle')).toBe('battle');
     expect(trackForScene('intro')).toBe('intro');
+  });
+
+  it('is silent while reading and fighting', () => {
+    expect(trackForScene('scripture')).toBeNull();
+    expect(trackForScene('battle')).toBeNull();
   });
 
   it('keeps the music going on boot and revive', () => {

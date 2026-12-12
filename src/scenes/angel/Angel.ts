@@ -79,12 +79,3 @@ export class Angel extends Phaser.GameObjects.Container {
     }
   }
 }
-
-/** What the angel says when presenting each piece of armor (original lines). */
-export const ANGEL_LINES: Record<string, string> = {
-  sword: 'Well done, little pilgrim! You listened closely. Take the Sword of the Spirit.',
-  shield: 'You are growing brave. Here is the Shield of Faith to guard you.',
-  breastplate: 'Your heart is true. Wear the Breastplate of Righteousness.',
-  sandals: 'Walk on in peace, friend. These are the Sandals of Peace.',
-  ultimate: 'You carry every piece now. Stand strong in the Full Armor of God!',
-};

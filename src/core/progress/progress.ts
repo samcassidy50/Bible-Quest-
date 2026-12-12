@@ -76,6 +76,11 @@ export const saveSchema = z.object({
       sandals: slotsSchema,
     })
     .catch(emptyRuneSlots),
+  /**
+   * Merged blessings: the passage id of the blessing that was kept (now tier 2) → the id of the
+   * one merged into it. The absorbed blessing is gone from the bag (core/progress/runes.ts).
+   */
+  merges: z.record(z.string()).catch({}),
   settings: z
     .object({
       sound: z.boolean().catch(true),
@@ -123,6 +128,7 @@ export function newSave(): SaveData {
     asked: [],
     seenOnMap: [],
     runes: {},
+    merges: {},
     settings: {},
   });
 }

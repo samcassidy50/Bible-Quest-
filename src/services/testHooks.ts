@@ -32,6 +32,8 @@ export interface BattleTestState {
   ultimateUnlocked: boolean;
   /** Armor the angel is presenting right now. */
   gift: string | null;
+  /** Blessing (rune id) on the new-blessing card shown after the victory card. */
+  blessing: string | null;
   /** `selected`: read-aloud mode's answer tapped but not yet confirmed. */
   question: { id: string; answerIndex: number; choices: number; selected: number | null } | null;
   feedback: 'correct' | 'wrong' | null;
@@ -126,6 +128,8 @@ export interface TestState {
    * the blessings waiting in the bag (only that item's when one is open).
    */
   runes: { item: string | null; selected: string | null; bag: string[] } | null;
+  /** Merge Stones screen: the kinds of blessing that can merge right now. */
+  merge: { ready: string[] } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;
   /**
@@ -186,6 +190,7 @@ let state: TestState = {
   character: null,
   runes: null,
   revive: null,
+  merge: null,
   intro: null,
 };
 

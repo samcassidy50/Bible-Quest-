@@ -12,6 +12,7 @@ export const SCENE_KEYS = [
   'scripture',
   'battle',
   'runes',
+  'merge',
   'journal',
   'settings',
   'rig',

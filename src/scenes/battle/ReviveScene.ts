@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { ANGEL_LINES } from '../../core/angel/angelLines';
 import { REVIVE_PRAYER } from '../../core/content/prayer';
+import { angelClip, createNarration, type Narration } from '../../services/narration';
 import { updateTestState } from '../../services/testHooks';
 import { sfx } from '../../services/sfx';
 import { FONT_TITLE, FONT_VERSE, tweenAsync, wait } from '../util';
@@ -19,6 +21,12 @@ export interface ReviveData {
    * player and carries on). The prayer scene stops itself first.
    */
   onFinished?: () => void;
+  /**
+   * The guardian angel's voice-over (the battle sets it, the intro has its own lines): she comforts
+   * the hero, then reads each line of the prayer as it is prayed. `enabled` is false when
+   * narration is off.
+   */
+  angel?: { enabled: boolean; rate: number };
 }
 
 const DARK_KEY = 'revive-dark';
@@ -39,6 +47,7 @@ export class ReviveScene extends Phaser.Scene {
   private revived = false;
   private pulse?: Phaser.Tweens.Tween;
   private hint?: Phaser.GameObjects.Text;
+  private voice?: Narration;
 
   constructor() {
     super('revive');
@@ -109,7 +118,17 @@ export class ReviveScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0);
 
-    this.events.once('shutdown', () => updateTestState({ revive: null }));
+    this.voice = data.angel
+      ? createNarration({
+          enabled: data.angel.enabled,
+          wait: (ms) => wait(this, ms),
+          rate: data.angel.rate,
+        })
+      : undefined;
+    this.events.once('shutdown', () => {
+      this.voice?.stop();
+      updateTestState({ revive: null });
+    });
     this.sync();
     void this.begin(dark, glow, [heading, ref, this.hint, ...this.lines]);
   }
@@ -126,10 +145,40 @@ export class ReviveScene extends Phaser.Scene {
     ]);
     await tweenAsync(this, { targets: words, alpha: 1, duration: 500 });
     for (const l of this.lines) l.setAlpha(0.45);
+    await this.comfort();
     this.ready = true;
     this.pulseNext();
     this.sync();
     if (this.data_.autoPray) this.autoPray(glow);
+  }
+
+  /** The angel's word of comfort, shown as a caption while it is spoken (silent when narration is off). */
+  private async comfort(): Promise<void> {
+    const text = ANGEL_LINES.comfort;
+    if (!this.voice || !text) return;
+    const { width: W } = this.scale.gameSize;
+    const caption = this.add
+      .text(this.hint?.x ?? W / 2, 56, `“${text}”`, {
+        fontFamily: FONT_VERSE,
+        fontSize: '26px',
+        fontStyle: 'italic',
+        color: '#fff3c4',
+        align: 'center',
+        wordWrap: { width: Math.min(W - 80, 620), useAdvancedWrap: true },
+      })
+      .setOrigin(0.5, 0)
+      .setAlpha(0);
+    await tweenAsync(this, { targets: caption, alpha: 1, duration: 300 });
+    if (this.data_.angel?.enabled) await this.voice.speak(text, angelClip(text));
+    void tweenAsync(this, { targets: caption, alpha: 0, duration: 500 });
+  }
+
+  /** The angel reads the line that was just prayed. */
+  private readAloud(index: number): void {
+    const text = REVIVE_PRAYER.phrases[index];
+    if (!this.voice || !this.data_.angel?.enabled || !text) return;
+    this.voice.stop();
+    void this.voice.speak(text, angelClip(text));
   }
 
   private autoPray(glow: Phaser.GameObjects.Image): void {
@@ -148,6 +197,7 @@ export class ReviveScene extends Phaser.Scene {
     this.hint?.setVisible(false);
     line.setColor(PRAYED).setAlpha(1).setScale(1);
     sfx.play('calm');
+    this.readAloud(this.prayed - 1);
     const last = this.prayed === this.lines.length;
     void tweenAsync(this, {
       targets: glow,

@@ -6,8 +6,11 @@ import {
   ITEMS,
   RUNE_IDS,
   RUNE_SLOTS,
+  RUNE_TIER2,
   RUNE_TUNING,
   RUNES,
+  canMergeKind,
+  runeLabel,
   runeLoadout,
 } from '../../src/core/battle/runes';
 import { simulateBattle } from '../../src/core/battle/simulate';
@@ -20,6 +23,8 @@ import {
   clearSlot,
   heroLoadout,
   itemOpen,
+  mergePairs,
+  mergeRunes,
   ownedRunes,
   runesToSet,
   setRune,
@@ -283,3 +288,112 @@ function avgHpLeft(config: Parameters<typeof simulateBattle>[0], accuracy: numbe
   for (let i = 0; i < 1000; i++) sum += simulateBattle(config, accuracy, i + 1).heroHpLeft;
   return sum / 1000;
 }
+
+describe('merging blessings', () => {
+  const MERGE_ENC = [
+    { id: 'm1', rune: 'might' as const },
+    { id: 'm2', rune: 'might' as const },
+    { id: 'm3', rune: 'might' as const },
+    { id: 'z1', rune: 'zeal' as const },
+    { id: 'p1', rune: 'peace' as const, unlocks: 'sandals' as const },
+    { id: 'p2', rune: 'peace' as const },
+  ];
+  const earned = () => win(newSave(), 'm1', 'm2', 'm3', 'z1', 'p1', 'p2');
+
+  it('merges two of a kind into one tier-2 blessing and uses the other up', () => {
+    const s = mergeRunes(earned(), MERGE_ENC, 'm1', 'm2');
+    expect(s).not.toBe(earned());
+    const owned = ownedRunes(s, MERGE_ENC);
+    expect(owned.find((r) => r.id === 'm2')).toBeUndefined();
+    expect(owned.find((r) => r.id === 'm1')).toMatchObject({ kind: 'might', tier: 2 });
+    expect(owned.find((r) => r.id === 'm3')!.tier).toBe(1);
+  });
+
+  it('refuses merges the rules do not allow', () => {
+    const s = earned();
+    expect(mergeRunes(s, MERGE_ENC, 'm1', 'm1')).toBe(s); // itself
+    expect(mergeRunes(s, MERGE_ENC, 'm1', 'z1')).toBe(s); // different kinds
+    expect(mergeRunes(s, MERGE_ENC, 'p1', 'p2')).toBe(s); // Peace only stacks
+    expect(mergeRunes(s, MERGE_ENC, 'm1', 'nope')).toBe(s); // not owned
+    const merged = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
+    expect(mergeRunes(merged, MERGE_ENC, 'm1', 'm3')).toBe(merged); // no tier 3
+    expect(mergeRunes(merged, MERGE_ENC, 'm2', 'm3')).toBe(merged); // m2 is already used up
+  });
+
+  it('takes the slot of whichever blessing was set, and frees the other slot', () => {
+    let s = setRune(setRune(earned(), MERGE_ENC, 'm1', 'sword', 0), MERGE_ENC, 'm2', 'sword', 1);
+    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
+    expect(s.runes.sword).toEqual(['m1', null]);
+    // Merging a set blessing into a bagged one keeps the slot.
+    s = setRune(earned(), MERGE_ENC, 'm2', 'sword', 1);
+    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
+    expect(s.runes.sword).toEqual([null, 'm1']);
+  });
+
+  it('a tier-2 blessing is worth more than two stacked, and sits in one slot', () => {
+    const stacked = runeLoadout(['might', 'might']).hero.attack - HERO_BASE.attack;
+    const merged = runeLoadout([{ kind: 'might', tier: 2 }]).hero.attack - HERO_BASE.attack;
+    expect(merged).toBeGreaterThan(stacked);
+    expect(merged).toBeLessThanOrEqual(stacked * 2);
+    expect(runeLoadout([{ kind: 'zeal', tier: 2 }]).poweredBonus).toBe(
+      RUNE_TIER2.zeal.poweredBonus,
+    );
+    // Kinds that cannot merge ignore a tier.
+    expect(runeLoadout([{ kind: 'peace', tier: 2 }]).stunBonus).toBe(RUNE_TUNING.peace.stunBonus);
+    const s = mergeRunes(setRune(earned(), MERGE_ENC, 'm1', 'sword', 0), MERGE_ENC, 'm1', 'm2');
+    expect(heroLoadout(s, MERGE_ENC).hero.attack).toBe(HERO_BASE.attack + RUNE_TIER2.might.attack);
+  });
+
+  it('counts the pairs that could merge', () => {
+    let s = earned();
+    expect(mergePairs(s, MERGE_ENC)).toBe(1); // three Might make one pair; Peace never pairs
+    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
+    expect(mergePairs(s, MERGE_ENC)).toBe(0);
+  });
+
+  it('every tier-2 value is at least two tier-1s and at most three', () => {
+    for (const [kind, t2] of Object.entries(RUNE_TIER2)) {
+      expect(canMergeKind(kind as keyof typeof RUNES)).toBe(true);
+      const t1 = RUNE_TUNING[kind as keyof typeof RUNE_TUNING] as Record<string, number>;
+      for (const [field, v] of Object.entries(t2 as Record<string, number>)) {
+        expect(v).toBeGreaterThanOrEqual(2 * t1[field]!);
+        expect(v).toBeLessThanOrEqual(3 * t1[field]!);
+      }
+    }
+    expect(runeLabel('might', 2)).toEqual({ name: 'Blessing of Might II', effect: '+3 attack' });
+    expect(runeLabel('might', 1).effect).toBe(RUNES.might.effect);
+  });
+
+  it('ignores merges in a save that the rules do not allow', () => {
+    const s = loadSave(
+      JSON.stringify({ ...earned(), merges: { m1: 'z1', p1: 'p2', m2: 'm2', m3: 'ghost' } }),
+    );
+    expect(ownedRunes(s, MERGE_ENC).every((r) => r.tier === 1)).toBe(true);
+    expect(ownedRunes(s, MERGE_ENC)).toHaveLength(6);
+  });
+
+  it('the best merged loadout keeps fights a challenge (balance)', () => {
+    const best = runeLoadout([
+      { kind: 'might', tier: 2 },
+      { kind: 'zeal', tier: 2 },
+      { kind: 'life', tier: 2 },
+      { kind: 'guard', tier: 2 },
+      { kind: 'mending', tier: 1 },
+      { kind: 'renewal', tier: 2 },
+      { kind: 'haste', tier: 1 },
+      { kind: 'peace', tier: 1 },
+    ]);
+    const all = ['sword', 'shield', 'breastplate', 'sandals'] as const;
+    // Only two slots per item: pick the best pair each (the full list above is the ceiling).
+    const ceiling = threeWaves({ ...best, unlockedSpecials: [...all] });
+    const plain = threeWaves({ unlockedSpecials: [...all] });
+    expect(avgHpLeft(ceiling, 0.3)).toBeGreaterThan(avgHpLeft(plain, 0.3));
+    const turns = Array.from(
+      { length: 301 },
+      (_, i) => simulateBattle(ceiling, 0.6, i + 1).turns,
+    ).sort((a, b) => a - b);
+    expect(turns[150]).toBeGreaterThanOrEqual(4);
+    // Somewhat challenging: a player getting 30% right still takes real damage.
+    expect(avgHpLeft(ceiling, 0.3)).toBeLessThan(ceiling.hero!.maxHp * 0.9);
+  });
+});

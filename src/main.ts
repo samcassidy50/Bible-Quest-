@@ -15,6 +15,7 @@ import { BattleScene } from './scenes/battle/BattleScene';
 import { ReviveScene } from './scenes/battle/ReviveScene';
 import { ScriptureScene } from './scenes/scripture/ScriptureScene';
 import { MapScene } from './scenes/map/MapScene';
+import { MergeScene } from './scenes/menus/MergeScene';
 import { RunesScene } from './scenes/menus/RunesScene';
 import { JournalScene } from './scenes/menus/JournalScene';
 import { SettingsScene } from './scenes/menus/SettingsScene';
@@ -66,6 +67,7 @@ async function start(): Promise<void> {
       TitleScene,
       MapScene,
       RunesScene,
+      MergeScene,
       JournalScene,
       SettingsScene,
       HeroSelectScene,

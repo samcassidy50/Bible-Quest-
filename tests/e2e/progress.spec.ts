@@ -12,6 +12,7 @@ const base = (): SaveData => ({
   asked: [],
   seenOnMap: [],
   introSeen: true,
+  merges: {},
   runes: {
     sword: [null, null],
     shield: [null, null],
@@ -84,6 +85,10 @@ test('winning earns stars and reveals the next location once', async ({ page }) 
   // The first win awards the passage's blessing, set straight into the sword.
   expect((await state(page)).save!.runes.sword).toEqual(['gen-001', null]);
   await snap(page, test.info().outputPath('victory-rune.png'));
+  // The blessing pops up on its own card after the victory card, then goes away.
+  await waitFor(page, "s.battle.blessing === 'might'", 10_000);
+  await snap(page, test.info().outputPath('blessing-card.png'));
+  await waitFor(page, 's.battle.blessing === null && !s.targets["blessing-ok"]', 10_000);
   await expect.poll(() => stored(page)).toMatchObject({ completed: { 'gen-001': { stars: 3 } } });
 
   await tap(page, 'secondary'); // Passages → map

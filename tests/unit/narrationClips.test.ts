@@ -10,10 +10,13 @@ import {
   spokenPrompt,
   type ClipManifest,
   type LineManifest,
+  findAngelClip,
 } from '../../src/core/audio/narrationClips';
 import manifest from '../../src/assets/narration/manifest.json';
 import lines from '../../src/assets/narration/lines.json';
 import { ENCOUNTERS } from '../../src/content';
+import { ANGEL_LINES } from '../../src/core/angel/angelLines';
+import { REVIVE_PRAYER } from '../../src/core/content/prayer';
 import { introSpokenLines } from '../../src/core/intro/introScript';
 
 describe('narration clips', () => {
@@ -69,6 +72,17 @@ describe('intro narration clips', () => {
     const recorded = manifest as ClipManifest;
     for (const line of introSpokenLines()) {
       const clip = findIntroClip(recorded, line);
+      expect(clip, line).toBeDefined();
+      expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
+    }
+  });
+});
+
+describe('angel armor narration clips', () => {
+  it('has an up-to-date recording of every armor line (re-run scripts/audio/narrate.py)', () => {
+    const recorded = manifest as ClipManifest;
+    for (const line of [...Object.values(ANGEL_LINES), ...REVIVE_PRAYER.phrases]) {
+      const clip = findAngelClip(recorded, line);
       expect(clip, line).toBeDefined();
       expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
     }
