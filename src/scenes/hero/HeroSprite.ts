@@ -1,14 +1,19 @@
 import Phaser from 'phaser';
+import { BLADE_GLOW, bladeTip, glowPulse, sparkInterval } from '../../core/anim/bladeGlow';
 import { eventsBetween, frameAt, localTime, type Clip } from '../../core/anim/clip';
+import { BOY_BLADE_TIPS, GIRL_BLADE_TIPS, type BladeTips } from '../../core/anim/heroBlade';
 import { HERO_CLIPS, type HeroClipName } from '../../core/anim/heroClips';
 import { HERO_FRAMES, HERO_SHEET, type HeroFrame } from '../../core/anim/heroSheet';
 import { HERO_GIRL_SHEET } from '../../core/anim/heroGirlSheet';
 import type { DebugParams } from '../../core/debugParams';
 import type { HeroKind } from '../../core/progress/progress';
+import { createRng, type Rng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { updateTestState } from '../../services/testHooks';
 import heroSheetUrl from '../../assets/hero/hero.png';
 import heroGirlSheetUrl from '../../assets/hero/hero-girl.png';
+import heroBladeUrl from '../../assets/hero/hero-blade.png';
+import heroGirlBladeUrl from '../../assets/hero/hero-girl-blade.png';
 
 export const HERO_TEXTURE = 'hero';
 export const HERO_GIRL_TEXTURE = 'hero-girl';
@@ -20,10 +25,35 @@ interface SheetLayout {
   originX: number;
   originY: number;
 }
-const SHEETS: Record<HeroKind, { texture: string; url: string; layout: SheetLayout }> = {
-  boy: { texture: HERO_TEXTURE, url: heroSheetUrl, layout: HERO_SHEET },
-  girl: { texture: HERO_GIRL_TEXTURE, url: heroGirlSheetUrl, layout: HERO_GIRL_SHEET },
+/**
+ * Each hero's glow sheet (scripts/art/paint_blade_glow.py) has the hero sheet's exact cells: the
+ * same frame of it, drawn on top with an additive blend, lights up only the sword.
+ */
+interface BladeSheet {
+  texture: string;
+  url: string;
+  tips: BladeTips;
+}
+const SHEETS: Record<
+  HeroKind,
+  { texture: string; url: string; layout: SheetLayout; blade: BladeSheet }
+> = {
+  boy: {
+    texture: HERO_TEXTURE,
+    url: heroSheetUrl,
+    layout: HERO_SHEET,
+    blade: { texture: 'hero-blade', url: heroBladeUrl, tips: BOY_BLADE_TIPS },
+  },
+  girl: {
+    texture: HERO_GIRL_TEXTURE,
+    url: heroGirlSheetUrl,
+    layout: HERO_GIRL_SHEET,
+    blade: { texture: 'hero-girl-blade', url: heroGirlBladeUrl, tips: GIRL_BLADE_TIPS },
+  },
 };
+/** Clips that swing the sword: the glow leaves a trail of sparks while they play. */
+const SWINGS = new Set<string>(['slash', 'slashPowered', 'punch']);
+const SPARK_COLORS = [0xfff1b8, 0xffd36b, 0xffc04a] as const;
 
 /** The hero to draw: `?hero=` (dev), else the player's choice, else the boy. */
 export function currentHero(scene: Phaser.Scene): HeroKind {
@@ -53,18 +83,19 @@ function haloTexture(textures: Phaser.Textures.TextureManager): string {
 
 /** Queues the hero sheet on a loader (call from a scene's preload). */
 export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin): void {
-  for (const { texture, url, layout } of Object.values(SHEETS)) {
-    load.spritesheet(texture, url, {
-      frameWidth: layout.frameWidth,
-      frameHeight: layout.frameHeight,
-    });
+  for (const { texture, url, layout, blade } of Object.values(SHEETS)) {
+    const cell = { frameWidth: layout.frameWidth, frameHeight: layout.frameHeight };
+    load.spritesheet(texture, url, cell);
+    load.spritesheet(blade.texture, blade.url, cell);
   }
 }
 
 /** Keeps the pixel art crisp when scaled up (call once the sheet has loaded). */
 export function useNearestFilter(textures: Phaser.Textures.TextureManager): void {
-  for (const { texture } of Object.values(SHEETS))
+  for (const { texture, blade } of Object.values(SHEETS)) {
     textures.get(texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    textures.get(blade.texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
 }
 
 /**
@@ -79,6 +110,19 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   private onEvent?: (name: string) => void;
   /** Soft halo behind the hero during the powered attack (a plain game object, no FX pipeline). */
   private halo?: Phaser.GameObjects.Image;
+  /**
+   * The sword glow after a right answer: the same frame from the glow sheet, laid over the hero
+   * (the hero's own art never changes). `bladeLevel` fades it in and out (0-1).
+   */
+  private blade?: Phaser.GameObjects.Sprite;
+  private bladeOn = false;
+  private bladeLevel = 0;
+  private bladeFade?: Phaser.Tweens.Tween;
+  private glowClock = 0;
+  private sparkClock = 0;
+  private sparks = 0;
+  private readonly sparkRng: Rng = createRng(0x5eed);
+  private frameName: HeroFrame = 'idle_0';
   /** Loops stay on their first frame (?freeze=1 screenshots); one-shots still play. */
   frozen = false;
   /** Every clip started, oldest first (exposed to tests). */
@@ -98,6 +142,10 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     this.once(Phaser.GameObjects.Events.DESTROY, () => {
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdate, this);
       this.setPowerGlow(false);
+      this.bladeFade?.stop();
+      this.blade?.destroy();
+      this.blade = undefined;
+      if (this.bladeOn) updateTestState({ heroBladeGlow: false });
       this.finish?.();
     });
     scene.add.existing(this);
@@ -135,7 +183,101 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     this.time = t;
     this.frozen = true;
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdate, this);
-    this.setFrame(HERO_FRAMES[frameAt(this.clip, t)]);
+    this.showHeroFrame(frameAt(this.clip, t));
+  }
+
+  /** Whether the sword is lit (or still fading in). */
+  get bladeGlowing(): boolean {
+    return this.bladeOn;
+  }
+
+  /**
+   * Lights the sword (a right answer) or lets it fade out (after the strike lands). The glow
+   * pulses gently and drips sparks from the tip; a swing leaves a trail of them.
+   */
+  setBladeGlow(on: boolean): void {
+    if (on === this.bladeOn) return;
+    this.bladeOn = on;
+    updateTestState({ heroBladeGlow: on });
+    if (on && !this.blade) this.blade = this.makeBlade();
+    this.bladeFade?.stop();
+    this.bladeFade = this.scene.tweens.add({
+      targets: this,
+      bladeLevel: on ? 1 : 0,
+      duration: on ? BLADE_GLOW.fadeInMs : BLADE_GLOW.fadeOutMs,
+      ease: on ? 'Quad.out' : 'Quad.in',
+      onComplete: () => {
+        if (this.bladeOn) return;
+        this.blade?.destroy();
+        this.blade = undefined;
+      },
+    });
+  }
+
+  private makeBlade(): Phaser.GameObjects.Sprite {
+    const { blade: sheet } = SHEETS[this.kind];
+    const blade = this.scene.add
+      .sprite(this.x, this.y, sheet.texture, HERO_FRAMES[this.frameName])
+      .setOrigin(this.originX, this.originY)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setAlpha(0);
+    // Just above the hero, in the fighter's container when it has one.
+    const box = this.parentContainer;
+    if (box) box.addAt(blade, box.getIndex(this) + 1);
+    else this.scene.children.moveAbove(blade, this);
+    return blade;
+  }
+
+  /** Keeps the glow on the hero's frame and spot, pulses it, and lets sparks fly from the tip. */
+  private followBlade(dt: number): void {
+    const blade = this.blade;
+    if (!blade) return;
+    this.glowClock += dt;
+    const pulse = this.frozen ? BLADE_GLOW.pulseMax : glowPulse(this.glowClock);
+    blade
+      .setPosition(this.x, this.y)
+      .setScale(this.scaleX, this.scaleY)
+      .setFrame(HERO_FRAMES[this.frameName])
+      .setVisible(this.visible)
+      .setAlpha(this.alpha * this.bladeLevel * pulse);
+
+    if (!this.bladeOn || this.frozen || this.bladeLevel < 0.5) return;
+    this.sparkClock += dt;
+    const every = sparkInterval(SWINGS.has(this.clip.name));
+    while (this.sparkClock >= every) {
+      this.sparkClock -= every;
+      this.spark();
+    }
+  }
+
+  /** One gold spark at the sword tip that drifts up and fades. */
+  private spark(): void {
+    const { blade: sheet } = SHEETS[this.kind];
+    const tip = bladeTip(sheet.tips, this.frameName, this.scaleX, this.scaleY);
+    const rng = this.sparkRng;
+    const s = Math.abs(this.scaleY);
+    const size = s * (rng.next() < 0.3 ? 2 : 1);
+    const x = this.x + tip.x + (rng.next() - 0.5) * 3 * s;
+    const y = this.y + tip.y + (rng.next() - 0.5) * 3 * s;
+    const color = SPARK_COLORS[rng.int(0, SPARK_COLORS.length - 1)];
+    const spark = this.scene.add
+      .rectangle(x, y, size, size, color)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    // Above the glow, in the fighter's container when it has one.
+    const box = this.parentContainer;
+    if (box) box.addAt(spark, box.getIndex(this.blade ?? this) + 1);
+    this.sparks++;
+    updateTestState({ heroBladeSparks: this.sparks });
+    this.scene.tweens.add({
+      targets: spark,
+      y: y - BLADE_GLOW.sparkRise * s * (0.5 + rng.next()),
+      x: x + (rng.next() - 0.5) * 4 * s,
+      alpha: 0,
+      scale: 0.4,
+      duration: BLADE_GLOW.sparkLifeMs,
+      ease: 'Quad.out',
+      onComplete: () => spark.destroy(),
+    });
   }
 
   face(dir: 1 | -1): void {
@@ -153,9 +295,14 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     this.onEvent = onEvent;
     this.finish = finish;
     this.setPowerGlow(clip.name === 'slashPowered');
-    this.setFrame(HERO_FRAMES[frameAt(clip, 0)]);
+    this.showHeroFrame(frameAt(clip, 0));
     this.history.push(clip.name);
     if (this.history.length > 30) this.history.shift();
+  }
+
+  private showHeroFrame(frame: HeroFrame): void {
+    this.frameName = frame;
+    this.setFrame(HERO_FRAMES[frame]);
   }
 
   /** Delivers outstanding events and resolves the clip being replaced. */
@@ -201,8 +348,9 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     if (!clip.loop) {
       for (const e of eventsBetween(clip, before, this.time)) this.onEvent?.(e);
     }
-    this.setFrame(HERO_FRAMES[frameAt(clip, this.time)]);
+    this.showHeroFrame(frameAt(clip, this.time));
     this.followHalo();
+    this.followBlade(dt);
 
     if (!clip.loop && localTime(clip, this.time) >= clip.duration) {
       const done = this.finish;

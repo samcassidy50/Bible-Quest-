@@ -69,7 +69,9 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
   await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
   let anims = (await battle(page)).heroAnims;
   expect(anims).toContain('slashPowered');
-  expect(anims[anims.length - 1]).toBe('victory');
+  // The win is celebrated, then the blessing is cast; the hero ends back at idle.
+  expect(anims).toContain('victory');
+  expect(anims.indexOf('victory')).toBeGreaterThan(anims.indexOf('slashPowered'));
   await snap(page, test.info().outputPath('victory.png'));
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=wrong&fast=1&specials=');
@@ -77,4 +79,31 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
   anims = (await battle(page)).heroAnims;
   expect(anims[anims.length - 1]).toBe('die');
   await snap(page, test.info().outputPath('defeat.png'));
+});
+
+test('a right answer lights the sword until the blow lands; a wrong one does not', async ({
+  page,
+}) => {
+  await page.goto('/?scene=battle&encounter=gen-001&seed=3&specials=&fast=1');
+  await heroTurn(page);
+  await tap(page, 'action:attack');
+  await waitFor(page, 's.battle.question && s.targets["answer:0"]');
+  let q = (await battle(page)).question!;
+  await answer(page, (q.answerIndex + 1) % q.choices);
+  await waitFor(page, '!!s.targets["continue"]');
+  expect((await state(page)).heroBladeGlow).toBe(false);
+  expect((await state(page)).heroBladeSparks).toBe(0);
+  await tap(page, 'continue');
+  await heroTurn(page);
+
+  await tap(page, 'action:attack');
+  await waitFor(page, 's.battle.question && s.targets["answer:0"]');
+  q = (await battle(page)).question!;
+  await answer(page, q.answerIndex);
+  await waitFor(page, 's.heroBladeGlow && s.heroBladeSparks > 0');
+  await snap(page, test.info().outputPath('glowing-sword.png'));
+  await heroTurn(page);
+  const s = await state(page);
+  expect(s.heroBladeGlow).toBe(false);
+  expect(s.heroBladeSparks).toBeGreaterThan(0);
 });

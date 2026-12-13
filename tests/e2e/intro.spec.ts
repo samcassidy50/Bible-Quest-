@@ -7,13 +7,16 @@ test.describe.configure({ timeout: 120_000 });
  * Plays the guardian angel's intro by tapping, as a player would: the angel's lines, the orbs,
  * one wrong then the right answer, and each phrase of the prayer. Screenshots each line.
  */
-async function playIntro(page: Page, shots: boolean): Promise<void> {
+async function playIntro(page: Page, shots: boolean): Promise<Set<string>> {
+  // The page only keeps its last 40 cues, and the intro plays more than that: gather them as we go.
+  const heard = new Set<string>();
   let wrongTried = false;
   let orbShot = false;
   let prayerShot = false;
   for (let guard = 0; guard < 2000; guard++) {
     const s = await state(page);
-    if (s.scene !== 'intro' || !s.intro || s.intro.done) return;
+    for (const cue of s.sounds) heard.add(cue);
+    if (s.scene !== 'intro' || !s.intro || s.intro.done) return heard;
     const i = s.intro;
     if (s.revive?.ready && s.targets['pray']) {
       const prayed = s.revive.prayed;
@@ -58,13 +61,11 @@ test('the angel intro plays through: orbs, a question and the prayer, then the m
 }) => {
   await page.goto('/?scene=intro&narration=off&fast=1&seed=1');
   await waitFor(page, "s.scene === 'intro' && !!s.intro");
-  await playIntro(page, true);
+  const heard = await playIntro(page, true);
   await waitFor(page, "s.scene === 'map'");
   const s = await state(page);
   expect(s.save?.introSeen).toBe(true);
-  expect(s.sounds).toContain('orbCollect');
-  expect(s.sounds).toContain('wrong');
-  expect(s.sounds).toContain('foeDefeat');
+  for (const cue of ['orbCollect', 'wrong', 'foeDefeat']) expect(heard, cue).toContain(cue);
 });
 
 test('a new player meets the angel after choosing a hero, and plays on to the map', async ({

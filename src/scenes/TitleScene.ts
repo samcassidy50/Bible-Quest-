@@ -9,7 +9,7 @@ import type { DebugParams } from '../core/debugParams';
 import { getEncounter } from '../content';
 import { Backdrop } from './backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from './hero/HeroSprite';
-import { FONT_TITLE, FONT_UI, FONT_VERSE } from './util';
+import { FONT_READ, FONT_VERSE } from './util';
 
 /**
  * Title screen: the hero setting out across the first morning, the game's name, the opening
@@ -36,12 +36,13 @@ export class TitleScene extends Phaser.Scene {
 
     this.backdrop = new Backdrop(this, 'light', undefined, this.frozen);
     this.shade = this.add.graphics().setDepth(-20);
+    // The hero the player picked (the boy until they choose).
     this.hero = new HeroSprite(this, 0, 0).setScale(HERO_SCALE).setDepth(2);
     this.hero.loop(this.frozen ? 'idle' : 'run');
 
     this.title = this.add
       .text(0, 0, 'Bible Quest', {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '124px',
         fontStyle: 'bold',
         color: '#ffd76a',
@@ -54,7 +55,7 @@ export class TitleScene extends Phaser.Scene {
     this.title.setTint(0xfff3c0, 0xfff3c0, 0xf0a030, 0xf0a030);
     this.tagline = this.add
       .text(0, 0, 'READ  ·  REMEMBER  ·  STAND FIRM', {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: '22px',
         fontStyle: 'bold',
         color: '#fdf6e3',
@@ -83,7 +84,7 @@ export class TitleScene extends Phaser.Scene {
     const pill = pixelBox(this, UI.button, 0, 0, 330, 72).setTint(0xe0503e);
     const begin = this.add
       .text(0, 0, 'Tap to begin', {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: '30px',
         fontStyle: 'bold',
         color: '#ffffff',

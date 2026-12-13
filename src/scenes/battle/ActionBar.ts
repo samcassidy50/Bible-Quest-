@@ -3,7 +3,7 @@ import type { BattleEngine } from '../../core/battle/BattleEngine';
 import { SPECIAL_IDS, type ActionId } from '../../core/battle/types';
 import { Button } from '../ui/Button';
 import { FONT_UI } from '../util';
-import { EnergyCount, ICONS_TEXTURE, iconFrame } from '../icons';
+import { EnergyCount, iconScale, iconSource } from '../icons';
 import { ACTION_INFO, COLOR } from './actionInfo';
 
 const LOCKED_FILL = 0x4a4560;
@@ -40,7 +40,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
     this.ultGlow = scene.add.circle(ULT.x, ULT.y, 66, COLOR.gold, 0.35).setVisible(false);
     this.add(this.ultGlow);
 
-    const make = (id: ActionId, x: number, y: number, diameter: number, iconScale: number) => {
+    const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
       const info = ACTION_INFO[id];
       const special = (SPECIAL_IDS as readonly string[]).includes(id);
       // Attack sits on the same plain backing as the specials, so its icon carries the colour.
@@ -50,7 +50,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
         height: diameter,
         radius: diameter / 2,
         label: '',
-        icon: { texture: ICONS_TEXTURE, frame: iconFrame(id), scale: iconScale },
+        icon: { ...iconSource(id), scale: iconScale(id, iconSteps) },
         fill: plain ? SPECIAL_FILL : info.color,
         ...(plain ? { stroke: SPECIAL_RING, strokeAlpha: 0.9 } : {}),
         onTap: () => onAction(id),
@@ -82,7 +82,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
       this.costGroups.set(id, group);
       this.costs.set(id, cost);
     });
-    make('ultimate', ULT.x, ULT.y, 104, 3);
+    make('ultimate', ULT.x, ULT.y, 104, 4);
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
     // unearned armor never flashes up while the battle starts.

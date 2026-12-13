@@ -60,24 +60,25 @@ class IconCanvas(Canvas):
 
 
 def attack() -> Image.Image:
-    """A plain steel sword held ready, point up and to the right."""
+    """A broad steel sword raised diagonally, with a bright slash streak and a spark."""
     c = IconCanvas()
-    for i in range(10):  # blade, three pixels thick along the diagonal
-        x, y = 8 + i, 11 - i
-        c.dot([(x, y)], STEEL[1])
-        c.dot([(x - 1, y)], STEEL[0])
-        c.dot([(x, y + 1)], STEEL[2])
-    c.dot([(17, 2), (17, 1), (18, 1)], STEEL[1])  # point
-    c.dot([(18, 1)], STEEL[0])
-    for i in range(7):  # guard, across the blade
-        c.dot([(4 + i, 9 + i)], GOLD[1])
-        c.dot([(5 + i, 9 + i)], GOLD[2])
-    c.dot([(4, 9)], GOLD[0])
-    for i in range(3):  # grip
-        c.dot([(5 - i, 13 + i), (6 - i, 14 + i)], LEATHER[1])
-        c.dot([(6 - i, 13 + i)], LEATHER[2])
-    c.paint(ellipse(2.5, 17.5, 1.5, 1.5), GOLD, edge=False)  # pommel
+    # Blade: a thick diagonal slab with a pointed tip, bright along the upper edge.
+    c.paint(polygon([(6, 11), (15, 2), (18, 1), (17, 4), (9, 14)]), STEEL)
+    c.dot([(8, 10), (9, 9), (10, 8), (11, 7), (12, 6), (13, 5), (14, 4), (15, 3)], STEEL[0])
+    c.dot([(9, 12), (10, 11), (11, 10), (12, 9), (13, 8), (14, 7), (15, 6)], STEEL[3])
+    # Crossguard across the blade foot, then grip and pommel.
+    c.paint(polygon([(3, 10), (6, 8), (11, 13), (9, 16)]), GOLD)
+    c.dot([(4, 10), (5, 9)], GOLD[0])
+    c.paint(polygon([(5, 14), (7, 12), (9, 14), (6, 17)]), LEATHER, edge=False)
+    c.dot([(6, 14), (7, 15)], LEATHER[0])
+    c.paint(ellipse(4.5, 17.5, 1.5, 1.5), GOLD)
     c.outline()
+    # Slash streak and sparks sit outside the outline, so they stay clean.
+    streak = [(19, 8), (19, 9), (19, 10), (19, 11), (18, 12), (18, 13), (17, 14), (16, 15), (15, 16), (14, 17), (13, 17), (12, 18), (11, 18)]
+    c.dot(streak, SPIRIT[1])
+    c.dot([(x - 1, y) for x, y in streak[3:11]], SPIRIT[0])
+    c.dot([(3, 3), (2, 3), (4, 3), (3, 2), (3, 4)], SPARK)
+    c.dot([(18, 6), (19, 5)], SPARK)
     return c.image()
 
 

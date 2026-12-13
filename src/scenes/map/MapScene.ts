@@ -38,7 +38,7 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
-import { FONT_TITLE, FONT_UI, tweenAsync, wait } from '../util';
+import { FONT_READ, tweenAsync, wait } from '../util';
 
 const INK = 0x3a2410;
 const INK_TEXT = '#4a2e14';
@@ -354,7 +354,7 @@ export class MapScene extends Phaser.Scene {
   private drawRegions(): void {
     for (const r of this.world.regions) {
       this.add
-        .text(r.x, r.y, r.name, { fontFamily: FONT_TITLE, fontSize: '34px', color: '#6b4a22' })
+        .text(r.x, r.y, r.name, { fontFamily: FONT_READ, fontSize: '34px', color: '#6b4a22' })
         .setOrigin(0.5)
         .setAlpha(0.55)
         .setLetterSpacing(8);
@@ -452,7 +452,7 @@ export class MapScene extends Phaser.Scene {
       .fillTriangle(x - 58, y, x, y - 7, x, y + 7)
       .fillTriangle(x + 58, y, x, y - 7, x, y + 7);
     this.add
-      .text(x, y - 74, 'N', { fontFamily: FONT_TITLE, fontSize: '22px', color: INK_TEXT })
+      .text(x, y - 74, 'N', { fontFamily: FONT_READ, fontSize: '22px', color: INK_TEXT })
       .setOrigin(0.5);
   }
 
@@ -473,7 +473,7 @@ export class MapScene extends Phaser.Scene {
       .filter((n): n is string => !!n);
     const title = this.add
       .text(0, -14, 'Choose your path', {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '24px',
         fontStyle: 'bold',
         color: INK_TEXT,
@@ -481,7 +481,7 @@ export class MapScene extends Phaser.Scene {
       .setOrigin(0.5);
     const sub = this.add
       .text(0, 16, names.join('  or  '), {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: '17px',
         color: '#6b4a22',
       })
@@ -501,14 +501,14 @@ export class MapScene extends Phaser.Scene {
     const p = to.signpost!;
     const title = this.add
       .text(0, -12, `To ${to.short}`, {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '22px',
         fontStyle: 'bold',
         color: INK_TEXT,
       })
       .setOrigin(0.5);
     const sub = this.add
-      .text(0, 14, 'Tap to travel ▶', { fontFamily: FONT_UI, fontSize: '16px', color: '#6b4a22' })
+      .text(0, 14, 'Tap to travel ▶', { fontFamily: FONT_READ, fontSize: '16px', color: '#6b4a22' })
       .setOrigin(0.5);
     const w = Math.max(title.width, sub.width) + 36;
     const plate = pixelBox(this, UI.button, 0, 0, w, 66).setTint(PLATE);
@@ -547,7 +547,7 @@ export class MapScene extends Phaser.Scene {
     const icon = this.add.text(0, 1, node.icon, { fontSize: '24px' }).setOrigin(0.5);
     const label = this.add
       .text(0, 50, enc.title, {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '18px',
         fontStyle: 'bold',
         color: INK_TEXT,
@@ -557,7 +557,7 @@ export class MapScene extends Phaser.Scene {
     const stars = progress.save.completed[node.id]?.stars ?? 0;
     const starText = this.add
       .text(0, 76, state === 'done' ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '', {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: '20px',
         color: '#b07d00',
         stroke: '#f3e3bb',
@@ -593,7 +593,7 @@ export class MapScene extends Phaser.Scene {
     const icon = this.add.text(0, 1, node.icon, { fontSize: '24px' }).setOrigin(0.5).setAlpha(0.5);
     const label = this.add
       .text(0, 50, 'Coming soon', {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '16px',
         fontStyle: 'italic',
         color: INK_TEXT,
@@ -625,7 +625,7 @@ export class MapScene extends Phaser.Scene {
     fixed(
       this.add
         .text(W / 2, ins.top + 41, this.world.title, {
-          fontFamily: FONT_TITLE,
+          fontFamily: FONT_READ,
           fontSize: '30px',
           fontStyle: 'bold',
           color: INK_TEXT,
@@ -635,7 +635,7 @@ export class MapScene extends Phaser.Scene {
     fixed(
       this.add
         .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save)}`, {
-          fontFamily: FONT_UI,
+          fontFamily: FONT_READ,
           fontSize: '30px',
           fontStyle: 'bold',
           color: '#f4c95d',
@@ -727,13 +727,13 @@ export class MapScene extends Phaser.Scene {
     const y = H - this.insets.bottom - 100 - ch / 2;
     const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, enc.title, {
-      fontFamily: FONT_TITLE,
+      fontFamily: FONT_READ,
       fontSize: '30px',
       fontStyle: 'bold',
       color: INK_TEXT,
     });
     const sub = this.add.text(-cw / 2 + 24, -ch / 2 + 62, `📖 ${enc.reference}`, {
-      fontFamily: FONT_UI,
+      fontFamily: FONT_READ,
       fontSize: '20px',
       color: '#6b4a22',
     });
@@ -742,7 +742,7 @@ export class MapScene extends Phaser.Scene {
       -ch / 2 + 98,
       done ? '★'.repeat(done.stars) + '☆'.repeat(3 - done.stars) : 'Not yet completed',
       {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: done ? '28px' : '20px',
         color: done ? '#b07d00' : '#8a6a3a',
       },

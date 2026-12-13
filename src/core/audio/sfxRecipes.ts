@@ -54,6 +54,21 @@ export const SFX = {
       { wave: 'noise', dur: 0.04, attack: 0.001, release: 0.03, lowpass: 2000, volume: 0.5 },
     ],
   },
+  // The blast where a powered blow lands: a low thump under a bright crackle.
+  explosion: {
+    layers: [
+      { wave: 'sine', freq: 140, freqEnd: 40, dur: 0.4, attack: 0.002, release: 0.3, volume: 0.8 },
+      {
+        wave: 'noise',
+        dur: 0.35,
+        attack: 0.002,
+        release: 0.28,
+        lowpass: 4000,
+        lowpassEnd: 500,
+        volume: 0.6,
+      },
+    ],
+  },
   swordHit: {
     layers: [
       { wave: 'noise', dur: 0.08, attack: 0.001, release: 0.06, highpass: 2000, volume: 0.5 },

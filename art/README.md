@@ -38,6 +38,17 @@ other frames for a while (`GIRL_FALLBACKS` in the script) until it is added to `
 Her `poses.png` has just two frames, `walk` and `thrust`.
 Each strip's `rel_scale` there is her size relative to `idle.png` (check `art/hero-girl-preview.png`).
 
+# Sword glow
+
+After a right answer the hero's sword glows. The glow is a second sheet per hero
+(`src/assets/hero/hero-blade.png`, `hero-girl-blade.png`) with exactly the hero sheet's cells,
+drawn over the hero on the same frame with an additive blend, so the hero art itself is untouched.
+`hero-blades.json` marks the blade in every frame as a rough `[hiltX, hiltY, tipX, tipY]` line in
+cell pixels; `python3 scripts/art/paint_blade_glow.py --preview` snaps each line onto the blade,
+paints the glow and writes the tips to `src/core/anim/heroBlade.ts` (sparks fly from them). Check
+`hero-blade-preview.png` and `hero-girl-blade-preview.png`. Re-run it after `process_hero.py`, and
+re-mark a frame in `hero-blades.json` if its glow lands off the blade.
+
 # Angel art
 
 `angel-raw/` holds the angel strips drafted in ChatGPT, in the same format as the hero strips
@@ -53,6 +64,24 @@ hover bob. Check `art/angel-preview.png`: the red dot marks the hands, where the
 
 To add a strip (descend, present, depart…), save it here, add it to `STRIPS` in the script and
 re-run it.
+
+# Action icons
+
+- `src/assets/items/icons32.png` holds 32x32 **third-party art** by Idylwild, all **CC0** (no credit
+  required), built by `python3 scripts/art/build_icons32.py <armory dir> <arsenal dir>`:
+
+  | Icon              | Source                                                                       |
+  | ----------------- | ---------------------------------------------------------------------------- |
+  | Attack            | `sword2`, Idylwilds Arsenal (https://opengameart.org/content/idylwilds-arsenal) |
+  | Sword of Spirit   | `sword3`, Idylwilds Arsenal, recoloured by the script (blue blade, gold hilt)  |
+  | Shield            | `wood_kite_shield`, Idylwild's Armory (https://opengameart.org/content/idylwilds-armory) |
+  | Breastplate       | `breastplate`, Idylwild's Armory                                              |
+  | Sandals           | `cloth_shoes`, Idylwild's Armory                                              |
+  | Full Armor        | `platemail_helmet`, Idylwild's Armory                                         |
+
+- Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
+  other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
+  steps to the 32 px icons' equivalent size.
 
 # Foe art
 

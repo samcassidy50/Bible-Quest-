@@ -586,6 +586,8 @@ export class BattleScene extends Phaser.Scene {
     const correct = index === q.answerIndex;
     sfx.play(correct ? 'poweredUp' : 'wrong');
     if (correct) this.correct++;
+    // A right answer lights the sword until the blow it powers lands.
+    if (correct) this.hero.rig?.setBladeGlow(true);
     this.feedback = correct ? 'correct' : 'wrong';
     this.sync();
 
@@ -680,6 +682,75 @@ export class BattleScene extends Phaser.Scene {
     for (const o of [burst, beam, pool]) o.destroy();
   }
 
+  /**
+   * A burst where a powered blow lands: a white-hot flash, an orange shockwave ring and sparks
+   * flying outward. Fixed angles (no randomness) so every hit looks the same under test.
+   */
+  private explosions = 0;
+
+  private hitExplosion(x: number, y: number, scale = 1): void {
+    const depth = 105;
+    sfx.play('explosion', { vary: true, volume: Math.min(1, 0.6 * scale) });
+    const flash = this.add
+      .circle(x, y, 40 * scale, 0xffffff, 0.95)
+      .setDepth(depth)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    const fire = this.add
+      .circle(x, y, 60 * scale, 0xff9a2e, 0.6)
+      .setDepth(depth - 1)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    const ring = this.add
+      .circle(x, y, 30 * scale)
+      .setStrokeStyle(8 * scale, 0xffd34d, 1)
+      .setDepth(depth);
+    const done = (o: Phaser.GameObjects.GameObject) => () => o.destroy();
+    this.tweens.add({
+      targets: flash,
+      scale: 1.8,
+      alpha: 0,
+      duration: 220,
+      ease: 'Quad.out',
+      onComplete: done(flash),
+    });
+    this.tweens.add({
+      targets: fire,
+      scale: 2.2,
+      alpha: 0,
+      duration: 380,
+      ease: 'Quad.out',
+      onComplete: done(fire),
+    });
+    this.tweens.add({
+      targets: ring,
+      scale: 5,
+      alpha: 0,
+      duration: 420,
+      ease: 'Cubic.out',
+      onComplete: done(ring),
+    });
+    const count = 12;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + 0.2;
+      const dist = (i % 2 ? 150 : 100) * scale;
+      const spark = this.add
+        .text(x, y, '✦', { fontSize: `${(i % 2 ? 30 : 22) * scale}px`, color: '#ffe9a0' })
+        .setOrigin(0.5)
+        .setDepth(depth);
+      this.tweens.add({
+        targets: spark,
+        x: x + Math.cos(a) * dist,
+        y: y + Math.sin(a) * dist,
+        alpha: 0,
+        angle: 180,
+        duration: 450,
+        ease: 'Quad.out',
+        onComplete: done(spark),
+      });
+    }
+    this.explosions++;
+    updateTestState({ hitExplosions: this.explosions });
+  }
+
   private async afterHero(res: HeroActionResult): Promise<void> {
     if (res.backDefeated) await this.backDefeated();
     if (res.steppedUp) await this.stepUp();
@@ -751,6 +822,8 @@ export class BattleScene extends Phaser.Scene {
     }
     this.drawFaith();
     this.sync();
+    // Actions without a strike (shield, calm…) still spend the glow.
+    this.hero.rig?.setBladeGlow(false);
     await wait(this, 350);
   }
 
@@ -777,6 +850,10 @@ export class BattleScene extends Phaser.Scene {
       if (powered) {
         this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
         void hapticTap(true);
+      }
+      if (powered && (res.damage > 0 || res.backDamage > 0)) {
+        const target = res.damage === 0 && this.back ? this.back : this.foe;
+        this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
       }
       if (res.damage > 0) {
         this.foe.figure.setAlpha(0.4);
@@ -817,9 +894,11 @@ export class BattleScene extends Phaser.Scene {
       if (e === 'impact') {
         sfx.play(IMPACT_SOUND[clip], { vary: true });
         land();
+        this.hero.rig?.setBladeGlow(false);
       }
     });
     land(); // in case the clip had no impact event
+    this.hero.rig?.setBladeGlow(false);
 
     this.hero.face(-1);
     this.hero.run();

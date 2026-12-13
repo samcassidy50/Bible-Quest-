@@ -127,6 +127,7 @@ describe('game sound effects', () => {
         'swingLight',
         'punch',
         'swordHit',
+        'explosion',
         'slam',
         'foeAttack',
         'hurt',

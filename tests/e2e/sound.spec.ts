@@ -38,8 +38,12 @@ test('a right answer chimes, swings and clangs; a wrong answer is soft and punch
   await answer(page, q.answerIndex);
   await heroTurn(page);
   sounds = (await state(page)).sounds;
-  for (const cue of ['poweredUp', 'swing', 'swordHit']) expect(sounds, cue).toContain(cue);
+  for (const cue of ['poweredUp', 'swing', 'swordHit', 'explosion']) {
+    expect(sounds, cue).toContain(cue);
+  }
   expect(sounds.indexOf('swing')).toBeLessThan(sounds.indexOf('swordHit'));
+  // The sword blow, and only it, set off an explosion (the wrong-answer punch did not).
+  expect((await state(page)).hitExplosions).toBe(1);
 });
 
 test('win and loss play their own cues', async ({ page }) => {

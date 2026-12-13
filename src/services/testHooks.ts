@@ -132,6 +132,12 @@ export interface TestState {
   merge: { ready: string[] } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;
+  /** The hero's sword is glowing (lit by a right answer, out after the strike lands). */
+  heroBladeGlow: boolean;
+  /** Sparks the glowing sword has thrown off so far. */
+  heroBladeSparks: number;
+  /** Explosions shown where powered blows have landed so far. */
+  hitExplosions: number;
   /**
    * After a defeat: phrases of the prayer prayed so far, whether a tap prays the next one, and
    * whether the hero has risen at full life.
@@ -187,6 +193,9 @@ let state: TestState = {
   journalScrollable: false,
   foeGallery: null,
   heroSkin: null,
+  heroBladeGlow: false,
+  heroBladeSparks: 0,
+  hitExplosions: 0,
   character: null,
   runes: null,
   revive: null,
