@@ -65,7 +65,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen.
 - Action-button icons and the energy bolt are pixel art painted by `python3 scripts/art/paint_icons.py [--preview]` into `src/assets/items/icons.png` (`src/scenes/icons.ts`); never edit the PNG by hand.
-- Reading orbs are energy (+1 each); specials cost energy (`TUNING.energy` in `core/battle/tuning.ts`). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
+- Reading orbs are energy (+1 each); the Sword and Shield cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a green heal orb to readings between fights (`core/scripture/reading.ts`). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
 
 ## Backgrounds
 

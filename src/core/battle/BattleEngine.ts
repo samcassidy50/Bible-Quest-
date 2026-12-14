@@ -1,8 +1,10 @@
 import type { Rng } from '../rng';
 import { TUNING } from './tuning';
 import {
+  BATTLE_SPECIAL_IDS,
   SPECIAL_IDS,
   type ActionId,
+  type BattleSpecialId,
   type BattleConfig,
   type BattlePhase,
   type EnemyTurnResult,
@@ -36,7 +38,6 @@ export class BattleEngine {
   private _faith: number;
   private _streak = 0;
   private _blocks = 0;
-  private _foeStun = 0;
   private _pending: Exclude<ActionId, 'ultimate'> | null = null;
   private readonly _unlocked: ReadonlySet<SpecialId>;
   private _energy: number;
@@ -138,9 +139,6 @@ export class BattleEngine {
   get blocks(): number {
     return this._blocks;
   }
-  get foeStunned(): boolean {
-    return this._foeStun > 0;
-  }
   /** The ultimate has been earned and the Faith meter is full. */
   get ultimateReady(): boolean {
     return this.ultimateUnlocked && this._faith >= TUNING.faith.max;
@@ -156,10 +154,14 @@ export class BattleEngine {
   addEnergy(n: number): void {
     this._energy = clamp(this._energy + Math.max(0, n), 0, TUNING.energy.max);
   }
-  costOf(id: SpecialId): number {
+  /** Health restored by a heal orb collected in a reading between fights; returns the HP gained. */
+  heal(fraction: number): number {
+    return this.healHero(fraction);
+  }
+  costOf(id: BattleSpecialId): number {
     return TUNING.energy.cost[id];
   }
-  canAfford(id: SpecialId): boolean {
+  canAfford(id: BattleSpecialId): boolean {
     return this._energy >= this.costOf(id);
   }
   /** The action waiting on a question answer, if any. */
@@ -168,11 +170,11 @@ export class BattleEngine {
   }
 
   /** Owned specials the hero has enough energy for right now. */
-  get specialsAvailable(): SpecialId[] {
-    return SPECIAL_IDS.filter((id) => this._unlocked.has(id) && this.canAfford(id));
+  get specialsAvailable(): BattleSpecialId[] {
+    return BATTLE_SPECIAL_IDS.filter((id) => this._unlocked.has(id) && this.canAfford(id));
   }
 
-  isUnlocked(id: SpecialId): boolean {
+  isUnlocked(id: BattleSpecialId): boolean {
     return this._unlocked.has(id);
   }
 
@@ -237,24 +239,13 @@ export class BattleEngine {
         this._blocks += result.blocksAdded;
         if (correct) hit(this.powered(TUNING.shield.poweredHit, true));
         break;
-      case 'breastplate':
-        result.healed += this.healHero(
-          (correct ? TUNING.breastplate.poweredHeal : TUNING.breastplate.baseHeal) *
-            (this.config.healPower ?? 1),
-        );
-        break;
-      case 'sandals':
-        this._foeStun = TUNING.sandals.stunTurns + (this.config.stunBonus ?? 0);
-        result.stunned = true;
-        if (correct) hit(this.powered(TUNING.sandals.poweredHit, true));
-        break;
     }
     if (action !== 'attack') this._energy -= this.costOf(action);
 
     return this.finishHeroAction(result);
   }
 
-  /** Runs the foe's turn: skipped if stunned, absorbed by a shield block, otherwise damages the hero. */
+  /** Runs the foe's turn: absorbed by a shield block, otherwise damages the hero. */
   enemyTurn(): EnemyTurnResult {
     this.expectPhase('ENEMY_TURN');
     const attacker = this._back && this._attacks % 2 === 1 ? 'back' : 'front';
@@ -265,14 +256,10 @@ export class BattleEngine {
       attacker,
       damage: 0,
       blocked: false,
-      skippedStunned: false,
       defeat: false,
     };
 
-    if (this._foeStun > 0) {
-      this._foeStun--;
-      result.skippedStunned = true;
-    } else if (this._blocks > 0) {
+    if (this._blocks > 0) {
       this._blocks--;
       result.blocked = true;
     } else {
@@ -333,7 +320,6 @@ export class BattleEngine {
       this._backHp = this._back?.maxHp ?? 0;
       this._attacks = 0;
       this._target = 'front';
-      this._foeStun = 0; // a stun doesn't carry over to the next foe; shield blocks do
       result.nextWave = this._waveIndex;
       this._phase = 'HERO_CHOOSE';
     } else {
@@ -400,7 +386,6 @@ export class BattleEngine {
       damage: 0,
       healed: 0,
       blocksAdded: 0,
-      stunned: false,
       faithGained,
       foeDefeated: false,
       backDamage: 0,

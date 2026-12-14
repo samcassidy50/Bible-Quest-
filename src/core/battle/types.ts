@@ -1,7 +1,15 @@
+/** The four pieces of armor the hero earns along the map. */
 export const SPECIAL_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
 export type SpecialId = (typeof SPECIAL_IDS)[number];
 
-export type ActionId = 'attack' | SpecialId | 'ultimate';
+/**
+ * The armor that is used in battle (spends energy). The Breastplate and Sandals work while the
+ * verses are read instead: see core/scripture/reading.ts.
+ */
+export const BATTLE_SPECIAL_IDS = ['sword', 'shield'] as const;
+export type BattleSpecialId = (typeof BATTLE_SPECIAL_IDS)[number];
+
+export type ActionId = 'attack' | BattleSpecialId | 'ultimate';
 
 export interface HeroStats {
   maxHp: number;
@@ -39,14 +47,10 @@ export interface BattleConfig {
   poweredBonus?: number;
   /** Runes: shield blocks the hero starts the fight with. */
   startingBlocks?: number;
-  /** Runes: multiplier on Breastplate healing (default 1). */
-  healPower?: number;
   /** Runes: HP healed on each right answer. */
   healOnCorrect?: number;
   /** Runes: energy added on top of startingEnergy (still capped at the max). */
   bonusEnergy?: number;
-  /** Runes: extra turns a Sandals stun lasts. */
-  stunBonus?: number;
 }
 
 export type BattlePhase =
@@ -60,7 +64,6 @@ export interface HeroActionResult {
   damage: number;
   healed: number;
   blocksAdded: number;
-  stunned: boolean;
   faithGained: number;
   foeDefeated: boolean;
   /** Damage the sweep dealt to the back foe of a pair (Sword, ultimate). */
@@ -81,6 +84,5 @@ export interface EnemyTurnResult {
   /** Damage dealt to the hero after blocks. */
   damage: number;
   blocked: boolean;
-  skippedStunned: boolean;
   defeat: boolean;
 }

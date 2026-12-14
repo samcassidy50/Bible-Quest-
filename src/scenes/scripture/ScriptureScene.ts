@@ -4,13 +4,20 @@ import type { DebugParams } from '../../core/debugParams';
 import { TUNING } from '../../core/battle/tuning';
 import { OrbTracker, scheduleOrbs, type ScheduledOrb } from '../../core/scripture/orbs';
 import {
+  healOrbCount,
+  healOrbFraction,
+  orbEnergy,
+  type ReadingGear,
+} from '../../core/scripture/reading';
+import { readingGear } from '../../core/progress/runes';
+import {
   estimateNarrationMs,
   readingTimeline,
   tickerX,
   wordAnchorFraction,
   type ReadingKnot,
 } from '../../core/scripture/timing';
-import { getEncounter } from '../../content';
+import { ENCOUNTERS, getEncounter } from '../../content';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { progress } from '../../services/progress';
@@ -60,6 +67,9 @@ export class ScriptureScene extends Phaser.Scene {
   private section = 0;
   /** Energy the hero brings from the fights before this reading (0 for the first). */
   private carried = 0;
+  /** What the Breastplate and Sandals do in this reading. */
+  private gear!: ReadingGear;
+  private healIds: string[] = [];
   private narration!: Narration;
   /** Recorded clip per verse (undefined where the device voice reads it). */
   private clips: (VerseClip | undefined)[] = [];
@@ -161,7 +171,14 @@ export class ScriptureScene extends Phaser.Scene {
     this.setupFullTextScroll();
     this.finishing = false;
     this.readings = 0;
-    this.tracker = new OrbTracker(this.encounter.orbs.map((_, i) => orbId(i)));
+    this.gear = readingGear(progress.save, ENCOUNTERS, this.debug.specials);
+    this.healIds = Array.from({ length: healOrbCount(this.gear, this.midBattle) }, (_, i) =>
+      healId(i),
+    );
+    this.tracker = new OrbTracker([
+      ...this.encounter.orbs.map((_, i) => orbId(i)),
+      ...this.healIds,
+    ]);
 
     this.buildScene();
     this.layout();
@@ -185,7 +202,17 @@ export class ScriptureScene extends Phaser.Scene {
 
   /** The energy the hero will have in the next fight: what they carry plus this reading's orbs. */
   private get shownEnergy(): number {
-    return Math.min(TUNING.energy.max, this.carried + this.tracker.collected.length);
+    return Math.min(TUNING.energy.max, this.carried + this.energyGained);
+  }
+
+  /** Energy from this reading's orbs (the Sandals make each worth more). */
+  private get energyGained(): number {
+    return orbEnergy(this.tracker.collected.filter((id) => !isHeal(id)).length, this.gear);
+  }
+
+  /** Share of max HP the hero heals when the fight resumes (0 unless a heal orb was collected). */
+  private get healGained(): number {
+    return this.tracker.collected.some(isHeal) ? healOrbFraction(this.gear) : 0;
   }
 
   private get lastSection(): boolean {
@@ -345,8 +372,7 @@ export class ScriptureScene extends Phaser.Scene {
     this.narrationDone = false;
 
     const { width: W } = this.scale.gameSize;
-    const plans = this.encounter.orbs
-      .map((_, i) => orbId(i))
+    const plans = [...this.encounter.orbs.map((_, i) => orbId(i)), ...this.healIds]
       .filter((id) => this.tracker.pending.includes(id))
       .map((id) => {
         const offset = this.wordOffsets.get(id);
@@ -444,7 +470,8 @@ export class ScriptureScene extends Phaser.Scene {
   private spawnOrb(id: string): void {
     if (!this.tracker.spawn(id)) return;
     const { width: W } = this.scale.gameSize;
-    const idx = Number(id.slice(4));
+    const heal = isHeal(id);
+    const idx = Number(id.replace(/\D/g, '')) + (heal ? this.encounter.orbs.length : 0);
     const x = W * (0.52 + 0.1 * (idx % 3));
     const orb = new Orb(
       this,
@@ -458,6 +485,7 @@ export class ScriptureScene extends Phaser.Scene {
         this.wordGlows.get(o.id)?.setVisible(false);
         this.sync();
       },
+      heal ? 'heal' : 'energy',
     );
     this.active.set(id, orb);
     orb.appear(ORB_RISE);
@@ -470,12 +498,26 @@ export class ScriptureScene extends Phaser.Scene {
   }
 
   private async collect(orb: Orb): Promise<void> {
+    const before = this.energyGained;
     if (!this.tracker.collect(orb.id)) return;
     this.active.delete(orb.id);
     this.wordGlows.get(orb.id)?.setVisible(false);
     void hapticTap();
     sfx.play('orbCollect');
-    this.floatText(orb.x, orb.y - 80, '+1 Energy');
+    if (orb.kind === 'heal') {
+      sfx.play('heal');
+      this.floatText(
+        orb.x,
+        orb.y - 80,
+        `+${Math.round(healOrbFraction(this.gear) * 100)}% health`,
+        '#5ee08a',
+      );
+      this.sync();
+      await orb.collectTo(this.hero.x, this.hero.y - 120);
+      this.tweens.add({ targets: this.hero, scale: 1.12, duration: 140, yoyo: true });
+      return;
+    }
+    this.floatText(orb.x, orb.y - 80, `+${this.energyGained - before} Energy`);
     this.sync();
     const m = this.energyText.getWorldTransformMatrix();
     await orb.collectTo(m.tx, m.ty);
@@ -625,12 +667,13 @@ export class ScriptureScene extends Phaser.Scene {
       tweenAsync(this, { targets: this.hero, x: W * 0.45, duration: 700, ease: 'Quad.inOut' }),
     ]);
     this.hero.stopRun();
-    const energy = this.tracker.collected.length;
+    const energy = this.energyGained;
+    const heal = this.healGained;
     this.cameras.main.fadeOut(300, 5, 3, 13);
     await new Promise<void>((r) => this.cameras.main.once('camerafadeoutcomplete', () => r()));
     if (this.midBattle) {
       // Back to the fight in progress, with this reading's energy.
-      this.scene.wake('battle', { energy });
+      this.scene.wake('battle', { energy, heal });
       this.scene.stop();
       return;
     }
@@ -638,13 +681,13 @@ export class ScriptureScene extends Phaser.Scene {
     this.scene.start('battle');
   }
 
-  private floatText(x: number, y: number, text: string): void {
+  private floatText(x: number, y: number, text: string, color = '#ffd34d'): void {
     const t = this.add
       .text(x, y, text, {
         fontFamily: FONT_UI,
         fontSize: '28px',
         fontStyle: 'bold',
-        color: '#ffd34d',
+        color,
         stroke: '#000000',
         strokeThickness: 6,
       })
@@ -700,7 +743,8 @@ export class ScriptureScene extends Phaser.Scene {
         tickerX: Math.round(this.ticker.x),
         tickerWidth: Math.round(this.tickerWidth),
         orbs: this.tracker.all.map((o) => ({ ...o, atMs: scheduled.get(o.id) ?? -1 })),
-        energy: this.tracker.collected.length,
+        energy: this.energyGained,
+        healed: this.healGained,
         carriedEnergy: this.carried,
         collected: this.tracker.collected,
         canSkip: this.canSkip,
@@ -716,4 +760,12 @@ export class ScriptureScene extends Phaser.Scene {
 /** Orb ids are their index in the passage's orb list. */
 function orbId(i: number): string {
   return `orb-${i}`;
+}
+
+function healId(i: number): string {
+  return `heal-${i}`;
+}
+
+function isHeal(id: string): boolean {
+  return id.startsWith('heal-');
 }

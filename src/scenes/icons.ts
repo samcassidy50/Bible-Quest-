@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { ActionId } from '../core/battle/types';
+import type { ActionId, SpecialId } from '../core/battle/types';
 import iconsSheetUrl from '../assets/items/icons.png';
 import bigIconsUrl from '../assets/items/icons32.png';
 
@@ -7,7 +7,7 @@ import bigIconsUrl from '../assets/items/icons32.png';
  * Small pixel-art icons painted by scripts/art/paint_icons.py (keep ORDER and the cell size in
  * sync with that script): one per hero action, plus the energy bolt.
  */
-export type IconId = ActionId | 'energy';
+export type IconId = ActionId | SpecialId | 'energy';
 const ORDER: IconId[] = [
   'attack',
   'sword',

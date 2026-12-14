@@ -59,7 +59,7 @@ export const RUNE_TUNING = {
   mending: { healPower: 0.4 },
   renewal: { healOnCorrect: 3 },
   haste: { bonusEnergy: 2 },
-  peace: { stunBonus: 1 },
+  peace: { firstOrbEnergy: 1 },
 } as const;
 
 /**
@@ -101,10 +101,10 @@ const EFFECT_TEXT: Record<RuneId, (t: Record<string, number>) => string> = {
   life: (t) => `+${t.maxHp} max HP`,
   guard: (t) =>
     `Start each fight with ${t.startingBlocks} block${t.startingBlocks === 1 ? '' : 's'}`,
-  mending: (t) => `Breastplate heals +${Math.round(t.healPower! * 100)}%`,
+  mending: (t) => `Heal orbs heal +${Math.round(t.healPower! * 100)}%`,
   renewal: (t) => `Heal ${t.healOnCorrect} HP on each right answer`,
   haste: (t) => `Start each fight with +${t.bonusEnergy} energy`,
-  peace: (t) => `Sandals stun ${t.stunBonus} more turn`,
+  peace: (t) => `First energy orb of each reading gives +${t.firstOrbEnergy} energy`,
 };
 
 const BLESSING_NAMES: Record<RuneId, string> = {
@@ -155,14 +155,14 @@ export interface RuneLoadout {
   poweredBonus: number;
   /** Shield blocks the hero starts each fight with. */
   startingBlocks: number;
-  /** Multiplier on Breastplate healing (1 = normal). */
+  /** Multiplier on heal orb healing (1 = normal). */
   healPower: number;
   /** HP healed on each right answer. */
   healOnCorrect: number;
   /** Energy added at the start of each fight. */
   bonusEnergy: number;
-  /** Extra turns a Sandals stun lasts. */
-  stunBonus: number;
+  /** Extra energy from the first energy orb of each reading. */
+  firstOrbEnergy: number;
 }
 
 /** Adds up the effects of the blessings set in the hero's items (a bare kind counts as tier 1). */
@@ -180,6 +180,6 @@ export function runeLoadout(set: readonly (RuneId | SetRune)[]): RuneLoadout {
     healPower: 1 + sum('mending', 'healPower'),
     healOnCorrect: sum('renewal', 'healOnCorrect'),
     bonusEnergy: sum('haste', 'bonusEnergy'),
-    stunBonus: sum('peace', 'stunBonus'),
+    firstOrbEnergy: sum('peace', 'firstOrbEnergy'),
   };
 }

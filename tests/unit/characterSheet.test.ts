@@ -52,14 +52,15 @@ describe('characterSheet', () => {
     );
     expect(stat(sheet, 'defence').value).toBe('Shield');
     expect(stat(sheet, 'defence').detail).toContain('Starts each fight blocking 1 attack.');
-    expect(stat(sheet, 'healing').value).toBe('35%');
+    expect(stat(sheet, 'healing').value).toBe('25%');
     expect(stat(sheet, 'healing').detail).toContain('Heals 3 HP on each right answer.');
     expect(stat(sheet, 'energy').value).toBe('+2 start');
     expect(stat(sheet, 'attack').runes).toEqual(['might', 'zeal']);
     expect(stat(sheet, 'defence').runes).toEqual(['guard']);
     expect(stat(sheet, 'health').runes).toEqual([]);
     expect(stat(sheet, 'energy').runes).toEqual(['haste', 'peace']);
-    expect(stat(sheet, 'energy').detail).toContain('Sandals stun for 2 turns.');
+    expect(stat(sheet, 'energy').detail).toContain('The Sandals make each orb give 2 energy.');
+    expect(stat(sheet, 'energy').detail).toContain('The first orb of each reading gives 1 more.');
     expect(stat(sheet, 'ultimate').value).toBe(`×${TUNING.ultimate.damage}`);
     expect(sheet.armor).toEqual(['shield', 'breastplate', 'sandals']);
     expect(sheet.ultimate).toBe(true);

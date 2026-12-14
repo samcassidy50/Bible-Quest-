@@ -55,7 +55,11 @@ export class ArmorPage extends Phaser.GameObjects.Container {
     const how =
       unlock === 'ultimate'
         ? 'Ready when your Faith meter is full.'
-        : `Costs ⚡${TUNING.energy.cost[unlock]} energy. Collect ⚡ orbs while the verse is read.`;
+        : unlock === 'breastplate'
+          ? `Collect the green orb while the verse is read to heal ${Math.round(TUNING.breastplate.orbHeal * 100)}% of your health.`
+          : unlock === 'sandals'
+            ? 'Works by itself while the verse is read: no energy to spend.'
+            : `Costs ⚡${TUNING.energy.cost[unlock]} energy. Collect ⚡ orbs while the verse is read.`;
     const cost = scene.add.text(tx, text.y + text.height + 14, how, {
       fontFamily: FONT_UI,
       fontSize: '20px',

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { BattleEngine } from '../../core/battle/BattleEngine';
-import { SPECIAL_IDS, type ActionId } from '../../core/battle/types';
+import { BATTLE_SPECIAL_IDS, type ActionId } from '../../core/battle/types';
 import { Button } from '../ui/Button';
 import { FONT_UI } from '../util';
 import { EnergyCount, iconScale, iconSource } from '../icons';
@@ -12,7 +12,7 @@ const SPECIAL_FILL = 0x241d44;
 const SPECIAL_RING = 0xf4c95d;
 
 /**
- * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the four
+ * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the two
  * specials on an arc around it, and the Faith Ultimate further left.
  * The container's origin is the centre of the Attack button.
  */
@@ -29,11 +29,9 @@ export class ActionBar extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
 
     // Specials on a loose arc up and to the left of Attack, spaced so captions never overlap.
-    const specialPos: Record<(typeof SPECIAL_IDS)[number], { x: number; y: number }> = {
+    const specialPos: Record<(typeof BATTLE_SPECIAL_IDS)[number], { x: number; y: number }> = {
       sword: { x: -178, y: 22 },
       shield: { x: -168, y: -112 },
-      breastplate: { x: -66, y: -192 },
-      sandals: { x: 54, y: -196 },
     };
     const ULT = { x: -322, y: 20 };
 
@@ -42,7 +40,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
 
     const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
       const info = ACTION_INFO[id];
-      const special = (SPECIAL_IDS as readonly string[]).includes(id);
+      const special = (BATTLE_SPECIAL_IDS as readonly string[]).includes(id);
       // Attack sits on the same plain backing as the specials, so its icon carries the colour.
       const plain = special || id === 'attack';
       const b = new Button(scene, x, y, {
@@ -70,7 +68,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
     };
 
     make('attack', 0, 0, 132, 4);
-    SPECIAL_IDS.forEach((id) => {
+    BATTLE_SPECIAL_IDS.forEach((id) => {
       const { x, y } = specialPos[id];
       make(id, x, y, 84, 3);
       const badge = scene.add
@@ -86,10 +84,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
     // unearned armor never flashes up while the battle starts.
-    for (const id of [...SPECIAL_IDS, 'ultimate'] as const) {
+    for (const id of [...BATTLE_SPECIAL_IDS, 'ultimate'] as const) {
       this.buttons.get(id)!.setVisible(false);
       this.captions.get(id)!.setVisible(false);
-      this.costGroups.get(id as (typeof SPECIAL_IDS)[number])?.setVisible(false);
+      this.costGroups.get(id as (typeof BATTLE_SPECIAL_IDS)[number])?.setVisible(false);
     }
 
     scene.add.existing(this);
@@ -99,7 +97,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
   refresh(engine: BattleEngine, inputEnabled: boolean): void {
     const available = new Set(engine.availableActions());
 
-    for (const id of SPECIAL_IDS) {
+    for (const id of BATTLE_SPECIAL_IDS) {
       const b = this.buttons.get(id)!;
       const caption = this.captions.get(id)!;
       const cost = this.costGroups.get(id)!;

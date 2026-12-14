@@ -65,7 +65,7 @@ describe('rune catalog', () => {
       healPower: 1,
       healOnCorrect: 0,
       bonusEnergy: 0,
-      stunBonus: 0,
+      firstOrbEnergy: 0,
     });
     const l = runeLoadout([
       'might',
@@ -86,7 +86,7 @@ describe('rune catalog', () => {
     expect(l.healPower).toBeCloseTo(1 + RUNE_TUNING.mending.healPower);
     expect(l.healOnCorrect).toBe(RUNE_TUNING.renewal.healOnCorrect);
     expect(l.bonusEnergy).toBe(RUNE_TUNING.haste.bonusEnergy);
-    expect(runeLoadout(['peace']).stunBonus).toBe(1);
+    expect(runeLoadout(['peace']).firstOrbEnergy).toBe(1);
   });
 });
 
@@ -206,15 +206,8 @@ describe('runes in battle', () => {
     expect(capped.energy).toBe(TUNING.energy.max);
   });
 
-  it('Mending boosts the Breastplate; Renewal heals on right answers', () => {
-    const e = new BattleEngine(
-      oneWave({
-        ...big,
-        ...runeLoadout(['mending', 'renewal']),
-        unlockedSpecials: ['breastplate'],
-      }),
-      flat,
-    );
+  it('Renewal heals on right answers', () => {
+    const e = new BattleEngine(oneWave({ ...big, ...runeLoadout(['renewal']) }), flat);
     e.start();
     e.choose('attack');
     expect(e.answer(true).healed).toBe(0); // already full
@@ -222,25 +215,8 @@ describe('runes in battle', () => {
     e.choose('attack');
     expect(e.answer(true).healed).toBe(3);
     e.enemyTurn(); // 83 → 63
-    e.choose('breastplate');
-    expect(e.answer(false).healed).toBe(21); // 15% × 1.4 of 100, no Renewal on a wrong answer
-  });
-
-  it('Peace makes the Sandals stun last longer', () => {
-    const e = new BattleEngine(
-      oneWave({ ...big, ...runeLoadout(['peace']), unlockedSpecials: ['sandals'] }),
-      flat,
-    );
-    e.start();
-    e.choose('sandals');
-    e.answer(true);
-    expect(e.enemyTurn().skippedStunned).toBe(true);
     e.choose('attack');
-    e.answer(true);
-    expect(e.enemyTurn().skippedStunned).toBe(true);
-    e.choose('attack');
-    e.answer(true);
-    expect(e.enemyTurn().skippedStunned).toBe(false);
+    expect(e.answer(false).healed).toBe(0); // no Renewal on a wrong answer
   });
 });
 
@@ -339,7 +315,9 @@ describe('merging blessings', () => {
       RUNE_TIER2.zeal.poweredBonus,
     );
     // Kinds that cannot merge ignore a tier.
-    expect(runeLoadout([{ kind: 'peace', tier: 2 }]).stunBonus).toBe(RUNE_TUNING.peace.stunBonus);
+    expect(runeLoadout([{ kind: 'peace', tier: 2 }]).firstOrbEnergy).toBe(
+      RUNE_TUNING.peace.firstOrbEnergy,
+    );
     const s = mergeRunes(setRune(earned(), MERGE_ENC, 'm1', 'sword', 0), MERGE_ENC, 'm1', 'm2');
     expect(heroLoadout(s, MERGE_ENC).hero.attack).toBe(HERO_BASE.attack + RUNE_TIER2.might.attack);
   });

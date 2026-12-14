@@ -12,6 +12,7 @@ import {
 } from '../battle/runes';
 import type { SpecialId } from '../battle/types';
 import { ownedArmor, type SaveData } from './progress';
+import type { ReadingGear } from '../scripture/reading';
 
 /**
  * The hero's blessings (docs/DESIGN.md §2.5): each passage awards one blessing the first time it is won
@@ -132,6 +133,26 @@ export function setRunes(save: SaveData, encounters: readonly RuneSource[]): Set
 /** What the set blessings add to a fight (hero stats and bonuses for BattleConfig). */
 export function heroLoadout(save: SaveData, encounters: readonly RuneSource[]): RuneLoadout {
   return runeLoadout(setRunes(save, encounters));
+}
+
+/**
+ * What the hero's armor does while the verses are read: the Breastplate's heal orb and the
+ * Sandals' extra energy (plus the blessings of those items). `specials` overrides the owned armor
+ * (debug `?specials=`).
+ */
+export function readingGear(
+  save: SaveData,
+  encounters: readonly RuneSource[],
+  specials?: readonly SpecialId[],
+): ReadingGear {
+  const owned = specials ?? ownedArmor(save, encounters).specials;
+  const build = heroLoadout(save, encounters);
+  return {
+    sandals: owned.includes('sandals'),
+    breastplate: owned.includes('breastplate'),
+    firstOrbEnergy: build.firstOrbEnergy,
+    healPower: build.healPower,
+  };
 }
 
 /** How many pairs of tier-1 blessings could merge right now (per kind, two of a kind make a pair). */

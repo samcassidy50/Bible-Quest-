@@ -117,10 +117,10 @@ This is an open question for review: confirm the tone with the stakeholders (see
   |                               | Zeal     | Hits after a right answer land 25% harder |
   | Shield (blue sapphire ⬣)      | Life     | +20 max HP                                |
   |                               | Guarding | Start each fight with 1 shield block      |
-  | Breastplate (green emerald ■) | Mending  | Breastplate heals 40% more                |
+  | Breastplate (green emerald ■) | Mending  | Heal orbs heal 40% more                   |
   |                               | Renewal  | Heal 3 HP on each right answer            |
   | Sandals (gold topaz ▲)        | Haste    | Start each fight with +2 energy           |
-  |                               | Peace    | Sandals stun lasts 1 more turn            |
+  |                               | Peace    | First energy orb of each reading gives +1 |
 
   Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, Haste (11 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, Life, Mending, Peace, Might, Peace, and Babel awards Zeal. Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
 
@@ -136,17 +136,18 @@ This is an open question for review: confirm the tone with the stakeholders (see
 >
 > - **Armor is earned along the map.** The hero starts with only Attack. An angel (original character) presents each piece the first time its passage is won: Sword of the Spirit after passage 1 (the first battle), Shield of Faith after 5, Breastplate of Righteousness after 7, Sandals of Peace after 9, and the Full Armor of God ultimate after 11, the last passage of Beginnings, so either path starts fully armed (`unlocks` in each encounter file).
 > - **Reading orbs give energy.** Each orb tapped during the reading is +1 ⚡ (3 orbs in passages 1–3, then 5). Energy carries into that fight.
-> - **Specials cost energy** (Sword 3, Shield 2, Breastplate 3, Sandals 2; max 10) and can be used as often as energy allows, not once per fight. A wrong answer still spends the energy. The ultimate still uses the Faith meter.
+> - **Breastplate and Sandals work while you read (2026-12-14).** They are no longer battle actions. The Sandals make every energy orb worth +1 extra energy. The Breastplate adds one green **heal orb** to each reading between two fights of the same passage (not the first reading, where the hero is at full health); tapping it heals 25% of max HP when the fight resumes (Mending: +40%; Peace: the first energy orb of a reading gives +1 more). Health still does not carry between passages, and nothing damages the hero while reading. Rules: `core/scripture/reading.ts`.
+> - **Specials cost energy** (Sword 3, Shield 2; max 10) and can be used as often as energy allows, not once per fight. A wrong answer still spends the energy. The ultimate still uses the Faith meter.
 
-The hero has **4 special attacks** and **1 Faith Ultimate**, themed on the armor of God (Ephesians 6:13–17). The names and effects are working drafts; all numbers are tuned by the balance simulation (§8.4).
+The hero has **2 special attacks** (the Breastplate and Sandals now work while reading, see above) and **1 Faith Ultimate**, themed on the armor of God (Ephesians 6:13–17). The names and effects are working drafts; all numbers are tuned by the balance simulation (§8.4).
 
-| Ability                                | Unlocked by          | Powered effect (correct answer)                                                   | Base effect (wrong answer)               |
-| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |
-| **Sword of the Spirit**                | Sword orb            | Heavy strike: 4× damage                                                           | 1.5× damage                              |
-| **Shield of Faith**                    | Shield orb           | Normal hit, and blocks the next 2 enemy attacks                                   | Blocks the next enemy attack             |
-| **Breastplate of Righteousness**       | Breastplate orb      | Heals 35% of max HP                                                               | Heals 15% of max HP                      |
-| **Sandals of Peace**                   | Sandals orb          | Normal hit, and the foe loses its next turn                                       | The foe loses its next turn, with no hit |
-| **Full Armor of God** (Faith Ultimate) | Full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                                        |
+| Ability                                | Unlocked by          | Powered effect (correct answer)                                                   | Base effect (wrong answer)   |
+| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
+| **Sword of the Spirit**                | Sword orb            | Heavy strike: 4× damage                                                           | 1.5× damage                  |
+| **Shield of Faith**                    | Shield orb           | Normal hit, and blocks the next 2 enemy attacks                                   | Blocks the next enemy attack |
+| **Breastplate of Righteousness**       | Breastplate orb      | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                            |
+| **Sandals of Peace**                   | Sandals orb          | Not a battle action: every energy orb gives +1 extra energy                       | —                            |
+| **Full Armor of God** (Faith Ultimate) | Full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                            |
 
 **Rules**
 

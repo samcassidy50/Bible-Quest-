@@ -24,7 +24,6 @@ export interface BattleTestState {
   target: 'front' | 'back';
   faith: number;
   blocks: number;
-  foeStunned: boolean;
   available: string[];
   /** Owned specials the hero can afford right now. */
   unlocked: string[];
@@ -68,8 +67,10 @@ export interface ScriptureTestState {
   tickerX: number;
   tickerWidth: number;
   orbs: { id: string; status: string; atMs: number }[];
-  /** Energy orbs collected in this reading. */
+  /** Energy gained from the orbs collected in this reading (Sandals make each worth more). */
   energy: number;
+  /** Fraction of max HP the Breastplate's heal orb restores when the fight resumes (0 if not collected). */
+  healed: number;
   collected: string[];
   canSkip: boolean;
   fullTextOpen: boolean;

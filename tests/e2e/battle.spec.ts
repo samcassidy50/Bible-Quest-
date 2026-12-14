@@ -57,7 +57,7 @@ test('tapping through a fight: question card, specials and the ultimate', async 
   await page.goto(`/?scene=battle&seed=3&specials=${ALL}&faith=5&energy=10&freeze=1&fast=1`);
   await heroTurn(page);
   let b = await battle(page);
-  expect(b.available).toEqual(['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate']);
+  expect(b.available).toEqual(['attack', 'sword', 'shield', 'ultimate']);
   await snap(page, test.info().outputPath('battle.png'));
 
   // Ultimate: no question, big hit, Faith resets.

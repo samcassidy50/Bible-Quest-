@@ -64,7 +64,6 @@ const IMPACT_SOUND: Record<StrikeClip, SfxName> = {
 function strikeClip(action: ActionId, powered: boolean): StrikeClip {
   if (action === 'ultimate' || (action === 'sword' && powered)) return 'slashPowered';
   if (action === 'attack') return powered ? 'slash' : 'punch';
-  if (action === 'sandals') return 'punch';
   return 'slash';
 }
 
@@ -794,10 +793,6 @@ export class BattleScene extends Phaser.Scene {
       void this.banner(`${info.icon} ${info.name}`, powered ? '#f4c95d' : '#ffffff', 700);
     }
 
-    if (res.action === 'breastplate') {
-      sfx.play('heal');
-      await this.hero.act('cast');
-    }
     if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
     if (res.blocksAdded > 0) {
       sfx.play('shield');
@@ -814,11 +809,6 @@ export class BattleScene extends Phaser.Scene {
     if (res.healed > 0) {
       this.floatText(this.hero.x, this.hero.y - 220, `+${res.healed}`, COLOR.heal, 44);
       this.heroBar.setValue(this.engine.heroHp);
-    }
-    if (res.stunned) {
-      sfx.play('calm');
-      this.foe.setStunned(true);
-      this.back?.setStunned(true);
     }
     this.drawFaith();
     this.sync();
@@ -908,15 +898,6 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async playEnemy(res: EnemyTurnResult): Promise<void> {
-    if (res.skippedStunned) {
-      sfx.play('calm');
-      this.floatText(this.foe.x, this.foeTextY, 'Calmed… skips its turn', '#d7c8ff', 28);
-      this.foe.setStunned(false);
-      this.back?.setStunned(false);
-      this.sync();
-      await wait(this, 700);
-      return;
-    }
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
     const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
@@ -1015,9 +996,9 @@ export class BattleScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.fadeOut(300, 5, 3, 13);
     await new Promise<void>((r) => cam.once('camerafadeoutcomplete', () => r()));
-    const energy = await new Promise<number>((resolve) => {
-      this.events.once('wake', (_sys: unknown, data?: { energy?: number }) =>
-        resolve(data?.energy ?? 0),
+    const gained = await new Promise<{ energy: number; heal: number }>((resolve) => {
+      this.events.once('wake', (_sys: unknown, data?: { energy?: number; heal?: number }) =>
+        resolve({ energy: data?.energy ?? 0, heal: data?.heal ?? 0 }),
       );
       this.registry.set('readingSection', this.engine.waveIndex);
       this.registry.set('carriedEnergy', this.engine.energy);
@@ -1027,7 +1008,12 @@ export class BattleScene extends Phaser.Scene {
     updateTestState({ ready: true, scene: 'battle', scripture: null });
     if (!this.debug.freeze) this.hero.idle(); // out of the cheer from the last fight
     cam.fadeIn(300, 5, 3, 13);
-    this.engine.addEnergy(energy);
+    this.engine.addEnergy(gained.energy);
+    const healed = gained.heal > 0 ? this.engine.heal(gained.heal) : 0;
+    if (healed > 0) {
+      this.heroBar.setValue(this.engine.heroHp);
+      this.floatText(this.hero.x, this.hero.y - 220, `+${healed}`, COLOR.heal, 44);
+    }
     this.drawFaith();
     this.dealDeck();
     this.actionBar.refresh(this.engine, false);
@@ -1441,7 +1427,6 @@ export class BattleScene extends Phaser.Scene {
         target: e.target,
         faith: e.faith,
         blocks: e.blocks,
-        foeStunned: e.foeStunned,
         available: this.busy ? [] : e.availableActions(),
         unlocked: e.specialsAvailable.concat(),
         energy: e.energy,
