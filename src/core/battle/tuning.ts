@@ -30,7 +30,8 @@ export const TUNING = {
    * is the free run before the next obstacle; clear and hit are how long each outcome plays.
    */
   caveRun: {
-    hearts: 3,
+    /** One miss and the run is over (a free retry follows). */
+    hearts: 1,
     correctToWin: 5,
     questionMs: 11_000,
     gapMs: 1_400,

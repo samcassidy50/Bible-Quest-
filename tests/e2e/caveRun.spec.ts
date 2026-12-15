@@ -60,7 +60,7 @@ test('a winning run reaches the treasure chamber and opens the chest', async ({ 
   const c = await cave(page);
   expect(c).toMatchObject({
     phase: 'won',
-    hearts: 3,
+    hearts: 1,
     correctCount: 5,
     reward: 'creation-gem',
     firstWin: true,
@@ -93,19 +93,20 @@ test('a winning run by tapping the answers, and a second win finds the chest alr
   }
   await waitFor(page, 's.caveRun.ended', 30_000);
   const c = await cave(page);
-  expect(c).toMatchObject({ phase: 'won', hearts: 3, firstWin: false, reward: null });
+  expect(c).toMatchObject({ phase: 'won', hearts: 1, firstWin: false, reward: null });
   expect(kinds.size).toBeGreaterThan(1);
   expect((await state(page)).save!.trials['cave-creation']).toEqual({ wins: 2 });
 });
 
-test('a losing run ends gently after three misses, and Try again starts a fresh run', async ({
+test('a losing run ends gently after one miss, and Try again starts a fresh run', async ({
   page,
 }) => {
-  await page.goto('/?scene=caverun&seed=11&autoAnswer=wrong&fast=1&narration=off');
+  // Normal speed: with one heart a fast run would end before a fresh one could be seen.
+  await page.goto('/?scene=caverun&seed=11&autoAnswer=wrong&narration=off');
   await waitFor(page, 's.caveRun && s.caveRun.ended', 60_000);
   const c = await cave(page);
   expect(c).toMatchObject({ phase: 'lost', hearts: 0, correctCount: 0, reward: null });
-  expect(c.asked).toHaveLength(3);
+  expect(c.asked).toHaveLength(1);
   const s = await state(page);
   expect(s.save!.trials).toEqual({});
   // Gentle feedback: the soft "wrong" cue, never the defeat fanfare.
@@ -114,18 +115,20 @@ test('a losing run ends gently after three misses, and Try again starts a fresh 
   await snap(page, test.info().outputPath('cave-lost.png'));
   await tap(page, 'retry');
   // A fresh run (autoAnswer is still missing on purpose, so just check it restarted).
-  await waitFor(page, '!!s.caveRun && !s.caveRun.ended && s.caveRun.asked.length < 3');
-  expect((await cave(page)).hearts).toBeGreaterThan(0);
+  await waitFor(
+    page,
+    '!!s.caveRun && !s.caveRun.ended && s.caveRun.asked.length <= 1 && s.caveRun.hearts === 1',
+  );
 });
 
-test('running out of time costs a heart; slow mode waits for the answer', async ({ page }) => {
+test('running out of time ends the run; slow mode waits for the answer', async ({ page }) => {
   // Normal speed, so the 11 s question leaves time to watch the bar drain.
   await page.goto('/?scene=caverun&seed=5&narration=off');
   // The bottom time bar drains while the question is up.
   await waitFor(page, "!!s.caveRun && s.caveRun.phase === 'question' && s.caveRun.timeLeft < 0.9");
   const first = (await cave(page)).timeLeft!;
   await waitFor(page, `s.caveRun.phase !== 'question' || s.caveRun.timeLeft < ${first - 0.1}`);
-  await waitFor(page, 's.caveRun && s.caveRun.hearts === 2', 30_000);
+  await waitFor(page, "s.caveRun && s.caveRun.hearts === 0 && s.caveRun.phase === 'lost'", 30_000);
   expect((await cave(page)).correctCount).toBe(0);
 
   const slow = await page.context().newPage();
@@ -137,7 +140,7 @@ test('running out of time costs a heart; slow mode waits for the answer', async 
   // …and waits there, however long the player takes (2 s here is 20 s of play).
   await slow.waitForTimeout(2000);
   const c = await cave(slow);
-  expect(c).toMatchObject({ phase: 'question', hearts: 3, slowMode: true, timeLeft: null });
+  expect(c).toMatchObject({ phase: 'question', hearts: 1, slowMode: true, timeLeft: null });
   expect(c.obstacleProgress).toBeCloseTo(0.6, 2);
 });
 

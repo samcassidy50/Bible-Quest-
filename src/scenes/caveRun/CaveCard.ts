@@ -6,6 +6,9 @@ import { pixelBox, UI } from '../ui/pixelUi';
 import { FONT_READ, tweenAsync } from '../util';
 
 const ANSWER_FILL = 0x3c3366;
+/** The time bar under the buttons: its height and the gap above and below it. */
+const BAR_H = 16;
+const BAR_GAP = 16;
 
 /**
  * The Cave Run question: one line and 2–3 big answer buttons in a row, across the top of the
@@ -15,6 +18,11 @@ export class CaveCard extends Phaser.GameObjects.Container {
   readonly buttons: Button[] = [];
   readonly cardH: number;
   private answered = false;
+  private readonly bar: Phaser.GameObjects.Graphics;
+  private readonly barLabel: Phaser.GameObjects.Text;
+  private readonly barLeft: number;
+  private readonly barW: number;
+  private readonly barY: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -39,13 +47,13 @@ export class CaveCard extends Phaser.GameObjects.Container {
     const gap = 20;
     const n = question.choices.length;
     const btnW = Math.min(320, (cw - pad * 2 - gap * (n - 1)) / n);
-    const cardH = pad + prompt.height + 20 + btnH + pad;
+    const cardH = pad + prompt.height + 20 + btnH + BAR_GAP + BAR_H + pad;
     super(scene, W / 2, top + cardH / 2);
     this.cardH = cardH;
     prompt.setY(-cardH / 2 + pad);
     this.add([pixelBox(scene, UI.panel, 0, 0, cw, cardH), prompt]);
     const rowW = n * btnW + (n - 1) * gap;
-    const y = cardH / 2 - pad - btnH / 2;
+    const y = -cardH / 2 + pad + prompt.height + 20 + btnH / 2;
     question.choices.forEach((choice, i) => {
       const b = new Button(scene, -rowW / 2 + btnW / 2 + i * (btnW + gap), y, {
         width: btnW,
@@ -59,8 +67,41 @@ export class CaveCard extends Phaser.GameObjects.Container {
       this.buttons.push(b);
       this.add(b);
     });
+    // The time bar, just under the answers and as wide as their row.
+    this.barLeft = -rowW / 2;
+    this.barW = rowW;
+    this.barY = y + btnH / 2 + BAR_GAP;
+    this.bar = scene.add.graphics();
+    this.barLabel = scene.add
+      .text(0, this.barY + BAR_H / 2, '', {
+        fontFamily: FONT_READ,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#fdf6e3',
+      })
+      .setOrigin(0.5);
+    this.add([this.bar, this.barLabel]);
+    this.setTime(1);
     this.setDepth(100);
     scene.add.existing(this);
+  }
+
+  /**
+   * Shows the time left, 1 (full) to 0: gold, then red for the last quarter. `null` is slow
+   * mode: the bar stays full and says there is no hurry.
+   */
+  setTime(k: number | null): void {
+    const fill = k === null ? 1 : Math.max(0, Math.min(1, k));
+    const color = k === null ? 0x8e6bd8 : fill > 0.25 ? COLOR.gold : COLOR.wrong;
+    this.bar
+      .clear()
+      .fillStyle(0x1d1838, 0.85)
+      .fillRoundedRect(this.barLeft - 3, this.barY - 3, this.barW + 6, BAR_H + 6, 9);
+    if (fill > 0)
+      this.bar
+        .fillStyle(color, 1)
+        .fillRoundedRect(this.barLeft, this.barY, this.barW * fill, BAR_H, 7);
+    this.barLabel.setText(k === null ? 'Slow mode: take your time' : '');
   }
 
   /** Answers once (a tap or ?autoAnswer); later taps are ignored. */

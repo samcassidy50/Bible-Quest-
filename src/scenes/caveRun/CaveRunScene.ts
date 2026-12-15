@@ -46,9 +46,6 @@ export class CaveRunScene extends Phaser.Scene {
   private card?: CaveCard;
   private hearts: Phaser.GameObjects.Text[] = [];
   private gems!: Phaser.GameObjects.Text;
-  /** The time bar along the bottom: drains while a question is up. */
-  private timeBar!: Phaser.GameObjects.Graphics;
-  private timeLabel!: Phaser.GameObjects.Text;
   private quit?: Button;
   private endButtons = new Map<string, Button>();
   private voice?: Narration;
@@ -401,19 +398,6 @@ export class CaveRunScene extends Phaser.Scene {
   // ── HUD ──────────────────────────────────────────────────────────────────
 
   private buildHud(W: number): void {
-    this.timeBar = this.add.graphics().setDepth(110);
-    this.timeLabel = this.add
-      .text(0, 0, '', {
-        fontFamily: FONT_READ,
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#fdf6e3',
-        stroke: '#1d1838',
-        strokeThickness: 4,
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(111);
-    this.drawTimeBar();
     const top = this.insets.top + 34;
     for (let i = 0; i < this.run.tuning.hearts; i++) {
       this.hearts.push(
@@ -459,28 +443,9 @@ export class CaveRunScene extends Phaser.Scene {
     return left === null ? null : left / this.run.tuning.questionMs;
   }
 
-  /**
-   * The time bar along the bottom of the screen: full when an obstacle appears, empty as it
-   * reaches the hero, and red for the last quarter. In slow mode it stays full and says so.
-   */
+  /** The card's time bar follows the obstacle (stays full in slow mode). */
   private drawTimeBar(): void {
-    const { width: W, height: H } = this.scale.gameSize;
-    const g = this.timeBar.clear();
-    const asking = this.run.phase === 'question';
-    this.timeLabel.setVisible(asking);
-    if (!asking) return;
-    const left = this.insets.left + 24;
-    const right = W - this.insets.right - 24;
-    const h = 18;
-    const y = H - this.insets.bottom - 18 - h;
-    const k = this.timeFraction();
-    const fill = k === null ? 1 : k;
-    g.fillStyle(0x0b0712, 0.75).fillRoundedRect(left - 4, y - 4, right - left + 8, h + 8, 10);
-    const color = k === null ? 0x8e6bd8 : k > 0.25 ? COLOR.gold : COLOR.wrong;
-    if (fill > 0) g.fillStyle(color, 1).fillRoundedRect(left, y, (right - left) * fill, h, 7);
-    this.timeLabel
-      .setPosition(left + 10, y - 20)
-      .setText(k === null ? 'Slow mode: take your time' : '⏳');
+    if (this.run.phase === 'question') this.card?.setTime(this.timeFraction());
   }
 
   // ── Obstacle position ──────────────────────────────────────────────────────

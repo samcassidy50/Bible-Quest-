@@ -26,6 +26,8 @@ import type { Question } from '../../src/core/content/types';
 import { createRng } from '../../src/core/rng';
 
 const T = TUNING.caveRun;
+/** Three hearts, to test the rules for losing one and running on. */
+const T3: CaveTuning = { ...T, hearts: 3 };
 
 const q = (id: string, extra: Partial<Question> = {}): Question => ({
   id,
@@ -49,8 +51,8 @@ const types = (events: RunEvent[]) => events.map((e) => e.type);
 
 describe('cave run: answers', () => {
   it('starts running with full hearts, then the first obstacle brings a question', () => {
-    const run = new CaveRun({ questions: POOL, seed: 1 });
-    expect(run).toMatchObject({ phase: 'running', hearts: T.hearts, correct: 0, current: null });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 1 });
+    expect(run).toMatchObject({ phase: 'running', hearts: T3.hearts, correct: 0, current: null });
     expect(run.obstacleProgress).toBe(0);
     expect(run.timeLeftMs).toBeNull();
     expect(types(run.tick(T.gapMs - 1))).toEqual([]);
@@ -62,30 +64,30 @@ describe('cave run: answers', () => {
   });
 
   it('a right answer clears the obstacle and adds to the streak', () => {
-    const run = new CaveRun({ questions: POOL, seed: 2 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 2 });
     const cq = nextQuestion(run);
     expect(types(run.answer(cq.answerIndex))).toEqual(['correct']);
-    expect(run).toMatchObject({ phase: 'clearing', correct: 1, streak: 1, hearts: T.hearts });
+    expect(run).toMatchObject({ phase: 'clearing', correct: 1, streak: 1, hearts: T3.hearts });
     expect(run.obstacleProgress).toBe(1);
     expect(types(run.tick(T.clearMs))).toEqual(['running']);
     expect(run.current).toBeNull();
   });
 
   it('a wrong answer costs a heart and ends the streak', () => {
-    const run = new CaveRun({ questions: POOL, seed: 3 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 3 });
     const first = nextQuestion(run);
     run.answer(first.answerIndex);
     run.tick(T.clearMs);
     const cq = nextQuestion(run);
     const ev = run.answer((cq.answerIndex + 1) % cq.choices.length);
     expect(ev).toEqual([{ type: 'wrong', question: cq, chosen: (cq.answerIndex + 1) % 3 }]);
-    expect(run).toMatchObject({ phase: 'hit', hearts: T.hearts - 1, wrong: 1, streak: 0 });
+    expect(run).toMatchObject({ phase: 'hit', hearts: T3.hearts - 1, wrong: 1, streak: 0 });
     expect(run.bestStreak).toBe(1);
     expect(types(run.tick(T.hitMs))).toEqual(['running']);
   });
 
   it('ignores answers when no question is up, and after one is answered', () => {
-    const run = new CaveRun({ questions: POOL, seed: 4 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 4 });
     expect(run.answer(0)).toEqual([]);
     const cq = nextQuestion(run);
     run.answer(cq.answerIndex);
@@ -96,14 +98,14 @@ describe('cave run: answers', () => {
 
 describe('cave run: the timer', () => {
   it('the obstacle closes in as time runs out, and reaching the hero costs a heart', () => {
-    const run = new CaveRun({ questions: POOL, seed: 5 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 5 });
     const cq = nextQuestion(run);
     run.tick(T.questionMs / 2);
     expect(run.obstacleProgress).toBeCloseTo(0.5);
     expect(run.timeLeftMs).toBe(T.questionMs / 2);
     const ev = run.tick(T.questionMs / 2);
     expect(ev).toEqual([{ type: 'timeout', question: cq }]);
-    expect(run).toMatchObject({ phase: 'hit', hearts: T.hearts - 1 });
+    expect(run).toMatchObject({ phase: 'hit', hearts: T3.hearts - 1 });
   });
 
   it('is generous: 10–12 seconds per question', () => {
@@ -112,21 +114,21 @@ describe('cave run: the timer', () => {
   });
 
   it('slow mode: the obstacle stops partway and waits for the answer', () => {
-    const run = new CaveRun({ questions: POOL, seed: 6, slowMode: true });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 6, slowMode: true });
     const cq = nextQuestion(run);
     expect(run.timeLeftMs).toBeNull();
     expect(run.tick(T.questionMs * 10)).toEqual([]);
     expect(run.phase).toBe('question');
     expect(run.obstacleProgress).toBeCloseTo(SLOW_HOLD);
-    expect(run.hearts).toBe(T.hearts);
+    expect(run.hearts).toBe(T3.hearts);
     expect(types(run.answer(cq.answerIndex))).toEqual(['correct']);
   });
 
   it('one long tick can cross several phases', () => {
-    const run = new CaveRun({ questions: POOL, seed: 7 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 7 });
     const ev = run.tick(T.gapMs + T.questionMs + T.hitMs + T.gapMs);
     expect(types(ev)).toEqual(['question', 'timeout', 'running', 'question']);
-    expect(run.hearts).toBe(T.hearts - 1);
+    expect(run.hearts).toBe(T3.hearts - 1);
     expect(run.tick(0)).toEqual([]);
     expect(run.tick(-5)).toEqual([]);
   });
@@ -134,7 +136,7 @@ describe('cave run: the timer', () => {
 
 describe('cave run: winning and losing', () => {
   it(`${T.correctToWin} right answers reach the treasure`, () => {
-    const run = new CaveRun({ questions: POOL, seed: 8 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 8 });
     const events: string[] = [];
     while (!run.done) {
       const cq = nextQuestion(run);
@@ -150,21 +152,25 @@ describe('cave run: winning and losing', () => {
   });
 
   it('losing every heart ends the run', () => {
-    const run = new CaveRun({ questions: POOL, seed: 9 });
+    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 9 });
     let last: RunEvent[] = [];
-    for (let i = 0; i < T.hearts; i++) {
+    for (let i = 0; i < T3.hearts; i++) {
       const cq = nextQuestion(run);
       run.answer((cq.answerIndex + 1) % cq.choices.length);
       last = run.tick(T.hitMs);
     }
     expect(types(last)).toEqual(['lost']);
-    expect(run).toMatchObject({ phase: 'lost', hearts: 0, wrong: T.hearts, done: true });
+    expect(run).toMatchObject({ phase: 'lost', hearts: 0, wrong: T3.hearts, done: true });
     expect(run.answer(0)).toEqual([]);
   });
 
   it('the longest run (every heart lost but the last) never repeats a question', () => {
-    const run = new CaveRun({ questions: POOL.slice(0, questionsNeeded()), seed: 10 });
-    for (let i = 0; i < T.hearts - 1; i++) {
+    const run = new CaveRun({
+      questions: POOL.slice(0, questionsNeeded(T3)),
+      tuning: T3,
+      seed: 10,
+    });
+    for (let i = 0; i < T3.hearts - 1; i++) {
       const cq = nextQuestion(run);
       run.answer((cq.answerIndex + 1) % cq.choices.length);
     }
@@ -174,7 +180,17 @@ describe('cave run: winning and losing', () => {
     }
     run.tick(T.clearMs);
     expect(run.phase).toBe('won');
-    expect(new Set(run.asked).size).toBe(questionsNeeded());
+    expect(new Set(run.asked).size).toBe(questionsNeeded(T3));
+  });
+
+  it('the game plays with one heart: one miss and the run is over', () => {
+    expect(T.hearts).toBe(1);
+    expect(questionsNeeded()).toBe(T.correctToWin);
+    const run = new CaveRun({ questions: POOL, seed: 12 });
+    const cq = nextQuestion(run);
+    run.answer((cq.answerIndex + 1) % cq.choices.length);
+    expect(run.hearts).toBe(0);
+    expect(types(run.tick(T.hitMs))).toEqual(['lost']);
   });
 
   it('refuses a pool too small for the longest run', () => {
@@ -325,11 +341,19 @@ describe('trials', () => {
         expect.stringMatching(/gen-009-q1" is from gen-009, which is not in/),
         expect.stringMatching(/^gen-007-q7: prompt is \d+ characters/),
         'no questions from passage "gen-002"',
-        expect.stringMatching(/5 questions; a run can ask 7/),
         expect.stringMatching(/forks off gen-008, but the trial's last passage is gen-999/),
       ]),
     );
     expect(() => buildTrial(bad, ENCOUNTERS, 'bad.json')).toThrow(/bad.json \(cave-creation\)/);
+  });
+
+  it('needs enough questions for the longest run', () => {
+    const few = { ...FILE, questions: FILE.questions.slice(0, questionsNeeded() - 1) };
+    expect(validateTrial(few, ENCOUNTERS)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/a run can ask 5, so list at least that many/),
+      ]),
+    );
   });
 
   it('needs a cave on the map, and flags long answers', () => {
