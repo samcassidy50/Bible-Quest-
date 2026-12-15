@@ -54,9 +54,9 @@ export interface Trial {
 /** How long a question may be and still fit one line with 2–3 big buttons. */
 export const CAVE_LIMITS = { promptChars: 52, choiceChars: 26, choices: 3 } as const;
 
-/** The most questions one run can ask: every right answer, plus a wrong one for each heart. */
-export function questionsNeeded(t: { hearts: number; correctToWin: number } = TUNING.caveRun) {
-  return t.correctToWin + t.hearts - 1;
+/** The most questions one run can ask: a miss ends the run, so only the right answers. */
+export function questionsNeeded(t: { correctToWin: number } = TUNING.caveRun) {
+  return t.correctToWin;
 }
 
 /** The text a question shows in the cave: its short form if it has one, else the question. */

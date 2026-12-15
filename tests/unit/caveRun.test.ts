@@ -5,7 +5,6 @@ import {
   CaveRun,
   CLEAR_MOVE,
   OBSTACLES,
-  SLOW_HOLD,
   caveChoices,
   planRun,
   type CaveTuning,
@@ -26,8 +25,6 @@ import type { Question } from '../../src/core/content/types';
 import { createRng } from '../../src/core/rng';
 
 const T = TUNING.caveRun;
-/** Three hearts, to test the rules for losing one and running on. */
-const T3: CaveTuning = { ...T, hearts: 3 };
 
 const q = (id: string, extra: Partial<Question> = {}): Question => ({
   id,
@@ -48,46 +45,60 @@ function nextQuestion(run: CaveRun) {
   return run.current!;
 }
 const types = (events: RunEvent[]) => events.map((e) => e.type);
+const wrongOf = (cq: { answerIndex: number; choices: readonly string[] }) =>
+  (cq.answerIndex + 1) % cq.choices.length;
 
-describe('cave run: answers', () => {
-  it('starts running with full hearts, then the first obstacle brings a question', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 1 });
-    expect(run).toMatchObject({ phase: 'running', hearts: T3.hearts, correct: 0, current: null });
+describe('cave run: running up to an obstacle, then pausing for its question', () => {
+  it('starts running toward the first obstacle, which is known from the start', () => {
+    const run = new CaveRun({ questions: POOL, seed: 1 });
+    expect(run).toMatchObject({ phase: 'running', correct: 0, missed: null });
+    expect(run.current).not.toBeNull();
+    expect(run.asked).toEqual([]);
     expect(run.obstacleProgress).toBe(0);
     expect(run.timeLeftMs).toBeNull();
-    expect(types(run.tick(T.gapMs - 1))).toEqual([]);
-    const ev = run.tick(1);
-    expect(types(ev)).toEqual(['question']);
-    expect(run.phase).toBe('question');
-    expect(run.timeLeftMs).toBe(T.questionMs);
-    expect(run.asked).toEqual([run.current!.id]);
+    run.tick(T.approachMs / 2);
+    expect(run.obstacleProgress).toBeCloseTo(0.5);
   });
 
-  it('a right answer clears the obstacle and adds to the streak', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 2 });
+  it('when the obstacle arrives the run pauses and its question shows, with the full time', () => {
+    const run = new CaveRun({ questions: POOL, seed: 1 });
+    const first = run.current!;
+    expect(types(run.tick(T.approachMs - 1))).toEqual([]);
+    expect(run.tick(1)).toEqual([{ type: 'question', question: first }]);
+    expect(run.phase).toBe('question');
+    expect(run.obstacleProgress).toBe(1);
+    expect(run.timeLeftMs).toBe(T.questionMs);
+    expect(run.asked).toEqual([first.id]);
+  });
+
+  it('a right answer clears the obstacle, then the hero runs toward the next', () => {
+    const run = new CaveRun({ questions: POOL, seed: 2 });
     const cq = nextQuestion(run);
     expect(types(run.answer(cq.answerIndex))).toEqual(['correct']);
-    expect(run).toMatchObject({ phase: 'clearing', correct: 1, streak: 1, hearts: T3.hearts });
+    expect(run).toMatchObject({ phase: 'clearing', correct: 1 });
     expect(run.obstacleProgress).toBe(1);
-    expect(types(run.tick(T.clearMs))).toEqual(['running']);
-    expect(run.current).toBeNull();
+    const ev = run.tick(T.clearMs);
+    expect(types(ev)).toEqual(['approach']);
+    expect(run.phase).toBe('running');
+    expect(run.current!.id).not.toBe(cq.id);
+    expect(run.obstacleProgress).toBe(0);
   });
 
-  it('a wrong answer costs a heart and ends the streak', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 3 });
-    const first = nextQuestion(run);
-    run.answer(first.answerIndex);
-    run.tick(T.clearMs);
+  it('a wrong answer ends the run, keeping what was missed', () => {
+    const run = new CaveRun({ questions: POOL, seed: 3 });
     const cq = nextQuestion(run);
-    const ev = run.answer((cq.answerIndex + 1) % cq.choices.length);
-    expect(ev).toEqual([{ type: 'wrong', question: cq, chosen: (cq.answerIndex + 1) % 3 }]);
-    expect(run).toMatchObject({ phase: 'hit', hearts: T3.hearts - 1, wrong: 1, streak: 0 });
-    expect(run.bestStreak).toBe(1);
-    expect(types(run.tick(T.hitMs))).toEqual(['running']);
+    expect(run.answer(wrongOf(cq))).toEqual([{ type: 'wrong', question: cq, chosen: wrongOf(cq) }]);
+    expect(run.phase).toBe('missed');
+    expect(run.missed).toEqual({ question: cq, chosen: wrongOf(cq) });
+    expect(types(run.tick(T.missMs))).toEqual(['lost']);
+    expect(run).toMatchObject({ phase: 'lost', done: true, current: null });
+    expect(run.obstacleProgress).toBe(0);
+    expect(run.answer(0)).toEqual([]);
+    expect(run.tick(10_000)).toEqual([]);
   });
 
   it('ignores answers when no question is up, and after one is answered', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 4 });
+    const run = new CaveRun({ questions: POOL, seed: 4 });
     expect(run.answer(0)).toEqual([]);
     const cq = nextQuestion(run);
     run.answer(cq.answerIndex);
@@ -97,15 +108,14 @@ describe('cave run: answers', () => {
 });
 
 describe('cave run: the timer', () => {
-  it('the obstacle closes in as time runs out, and reaching the hero costs a heart', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 5 });
+  it('counts down while the question is up; running out ends the run', () => {
+    const run = new CaveRun({ questions: POOL, seed: 5 });
     const cq = nextQuestion(run);
     run.tick(T.questionMs / 2);
-    expect(run.obstacleProgress).toBeCloseTo(0.5);
     expect(run.timeLeftMs).toBe(T.questionMs / 2);
-    const ev = run.tick(T.questionMs / 2);
-    expect(ev).toEqual([{ type: 'timeout', question: cq }]);
-    expect(run).toMatchObject({ phase: 'hit', hearts: T3.hearts - 1 });
+    expect(run.tick(T.questionMs / 2)).toEqual([{ type: 'timeout', question: cq }]);
+    expect(run.missed).toEqual({ question: cq, chosen: null });
+    expect(types(run.tick(T.missMs))).toEqual(['lost']);
   });
 
   it('is generous: 10–12 seconds per question', () => {
@@ -113,30 +123,32 @@ describe('cave run: the timer', () => {
     expect(T.questionMs).toBeLessThanOrEqual(12_000);
   });
 
-  it('slow mode: the obstacle stops partway and waits for the answer', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 6, slowMode: true });
+  it('slow mode: no time limit, the question waits', () => {
+    const run = new CaveRun({ questions: POOL, seed: 6, slowMode: true });
     const cq = nextQuestion(run);
     expect(run.timeLeftMs).toBeNull();
     expect(run.tick(T.questionMs * 10)).toEqual([]);
     expect(run.phase).toBe('question');
-    expect(run.obstacleProgress).toBeCloseTo(SLOW_HOLD);
-    expect(run.hearts).toBe(T3.hearts);
     expect(types(run.answer(cq.answerIndex))).toEqual(['correct']);
+    // The rest of the run still moves on in slow mode.
+    expect(types(run.tick(T.clearMs + T.approachMs))).toEqual(['approach', 'question']);
   });
 
   it('one long tick can cross several phases', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 7 });
-    const ev = run.tick(T.gapMs + T.questionMs + T.hitMs + T.gapMs);
-    expect(types(ev)).toEqual(['question', 'timeout', 'running', 'question']);
-    expect(run.hearts).toBe(T3.hearts - 1);
+    const run = new CaveRun({ questions: POOL, seed: 7 });
+    expect(types(run.tick(T.approachMs + T.questionMs + T.missMs))).toEqual([
+      'question',
+      'timeout',
+      'lost',
+    ]);
     expect(run.tick(0)).toEqual([]);
     expect(run.tick(-5)).toEqual([]);
   });
 });
 
-describe('cave run: winning and losing', () => {
-  it(`${T.correctToWin} right answers reach the treasure`, () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 8 });
+describe('cave run: winning', () => {
+  it(`${T.correctToWin} right answers reach the treasure, with no question asked twice`, () => {
+    const run = new CaveRun({ questions: POOL.slice(0, questionsNeeded()), seed: 8 });
     const events: string[] = [];
     while (!run.done) {
       const cq = nextQuestion(run);
@@ -145,52 +157,15 @@ describe('cave run: winning and losing', () => {
     }
     expect(run.phase).toBe('won');
     expect(run.correct).toBe(T.correctToWin);
-    expect(run.asked).toHaveLength(T.correctToWin);
+    expect(new Set(run.asked).size).toBe(T.correctToWin);
     expect(events[events.length - 1]).toBe('won');
     expect(run.current).toBeNull();
-    expect(run.tick(10_000)).toEqual([]);
+    expect(run.missed).toBeNull();
   });
 
-  it('losing every heart ends the run', () => {
-    const run = new CaveRun({ questions: POOL, tuning: T3, seed: 9 });
-    let last: RunEvent[] = [];
-    for (let i = 0; i < T3.hearts; i++) {
-      const cq = nextQuestion(run);
-      run.answer((cq.answerIndex + 1) % cq.choices.length);
-      last = run.tick(T.hitMs);
-    }
-    expect(types(last)).toEqual(['lost']);
-    expect(run).toMatchObject({ phase: 'lost', hearts: 0, wrong: T3.hearts, done: true });
-    expect(run.answer(0)).toEqual([]);
-  });
-
-  it('the longest run (every heart lost but the last) never repeats a question', () => {
-    const run = new CaveRun({
-      questions: POOL.slice(0, questionsNeeded(T3)),
-      tuning: T3,
-      seed: 10,
-    });
-    for (let i = 0; i < T3.hearts - 1; i++) {
-      const cq = nextQuestion(run);
-      run.answer((cq.answerIndex + 1) % cq.choices.length);
-    }
-    while (run.correct < T.correctToWin) {
-      const cq = nextQuestion(run);
-      run.answer(cq.answerIndex);
-    }
-    run.tick(T.clearMs);
-    expect(run.phase).toBe('won');
-    expect(new Set(run.asked).size).toBe(questionsNeeded(T3));
-  });
-
-  it('the game plays with one heart: one miss and the run is over', () => {
-    expect(T.hearts).toBe(1);
+  it('a miss ends the run, so a run asks at most the right answers needed', () => {
     expect(questionsNeeded()).toBe(T.correctToWin);
-    const run = new CaveRun({ questions: POOL, seed: 12 });
-    const cq = nextQuestion(run);
-    run.answer((cq.answerIndex + 1) % cq.choices.length);
-    expect(run.hearts).toBe(0);
-    expect(types(run.tick(T.hitMs))).toEqual(['lost']);
+    expect(questionsNeeded({ correctToWin: 2 })).toBe(2);
   });
 
   it('refuses a pool too small for the longest run', () => {
@@ -200,12 +175,11 @@ describe('cave run: winning and losing', () => {
   });
 
   it('takes its numbers from tuning', () => {
-    const tuning: CaveTuning = { ...T, hearts: 1, correctToWin: 1 };
+    const tuning: CaveTuning = { ...T, correctToWin: 1 };
     const run = new CaveRun({ questions: POOL.slice(0, 1), seed: 1, tuning });
     const cq = nextQuestion(run);
     run.answer(cq.answerIndex);
     expect(types(run.tick(T.clearMs))).toEqual(['won']);
-    expect(questionsNeeded(tuning)).toBe(1);
   });
 });
 

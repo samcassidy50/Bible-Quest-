@@ -25,18 +25,16 @@ export const TUNING = {
   energy: { max: 10, cost: { sword: 3, shield: 2 } },
 
   /**
-   * Cave Run trial (core/caveRun): hearts at the start, right answers needed to reach the
-   * treasure, and how long each obstacle takes to reach the hero (the question's time). The gap
-   * is the free run before the next obstacle; clear and hit are how long each outcome plays.
+   * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each
+   * question may take (the time bar); how long the hero runs up to each obstacle; and how long a
+   * clear or a miss plays. One miss ends the run (a free retry follows).
    */
   caveRun: {
-    /** One miss and the run is over (a free retry follows). */
-    hearts: 1,
     correctToWin: 5,
     questionMs: 11_000,
-    gapMs: 1_400,
-    clearMs: 1_000,
-    hitMs: 1_200,
+    approachMs: 2_000,
+    clearMs: 1_400,
+    missMs: 1_400,
   },
 } as const;
 

@@ -83,28 +83,27 @@ export interface ScriptureTestState {
 /** The Cave Run (scenes/caveRun): the run as core/caveRun sees it. */
 export interface CaveRunTestState {
   trial: string;
-  /** running, question, clearing, hit, won or lost. */
+  /** running (toward an obstacle), question (paused), clearing, missed, won or lost. */
   phase: string;
-  hearts: number;
-  maxHearts: number;
   correctCount: number;
   toWin: number;
-  streak: number;
   /** Question ids asked this run, in order. */
   asked: string[];
-  /** The question showing (null between obstacles). */
+  /** The question showing (null while running and after it is answered). */
   question: { id: string; prompt: string; answerIndex: number; choices: number } | null;
-  /** The obstacle on its way (pit, rock or beam), or null. */
+  /** The obstacle coming or in front of the hero (pit, rock or beam), or null. */
   obstacle: string | null;
-  /** 0 = just appeared, 1 = at the hero. */
+  /** After a miss: the question, the answer picked (null = time ran out) and the right answer. */
+  missed: { id: string; chosen: number | null; answer: string } | null;
+  /** 0 = just appeared, 1 = stopped in front of the hero. */
   obstacleProgress: number;
-  /** The bottom time bar: 1 (full) to 0 while a question is up; null otherwise and in slow mode. */
+  /** The time bar: 1 (full) to 0 while a question is up; null otherwise and in slow mode. */
   timeLeft: number | null;
   slowMode: boolean;
   /** After a win: the reward id the chest gave (first win only), and whether it was the first. */
   reward: string | null;
   firstWin: boolean | null;
-  /** The end panel (treasure or out of hearts) is showing. */
+  /** The end screen (treasure, or the wrong-answer screen) is showing. */
   ended: boolean;
 }
 

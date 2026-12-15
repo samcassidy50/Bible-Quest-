@@ -4,12 +4,13 @@ import { createRng, type Rng } from '../rng';
 import { caveText, questionsNeeded } from './trial';
 
 /**
- * The Cave Run (docs/DESIGN.md §2.7): the hero runs on their own; each obstacle brings a question,
- * and its approach is the time to answer. A right answer clears it, a wrong answer (or running out
- * of time) costs a heart. Enough right answers reach the treasure; no hearts left ends the run.
+ * The Cave Run (docs/DESIGN.md §2.7): the hero runs on their own toward each obstacle. When it
+ * is close, the run pauses and its question shows, with a time limit (none in slow mode). A right
+ * answer clears the obstacle and the run goes on; a wrong answer, or running out of time, ends
+ * the run (the scene shows the right answer). Enough right answers reach the treasure.
  *
- *   running ─(gap)─▶ question ─(right)─▶ clearing ─▶ running … ─▶ won
- *                             └(wrong | time)─▶ hit ─▶ running … ─▶ lost
+ *   running ─▶ question ─(right)─▶ clearing ─▶ running … ─▶ won
+ *                       └(wrong | time)─▶ missed ─▶ lost
  *
  * Pure and time-driven: the scene calls tick(ms) every frame and answer(i) on a tap, and draws
  * what it reads back.
@@ -24,15 +25,14 @@ export const CLEAR_MOVE: Record<ObstacleKind, 'jump' | 'slash' | 'roll'> = {
   beam: 'roll',
 };
 
-export type RunPhase = 'running' | 'question' | 'clearing' | 'hit' | 'won' | 'lost';
+export type RunPhase = 'running' | 'question' | 'clearing' | 'missed' | 'won' | 'lost';
 
 export interface CaveTuning {
-  hearts: number;
   correctToWin: number;
   questionMs: number;
-  gapMs: number;
+  approachMs: number;
   clearMs: number;
-  hitMs: number;
+  missMs: number;
 }
 
 /** A question as the cave asks it: one line, 2–3 answers in shown order, and its obstacle. */
@@ -48,11 +48,11 @@ export interface CaveQuestion {
 
 /** What changed during a tick or an answer, for the scene to play. */
 export type RunEvent =
+  | { type: 'approach'; question: CaveQuestion }
   | { type: 'question'; question: CaveQuestion }
   | { type: 'correct'; question: CaveQuestion }
   | { type: 'wrong'; question: CaveQuestion; chosen: number }
   | { type: 'timeout'; question: CaveQuestion }
-  | { type: 'running' }
   | { type: 'won' }
   | { type: 'lost' };
 
@@ -60,13 +60,10 @@ export interface CaveRunOptions {
   /** The trial's question pool (each drawn at most once per run). */
   questions: readonly Question[];
   seed: number;
-  /** Slow mode: the obstacle stops short of the hero and waits for the answer (no time limit). */
+  /** Slow mode: no time limit on questions. */
   slowMode?: boolean;
   tuning?: CaveTuning;
 }
-
-/** In slow mode the obstacle comes this far (of its approach) and then waits. */
-export const SLOW_HOLD = 0.6;
 
 const TRUE_FALSE = ['True', 'False'];
 
@@ -102,30 +99,30 @@ export class CaveRun {
   readonly tuning: CaveTuning;
   readonly slowMode: boolean;
   phase: RunPhase = 'running';
-  hearts: number;
   correct = 0;
-  wrong = 0;
-  /** Right answers in a row, and the best run of them. */
-  streak = 0;
-  bestStreak = 0;
-  /** The question showing, or the one just answered while its outcome plays (null between). */
-  current: CaveQuestion | null = null;
+  /**
+   * The obstacle's question: the one coming (while running), showing, or just answered while its
+   * outcome plays. Null once the run is over.
+   */
+  current: CaveQuestion | null;
   /** Ids asked so far, in order. */
   readonly asked: string[] = [];
-  /** Time spent in the current phase (ms); in slow mode a question's stops at the hold point. */
+  /** After a miss: the question, and the answer picked (null when time ran out). */
+  missed: { question: CaveQuestion; chosen: number | null } | null = null;
+  /** Time spent in the current phase (ms). */
   private elapsed = 0;
   private readonly queue: CaveQuestion[];
 
   constructor(opts: CaveRunOptions) {
     this.tuning = opts.tuning ?? TUNING.caveRun;
     this.slowMode = opts.slowMode ?? false;
-    this.hearts = this.tuning.hearts;
     const need = questionsNeeded(this.tuning);
     if (opts.questions.length < need)
       throw new Error(
         `A cave run can ask ${need} questions; the pool has ${opts.questions.length}`,
       );
     this.queue = planRun(opts.questions, createRng(opts.seed));
+    this.current = this.queue[0]!;
   }
 
   get done(): boolean {
@@ -133,13 +130,13 @@ export class CaveRun {
   }
 
   /**
-   * How far the current obstacle has come, 0 (just appeared) to 1 (at the hero). It reaches 1 as
-   * time runs out; in slow mode it stops at SLOW_HOLD.
+   * How far the coming obstacle has got, 0 (just appeared) to 1 (stopped in front of the hero).
+   * It stays at 1 while its question is up and its outcome plays.
    */
   get obstacleProgress(): number {
-    if (this.phase === 'question') return this.elapsed / this.tuning.questionMs;
-    if (this.phase === 'clearing' || this.phase === 'hit') return 1;
-    return 0;
+    if (this.done) return 0;
+    if (this.phase === 'running') return this.elapsed / this.tuning.approachMs;
+    return 1;
   }
 
   /** Time left to answer (ms), or null with no question showing or in slow mode. */
@@ -154,12 +151,9 @@ export class CaveRun {
     let left = Math.max(0, ms);
     // Loop so a long frame (or a fast-forwarded test) can cross more than one phase.
     while (left > 0 && !this.done) {
+      // Slow mode: the question waits for as long as the player needs.
+      if (this.phase === 'question' && this.slowMode) break;
       const limit = this.phaseLength();
-      if (this.phase === 'question' && this.slowMode) {
-        // Slow mode: the obstacle comes to its hold point and waits there for the answer.
-        this.elapsed = Math.min(limit, this.elapsed + left);
-        break;
-      }
       const step = Math.min(left, limit - this.elapsed);
       this.elapsed += step;
       left -= step;
@@ -175,27 +169,25 @@ export class CaveRun {
     const q = this.current;
     if (index === q.answerIndex) {
       this.correct++;
-      this.streak++;
-      this.bestStreak = Math.max(this.bestStreak, this.streak);
       this.enter('clearing');
       return [{ type: 'correct', question: q }];
     }
-    this.loseHeart();
+    this.miss(index);
     return [{ type: 'wrong', question: q, chosen: index }];
   }
 
-  /** How long the current phase lasts (ms); a slow-mode question waits at its hold point. */
+  /** How long the current phase lasts (ms). */
   private phaseLength(): number {
     const t = this.tuning;
     switch (this.phase) {
       case 'running':
-        return t.gapMs;
+        return t.approachMs;
       case 'question':
-        return this.slowMode ? t.questionMs * SLOW_HOLD : t.questionMs;
+        return t.questionMs;
       case 'clearing':
         return t.clearMs;
       default:
-        return t.hitMs;
+        return t.missMs;
     }
   }
 
@@ -203,33 +195,31 @@ export class CaveRun {
   private advance(): RunEvent[] {
     switch (this.phase) {
       case 'running': {
-        const q = this.queue[this.asked.length]!;
+        const q = this.current!;
         this.asked.push(q.id);
-        this.current = q;
         this.enter('question');
         return [{ type: 'question', question: q }];
       }
       case 'question': {
         const q = this.current!;
-        this.loseHeart();
+        this.miss(null);
         return [{ type: 'timeout', question: q }];
       }
-      case 'clearing':
+      case 'clearing': {
         if (this.correct >= this.tuning.correctToWin) return this.finish('won');
+        const next = this.queue[this.asked.length]!;
+        this.current = next;
         this.enter('running');
-        return [{ type: 'running' }];
+        return [{ type: 'approach', question: next }];
+      }
       default:
-        if (this.hearts <= 0) return this.finish('lost');
-        this.enter('running');
-        return [{ type: 'running' }];
+        return this.finish('lost');
     }
   }
 
-  private loseHeart(): void {
-    this.hearts = Math.max(0, this.hearts - 1);
-    this.wrong++;
-    this.streak = 0;
-    this.enter('hit');
+  private miss(chosen: number | null): void {
+    this.missed = { question: this.current!, chosen };
+    this.enter('missed');
   }
 
   private finish(phase: 'won' | 'lost'): RunEvent[] {
@@ -241,6 +231,5 @@ export class CaveRun {
   private enter(phase: RunPhase): void {
     this.phase = phase;
     this.elapsed = 0;
-    if (phase === 'running') this.current = null;
   }
 }

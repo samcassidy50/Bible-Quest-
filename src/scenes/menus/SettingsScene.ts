@@ -78,7 +78,7 @@ const ROWS: Row[] = [
   {
     key: 'caveSlow',
     label: 'Cave Run: slow mode',
-    hint: 'Obstacles stop and wait while you read the question',
+    hint: 'No time limit on Cave Run questions',
     value: (s) => (s.caveSlow ? 'On' : 'Off'),
     next: (s) => ({ caveSlow: !s.caveSlow }),
   },

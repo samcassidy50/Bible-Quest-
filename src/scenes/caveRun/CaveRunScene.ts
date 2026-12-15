@@ -1,12 +1,6 @@
 import Phaser from 'phaser';
 import { getTrial } from '../../content';
-import {
-  CaveRun,
-  CLEAR_MOVE,
-  SLOW_HOLD,
-  type CaveQuestion,
-  type RunEvent,
-} from '../../core/caveRun/caveRun';
+import { CaveRun, CLEAR_MOVE, type CaveQuestion, type RunEvent } from '../../core/caveRun/caveRun';
 import type { Trial } from '../../core/caveRun/trial';
 import type { DebugParams } from '../../core/debugParams';
 import { READING_SPEEDS, recordTrialWin } from '../../core/progress/progress';
@@ -24,14 +18,20 @@ import { CaveBackdrop } from './CaveBackdrop';
 import { CaveCard } from './CaveCard';
 import { Obstacle } from './Obstacle';
 
-/** How fast the floor scrolls between obstacles (px per ms of play). */
-const RUN_SPEED = 0.38;
+/** How fast the hero runs past an obstacle once it is cleared (px per ms of play). */
+const CLEAR_SPEED = 0.6;
+/** The run pauses with the obstacle this far ahead of the hero while its question is up. */
+const STOP_AHEAD = 380;
+/** Where (ahead of the hero) the obstacle is when the hero clears it, or runs into it. */
+const CLEAR_AT: Record<CaveQuestion['obstacle'], number> = { rock: 90, pit: 130, beam: 100 };
+const BUMP_AT: Record<CaveQuestion['obstacle'], number> = { rock: 70, pit: 0, beam: 40 };
 
 /**
  * The Cave Run (docs/DESIGN.md §2.7). Renders the run that core/caveRun decides: the hero runs,
- * each obstacle brings a question and comes closer while it is up, and the hero clears it (slash,
- * jump or roll) or stumbles and loses a heart. The run ends in the treasure chamber or out of
- * hearts. All rules live in CaveRun; this scene draws and forwards taps.
+ * and each obstacle stops in front of them while its question is up (the run pauses; a time bar
+ * under the answers counts down). A right answer clears it (slash, jump or roll); a wrong one ends
+ * the run on a screen with the right answer. Five right answers reach the treasure chamber. All
+ * rules live in CaveRun; this scene draws and forwards taps.
  */
 export class CaveRunScene extends Phaser.Scene {
   private debug!: DebugParams;
@@ -43,9 +43,13 @@ export class CaveRunScene extends Phaser.Scene {
   private heroX = 0;
   private floorY = 0;
   private obstacle?: Obstacle;
+  /** The hero running into the obstacle after a miss (the end screen waits for it). */
+  private bump: Promise<void> = Promise.resolve();
+  /** The floor scrolls while this is true (the hero is running). */
+  private scrolling = true;
   private card?: CaveCard;
-  private hearts: Phaser.GameObjects.Text[] = [];
-  private gems!: Phaser.GameObjects.Text;
+  /** Right answers so far out of those needed (not the chest's gem). */
+  private tally!: Phaser.GameObjects.Text;
   private quit?: Button;
   private endButtons = new Map<string, Button>();
   private voice?: Narration;
@@ -70,7 +74,8 @@ export class CaveRunScene extends Phaser.Scene {
     this.time.timeScale = this.timeScale;
     this.obstacle = undefined;
     this.card = undefined;
-    this.hearts = [];
+    this.scrolling = true;
+    this.bump = Promise.resolve();
     this.endButtons = new Map();
     this.reward = null;
     this.firstWin = null;
@@ -106,6 +111,7 @@ export class CaveRunScene extends Phaser.Scene {
     } else this.voice = undefined;
 
     this.buildHud(W);
+    this.obstacle = new Obstacle(this, this.track().from, this.floorY, this.run.current!.obstacle);
     this.cameras.main.fadeIn(250, 10, 6, 16);
     updateTestState({ ready: true, scene: 'caverun', battle: null, scripture: null });
     this.sync();
@@ -116,16 +122,16 @@ export class CaveRunScene extends Phaser.Scene {
     const ms = delta * this.timeScale;
     const before = this.run.phase;
     const events = this.run.tick(ms);
-    // The floor moves while the hero runs; it stops while a slow-mode obstacle waits.
-    const waiting = before === 'question' && this.run.phase === 'question' && this.holding();
-    if (!this.debug.freeze && !waiting) {
-      const speed = before === 'question' ? this.approachSpeed() : RUN_SPEED;
+    // The floor scrolls while the hero runs up to an obstacle and past it; it stands still while
+    // a question is up (the run pauses) and after a miss.
+    if (!this.debug.freeze && this.scrolling) {
+      const speed = before === 'running' ? this.approachSpeed() : CLEAR_SPEED;
       this.backdrop.scroll(ms * speed);
     }
     this.placeObstacle();
     this.drawTimeBar();
     for (const e of events) this.onEvent(e);
-    if (before === 'question' || events.length > 0) this.sync();
+    this.sync();
   }
 
   // ── Run events ─────────────────────────────────────────────────────────────
@@ -139,26 +145,29 @@ export class CaveRunScene extends Phaser.Scene {
         void this.clear(e.question);
         break;
       case 'wrong':
-        void this.stumble(e.chosen);
+        this.stumble(e.chosen);
         break;
       case 'timeout':
-        void this.stumble(null);
+        this.stumble(null);
         break;
-      case 'running':
+      case 'approach':
+        this.obstacle = new Obstacle(this, this.track().from, this.floorY, e.question.obstacle);
+        this.scrolling = true;
         this.hero.loop('run');
         break;
       case 'won':
         void this.treasure();
         break;
       case 'lost':
-        void this.outOfHearts();
+        void this.wrongAnswer();
         break;
     }
   }
 
   private showQuestion(q: CaveQuestion): void {
-    const { width: W } = this.scale.gameSize;
-    this.obstacle = new Obstacle(this, W + 100, this.floorY, q.obstacle);
+    // The run pauses mid-stride, a little way from the obstacle, while the question is up.
+    this.scrolling = false;
+    this.hero.frozen = true;
     this.card = new CaveCard(this, this.insets.top + 76, q, (i) => this.answer(i));
     void this.card.slideIn().then(() => this.sync());
     this.voice?.stop();
@@ -178,16 +187,36 @@ export class CaveRunScene extends Phaser.Scene {
     this.sync();
   }
 
-  /** A right answer: the hero slashes the rock, jumps the pit or rolls under the beam. */
+  /** The hero runs again after the pause (frozen only for ?freeze=1 screenshots). */
+  private resume(): void {
+    this.hero.frozen = this.debug.freeze;
+    this.hero.loop('run');
+    this.scrolling = true;
+  }
+
+  /** The hero runs on until the obstacle is `ahead` px in front of them (the floor scrolls with it). */
+  private async runUpTo(obstacle: Obstacle | undefined, ahead: number): Promise<void> {
+    if (!obstacle) return;
+    const to = this.heroX + ahead;
+    await tweenAsync(this, {
+      targets: obstacle,
+      x: to,
+      duration: Math.max(0, obstacle.x - to) / CLEAR_SPEED,
+    });
+  }
+
+  /** A right answer: the hero runs on and slashes the rock, jumps the pit or rolls under the beam. */
   private async clear(q: CaveQuestion): Promise<void> {
     sfx.play('poweredUp');
-    this.hero.loop('run');
     this.card?.reveal(q.answerIndex);
     void this.dismissCard(250);
     const obstacle = this.obstacle;
     this.obstacle = undefined;
+    this.resume();
+    await this.runUpTo(obstacle, CLEAR_AT[q.obstacle]);
     const move = CLEAR_MOVE[q.obstacle];
     if (move === 'slash') {
+      this.scrolling = false;
       await this.hero.act('slash', (ev) => {
         if (ev === 'swing') sfx.play('swing');
         if (ev === 'impact') {
@@ -195,7 +224,7 @@ export class CaveRunScene extends Phaser.Scene {
           void obstacle?.vanish(true);
         }
       });
-      this.hero.loop('run');
+      this.resume();
       return;
     }
     // Jump and roll have no art yet: the run frames, moved by tweens.
@@ -214,9 +243,9 @@ export class CaveRunScene extends Phaser.Scene {
       await tweenAsync(this, {
         targets: this.hero,
         scaleY: HERO_SCALE * 0.45,
-        duration: 180,
+        duration: 160,
         ease: 'Quad.out',
-        hold: 320,
+        hold: 420,
         yoyo: true,
       });
       this.hero.clearTint();
@@ -225,31 +254,49 @@ export class CaveRunScene extends Phaser.Scene {
     await pass;
   }
 
-  /** A wrong answer or time ran out: the right answer shows, and the hero stumbles (gently). */
-  private async stumble(chosen: number | null): Promise<void> {
+  /**
+   * A wrong answer or time ran out: the right answer lights up, and the hero runs on into the
+   * obstacle (bumps the rock or the beam, or drops into the pit). The end screen waits for it.
+   */
+  private stumble(chosen: number | null): void {
     sfx.play('wrong');
     this.card?.reveal(chosen);
-    this.popHeart(this.run.hearts);
-    if (!this.debug.freeze) this.cameras.main.shake(160, 0.004);
-    void this.dismissCard(this.run.tuning.hitMs * 0.75);
-    const obstacle = this.obstacle;
-    this.obstacle = undefined;
-    await this.hero.act('hurt');
-    if (!this.run.done) this.hero.loop('run');
-    await this.passBy(obstacle);
+    this.bump = this.runInto(this.run.missed!.question.obstacle);
   }
 
-  /** The obstacle slides past the hero and fades out. */
+  private async runInto(kind: CaveQuestion['obstacle']): Promise<void> {
+    const obstacle = this.obstacle;
+    this.resume();
+    await this.runUpTo(obstacle, BUMP_AT[kind]);
+    this.scrolling = false;
+    if (!this.debug.freeze) this.cameras.main.shake(160, 0.004);
+    if (kind === 'pit') {
+      await tweenAsync(this, {
+        targets: this.hero,
+        y: this.floorY + 80,
+        alpha: 0,
+        duration: 420,
+        ease: 'Quad.in',
+      });
+      return;
+    }
+    sfx.play('slam');
+    await this.hero.act('hurt');
+    this.hero.loop('run');
+    this.hero.frozen = true;
+  }
+
+  /** The obstacle slides past the hero (as fast as the floor) and fades out. */
   private async passBy(obstacle?: Obstacle): Promise<void> {
     if (!obstacle) return;
-    const fade = obstacle.vanish(false);
+    const to = this.heroX - 220;
     await tweenAsync(this, {
       targets: obstacle,
-      x: this.heroX - 220,
-      duration: 500,
+      x: to,
+      duration: (obstacle.x - to) / CLEAR_SPEED,
       ease: 'Linear',
     });
-    await fade;
+    await obstacle.vanish(false);
   }
 
   private async dismissCard(afterMs: number): Promise<void> {
@@ -307,18 +354,26 @@ export class CaveRunScene extends Phaser.Scene {
     );
   }
 
-  /** No hearts left: a gentle end and a free retry. */
-  private async outOfHearts(): Promise<void> {
+  /**
+   * A miss ends the run: a gentle screen with the right answer and the words of the verse it
+   * comes from, and a free retry.
+   */
+  private async wrongAnswer(): Promise<void> {
     this.quit?.destroy();
     this.quit = undefined;
-    sfx.play('calm');
-    this.hero.loop('idle');
-    this.sync();
-    await wait(this, 300);
-    this.endPanel('Out of hearts', 'The cave will wait for you. Try again any time!', [
-      { key: 'retry', label: 'Try again', fill: COLOR.correct, onTap: () => this.again() },
-      { key: 'map', label: 'Back to map', fill: 0x8e6bd8, onTap: () => this.toMap() },
-    ]);
+    await this.bump;
+    await this.dismissCard(0);
+    const missed = this.run.missed!;
+    const q = missed.question;
+    const opening = missed.chosen === null ? 'Time ran out.' : 'Not this time.';
+    this.endPanel(
+      'Not quite!',
+      `${opening} The answer was “${q.choices[q.answerIndex]}”.\n📖 ${q.highlight}`,
+      [
+        { key: 'retry', label: 'Try again', fill: COLOR.correct, onTap: () => this.again() },
+        { key: 'map', label: 'Back to map', fill: 0x8e6bd8, onTap: () => this.toMap() },
+      ],
+    );
   }
 
   /** A plain chest for now (a mimic comes later): a box, gold bands and a lid that opens. */
@@ -345,7 +400,7 @@ export class CaveRunScene extends Phaser.Scene {
   ): void {
     const { width: W } = this.scale.gameSize;
     const pw = Math.min(W - 48, 640);
-    const ph = 230;
+    const ph = 260;
     const cy = this.insets.top + 40 + ph / 2;
     const c = this.add.container(W / 2, cy).setDepth(120);
     c.add(pixelBox(this, UI.panel, 0, 0, pw, ph));
@@ -361,7 +416,7 @@ export class CaveRunScene extends Phaser.Scene {
     );
     c.add(
       this.add
-        .text(0, -14, body, {
+        .text(0, -ph / 2 + 84, body, {
           fontFamily: FONT_READ,
           fontSize: '24px',
           color: PIXEL_INK,
@@ -399,24 +454,16 @@ export class CaveRunScene extends Phaser.Scene {
 
   private buildHud(W: number): void {
     const top = this.insets.top + 34;
-    for (let i = 0; i < this.run.tuning.hearts; i++) {
-      this.hearts.push(
-        this.add
-          .text(this.insets.left + 40 + i * 52, top, '❤️', { fontSize: '38px' })
-          .setOrigin(0.5)
-          .setDepth(110),
-      );
-    }
-    this.gems = this.add
-      .text(W - this.insets.right - 190, top, '', {
+    this.tally = this.add
+      .text(this.insets.left + 28, top, '', {
         fontFamily: FONT_READ,
         fontSize: '28px',
         fontStyle: 'bold',
-        color: '#f4c95d',
+        color: '#7ee08a',
         stroke: '#1d1838',
         strokeThickness: 5,
       })
-      .setOrigin(1, 0.5)
+      .setOrigin(0, 0.5)
       .setDepth(110);
     this.quit = new Button(this, W - this.insets.right - 24 - 70, top, {
       width: 140,
@@ -427,14 +474,6 @@ export class CaveRunScene extends Phaser.Scene {
       fill: 0x2a2350,
       onTap: () => this.toMap(),
     }).setDepth(110);
-  }
-
-  /** A heart empties (index = hearts left). */
-  private popHeart(index: number): void {
-    const h = this.hearts[index];
-    if (!h) return;
-    h.setText('🤍').setAlpha(0.6);
-    this.tweens.add({ targets: h, scale: 1.4, duration: 140, yoyo: true });
   }
 
   /** Time left on the current question, 1 (full) to 0; null with none up or in slow mode. */
@@ -450,27 +489,22 @@ export class CaveRunScene extends Phaser.Scene {
 
   // ── Obstacle position ──────────────────────────────────────────────────────
 
-  /** Where an obstacle starts (off the right edge) and where it meets the hero. */
+  /** Where an obstacle starts (off the right edge) and where it stops in front of the hero. */
   private track(): { from: number; to: number } {
     const { width: W } = this.scale.gameSize;
-    return { from: W + 100, to: this.heroX + 90 };
+    return { from: W + 100, to: this.heroX + STOP_AHEAD };
   }
 
-  /** px per ms the obstacle approaches; the floor scrolls with it, so it sits on the floor. */
+  /** px per ms while running up to an obstacle; the floor scrolls with it, so it sits on the floor. */
   private approachSpeed(): number {
     const { from, to } = this.track();
-    return (from - to) / this.run.tuning.questionMs;
-  }
-
-  private holding(): boolean {
-    return this.run.slowMode && this.run.timeLeftMs === null && this.run.obstacleProgress > 0;
+    return (from - to) / this.run.tuning.approachMs;
   }
 
   private placeObstacle(): void {
-    if (!this.obstacle || this.run.phase !== 'question') return;
+    if (!this.obstacle || this.run.phase !== 'running') return;
     const { from, to } = this.track();
     this.obstacle.x = from + (to - from) * this.run.obstacleProgress;
-    if (this.holding() && this.run.obstacleProgress >= SLOW_HOLD - 1e-6) this.hero.loop('idle');
   }
 
   // ── Test hooks ─────────────────────────────────────────────────────────────
@@ -478,7 +512,7 @@ export class CaveRunScene extends Phaser.Scene {
   private sync(): void {
     const { width, height } = this.scale.gameSize;
     const run = this.run;
-    this.gems?.setText(`💎 ${run.correct} / ${run.tuning.correctToWin}`);
+    this.tally?.setText(`✓ ${run.correct} / ${run.tuning.correctToWin}`);
     const targets: Record<string, { x: number; y: number }> = {};
     const card = this.card;
     if (
@@ -503,16 +537,20 @@ export class CaveRunScene extends Phaser.Scene {
       caveRun: {
         trial: this.trial.id,
         phase: run.phase,
-        hearts: run.hearts,
-        maxHearts: run.tuning.hearts,
         correctCount: run.correct,
         toWin: run.tuning.correctToWin,
-        streak: run.streak,
         asked: [...run.asked],
         question: q
           ? { id: q.id, prompt: q.prompt, answerIndex: q.answerIndex, choices: q.choices.length }
           : null,
         obstacle: run.current?.obstacle ?? null,
+        missed: run.missed
+          ? {
+              id: run.missed.question.id,
+              chosen: run.missed.chosen,
+              answer: run.missed.question.choices[run.missed.question.answerIndex]!,
+            }
+          : null,
         obstacleProgress: run.obstacleProgress,
         timeLeft: this.timeFraction(),
         slowMode: run.slowMode,
