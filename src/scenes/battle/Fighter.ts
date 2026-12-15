@@ -25,9 +25,10 @@ export class Fighter extends Phaser.GameObjects.Container {
     readonly kind: 'hero' | 'foe',
     color = 0x3b6fd8,
     size = 1,
-    sprite?: FoeSpriteId,
+    readonly spriteId?: FoeSpriteId,
   ) {
     super(scene, x, y);
+    const sprite = spriteId;
     this.figure = scene.add.container(0, 0);
     this.add(this.figure);
     if (kind === 'hero') {

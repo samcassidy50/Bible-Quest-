@@ -61,7 +61,7 @@ export class BlessingCard extends Phaser.GameObjects.Container {
       height: 24 * UI_SCALE,
       label: 'Nice!',
       fontSize: 28,
-      fontFamily: FONT_PIXEL,
+      fontFamily: FONT_READ,
       fill: COLOR.correct,
       onTap: onOk,
     });

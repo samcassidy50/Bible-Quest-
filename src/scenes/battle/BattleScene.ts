@@ -33,6 +33,7 @@ import { ActionBar } from './ActionBar';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
 import { HpBar } from './HpBar';
+import { HeroHud, HUD_H } from './HeroHud';
 import { QuestionCard, type CardVoice } from './QuestionCard';
 import { BlessingCard } from './BlessingCard';
 import { ResultPanel } from './ResultPanel';
@@ -44,10 +45,10 @@ import { Backdrop } from '../backdrop/Backdrop';
 import { Angel } from '../angel/Angel';
 import { ANGEL_LINES } from '../../core/angel/angelLines';
 import { itemSprite } from '../items';
-import { EnergyCount } from '../icons';
 import { Button } from '../ui/Button';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
+import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
 
@@ -82,10 +83,7 @@ export class BattleScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private hero!: Fighter;
   private foe!: Fighter;
-  private heroPanel!: Phaser.GameObjects.Container;
-  private heroBar!: HpBar;
-  private faithPips!: Phaser.GameObjects.Graphics;
-  private energyText!: EnergyCount;
+  private heroHud!: HeroHud;
   private gift: string | null = null;
   private giftContinue?: Button;
   private armorPage?: ArmorPage;
@@ -234,20 +232,7 @@ export class BattleScene extends Phaser.Scene {
     );
     this.buildBack();
 
-    this.heroPanel = this.add.container(0, 0);
-    const panelBg = pixelBox(this, UI.button, 180, 58, 366, 117).setTint(0x3a3166);
-    this.heroBar = new HpBar(this, 180, 44, 320, COLOR.heroHp, 'Hero', this.engine.heroMaxHp);
-    const faithLabel = this.add
-      .text(20, 76, 'Faith', {
-        fontFamily: FONT_UI,
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#f4c95d',
-      })
-      .setShadow(2, 2, '#000', 2);
-    this.faithPips = this.add.graphics();
-    this.energyText = new EnergyCount(this, 322, 88, 22, FONT_UI);
-    this.heroPanel.add([panelBg, this.heroBar, faithLabel, this.faithPips, this.energyText]);
+    this.heroHud = new HeroHud(this, this.engine.heroMaxHp, this.debug.freeze);
 
     this.wavePips = this.add.graphics();
     this.refText = this.add
@@ -272,8 +257,25 @@ export class BattleScene extends Phaser.Scene {
 
     this.hero.setFrozen(this.debug.freeze);
     if (!this.debug.freeze) this.foe.idle();
+    this.startFoeIdleSounds();
     this.drawFaith();
     this.drawWaves();
+  }
+
+  /** Foes with recorded voices make an idle sound every few seconds while they stand there. */
+  private startFoeIdleSounds(): void {
+    if (this.debug.freeze) return;
+    let n = 0;
+    this.time.addEvent({
+      delay: FOE_IDLE_SOUND_MS,
+      loop: true,
+      callback: () => {
+        const clips = this.foe.spriteId ? FOE_SOUNDS[this.foe.spriteId]?.idle : undefined;
+        if (!clips?.length || this.engine.foeHp <= 0) return;
+        const clip = clips[n++ % clips.length]!;
+        sfx.playSample(clip.name, clip.url, { vary: true, volume: 0.7 });
+      },
+    });
   }
 
   private makeFoe(spec: EncounterFoe): Fighter {
@@ -394,7 +396,7 @@ export class BattleScene extends Phaser.Scene {
     this.foe.setPosition(this.frontX, this.groundY);
     this.back?.setPosition(this.backX, this.groundY);
     this.placeFoeBar();
-    this.heroPanel.setPosition(ins.left + 24, H - ins.bottom - 136);
+    this.heroHud.setPosition(ins.left + 24, H - ins.bottom - HUD_H - 16);
     this.refText.setPosition(ins.left + 24, ins.top + 20);
     this.actionBar.setPosition(W - ins.right - 116, H - ins.bottom - 104);
     this.leaveButton.setPosition(W - ins.right - 24 - 65, ins.top + 41);
@@ -406,34 +408,88 @@ export class BattleScene extends Phaser.Scene {
     this.sync();
   }
 
-  /** Faith pips and the energy count in the hero panel. */
+  /** The energy bar in the hero panel. */
   private drawFaith(): void {
-    this.energyText.setValue(this.engine.energy);
-    const g = this.faithPips.clear();
-    for (let i = 0; i < 5; i++) {
-      const x = 100 + i * 44;
-      g.fillStyle(0x000000, 0.5).fillCircle(x, 88, 15);
-      g.fillStyle(i < this.engine.faith ? COLOR.faith : 0x3a3150).fillCircle(x, 88, 12);
-    }
+    this.heroHud.setEnergy(this.engine.energy);
   }
 
+  /**
+   * The fights in this battle as one gold-framed progress bar at the top. Its green stripes fill
+   * one step for every fight won; each step ends in a marker: a sword while the fight is still to
+   * come (lit for the current one), a tick once it is won.
+   */
   private drawWaves(): void {
     if (!this.wavePips) return;
     const { width: W } = this.scale.gameSize;
     const n = this.engine.waveCount;
     const g = this.wavePips.clear();
-    const y = this.insets.top + 36;
+    const y = this.insets.top + 52;
+    const bw = Math.max(300, 140 * n);
+    const bh = 24;
+    const bx = W / 2 - bw / 2;
+    const won = this.engine.phase === 'VICTORY' ? n : Math.min(this.engine.waveIndex, n);
+    // Frame and track.
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(bx - 4, y - bh / 2 - 4, bw + 14, bh + 16, 14);
+    g.fillStyle(0xb8680e).fillRoundedRect(bx - 10, y - bh / 2 - 10, bw + 20, bh + 20, 14);
+    g.fillStyle(0xf5b73a).fillRoundedRect(bx - 8, y - bh / 2 - 8, bw + 16, bh + 14, 12);
+    g.fillStyle(0xffe08a, 0.7).fillRoundedRect(bx - 5, y - bh / 2 - 7, bw + 10, 4, 2);
+    g.fillStyle(0x2a1d16).fillRoundedRect(bx - 3, y - bh / 2 - 3, bw + 6, bh + 6, 9);
+    g.fillStyle(0x15100c).fillRoundedRect(bx, y - bh / 2, bw, bh, 7);
+    // Striped green fill, as far as the last fight won.
+    if (won > 0) {
+      const fw = (bw * won) / n;
+      g.fillStyle(0x5fb82a).fillRoundedRect(bx, y - bh / 2, fw, bh, 7);
+      g.fillStyle(0x8bdc45).fillRoundedRect(bx, y - bh / 2, fw, bh * 0.5, {
+        tl: 7,
+        tr: 7,
+        bl: 0,
+        br: 0,
+      });
+      g.fillStyle(0xb6f070, 0.9);
+      for (let sx = bx - bh; sx < bx + fw; sx += 28) {
+        const xs = [sx, sx + 14, sx + 14 + bh * 0.6, sx + bh * 0.6].map((v) =>
+          Phaser.Math.Clamp(v, bx + 3, bx + fw - 3),
+        );
+        g.fillPoints(
+          [
+            { x: xs[0]!, y: y + bh / 2 - 2 },
+            { x: xs[1]!, y: y + bh / 2 - 2 },
+            { x: xs[2]!, y: y - bh / 2 + 2 },
+            { x: xs[3]!, y: y - bh / 2 + 2 },
+          ],
+          true,
+        );
+      }
+    }
+    // One marker at the end of each step.
     for (let i = 0; i < n; i++) {
-      const x = W / 2 + (i - (n - 1) / 2) * 64;
-      const done = i < this.engine.waveIndex || this.engine.phase === 'VICTORY';
-      const current = i === this.engine.waveIndex && !done;
-      g.fillStyle(0x000000, 0.5).fillCircle(x, y, 24);
-      g.fillStyle(done ? 0x5c5470 : current ? 0xc0392b : 0x3a3150).fillCircle(x, y, 20);
-      g.lineStyle(3, current ? COLOR.gold : 0x8e86a8).strokeCircle(x, y, 20);
-      if (done)
-        g.lineStyle(4, 0xffffff, 0.8)
-          .lineBetween(x - 8, y, x - 2, y + 7)
-          .lineBetween(x - 2, y + 7, x + 10, y - 8);
+      const x = bx + (bw * (i + 1)) / n - (i === n - 1 ? 14 : 0);
+      const done = i < won;
+      const current = i === won && !done;
+      if (done) {
+        const t = [x - 14, y - 1, x - 4, y + 11, x + 15, y - 14];
+        g.lineStyle(11, 0x7a3a06)
+          .lineBetween(t[0]!, t[1]!, t[2]!, t[3]!)
+          .lineBetween(t[2]!, t[3]!, t[4]!, t[5]!);
+        g.lineStyle(6, 0xffd34d)
+          .lineBetween(t[0]!, t[1]!, t[2]!, t[3]!)
+          .lineBetween(t[2]!, t[3]!, t[4]!, t[5]!);
+        continue;
+      }
+      const k = 1.5;
+      const pts = [0, -22, 4.5, -15, 4.5, 6, -4.5, 6, -4.5, -15].map((v, j) =>
+        j % 2 ? y - 4 + v * k : x + v * k,
+      );
+      const poly = [];
+      for (let j = 0; j < pts.length; j += 2) poly.push({ x: pts[j]!, y: pts[j + 1]! });
+      g.fillStyle(0x000000, 0.4).fillPoints(
+        poly.map((p) => ({ x: p.x + 1, y: p.y + 2 })),
+        true,
+      );
+      g.fillStyle(current ? 0xffe27a : 0x5a3d33).fillPoints(poly, true);
+      g.lineStyle(3, current ? 0xd97a14 : 0xe08a2a).strokePoints(poly, true);
+      g.fillStyle(current ? 0xff9a2a : 0x7a4a2a).fillRect(x - 11 * k, y - 4 + 6 * k, 22 * k, 4 * k);
+      g.fillStyle(current ? 0xb9772c : 0x6a4026).fillRect(x - 2 * k, y - 4 + 10 * k, 4 * k, 6 * k);
     }
   }
 
@@ -808,7 +864,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (res.healed > 0) {
       this.floatText(this.hero.x, this.hero.y - 220, `+${res.healed}`, COLOR.heal, 44);
-      this.heroBar.setValue(this.engine.heroHp);
+      this.heroHud.setHp(this.engine.heroHp);
     }
     this.drawFaith();
     this.sync();
@@ -912,7 +968,9 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Sine.inOut',
     });
     attacker.foeStop();
-    sfx.play('foeAttack', { vary: true });
+    const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
+    if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
+    else sfx.play('foeAttack', { vary: true });
     await attacker.foeStrike(() => {
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
@@ -924,7 +982,7 @@ export class BattleScene extends Phaser.Scene {
         void this.hero.act('hurt');
         this.cameras.main.shake(150, 0.006);
         this.floatText(this.hero.x, this.hero.y - 220, `-${res.damage}`, '#ff6b6b', 48);
-        this.heroBar.setValue(this.engine.heroHp);
+        this.heroHud.setHp(this.engine.heroHp);
       }
       this.sync();
     });
@@ -1011,7 +1069,7 @@ export class BattleScene extends Phaser.Scene {
     this.engine.addEnergy(gained.energy);
     const healed = gained.heal > 0 ? this.engine.heal(gained.heal) : 0;
     if (healed > 0) {
-      this.heroBar.setValue(this.engine.heroHp);
+      this.heroHud.setHp(this.engine.heroHp);
       this.floatText(this.hero.x, this.hero.y - 220, `+${healed}`, COLOR.heal, 44);
     }
     this.drawFaith();
@@ -1202,7 +1260,7 @@ export class BattleScene extends Phaser.Scene {
     this.sync();
 
     const hud = [
-      this.heroPanel,
+      this.heroHud,
       this.actionBar,
       this.foeBar,
       this.backBar,
@@ -1240,7 +1298,7 @@ export class BattleScene extends Phaser.Scene {
       },
       onPrayed: async () => {
         this.engine.revive();
-        this.heroBar.setValue(this.engine.heroHp);
+        this.heroHud.setHp(this.engine.heroHp);
         sfx.play('heal');
         this.sync();
         await this.hero.act('victory');

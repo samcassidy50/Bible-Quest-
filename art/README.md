@@ -169,6 +169,27 @@ re-run it.
 
 - `slime-lava` (Dust Wraith) is the CraftPix slime redrawn at 4x resolution, frame by frame, keeping its original animation: `scripts/art/comfy/upscale_sheet.py` runs each 64px frame through img2img (SDXL + pixel-art-xl, strength 0.4, one seed and prompt for every frame), keys out the grey and reduces to 256px cells. Shown at scale 1.5. AI-drafted; needs human review.
 
+- `grabsack` (greed: Silver Greed gen-120, Greedy Grabber gen-026, Greedy Hoarder gen-136, Empty
+  Basket gen-137, Tight Grip gen-139, Gleaming Trap gen-145, Stingy Grip gen-151, Empty Purse gen-157)
+  is a **new foe, painted first, then redrawn by SDXL (AI-drafted)**. A burlap coin pouch with no
+  feet: it hops, and grabs with a stretchy arm. Recipe:
+  1. `python3 scripts/art/paint_foes.py grabsack --preview --faces <body.json>` paints the guide sheet
+     into `src/assets/foes/grabsack.png` and writes where the body is in every frame.
+  2. `scripts/art/comfy/restyle_sheet.py` redraws each row in its own window (img2img, strength 0.45,
+     seed 7, `pixel-art-xl`; `EXTRA_NEG=", faceless, blank face, closed mouth, feet, legs"`; prompt asks
+     for a greedy coin pouch monster with "(angry cartoon face with narrowed yellow eyes and a wide grin
+     full of gold teeth:1.4)"): `WIN=26,50,76` idle `8,0,0,0` prefix `hid`; `WIN=0,22,104` attack
+     `0,8,0,0` `hat`; `WIN=34,50,76` hurt `0,0,4,0` `hhu`; `WIN=28,52,76` death `0,0,0,8` `hde`.
+  3. `KEEP_EYES=1 PAINTED=3:3 scripts/art/comfy/lock_face.py src/assets/foes/grabsack.png <body.json>
+     <comfy output> src/assets/foes/grabsack.png art/foe-wip/grabsack-face-ref.png 30,52,76
+     66,102,17,16 hid:0:8:26,50,76:1 hat:1:8:0,22,104:1 hhu:2:4:34,50,76:0 hde:3:8:28,52,76:0`
+     pastes one face (the chosen frame, `art/foe-wip/grabsack-face-ref.png`, an earlier redraw that
+     still had feet) onto every idle and attack frame, copies the painter's yellow eyes back over it,
+     takes death frames 4–8 (smoke and spilled coins) from the painted sheet, and shrinks to 128px cells
+     on one palette with a separate accent palette for gold, yellow and teal.
+  Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
+  `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
+
 # UI art
 
 - `src/assets/ui/` (parchment panel, blank green buttons, stars) is **third-party art** from the
@@ -225,3 +246,10 @@ canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See t
 - `flame-wisp` was restyled in place: `scripts/art/comfy/restyle_sheet.py <sheet> <out> <comfy input> <comfy output> fw 8,8,4,6 8 0.4 "<prompt>"` (SDXL img2img, seed 7, `pixel-art-xl`; 256px cells), then `halve_sheet.py` reduced it to the game's 128px cells on one 32-colour palette. It kept the original's angry face; richer flames and a brighter core. Side-by-side with the original: `art/foe-previews/compare-flame-wisp.png` (top row original). The original is in git history. AI-drafted; needs human review.
 
 - `leaf-wisp`, `storm-wisp`, `surf-wisp` and `wind-wisp` were restyled in place like the shade-wisp and flame-wisp: `scripts/art/comfy/restyle_sheet.py <sheet> <out> <comfy input> <comfy output> <prefix> <idle,attack,hurt,death counts> 8 0.4 "<prompt>"` (leaf 8,4,4,6; storm 8,8,4,8; surf 8,8,4,6; wind 8,8,4,8), then `halve_sheet.py` to the game's 128px cells. The changes are subtle (smoother shading, cleaner outlines); the storm wisp's eyes are softer than before. Side-by-side with the originals (top row): `art/foe-previews/compare-<name>.png` and `compare-wisps-all.png` (it still shows the removed tide wisp). The originals are in git history. AI-drafted; needs human review.
+
+## Foe voice clips (CC0)
+
+`src/assets/sfx/foes/` holds recorded slime sounds from the CC0 packs "80 CC0 creature SFX" and
+"80 CC0 creature SFX #2" by rubberduck (opengameart.org): `slime-burble` = burble_01, `slime-idle` =
+slime_01 (both idle), `slime-attack` = monster_11. Candidates for other foes are auditioned in
+`art/sfx-candidates/index.html`.

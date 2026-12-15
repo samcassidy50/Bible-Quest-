@@ -37,8 +37,8 @@ import { COLOR } from '../battle/actionInfo';
 import { Fighter } from '../battle/Fighter';
 import { Button } from '../ui/Button';
 import { FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
-import { EnergyCount } from '../icons';
-import { ENERGY_COLOR, Orb } from './Orb';
+import { EnergyBar } from '../EnergyBar';
+import { Orb } from './Orb';
 import { Backdrop } from '../backdrop/Backdrop';
 
 const BANNER_H = 118;
@@ -90,7 +90,7 @@ export class ScriptureScene extends Phaser.Scene {
   private wordGlows = new Map<string, Phaser.GameObjects.Text>();
   private wordOffsets = new Map<string, number>();
   private loadout!: Phaser.GameObjects.Container;
-  private energyText!: EnergyCount;
+  private energyText!: EnergyBar;
   private skipBtn!: Button;
   private replayBtn!: Button;
   private fullTextBtn!: Button;
@@ -298,10 +298,9 @@ export class ScriptureScene extends Phaser.Scene {
       })
       .setOrigin(1, 0)
       .setShadow(2, 2, '#000', 3);
-    const badge = this.add.circle(-40, 62, 34, 0x000000, 0.45).setStrokeStyle(3, ENERGY_COLOR, 0.9);
-    this.energyText = new EnergyCount(this, -40, 62, 26, FONT_UI);
+    this.energyText = new EnergyBar(this, -140, 58, 240, 28, 0, 1.4);
     this.energyText.setValue(this.shownEnergy);
-    this.loadout.add([label, badge, this.energyText]);
+    this.loadout.add([label, this.energyText]);
 
     // Controls, top left.
     const pill = (label: string, onTap: () => void, w = 170) =>

@@ -62,7 +62,7 @@ export class ResultPanel extends Phaser.GameObjects.Container {
         height: 28 * UI_SCALE,
         label,
         fontSize: 28,
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_READ,
         fill,
         onTap,
       });
@@ -86,7 +86,7 @@ export class ResultPanel extends Phaser.GameObjects.Container {
         this.add(
           scene.add
             .text(pw / 2 - 36, -ph / 2 + 30, 'New best!', {
-              fontFamily: FONT_PIXEL,
+              fontFamily: FONT_READ,
               fontSize: '22px',
               fontStyle: 'bold',
               color: '#2e8b57',

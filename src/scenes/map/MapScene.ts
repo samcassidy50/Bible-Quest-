@@ -41,7 +41,7 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
-import { FONT_READ, tweenAsync, wait } from '../util';
+import { FONT_PIXEL, FONT_READ, tweenAsync, wait } from '../util';
 
 const INK = 0x3a2410;
 const INK_TEXT = '#4a2e14';
@@ -664,6 +664,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label: `🗺️ ${worldMap(next).short}`,
           fontSize: 19,
+          fontFamily: FONT_PIXEL,
           fill: 0x6b4a22,
           onTap: () => !this.revealing && this.switchTo(next),
         }),
@@ -685,6 +686,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label,
           fontSize: 20,
+          fontFamily: FONT_PIXEL,
           fill,
           onTap: () => this.scene.start(key),
         }),
@@ -765,6 +767,7 @@ export class MapScene extends Phaser.Scene {
       radius: 36,
       label: done ? 'Play again' : 'Begin',
       fontSize: 26,
+      fontFamily: FONT_PIXEL,
       fill: 0x27ae60,
       onTap: () => this.begin(id),
     });

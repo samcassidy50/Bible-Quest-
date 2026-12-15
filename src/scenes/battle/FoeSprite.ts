@@ -15,6 +15,7 @@ import delugeUrl from '../../assets/foes/deluge.png';
 import squallUrl from '../../assets/foes/squall.png';
 import whirlwindUrl from '../../assets/foes/whirlwind.png';
 import grainScarabUrl from '../../assets/foes/grain-scarab.png';
+import grabsackUrl from '../../assets/foes/grabsack.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
@@ -157,6 +158,10 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   // A brand-new AI-drafted creature (scripts/art/comfy/), not a restyle: one generated image
   // animated in code (build_from_scratch.py). It scuttles, so it keeps the default gait.
   'grain-scarab': { ...PAINTED, url: grainScarabUrl, bodyHeight: 59, shadow: 92, front: 50 },
+  // Greed: a coin pouch that hops (no feet) and grabs with a stretchy arm. Painted by paint_foes.py,
+  // then redrawn by SDXL img2img with one face on every frame (scripts/art/comfy/lock_face.py).
+  // AI-drafted; its arm reaches about 64 native pixels, so it stops a little way from the hero.
+  grabsack: { ...PAINTED, url: grabsackUrl, bodyHeight: 45, shadow: 40, front: 32 },
   // A brand-new AI-drafted creature (scripts/art/comfy/), side-on, animated in code like the grain scarab.
   'rock-rhino': { ...PAINTED, url: rockRhinoUrl, bodyHeight: 70, shadow: 90, front: 50 },
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.

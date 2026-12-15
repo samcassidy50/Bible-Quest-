@@ -8,12 +8,12 @@
       "verses": "1-3",
       "foe": {
         "id": "greedy-ooze",
-        "name": "Greedy Ooze",
+        "name": "Greedy Grabber",
         "maxHp": 50,
         "attack": 10,
         "color": "#8a5a2a",
         "size": 0.9,
-        "sprite": "slime-lava"
+        "sprite": "grabsack"
       },
       "orbs": [
         {

@@ -61,6 +61,7 @@ export const FOE_SPRITES = [
   'squall',
   'whirlwind',
   'grain-scarab',
+  'grabsack',
   'rock-rhino',
   'stone-golem',
   'wind-wisp',
