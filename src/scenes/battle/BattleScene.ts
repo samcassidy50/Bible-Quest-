@@ -414,82 +414,154 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * The fights in this battle as one gold-framed progress bar at the top. Its green stripes fill
-   * one step for every fight won; each step ends in a marker: a sword while the fight is still to
-   * come (lit for the current one), a tick once it is won.
+   * The fights in this battle as one gold-framed progress bar at the top. Its striped green fill
+   * grows one step for every fight won; each step ends in a sword badge hanging over the bar: gold
+   * once that fight is won, glowing for the current fight, dark with an orange rim for the rest.
    */
   private drawWaves(): void {
     if (!this.wavePips) return;
     const { width: W } = this.scale.gameSize;
     const n = this.engine.waveCount;
     const g = this.wavePips.clear();
-    const y = this.insets.top + 52;
+    const y = this.insets.top + 50;
     const bw = Math.max(300, 140 * n);
-    const bh = 24;
+    const bh = 22;
     const bx = W / 2 - bw / 2;
+    const top = y - bh / 2;
     const won = this.engine.phase === 'VICTORY' ? n : Math.min(this.engine.waveIndex, n);
-    // Frame and track.
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(bx - 4, y - bh / 2 - 4, bw + 14, bh + 16, 14);
-    g.fillStyle(0xb8680e).fillRoundedRect(bx - 10, y - bh / 2 - 10, bw + 20, bh + 20, 14);
-    g.fillStyle(0xf5b73a).fillRoundedRect(bx - 8, y - bh / 2 - 8, bw + 16, bh + 14, 12);
-    g.fillStyle(0xffe08a, 0.7).fillRoundedRect(bx - 5, y - bh / 2 - 7, bw + 10, 4, 2);
-    g.fillStyle(0x2a1d16).fillRoundedRect(bx - 3, y - bh / 2 - 3, bw + 6, bh + 6, 9);
-    g.fillStyle(0x15100c).fillRoundedRect(bx, y - bh / 2, bw, bh, 7);
+    // Frame: drop shadow, dark rim, gold body with a bright upper bevel, then the dark track.
+    g.fillStyle(0x000000, 0.3).fillRoundedRect(bx - 12, top - 9, bw + 24, bh + 24, 16);
+    g.fillStyle(0x8a4a0a).fillRoundedRect(bx - 13, top - 13, bw + 26, bh + 26, 16);
+    g.fillStyle(0xe08a1c).fillRoundedRect(bx - 11, top - 11, bw + 22, bh + 22, 14);
+    g.fillStyle(0xffb938).fillRoundedRect(bx - 11, top - 11, bw + 22, (bh + 22) * 0.55, {
+      tl: 14,
+      tr: 14,
+      bl: 6,
+      br: 6,
+    });
+    g.fillStyle(0xfff0b0, 0.8).fillRoundedRect(bx - 4, top - 9, bw + 8, 3, 2);
+    g.fillStyle(0x6b3608).fillRoundedRect(bx - 4, top - 4, bw + 8, bh + 8, 10);
+    g.fillStyle(0x1b1512).fillRoundedRect(bx - 2, top - 2, bw + 4, bh + 4, 9);
+    g.fillStyle(0x2e2620).fillRoundedRect(bx, top + bh * 0.55, bw, bh * 0.45, {
+      tl: 0,
+      tr: 0,
+      bl: 8,
+      br: 8,
+    });
     // Striped green fill, as far as the last fight won.
     if (won > 0) {
       const fw = (bw * won) / n;
-      g.fillStyle(0x5fb82a).fillRoundedRect(bx, y - bh / 2, fw, bh, 7);
-      g.fillStyle(0x8bdc45).fillRoundedRect(bx, y - bh / 2, fw, bh * 0.5, {
-        tl: 7,
-        tr: 7,
-        bl: 0,
-        br: 0,
-      });
-      g.fillStyle(0xb6f070, 0.9);
-      for (let sx = bx - bh; sx < bx + fw; sx += 28) {
-        const xs = [sx, sx + 14, sx + 14 + bh * 0.6, sx + bh * 0.6].map((v) =>
-          Phaser.Math.Clamp(v, bx + 3, bx + fw - 3),
+      g.fillStyle(0x3f8f1c).fillRoundedRect(bx, top, fw, bh, 8);
+      g.fillStyle(0x6cc531).fillRoundedRect(bx, top, fw, bh - 4, 8);
+      g.fillStyle(0xa8ec5c, 0.85);
+      for (let sx = bx - bh; sx < bx + fw; sx += 26) {
+        const xs = [sx, sx + 12, sx + 12 + bh * 0.7, sx + bh * 0.7].map((v) =>
+          Phaser.Math.Clamp(v, bx + 4, bx + fw - 4),
         );
         g.fillPoints(
           [
-            { x: xs[0]!, y: y + bh / 2 - 2 },
-            { x: xs[1]!, y: y + bh / 2 - 2 },
-            { x: xs[2]!, y: y - bh / 2 + 2 },
-            { x: xs[3]!, y: y - bh / 2 + 2 },
+            { x: xs[0]!, y: top + bh - 5 },
+            { x: xs[1]!, y: top + bh - 5 },
+            { x: xs[2]!, y: top + 2 },
+            { x: xs[3]!, y: top + 2 },
           ],
           true,
         );
       }
+      g.fillStyle(0xffffff, 0.3).fillRoundedRect(bx + 5, top + 3, Math.max(0, fw - 10), 4, 2);
     }
-    // One marker at the end of each step.
+    // One sword badge at the end of each step.
     for (let i = 0; i < n; i++) {
-      const x = bx + (bw * (i + 1)) / n - (i === n - 1 ? 14 : 0);
-      const done = i < won;
-      const current = i === won && !done;
-      if (done) {
-        const t = [x - 14, y - 1, x - 4, y + 11, x + 15, y - 14];
-        g.lineStyle(11, 0x7a3a06)
-          .lineBetween(t[0]!, t[1]!, t[2]!, t[3]!)
-          .lineBetween(t[2]!, t[3]!, t[4]!, t[5]!);
-        g.lineStyle(6, 0xffd34d)
-          .lineBetween(t[0]!, t[1]!, t[2]!, t[3]!)
-          .lineBetween(t[2]!, t[3]!, t[4]!, t[5]!);
-        continue;
-      }
-      const k = 1.5;
-      const pts = [0, -22, 4.5, -15, 4.5, 6, -4.5, 6, -4.5, -15].map((v, j) =>
-        j % 2 ? y - 4 + v * k : x + v * k,
-      );
-      const poly = [];
-      for (let j = 0; j < pts.length; j += 2) poly.push({ x: pts[j]!, y: pts[j + 1]! });
-      g.fillStyle(0x000000, 0.4).fillPoints(
-        poly.map((p) => ({ x: p.x + 1, y: p.y + 2 })),
-        true,
-      );
-      g.fillStyle(current ? 0xffe27a : 0x5a3d33).fillPoints(poly, true);
-      g.lineStyle(3, current ? 0xd97a14 : 0xe08a2a).strokePoints(poly, true);
-      g.fillStyle(current ? 0xff9a2a : 0x7a4a2a).fillRect(x - 11 * k, y - 4 + 6 * k, 22 * k, 4 * k);
-      g.fillStyle(current ? 0xb9772c : 0x6a4026).fillRect(x - 2 * k, y - 4 + 10 * k, 4 * k, 6 * k);
+      const x = bx + (bw * (i + 1)) / n - (i === n - 1 ? 6 : 0);
+      const style = i < won ? 'won' : i === won ? 'current' : 'locked';
+      this.drawSwordBadge(g, x, y + 1, 1.3, style);
+    }
+  }
+
+  /** A chunky upright sword badge (beveled blade, curled guard, grip, pommel) centred on x, y. */
+  private drawSwordBadge(
+    g: Phaser.GameObjects.Graphics,
+    x: number,
+    y: number,
+    k: number,
+    style: 'won' | 'current' | 'locked',
+  ): void {
+    const pal = {
+      won: {
+        rim: 0x7a3c06,
+        lit: 0xfff09a,
+        shade: 0xf2a61f,
+        guard: 0xffc43a,
+        guardShade: 0xd9831a,
+        grip: 0x9c4f17,
+      },
+      current: {
+        rim: 0xffd34d,
+        lit: 0x86625a,
+        shade: 0x5e4038,
+        guard: 0x9a6a4e,
+        guardShade: 0x6e4a36,
+        grip: 0x3e2a22,
+      },
+      locked: {
+        rim: 0xe0892a,
+        lit: 0x6b4c42,
+        shade: 0x4a3229,
+        guard: 0x7a5440,
+        guardShade: 0x553a2c,
+        grip: 0x33231c,
+      },
+    }[style];
+    const P = (pts: number[], dx = 0, dy = 0): Phaser.Types.Math.Vector2Like[] => {
+      const out: Phaser.Types.Math.Vector2Like[] = [];
+      for (let j = 0; j < pts.length; j += 2)
+        out.push({ x: x + pts[j]! * k + dx, y: y + pts[j + 1]! * k + dy });
+      return out;
+    };
+    const blade = [0, -24, 6, -17, 6, 3, -6, 3, -6, -17];
+    const bladeLeft = [0, -24, 0, 3, -6, 3, -6, -17];
+    const guard = { x: x - 13 * k, y: y + 3 * k, w: 26 * k, h: 6 * k };
+    const grip = { x: x - 2.6 * k, y: y + 9 * k, w: 5.2 * k, h: 9 * k };
+    const pommel = { x, y: y + 20.5 * k, r: 4 * k };
+    const ends = [-13, 13].map((ex) => ({ x: x + ex * k, y: y + 6 * k, r: 3.8 * k }));
+    // Soft glow behind the current fight's sword.
+    if (style === 'current') {
+      g.fillStyle(0xffd34d, 0.18).fillCircle(x, y, 30 * k);
+      g.fillStyle(0xffe27a, 0.22).fillCircle(x, y, 22 * k);
+    }
+    // Drop shadow, then the rim: every piece stroked thick so the outline wraps the silhouette.
+    const silhouette = (color: number, alpha: number, dx: number, dy: number, line: number) => {
+      g.lineStyle(line, color, alpha).fillStyle(color, alpha);
+      g.fillPoints(P(blade, dx, dy), true).strokePoints(P(blade, dx, dy), true, true);
+      g.fillRoundedRect(guard.x + dx, guard.y + dy, guard.w, guard.h, 2 * k);
+      g.strokeRoundedRect(guard.x + dx, guard.y + dy, guard.w, guard.h, 2 * k);
+      for (const e of ends) g.fillCircle(e.x + dx, e.y + dy, e.r + line / 2);
+      g.fillRect(grip.x + dx - line / 2, grip.y + dy, grip.w + line, grip.h);
+      g.fillCircle(pommel.x + dx, pommel.y + dy, pommel.r + line / 2);
+    };
+    silhouette(0x000000, 0.35, 2, 3, 6);
+    silhouette(pal.rim, 1, 0, 0, 6);
+    // Pieces, each with a light and a shaded half like a bevel.
+    g.fillStyle(pal.grip).fillRect(grip.x, grip.y, grip.w, grip.h);
+    g.fillStyle(0x000000, 0.25);
+    for (let gy = 2; gy < 9; gy += 3) g.fillRect(grip.x, grip.y + gy * k, grip.w, 1.2 * k);
+    g.fillStyle(pal.guardShade).fillCircle(pommel.x, pommel.y, pommel.r);
+    g.fillStyle(pal.guard).fillCircle(pommel.x - 0.8 * k, pommel.y - 0.8 * k, pommel.r * 0.65);
+    g.fillStyle(pal.guardShade).fillRoundedRect(guard.x, guard.y, guard.w, guard.h, 2 * k);
+    g.fillStyle(pal.guard).fillRoundedRect(guard.x, guard.y, guard.w, guard.h * 0.5, {
+      tl: 2 * k,
+      tr: 2 * k,
+      bl: 0,
+      br: 0,
+    });
+    for (const e of ends) {
+      g.fillStyle(pal.guardShade).fillCircle(e.x, e.y, e.r);
+      g.fillStyle(pal.guard).fillCircle(e.x - 0.6 * k, e.y - 0.6 * k, e.r * 0.6);
+    }
+    g.fillStyle(pal.shade).fillPoints(P(blade), true);
+    g.fillStyle(pal.lit).fillPoints(P(bladeLeft), true);
+    if (style === 'won') {
+      g.fillStyle(0xffffff, 0.85).fillPoints(P([-1.5, -19, -1.5, 0, -3.5, 0, -3.5, -16.5]), true);
     }
   }
 
