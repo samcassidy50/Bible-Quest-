@@ -20,6 +20,19 @@ const choiceQuestion = z.object({
   highlight: z.string().min(2),
   /** Reading section (1-based) the question belongs to; see Question.section. */
   section: z.number().int().min(1),
+  /**
+   * A shorter form for the Cave Run (one line, 2–3 answers), used only where the question itself
+   * is too long for it. `draft: true` until a human has reviewed it.
+   */
+  short: z
+    .object({
+      prompt: z.string().min(5),
+      choices: z.array(z.string().min(1)).min(2).max(3),
+      answerIndex: z.number().int().min(0),
+      draft: z.boolean(),
+    })
+    .strict()
+    .optional(),
 });
 
 export const questionSchema = z.discriminatedUnion('type', [

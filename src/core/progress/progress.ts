@@ -81,6 +81,8 @@ export const saveSchema = z.object({
    * one merged into it. The absorbed blessing is gone from the bag (core/progress/runes.ts).
    */
   merges: z.record(z.string()).catch({}),
+  /** Cave Run trials won (core/caveRun): wins per trial id. The first win opens its chest. */
+  trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
   settings: z
     .object({
       sound: z.boolean().catch(true),
@@ -90,6 +92,8 @@ export const saveSchema = z.object({
       readingSpeed: z.enum(['slow', 'normal', 'fast']).catch('normal'),
       autoCollect: z.boolean().catch(false),
       timer: z.boolean().catch(false),
+      /** Cave Run: obstacles stop and wait while a question is up (no time limit). */
+      caveSlow: z.boolean().catch(false),
       /**
        * Questions are read aloud, and so is each answer the player taps; a separate Confirm button
        * locks the answer in (for players still learning to read).
@@ -109,6 +113,7 @@ export const saveSchema = z.object({
       readingSpeed: 'normal',
       autoCollect: false,
       timer: false,
+      caveSlow: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
@@ -129,6 +134,7 @@ export function newSave(): SaveData {
     seenOnMap: [],
     runes: {},
     merges: {},
+    trials: {},
     settings: {},
   });
 }
@@ -241,4 +247,26 @@ export function ownedArmor(
     encounters.filter((e) => e.unlocks && e.id in save.completed).map((e) => e.unlocks),
   );
   return { specials: SPECIAL_IDS.filter((id) => earned.has(id)), ultimate: earned.has('ultimate') };
+}
+
+// ── Cave Run trials ────────────────────────────────────────────────────────
+
+/** Records a Cave Run win. `firstWin` is true the first time, when the chest holds its reward. */
+export function recordTrialWin(
+  save: SaveData,
+  trialId: string,
+): { save: SaveData; firstWin: boolean } {
+  const wins = save.trials[trialId]?.wins ?? 0;
+  return {
+    save: { ...save, trials: { ...save.trials, [trialId]: { wins: wins + 1 } } },
+    firstWin: wins === 0,
+  };
+}
+
+/** The rewards the player has found: each won trial's reward, in trial order. */
+export function ownedTrialRewards<R>(
+  save: SaveData,
+  trials: readonly { id: string; reward: R }[],
+): R[] {
+  return trials.filter((t) => (save.trials[t.id]?.wins ?? 0) > 0).map((t) => t.reward);
 }

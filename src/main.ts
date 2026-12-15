@@ -26,6 +26,7 @@ import { AnimViewerScene } from './scenes/hero/AnimViewerScene';
 import { SoundBoardScene } from './scenes/debug/SoundBoardScene';
 import { BackdropViewerScene } from './scenes/debug/BackdropViewerScene';
 import { FoeGalleryScene } from './scenes/debug/FoeGalleryScene';
+import { CaveRunScene } from './scenes/caveRun/CaveRunScene';
 
 async function start(): Promise<void> {
   await initPlatform();
@@ -76,6 +77,7 @@ async function start(): Promise<void> {
       ScriptureScene,
       BattleScene,
       ReviveScene,
+      CaveRunScene,
       AnimViewerScene,
       SoundBoardScene,
       BackdropViewerScene,

@@ -24,6 +24,8 @@ const BY_SCENE: Record<string, MusicTrack | null> = {
   // Reading and battle are silent so the narration and sound effects stand alone.
   scripture: null,
   battle: null,
+  // The Cave Run plays the battle track: there is no narration to keep clear.
+  caverun: 'battle',
   // The revive screen follows a lost battle: keep whatever is playing.
 };
 

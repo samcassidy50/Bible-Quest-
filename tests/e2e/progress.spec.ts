@@ -13,6 +13,7 @@ const base = (): SaveData => ({
   seenOnMap: [],
   introSeen: true,
   merges: {},
+  trials: {},
   runes: {
     sword: [null, null],
     shield: [null, null],
@@ -26,6 +27,7 @@ const base = (): SaveData => ({
     readingSpeed: 'normal',
     autoCollect: false,
     timer: false,
+    caveSlow: false,
     readQuestions: true,
     quickTest: false,
     unlockAll: false,

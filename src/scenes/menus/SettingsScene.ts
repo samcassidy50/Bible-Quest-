@@ -75,6 +75,13 @@ const ROWS: Row[] = [
     value: (s) => (s.timer ? '20 s' : 'Off'),
     next: (s) => ({ timer: !s.timer }),
   },
+  {
+    key: 'caveSlow',
+    label: 'Cave Run: slow mode',
+    hint: 'Obstacles stop and wait while you read the question',
+    value: (s) => (s.caveSlow ? 'On' : 'Off'),
+    next: (s) => ({ caveSlow: !s.caveSlow }),
+  },
   ...(TEST_HOOKS_ENABLED
     ? [
         {

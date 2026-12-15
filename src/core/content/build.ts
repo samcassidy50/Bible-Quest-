@@ -103,6 +103,12 @@ export function validateEncounter(e: Encounter): string[] {
     if (q.answerIndex >= q.choices.length)
       errors.push(`${q.id}: answerIndex ${q.answerIndex} is out of range`);
     if (new Set(q.choices).size !== q.choices.length) errors.push(`${q.id}: duplicate choices`);
+    if (q.short) {
+      if (q.short.answerIndex >= q.short.choices.length)
+        errors.push(`${q.id}: short answerIndex ${q.short.answerIndex} is out of range`);
+      if (new Set(q.short.choices).size !== q.short.choices.length)
+        errors.push(`${q.id}: duplicate short choices`);
+    }
   }
   e.sections.forEach((sec, i) => {
     const own = e.questions.filter((q) => q.section === i + 1).length;

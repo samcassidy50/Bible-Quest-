@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENCOUNTERS, isBuilt } from '../../src/content';
+import { ENCOUNTERS, isBuilt, TRIALS } from '../../src/content';
 import {
   bezier,
   childrenOf,
@@ -18,12 +18,20 @@ import {
   signpostsOn,
   startMap,
   trailControl,
+  trialNode,
+  trialStates,
+  TRIAL_NODES,
   unlockedMaps,
   worldMap,
   WORLD_H,
   WORLD_MAPS,
 } from '../../src/core/map/worldMap';
-import { markSeenOnMap, newSave, recordVictory } from '../../src/core/progress/progress';
+import {
+  markSeenOnMap,
+  newSave,
+  recordTrialWin,
+  recordVictory,
+} from '../../src/core/progress/progress';
 
 const won = (...ids: string[]) => ids.reduce((s, id) => recordVictory(s, id, 1, 1).save, newSave());
 
@@ -246,5 +254,41 @@ describe('trails', () => {
     };
     expect(side('gen-002')).not.toBe(side('gen-003'));
     expect(side('gen-020')).not.toBe(side('gen-021'));
+  });
+});
+
+describe('side caves (Cave Run trials)', () => {
+  const cave = trialNode('cave-creation')!;
+
+  it('the Creation cave forks off the last Creation passage, on the Genesis map', () => {
+    expect(cave).toMatchObject({ map: 'genesis', after: 'gen-008' });
+    expect(TRIAL_NODES.map((n) => n.id)).toEqual(TRIALS.map((t) => t.id));
+    expect(trialNode('nope')).toBeUndefined();
+    for (const n of TRIAL_NODES) {
+      expect(n.y).toBeGreaterThan(100);
+      expect(n.y).toBeLessThan(WORLD_H - 100);
+      for (const m of MAP_NODES)
+        if (m.map === n.map) expect(Math.hypot(m.x - n.x, m.y - n.y), m.id).toBeGreaterThan(170);
+    }
+  });
+
+  it('never blocks the main path: the next passage and forks ignore it', () => {
+    expect(MAP_NODES.some((n) => n.id === cave.id)).toBe(false);
+    expect(nextOnMap('gen-008')).toBe('gen-009');
+    expect(childrenOf('gen-008').map((n) => n.id)).toEqual(['gen-009']);
+    const s = won(...BEGINNINGS.slice(0, 8));
+    expect(open(s)).toEqual(['gen-009']);
+    expect(choosingPath(s)).toBe(false);
+    expect(focusNode(s).id).toBe('gen-009');
+  });
+
+  it('is hidden until gen-008 is won, then open, then done once won; a loss changes nothing', () => {
+    const state = (s: ReturnType<typeof newSave>, all = false) =>
+      trialStates(s, all).find((t) => t.id === cave.id)!.state;
+    expect(state(newSave())).toBe('hidden');
+    expect(state(newSave(), true)).toBe('open');
+    const s = won(...BEGINNINGS.slice(0, 8));
+    expect(state(s)).toBe('open');
+    expect(state(recordTrialWin(s, cave.id).save)).toBe('done');
   });
 });

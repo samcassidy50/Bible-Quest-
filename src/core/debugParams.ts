@@ -22,11 +22,13 @@ export const SCENE_KEYS = [
   'heroSelect',
   'character',
   'intro',
+  'caverun',
 ] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 
 export interface DebugParams {
   scene?: SceneKey;
+  /** A passage id, or with `?scene=caverun` a trial id (`cave-creation`). */
   encounter?: string;
   seed?: number;
   autoAnswer?: 'correct' | 'wrong';

@@ -295,6 +295,40 @@ function depth(node: MapNode): number {
   return d;
 }
 
+/**
+ * Side caves (Cave Run trials, core/caveRun): an optional spur off the last passage of a story
+ * group. They are not part of the trails above, so a fork, the next passage and where the hero
+ * stands never depend on them, and skipping one costs nothing.
+ */
+export interface TrialNode extends MapNode {
+  /** The passage the cave forks off (the last of its group). */
+  after: string;
+}
+
+export const TRIAL_NODES: readonly TrialNode[] = [
+  // The Creation stories (Genesis 1–2): a cave in the hills above Eden, off "A Helper for Adam".
+  { id: 'cave-creation', map: 'genesis', x: 1690, y: 150, icon: '🕳️', after: 'gen-008' },
+];
+
+export function trialNode(id: string): TrialNode | undefined {
+  return TRIAL_NODES.find((n) => n.id === id);
+}
+
+/**
+ * hidden until the passage it forks off is won (or `unlockAll`); open after that; done once the
+ * cave has been won. A lost run changes nothing: the cave stays open to try again.
+ */
+export function trialStates(
+  save: SaveData,
+  unlockAll = false,
+): { id: string; state: Exclude<NodeState, 'soon'> }[] {
+  return TRIAL_NODES.map((n) => {
+    if ((save.trials[n.id]?.wins ?? 0) > 0) return { id: n.id, state: 'done' as const };
+    if (unlockAll || n.after in save.completed) return { id: n.id, state: 'open' as const };
+    return { id: n.id, state: 'hidden' as const };
+  });
+}
+
 /** True once the player may see a map: the first always, a later one after its `opensAfter`. */
 export function mapUnlocked(save: SaveData, map: MapId, unlockAll = false): boolean {
   const opens = worldMap(map).opensAfter;

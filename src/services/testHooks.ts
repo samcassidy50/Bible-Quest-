@@ -80,6 +80,34 @@ export interface ScriptureTestState {
   readings: number;
 }
 
+/** The Cave Run (scenes/caveRun): the run as core/caveRun sees it. */
+export interface CaveRunTestState {
+  trial: string;
+  /** running, question, clearing, hit, won or lost. */
+  phase: string;
+  hearts: number;
+  maxHearts: number;
+  correctCount: number;
+  toWin: number;
+  streak: number;
+  /** Question ids asked this run, in order. */
+  asked: string[];
+  /** The question showing (null between obstacles). */
+  question: { id: string; prompt: string; answerIndex: number; choices: number } | null;
+  /** The obstacle on its way (pit, rock or beam), or null. */
+  obstacle: string | null;
+  /** 0 = just appeared, 1 = at the hero. */
+  obstacleProgress: number;
+  /** The bottom time bar: 1 (full) to 0 while a question is up; null otherwise and in slow mode. */
+  timeLeft: number | null;
+  slowMode: boolean;
+  /** After a win: the reward id the chest gave (first win only), and whether it was the first. */
+  reward: string | null;
+  firstWin: boolean | null;
+  /** The end panel (treasure or out of hearts) is showing. */
+  ended: boolean;
+}
+
 export interface TestState {
   ready: boolean;
   scene: string | null;
@@ -94,6 +122,9 @@ export interface TestState {
   targets: Record<string, { x: number; y: number }>;
   battle: BattleTestState | null;
   scripture: ScriptureTestState | null;
+  caveRun: CaveRunTestState | null;
+  /** Map: each side cave (Cave Run trial) and its state (hidden, open or done). */
+  mapTrials: { id: string; state: string }[] | null;
   /** Sound effect cues played, newest last. */
   sounds: string[];
   /** The background music track playing (or waiting for the first tap), null if none. */
@@ -179,6 +210,8 @@ let state: TestState = {
   targets: {},
   battle: null,
   scripture: null,
+  caveRun: null,
+  mapTrials: null,
   sounds: [],
   music: null,
   save: null,

@@ -3,7 +3,7 @@ import { pixelBox, UI } from '../ui/pixelUi';
 
 /** Parchment tint for the pixel name plates. */
 const PLATE = 0xfff0c8;
-import { ENCOUNTERS, isBuilt } from '../../content';
+import { ENCOUNTERS, getTrial, isBuilt } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import { unlockAllOn } from '../quickTest';
 import {
@@ -21,12 +21,15 @@ import {
   signpostsOn,
   startMap,
   trailControl,
+  trialStates,
+  TRIAL_NODES,
   unlockedMaps,
   worldMap,
   WORLD_H,
   type MapId,
   type MapNode,
   type NodeState,
+  type TrialNode,
   type WorldMap,
 } from '../../core/map/worldMap';
 import { markSeenOnMap, totalStars } from '../../core/progress/progress';
@@ -81,6 +84,8 @@ export class MapScene extends Phaser.Scene {
   private signposts = new Map<MapId, Phaser.GameObjects.Container>();
   private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   private markers = new Map<string, Marker>();
+  /** Side caves (Cave Run trials) shown on this map. */
+  private caves = new Map<string, Phaser.GameObjects.Container>();
   private trails = new Map<string, Phaser.GameObjects.Graphics>();
   private choiceSign?: Phaser.GameObjects.Container;
   private hero!: HeroSprite;
@@ -102,6 +107,7 @@ export class MapScene extends Phaser.Scene {
     this.tweens.timeScale = timeScale;
     this.time.timeScale = timeScale;
     this.markers = new Map();
+    this.caves = new Map();
     this.trails = new Map();
     this.choiceSign = undefined;
     this.menu = new Map();
@@ -154,6 +160,8 @@ export class MapScene extends Phaser.Scene {
       if (animate.includes(node.id)) m.c.setScale(0).setAlpha(0);
       this.markers.set(node.id, m);
     }
+
+    this.drawCaves(unlockAll);
 
     // Hero stands at the furthest location (or, before a reveal, at the one before it).
     const focus = focusNode(save, unlockAll, this.mapId, isBuilt);
@@ -718,6 +726,10 @@ export class MapScene extends Phaser.Scene {
   }
 
   private openCard(id: string): void {
+    if (this.caves.has(id)) {
+      this.openCaveCard(id);
+      return;
+    }
     this.closeCard();
     const enc = ENCOUNTERS.find((e) => e.id === id)!;
     const done = progress.save.completed[id];
@@ -760,6 +772,101 @@ export class MapScene extends Phaser.Scene {
     pinToScreen(this.card);
     this.cardId = id;
     this.sync();
+  }
+
+  // ── Side caves (Cave Run trials) ─────────────────────────────────────────
+
+  /** Each open cave on this map: a short dotted spur off its passage, and a cave mouth. */
+  private drawCaves(unlockAll: boolean): void {
+    const states = new Map(trialStates(progress.save, unlockAll).map((t) => [t.id, t.state]));
+    for (const node of TRIAL_NODES) {
+      const state = states.get(node.id);
+      if (node.map !== this.mapId || !state || state === 'hidden') continue;
+      const from = mapNode(node.after)!;
+      const g = this.add.graphics();
+      g.lineStyle(3, TRAIL, 0.6);
+      const ctrl = { x: (from.x + node.x) / 2 - 40, y: (from.y + node.y) / 2 };
+      for (const [x1, y1, x2, y2] of dashedCurve(from, ctrl, node, 1, 6, 10))
+        g.lineBetween(x1, y1, x2, y2);
+      this.caves.set(node.id, this.makeCaveMarker(node, state === 'done'));
+    }
+  }
+
+  private makeCaveMarker(node: TrialNode, done: boolean): Phaser.GameObjects.Container {
+    const trial = getTrial(node.id);
+    const c = this.add.container(node.x, node.y).setDepth(10);
+    const rock = this.add.ellipse(0, 6, 92, 70, 0x7a6a58).setStrokeStyle(3, INK);
+    const mouth = this.add.ellipse(0, 14, 52, 44, 0x1a1020);
+    const icon = this.add
+      .text(0, 12, done ? trial.reward.icon : '✨', { fontSize: '22px' })
+      .setOrigin(0.5);
+    const label = this.add
+      .text(0, 56, trial.title, {
+        fontFamily: FONT_READ,
+        fontSize: '17px',
+        fontStyle: 'bold',
+        color: INK_TEXT,
+      })
+      .setOrigin(0.5);
+    const plate = pixelBox(this, UI.button, 0, 57, label.width + 30, 31).setTint(PLATE);
+    const hit = this.add.circle(0, 10, 46, 0x000000, 0).setInteractive();
+    hit.on('pointerup', () => {
+      if (this.drag.moved || this.revealing) return;
+      sfx.play('uiTap');
+      this.openCaveCard(node.id);
+    });
+    c.add([rock, mouth, icon, plate, label, hit]);
+    return c;
+  }
+
+  private openCaveCard(id: string): void {
+    this.closeCard();
+    const trial = getTrial(id);
+    const wins = progress.save.trials[id]?.wins ?? 0;
+    const { width: W, height: H } = this.scale.gameSize;
+    const cw = 600;
+    const ch = 200;
+    const y = H - this.insets.bottom - 100 - ch / 2;
+    const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
+    const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, trial.title, {
+      fontFamily: FONT_READ,
+      fontSize: '28px',
+      fontStyle: 'bold',
+      color: INK_TEXT,
+    });
+    const sub = this.add.text(-cw / 2 + 24, -ch / 2 + 60, `Optional trial · ${trial.reference}`, {
+      fontFamily: FONT_READ,
+      fontSize: '19px',
+      color: '#6b4a22',
+    });
+    const info = this.add.text(
+      -cw / 2 + 24,
+      -ch / 2 + 94,
+      wins > 0
+        ? `${trial.reward.icon} ${trial.reward.name} found!`
+        : 'Answer as you run.\nReach the treasure!',
+      { fontFamily: FONT_READ, fontSize: '20px', color: '#8a6a3a', lineSpacing: 4 },
+    );
+    this.beginBtn = new Button(this, cw / 2 - 110, 18, {
+      width: 180,
+      height: 72,
+      radius: 36,
+      label: wins > 0 ? 'Run again' : 'Enter',
+      fontSize: 26,
+      fill: 0x8e6bd8,
+      onTap: () => this.enterCave(id),
+    });
+    this.card = this.add.container(W / 2, y, [bg, title, sub, info, this.beginBtn]).setDepth(60);
+    pinToScreen(this.card);
+    this.cardId = id;
+    this.sync();
+  }
+
+  private enterCave(id: string): void {
+    this.registry.set('trialId', id);
+    this.registry.set('mapId', this.mapId);
+    this.cameras.main.fadeOut(200, 10, 6, 16);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('caverun'));
   }
 
   private closeCard(): void {
@@ -855,6 +962,10 @@ export class MapScene extends Phaser.Scene {
       if (x > 30 && x < width - 30 && m.c.scale > 0.9)
         targets[`stage:${id}`] = { x, y: Math.round(m.node.y + 10) };
     }
+    for (const [id, c] of this.caves) {
+      const x = Math.round(c.x - cam.scrollX);
+      if (x > 30 && x < width - 30) targets[`stage:${id}`] = { x, y: Math.round(c.y + 10) };
+    }
     for (const [k, b] of this.menu) targets[k] = { x: Math.round(b.x), y: Math.round(b.y) };
     for (const [id, c] of this.signposts) {
       const x = Math.round(c.x - cam.scrollX);
@@ -882,6 +993,7 @@ export class MapScene extends Phaser.Scene {
       mapRevealing: this.revealing,
       mapCard: this.cardId,
       mapChoosing: !!this.choiceSign,
+      mapTrials: trialStates(progress.save, this.unlockAll()),
     });
   }
 }

@@ -4,6 +4,8 @@ import {
   loadSave,
   markHeard,
   ownedArmor,
+  ownedTrialRewards,
+  recordTrialWin,
   newSave,
   recordAsked,
   recordVictory,
@@ -76,6 +78,7 @@ describe('save data', () => {
       readingSpeed: 'normal',
       autoCollect: false,
       timer: false,
+      caveSlow: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
@@ -157,6 +160,7 @@ describe('save data', () => {
       readingSpeed: 'normal',
       autoCollect: true,
       timer: false,
+      caveSlow: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
@@ -208,5 +212,40 @@ describe('armor earned along the map', () => {
       specials: ['sword', 'shield'],
       ultimate: true,
     });
+  });
+});
+
+describe('cave run trials', () => {
+  const trials = [
+    { id: 'cave-a', reward: 'gem' },
+    { id: 'cave-b', reward: 'crown' },
+  ];
+
+  it('the first win opens the chest; later wins only count', () => {
+    let r = recordTrialWin(newSave(), 'cave-a');
+    expect(r.firstWin).toBe(true);
+    expect(r.save.trials['cave-a']).toEqual({ wins: 1 });
+    r = recordTrialWin(r.save, 'cave-a');
+    expect(r.firstWin).toBe(false);
+    expect(r.save.trials['cave-a']).toEqual({ wins: 2 });
+    expect(ownedTrialRewards(newSave(), trials)).toEqual([]);
+    expect(ownedTrialRewards(r.save, trials)).toEqual(['gem']);
+  });
+
+  it('old saves load with no trials and slow mode off; bad trial data is dropped', () => {
+    const old = newSave() as Record<string, unknown>;
+    delete old.trials;
+    const loaded = loadSave(JSON.stringify(old));
+    expect(loaded.trials).toEqual({});
+    expect(loaded.settings.caveSlow).toBe(false);
+    expect(loadSave(JSON.stringify({ ...newSave(), trials: { x: { wins: -1 } } })).trials).toEqual(
+      {},
+    );
+    expect(updateSettings(newSave(), { caveSlow: true }).settings.caveSlow).toBe(true);
+  });
+
+  it('resetting progress forgets the caves', () => {
+    const s = recordTrialWin(newSave(), 'cave-a').save;
+    expect(resetProgress(s).trials).toEqual({});
   });
 });

@@ -175,6 +175,16 @@ The hero has **2 special attacks** (the Breastplate and Sandals now work while r
 
 Validation: `special` must be one of `sword | shield | breastplate | sandals`, with no duplicates. `word` (optional) must appear in the verse text.
 
+### 2.7 Cave Run trials (2026-12-15)
+
+An optional side cave after a group of passages. The first one is **The Cave of Creation**, after the Creation stories (gen-001 to gen-008). On the map it is a spur off the group's last passage (`TRIAL_NODES` in `core/map/worldMap.ts`). It is not part of the trail, so it never blocks the main path, and skipping it costs nothing.
+
+- **The run:** the hero runs on their own with no reading phase. Each obstacle brings one question, and its approach is the time to answer (`TUNING.caveRun.questionMs`, 11 s). A right answer clears it: jump a pit, slash a rock, roll under a low beam. The obstacle type is picked per question from the seed, never the same twice in a row. A wrong answer or running out of time costs a heart, and the right answer is shown. 5 right answers reach the treasure chamber; losing all 3 hearts ends the run gently, with a free retry. The numbers are in `TUNING.caveRun`; the rules are in `core/caveRun/caveRun.ts`.
+- **Slow mode** (Settings → Cave Run: slow mode): the obstacle stops partway and waits while the question is up, so the timer never punishes slow readers.
+- **Questions:** a trial file (`content/trials/<id>.json`) lists question ids from its passages; the text stays in the encounter files. Every passage gives at least one question, a run never repeats one, and the pool covers the longest possible run (5 + 3 − 1 = 7). Questions show one line and 2–3 big buttons: four-choice questions show the right answer and two others. A question too long for that gets an optional `short` form in its encounter file (`draft: true` until reviewed). `npm run validate:content` checks all of this (`core/caveRun/trial.ts`).
+- **Reward:** the first win opens the chest and gives the trial's `reward`. For now that is a keepsake treasure (the Creation Gem), shown in the chest and on the map, with no effect on battles. Later wins are counted (`save.trials`) but the chest gives nothing new. Rewards are a union of kinds in the trial schema, so a blessing or armor reward can be added later.
+- **Art:** placeholders for now. The cave, the obstacles and the chest are drawn in code (`scenes/caveRun/`), and jump and roll are the run frames moved by tweens. The chest is plain (a mimic comes later).
+
 ---
 
 ## 3. Tech Stack

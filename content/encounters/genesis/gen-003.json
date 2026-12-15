@@ -52,7 +52,13 @@
       "choices": ["Lights", "Clouds", "Birds", "Mountains"],
       "answerIndex": 0,
       "highlight": "Let there be lights in the sky",
-      "section": 1
+      "section": 1,
+      "short": {
+        "prompt": "What did God set in the sky to divide day and night?",
+        "choices": ["Lights", "Clouds", "Birds"],
+        "answerIndex": 0,
+        "draft": true
+      }
     },
     {
       "id": "gen-003-q2",

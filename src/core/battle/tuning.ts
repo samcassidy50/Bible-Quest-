@@ -23,6 +23,20 @@ export const TUNING = {
 
   /** Energy from reading orbs; each special costs some (docs/DESIGN.md §2.6). */
   energy: { max: 10, cost: { sword: 3, shield: 2 } },
+
+  /**
+   * Cave Run trial (core/caveRun): hearts at the start, right answers needed to reach the
+   * treasure, and how long each obstacle takes to reach the hero (the question's time). The gap
+   * is the free run before the next obstacle; clear and hit are how long each outcome plays.
+   */
+  caveRun: {
+    hearts: 3,
+    correctToWin: 5,
+    questionMs: 11_000,
+    gapMs: 1_400,
+    clearMs: 1_000,
+    hitMs: 1_200,
+  },
 } as const;
 
 export type Tuning = typeof TUNING;

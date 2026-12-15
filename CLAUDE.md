@@ -46,6 +46,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - Hero animation viewer: `?scene=rig` (tap a clip to play it) or `?scene=rig&clip=slash` (contact sheet of frames). Check new or changed hero clips here before using them in scenes.
 - Guardian angel intro: `?scene=intro` (first launch after Choose your hero; Settings → ▶ Intro replays it). Lines are drafts in `src/core/intro/introScript.ts`; `&autoAnswer=correct` plays it through by itself.
 - Foe gallery: `?scene=foes` (one passage per screen with its three foes in its backdrop, each looping idle 5s → attack → 2s idle → hurt → 2s idle → death; tap or → for the next, `&encounter=gen-005` to start on one, `&freeze=1` for still screenshots).
+- Cave Run trial: `?scene=caverun` (`&encounter=cave-creation` picks the trial, `&autoAnswer=correct|wrong` plays it through, `&seed=` fixes questions and obstacles). Rules in `src/core/caveRun/`, numbers in `TUNING.caveRun`, trials in `content/trials/` (question ids only; long questions get a `short` form marked `draft`). See docs/DESIGN.md §2.7.
 
 ## Hero art
 

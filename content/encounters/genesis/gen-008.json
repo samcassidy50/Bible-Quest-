@@ -100,7 +100,13 @@
       "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "But no helper just right for the man was found",
-      "section": 1
+      "section": 1,
+      "short": {
+        "prompt": "Among the animals, a just-right helper was found.",
+        "choices": ["True", "False"],
+        "answerIndex": 1,
+        "draft": true
+      }
     },
     {
       "id": "gen-008-q4",
