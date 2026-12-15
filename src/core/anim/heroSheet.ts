@@ -2,10 +2,10 @@
 
 /** Hero sprite sheet layout: equal cells, row-major, feet of every frame at (originX, originY). */
 export const HERO_SHEET = {
-  frameWidth: 136,
-  frameHeight: 102,
-  originX: 68,
-  originY: 101,
+  frameWidth: 134,
+  frameHeight: 108,
+  originX: 67,
+  originY: 107,
   /** Height of the standing hero in native pixels. */
   standingHeight: 64,
 } as const;

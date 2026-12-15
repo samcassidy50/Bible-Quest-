@@ -284,13 +284,28 @@ def load_frames() -> list[Frame]:
     return frames
 
 
+SWORD_COLOURS = 6  # palette slots kept for the steel-blue sword (its pixels are too few to win a slot)
+
+
 def shared_palette(frames: list[Frame]) -> Image.Image:
-    """Median-cut palette over all opaque pixels of every frame."""
+    """Median-cut palette over all opaque pixels of every frame, plus a few reserved for the sword."""
     pixels = [p[:3] for f in frames for p in f.img.getdata() if p[3]]
     side = int(len(pixels) ** 0.5) + 1
     sample = Image.new('RGB', (side, side))
     sample.putdata(pixels + [pixels[0]] * (side * side - len(pixels)))
-    return sample.quantize(colors=PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
+    main = sample.quantize(colors=PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
+    colours = main.getpalette()[: PALETTE_SIZE * 3]
+    # Light, cool pixels (blue-grey steel) are the new sword; the cape is darker, skin and tunic warm.
+    steel = [p for p in pixels if p[2] >= p[0] + 15 and sum(p) >= 420]
+    if len(steel) >= SWORD_COLOURS:
+        s_side = int(len(steel) ** 0.5) + 1
+        s_img = Image.new('RGB', (s_side, s_side))
+        s_img.putdata(steel + [steel[0]] * (s_side * s_side - len(steel)))
+        extra = s_img.quantize(colors=SWORD_COLOURS, method=Image.Quantize.MEDIANCUT)
+        colours += extra.getpalette()[: SWORD_COLOURS * 3]
+    pal = Image.new('P', (1, 1))
+    pal.putpalette(colours + [0] * (768 - len(colours)))
+    return pal
 
 
 def snap_to_palette(img: Image.Image, pal: Image.Image) -> Image.Image:
