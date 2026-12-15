@@ -107,6 +107,8 @@ export const SETTINGS = [
   'palace',
   'granary',
   'goshen',
+  // Not a passage's setting: the Cave Run trials (src/scenes/caveRun) run through it.
+  'cave',
 ] as const;
 export type Setting = (typeof SETTINGS)[number];
 

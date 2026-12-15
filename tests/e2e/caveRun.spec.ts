@@ -66,6 +66,7 @@ test('a winning run reaches the treasure chamber and opens the chest', async ({ 
     firstWin: true,
   });
   expect(new Set(c.asked).size).toBe(5);
+  expect(c.painted).toEqual(['sky', 'far', 'mid', 'ground', 'ceiling']);
   expect((await state(page)).save!.trials['cave-creation']).toEqual({ wins: 1 });
   expect((await state(page)).sounds).toContain('victory');
   await snap(page, test.info().outputPath('cave-won.png'));
@@ -83,7 +84,7 @@ test('a winning run by tapping the answers, and a second win finds the chest alr
     await waitFor(page, "!!s.caveRun && s.caveRun.phase === 'question' && !!s.targets['answer:0']");
     const c = await cave(page);
     if (!kinds.has(c.obstacle!)) {
-      // One screenshot per obstacle kind (pit, rock, beam), stopped in front of the hero.
+      // One screenshot per obstacle kind (pit, rock, spikes), stopped in front of the hero.
       await snap(page, test.info().outputPath(`cave-${c.obstacle}.png`));
     }
     kinds.add(c.obstacle!);

@@ -10,7 +10,7 @@ import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/sa
 import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
-import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
+import { HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
 import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
 import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
@@ -23,13 +23,13 @@ const CLEAR_SPEED = 0.6;
 /** The run pauses with the obstacle this far ahead of the hero while its question is up. */
 const STOP_AHEAD = 380;
 /** Where (ahead of the hero) the obstacle is when the hero clears it, or runs into it. */
-const CLEAR_AT: Record<CaveQuestion['obstacle'], number> = { rock: 90, pit: 130, beam: 100 };
-const BUMP_AT: Record<CaveQuestion['obstacle'], number> = { rock: 70, pit: 0, beam: 40 };
+const CLEAR_AT: Record<CaveQuestion['obstacle'], number> = { rock: 90, pit: 170, spikes: 175 };
+const BUMP_AT: Record<CaveQuestion['obstacle'], number> = { rock: 70, pit: 0, spikes: 125 };
 
 /**
  * The Cave Run (docs/DESIGN.md §2.7). Renders the run that core/caveRun decides: the hero runs,
  * and each obstacle stops in front of them while its question is up (the run pauses; a time bar
- * under the answers counts down). A right answer clears it (slash, jump or roll); a wrong one ends
+ * under the answers counts down). A right answer clears it (slash or jump); a wrong one ends
  * the run on a screen with the right answer. Five right answers reach the treasure chamber. All
  * rules live in CaveRun; this scene draws and forwards taps.
  */
@@ -95,7 +95,7 @@ export class CaveRunScene extends Phaser.Scene {
     this.insets = toGameInsets(readSafeAreaInsets(), W, this.scale.displaySize.width);
     this.floorY = Math.round(H * 0.82);
     this.heroX = Math.round(this.insets.left + Math.max(170, W * 0.2));
-    this.backdrop = new CaveBackdrop(this, this.floorY);
+    this.backdrop = new CaveBackdrop(this, this.floorY, this.debug.freeze);
     this.hero = new HeroSprite(this, this.heroX, this.floorY).setDepth(10);
     this.hero.frozen = this.debug.freeze;
     this.hero.loop('run');
@@ -205,7 +205,7 @@ export class CaveRunScene extends Phaser.Scene {
     });
   }
 
-  /** A right answer: the hero runs on and slashes the rock, jumps the pit or rolls under the beam. */
+  /** A right answer: the hero runs on and slashes the rock, or jumps the pit or the spikes. */
   private async clear(q: CaveQuestion): Promise<void> {
     sfx.play('poweredUp');
     this.card?.reveal(q.answerIndex);
@@ -227,36 +227,24 @@ export class CaveRunScene extends Phaser.Scene {
       this.resume();
       return;
     }
-    // Jump and roll have no art yet: the run frames, moved by tweens.
+    // The jump has no art yet: the run frames, lifted by a tween, high and long enough to clear
+    // the spikes and the whole width of the pit.
     sfx.play('swingLight');
     const pass = this.passBy(obstacle);
-    if (move === 'jump') {
-      await tweenAsync(this, {
-        targets: this.hero,
-        y: this.floorY - 150,
-        duration: 320,
-        ease: 'Sine.out',
-        yoyo: true,
-      });
-    } else {
-      this.hero.setTint(0xd8c8ff);
-      await tweenAsync(this, {
-        targets: this.hero,
-        scaleY: HERO_SCALE * 0.45,
-        duration: 160,
-        ease: 'Quad.out',
-        hold: 420,
-        yoyo: true,
-      });
-      this.hero.clearTint();
-    }
+    await tweenAsync(this, {
+      targets: this.hero,
+      y: this.floorY - 170,
+      duration: 340,
+      ease: 'Sine.out',
+      yoyo: true,
+    });
     this.hero.setY(this.floorY);
     await pass;
   }
 
   /**
    * A wrong answer or time ran out: the right answer lights up, and the hero runs on into the
-   * obstacle (bumps the rock or the beam, or drops into the pit). The end screen waits for it.
+   * obstacle (bumps the rock or the spikes, or drops into the pit). The end screen waits for it.
    */
   private stumble(chosen: number | null): void {
     sfx.play('wrong');
@@ -554,6 +542,7 @@ export class CaveRunScene extends Phaser.Scene {
         obstacleProgress: run.obstacleProgress,
         timeLeft: this.timeFraction(),
         slowMode: run.slowMode,
+        painted: this.backdrop.paintedLayers,
         reward: this.reward,
         firstWin: this.firstWin,
         ended: this.endButtons.size > 0,

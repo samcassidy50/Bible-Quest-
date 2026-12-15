@@ -31,6 +31,7 @@ export const BACKDROP_VARIANTS: { id: string; setting: Setting; weather?: Weathe
   { id: 'palace', setting: 'palace' },
   { id: 'granary', setting: 'granary' },
   { id: 'goshen', setting: 'goshen' },
+  { id: 'cave', setting: 'cave' },
 ];
 
 /**

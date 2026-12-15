@@ -16,13 +16,13 @@ import { caveText, questionsNeeded } from './trial';
  * what it reads back.
  */
 
-/** Obstacles and the move that clears each: jump a pit, slash a rock, roll under a beam. */
-export const OBSTACLES = ['pit', 'rock', 'beam'] as const;
+/** Obstacles and the move that clears each: jump a pit or a row of spikes, slash a rock. */
+export const OBSTACLES = ['pit', 'rock', 'spikes'] as const;
 export type ObstacleKind = (typeof OBSTACLES)[number];
-export const CLEAR_MOVE: Record<ObstacleKind, 'jump' | 'slash' | 'roll'> = {
+export const CLEAR_MOVE: Record<ObstacleKind, 'jump' | 'slash'> = {
   pit: 'jump',
   rock: 'slash',
-  beam: 'roll',
+  spikes: 'jump',
 };
 
 export type RunPhase = 'running' | 'question' | 'clearing' | 'missed' | 'won' | 'lost';

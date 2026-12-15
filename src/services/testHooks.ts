@@ -91,7 +91,7 @@ export interface CaveRunTestState {
   asked: string[];
   /** The question showing (null while running and after it is answered). */
   question: { id: string; prompt: string; answerIndex: number; choices: number } | null;
-  /** The obstacle coming or in front of the hero (pit, rock or beam), or null. */
+  /** The obstacle coming or in front of the hero (pit, rock or spikes), or null. */
   obstacle: string | null;
   /** After a miss: the question, the answer picked (null = time ran out) and the right answer. */
   missed: { id: string; chosen: number | null; answer: string } | null;
@@ -100,6 +100,8 @@ export interface CaveRunTestState {
   /** The time bar: 1 (full) to 0 while a question is up; null otherwise and in slow mode. */
   timeLeft: number | null;
   slowMode: boolean;
+  /** The cave's painted layers in use (sky, far, mid, ground, ceiling). */
+  painted: string[];
   /** After a win: the reward id the chest gave (first win only), and whether it was the first. */
   reward: string | null;
   firstWin: boolean | null;

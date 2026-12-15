@@ -19,6 +19,8 @@ Layers per environment (any may be missing; the game then draws that layer in co
   <env>-mid.png       strip, tiles horizontally, transparent top (trees, buildings)
   <env>-ground.png    strip, tiles horizontally, top rows hold tufts on transparency
   <env>-landmark.png  optional, static, bottom-centre anchored (ship, tower)
+  <env>-ceiling.png   optional strip, tiles, hangs from the top of the screen (the cave's
+                      stalactites; drawn by the Cave Run, not by battles)
 
 Strips are painted with wrap-around (shapes that cross an edge reappear on the other side, noise
 and ridge lines are periodic), and the script checks that the left and right edges match before
@@ -810,6 +812,7 @@ class Layers:
         self.mid = Canvas(T, MID_H, wrap=True)
         self.ground = Canvas(T, GROUND_H, wrap=True)
         self.landmark: Optional[Canvas] = None
+        self.ceiling: Optional[Canvas] = None  # only the cave has one
 
 
 def paint_garden() -> Layers:
@@ -3454,6 +3457,192 @@ def paint_goshen() -> Layers:
     return L
 
 
+# ── The Cave Run's cave (not a passage setting) ───────────────────────────────
+
+CEIL_H = 72  # native rows of the cave's ceiling strip (stalactites on transparency)
+
+CRYSTAL_TEAL = ramp('#0b2f3c', '#12505e', '#1b7880', '#2fa6a6', '#6cd8cc', '#c4f6ec', '#f4fffc')
+CRYSTAL_VIOLET = ramp('#22123a', '#3c1f62', '#5e308e', '#8650bc', '#b488e4', '#e2ccfa', '#fbf4ff')
+
+
+def rock_spike(
+    cv: Canvas, x: float, base: float, w: float, h: float, r: list[Color], seed: int, *,
+    down: bool = False, outline: Px = None, lift: float = 0.0,
+) -> None:
+    """
+    A tapering rock spike: a stalagmite rising from `base`, or a stalactite hanging from it when
+    `down`. Lit on the right, ringed with faint bands, darker (or, hanging, lighter) towards the tip.
+    """
+    sgn = 1 if down else -1
+    pts = [
+        (x - w / 2, base),
+        (x - w * 0.36, base + sgn * h * 0.4),
+        (x - w * 0.12, base + sgn * h * 0.85),
+        (x, base + sgn * h),
+        (x + w * 0.12, base + sgn * h * 0.83),
+        (x + w * 0.38, base + sgn * h * 0.38),
+        (x + w / 2, base),
+    ]
+    pix = poly_pixels(pts)
+    inside = set(pix)
+    for px, py in pix:
+        u, v = native(px), native(py)
+        f = min(1.0, abs(v - base) / h)  # 0 at the base, 1 at the tip
+        half = max(0.6, (w / 2) * (1 - f * 0.9))
+        rel = max(-1.0, min(1.0, (u - x) / half))
+        n = fbm(u, v, seed, T if cv.wrap else None, cells=(8, 4))
+        t = 0.4 + rel * 0.3 + (n - 0.5) * 0.3 + 0.06 * math.sin(v * 1.9 + seed) + lift
+        t += f * (0.18 if down else -0.05)
+        edge = any((px + dx, py + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, sgn * -1)))
+        if outline is not None and edge and f > 0.04 and rel < 0.35:
+            cv.put(px, py, outline)
+        else:
+            cv.put(px, py, shade(r, t, px, py))
+
+
+def crystal(cv: Canvas, x: float, base: float, w: float, h: float, ang: float, r: list[Color]) -> None:
+    """One crystal shard: a prism pointing along `ang` (radians from straight up), facets lit."""
+    dx, dy = math.sin(ang), -math.cos(ang)  # along the shard
+    nx, ny = math.cos(ang), math.sin(ang)  # across it
+    local = [(-w / 2, -1), (-w / 2, h * 0.72), (0, h), (w / 2, h * 0.72), (w / 2, -1)]
+    pts = [(x + a * nx + b * dx, base + a * ny + b * dy) for a, b in local]
+    for px, py in poly_pixels(pts):
+        u, v = native(px) - x, native(py) - base
+        a, b = u * nx + v * ny, u * dx + v * dy
+        t = (0.62 if a > w * 0.08 else 0.3 if a < -w * 0.12 else 0.48) + b / h * 0.35
+        if abs(a) < w * 0.08 and b > h * 0.2:
+            t += 0.15  # the bright ridge down the middle
+        cv.put(px, py, shade(r, t, px, py))
+
+
+def crystal_cluster(
+    cv: Canvas, rng: random.Random, x: float, base: float, s: float, r: list[Color], halo: list[Color], glow_too: bool = True,
+) -> None:
+    """
+    A clump of glowing shards fanning out of the rock, with a soft halo behind. Paint every halo
+    first (glow_too=False here) when clusters stand close, so no halo dithers over a shard.
+    """
+    if glow_too:
+        glow(cv, x, base - 7 * s, 1, 17 * s, halo, power=2.2)
+    shards = sorted(
+        ((rng.uniform(-0.75, 0.75), rng.uniform(0.55, 1.0)) for _ in range(rng.randint(3, 5))),
+        key=lambda a: -abs(a[0]),  # outer (shorter, leaning) shards first, the tall middle on top
+    )
+    for ang, k in shards:
+        crystal(cv, x + ang * 4 * s, base + 0.5, 3.2 * s * (0.7 + k * 0.4), 14 * s * k * (1.1 - abs(ang) * 0.5), ang, r)
+
+
+def paint_cave() -> Layers:
+    """The Cave Run trials: a deep cavern, lit only by crystals glowing in the rock."""
+    global LIGHT
+    LIGHT = (0.45, -0.89)
+    L = Layers()
+    rng = random.Random(2701)
+    wall_r = ramp('#06050b', '#0a0913', '#0f0d1c', '#151226', '#1c1730', '#241d3b', '#2e2547', '#3a2f55')
+    teal_halo = ramp('#0f1a28', '#12303c', '#16464e', '#1e6466', '#2c8a84')
+    violet_halo = ramp('#120f22', '#1e1636', '#2c1e4c', '#3e2a66', '#563a86')
+
+    # The back wall: layered rock in long uneven strata, fading into blackness at the top.
+    sky = L.sky
+    for py in range(sky.h):
+        v = native(py)
+        for px in range(sky.w):
+            u = native(px)
+            n = fbm(u, v, 2711, None, cells=(48, 24, 12, 6))
+            strata = fbm(u * 0.25, v, 2712, None, cells=(16, 8, 4))  # bands stretched sideways
+            f1, f2, _, _ = worley(u, v * 2.2, 44, 2710, period=560)
+            t = 0.04 + (v / SKY_H) ** 1.4 * 0.55 + (n - 0.5) * 0.35 + (strata - 0.5) * 0.3
+            if f2 - f1 < 0.7:
+                t -= 0.12  # a few long cracks
+            sky.put(px, py, shade(wall_r, t, px, py))
+    # Far-off pools of crystal light deep in the cavern, and veins of tiny crystals.
+    for cx, cy, rr, halo in ((150, 168, 70, teal_halo), (420, 150, 60, violet_halo), (300, 186, 46, teal_halo)):
+        glow(sky, cx, cy, 2, rr, halo, power=2.6)
+    for _ in range(7):  # little crystal clumps glinting in the far wall
+        x, y = rng.uniform(20, SKY_W - 20), rng.uniform(90, SKY_H - 30)
+        r = CRYSTAL_TEAL if rng.random() < 0.6 else CRYSTAL_VIOLET
+        for _ in range(3):
+            crystal(sky, x + rng.uniform(-2, 2), y, 1.4, rng.uniform(3, 5.5), rng.uniform(-0.6, 0.6), r[:5])
+
+    # Far: a row of distant spires and columns over a bank of rubble, in the haze.
+    far = L.far
+    spire_r = ramp('#0e0c1a', '#141126', '#1b1732', '#231d3e', '#2c254a', '#372e58', '#463a6a')
+    ridge_fill(
+        far, lambda x: swells(x, 82, [(5, 2.5, 0.3), (9, 1.6, 1.1), (16, 0.8, 2.2)]), spire_r,
+        seed=2720, bottom=FAR_H - PAD, fade=-0.004, tex=0.18, base_t=0.38, cells=(16, 8, 4), rim_t=0.15,
+    )
+    for x in scatter_points(rng, 11, 0, T, 26):
+        h = rng.uniform(34, 76)
+        rock_spike(far, x, 86, rng.uniform(12, 22), h, spire_r, 2721 + int(x), lift=0.02)
+    mist(far, 84, 8, hexc('#1c2a40'), 0.5, seed=2723)
+
+    # Mid: nearer stalagmites with crystal clusters glowing at their feet.
+    mid = L.mid
+    rock_r = ramp('#0b0914', '#120f1e', '#1a1529', '#231c35', '#2d2442', '#392d51', '#473862', '#5a4774')
+    outline = hexc('#06050a')
+    xs = scatter_points(rng, 7, 0, T, 50)
+    for x in xs:
+        rock_spike(mid, x, MID_H - PAD, rng.uniform(22, 36), rng.uniform(40, 78), rock_r, 2730 + int(x), outline=outline)
+        if rng.random() < 0.5:
+            rock_spike(mid, x + rng.uniform(12, 18), MID_H - PAD, rng.uniform(10, 16), rng.uniform(16, 30), rock_r, 2731 + int(x), outline=outline)
+    clusters = [(x + rng.choice((-1, 1)) * rng.uniform(16, 24), rng.uniform(1.5, 2.1), i % 3 != 1) for i, x in enumerate(xs)]
+    for cx, sc, teal in clusters:
+        glow(mid, cx, MID_H - PAD - 7 * sc, 1, 17 * sc, teal_halo if teal else violet_halo, power=2.2)
+    for cx, sc, teal in clusters:
+        crystal_cluster(mid, rng, cx, MID_H - PAD, sc, CRYSTAL_TEAL if teal else CRYSTAL_VIOLET, [], glow_too=False)
+
+    # Ground: worn cobbles of cave rock, damp patches catching the crystal light, a few shards.
+    g = L.ground
+    surface = 5
+    floor_r = ramp('#0d0b14', '#14111d', '#1b1726', '#231d30', '#2c243a', '#362c46', '#423654', '#544566')
+    sheen_r = ramp('#12202c', '#16323c', '#1e4a50', '#2e6a68', '#5aa69a')
+
+    def floor(u: float, v: float, d: float, px: int, py: int) -> Color:
+        f1, f2, _, _ = worley(u, v * 3, 32, 2740)
+        n = fbm(u, v, 2741, cells=(32, 16, 8, 4))
+        strata = fbm(u * 0.3, v, 2744, cells=(8, 4, 2))
+        wet = fbm(u, v, 2742, cells=(48, 24, 12), sy=0.3)
+        if wet > 0.7:  # damp hollows catching the crystal light
+            return shade(sheen_r, 0.2 + (wet - 0.7) * 3 + (n - 0.5) * 0.4, px, py)
+        t = 0.48 + (n - 0.5) * 0.45 + (strata - 0.5) * 0.25 - d * 0.0035
+        if f2 - f1 < 0.45:
+            t -= 0.3  # a few long cracks in the rock
+        if d < 1:
+            t += 0.3  # the lit lip of the floor
+        return shade(floor_r, t, px, py)
+
+    ground_fill(g, surface, floor)
+    rough_top(g, surface, floor_r, 2743, 3)
+    for _ in range(40):  # loose pebbles, bigger nearer the viewer
+        x, y = rng.uniform(0, T), rng.uniform(surface + 6, GROUND_H - 4)
+        s = rng.uniform(0.8, 2.0) * (0.6 + y / GROUND_H)
+        dot(g, x + 0.4, y + s * 0.5, s * 0.8, floor_r[0])
+        ball(g, x, y, s, s * 0.6, floor_r[2:])
+    for x in scatter_points(rng, 3, 0, T, 120):  # small shards poking out of the floor's edge
+        teal = rng.random() < 0.6
+        crystal_cluster(g, rng, x, surface + 1, 0.55, CRYSTAL_TEAL if teal else CRYSTAL_VIOLET, teal_halo if teal else violet_halo)
+
+    # Ceiling: the rock overhead and its stalactites, dripping (its own strip, on transparency).
+    c = Canvas(T, CEIL_H, wrap=True)
+    roof = lambda x: 9 + wave(x, [(4, 3, 0.5), (9, 2, 1.7), (17, 1, 0.9)])  # noqa: E731
+    for px in range(c.w):
+        u = native(px)
+        y0 = roof(u)
+        for py in range(0, round(y0 * K)):
+            v = native(py)
+            n = fbm(u, v, 2750, cells=(16, 8, 4))
+            t = 0.1 + v / y0 * 0.25 + (n - 0.5) * 0.3 + (0.25 if y0 - v < 1 else 0)
+            c.put(px, py, shade(rock_r, t, px, py))
+    for x in scatter_points(rng, 24, 0, T, 12):
+        h = rng.uniform(10, 54) if rng.random() < 0.7 else rng.uniform(4, 10)
+        w = max(5.0, h * rng.uniform(0.22, 0.34))
+        rock_spike(c, x, roof(x) - 1, w, h, rock_r, 2751 + int(x), down=True, outline=outline)
+        if h > 30 and rng.random() < 0.6:  # a drop of water gathering at the tip
+            dot(c, x + 0.5, roof(x) + h + 0.6, 0.8, hexc('#8fe8dc'))
+    L.ceiling = c
+    return L
+
+
 # name → (painter, landmark position as in Backdrop.ts LANDMARK_AT: x fraction, dy design px)
 ENVIRONMENTS: dict[str, tuple[Callable[[], Layers], tuple[float, int]]] = {
     'deep': (paint_deep, (0.75, 0)),
@@ -3480,6 +3669,7 @@ ENVIRONMENTS: dict[str, tuple[Callable[[], Layers], tuple[float, int]]] = {
     'palace': (paint_palace, (0.6, -10)),
     'granary': (paint_granary, (0.8, -28)),
     'goshen': (paint_goshen, (0.76, -26)),
+    'cave': (paint_cave, (0.75, 0)),
 }
 
 
@@ -3512,6 +3702,8 @@ def preview(name: str, L: Layers, landmark_at=(0.75, 0)) -> Path:
         img.alpha_composite(lm, (int(W * landmark_at[0] - lm.width / 2), gy + landmark_at[1] - lm.height))
     tile(L.mid, gy + 15 + PAD * SCALE - L.mid.nh * SCALE)
     tile(L.ground, gy - 15)
+    if L.ceiling:
+        tile(L.ceiling, 0)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     path = PREVIEW / f'{name}.png'
     img.convert('RGB').save(path)
@@ -3536,7 +3728,7 @@ def main() -> int:
         painter, landmark_at = ENVIRONMENTS[name]
         L = painter()
         sizes = []
-        for layer in ('sky', 'far', 'mid', 'ground', 'landmark'):
+        for layer in ('sky', 'far', 'mid', 'ground', 'landmark', 'ceiling'):
             cv = getattr(L, layer)
             if cv is not None:
                 p = save(cv, f'{name}-{layer}', args.out)

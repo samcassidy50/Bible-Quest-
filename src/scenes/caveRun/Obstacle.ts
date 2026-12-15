@@ -2,9 +2,9 @@ import Phaser from 'phaser';
 import type { ObstacleKind } from '../../core/caveRun/caveRun';
 
 /**
- * Placeholder obstacles for the Cave Run, drawn in code: a pit in the floor (jump it), a boulder
- * (slash it) and a low beam hanging from the ceiling (roll under it). The container's x is the
- * obstacle's middle and its y is the floor, so art can replace each drawing without moving it.
+ * Obstacles for the Cave Run, drawn in code (no painted art yet): a wide pit in the floor and a
+ * row of rock spikes from the ground (jump them both) and a boulder (slash it). The container's
+ * x is the obstacle's middle and its y is the floor, so art can replace each drawing in place.
  */
 export class Obstacle extends Phaser.GameObjects.Container {
   constructor(
@@ -17,9 +17,9 @@ export class Obstacle extends Phaser.GameObjects.Container {
     const g = scene.add.graphics();
     if (kind === 'pit') drawPit(g, scene.scale.gameSize.height - floorY);
     else if (kind === 'rock') drawRock(g);
-    else drawBeam(g, floorY);
+    else drawSpikes(g);
     this.add(g);
-    this.setDepth(kind === 'beam' ? 12 : 4);
+    this.setDepth(4);
     scene.add.existing(this);
   }
 
@@ -53,24 +53,78 @@ export class Obstacle extends Phaser.GameObjects.Container {
   }
 }
 
+/** How wide the pit is (design px): a long jump. */
+export const PIT_WIDTH = 250;
+
 /**
  * A hole cut through the floor, down to the bottom of the screen: dark walls falling away into
  * blackness, with crumbling lips on both edges. `depth` is the floor's height below its top.
+ * Its colours match the painted cave floor.
  */
 function drawPit(g: Phaser.GameObjects.Graphics, depth: number): void {
-  const w = 160;
+  const w = PIT_WIDTH;
   // The hole: darker the deeper it goes.
-  g.fillGradientStyle(0x1a1222, 0x1a1222, 0x020104, 0x020104, 1).fillRect(-w / 2, 0, w, depth);
+  g.fillGradientStyle(0x1b1726, 0x1b1726, 0x020104, 0x020104, 1).fillRect(-w / 2, 0, w, depth);
   // Its far wall, lit a little at the top, so it reads as a drop and not a black box.
-  g.fillStyle(0x2a1d2c, 1).fillRect(-w / 2 + 10, 0, w - 20, 14);
-  g.fillStyle(0x3b2c3a, 1)
-    .fillTriangle(-w / 2 - 4, 0, -w / 2 + 16, 0, -w / 2, 30)
-    .fillTriangle(w / 2 + 4, 0, w / 2 - 16, 0, w / 2, 30);
-  // The floor's lit edge breaks off at the lips.
-  g.fillStyle(0x5a4350, 1)
-    .fillRect(-w / 2 - 14, 0, 18, 6)
-    .fillRect(w / 2 - 4, 0, 18, 6);
+  g.fillStyle(0x231d30, 1).fillRect(-w / 2 + 12, 0, w - 24, 16);
+  g.fillStyle(0x2c243a, 1).fillRect(-w / 2 + 24, 16, w - 48, 6);
+  // Crumbling lips, and the floor's lit edge breaking off at them.
+  g.fillStyle(0x362c46, 1)
+    .fillTriangle(-w / 2 - 4, 0, -w / 2 + 20, 0, -w / 2, 36)
+    .fillTriangle(w / 2 + 4, 0, w / 2 - 20, 0, w / 2, 36)
+    .fillTriangle(-w / 2 + 4, 30, -w / 2 + 14, 40, -w / 2 + 2, 52);
+  g.fillStyle(0x544566, 1)
+    .fillRect(-w / 2 - 16, -1, 20, 6)
+    .fillRect(w / 2 - 4, -1, 20, 6);
   g.fillStyle(0x07040c, 1).fillRect(-w / 2 + 4, 0, w - 8, 3);
+}
+
+/**
+ * A row of sharp rock spikes thrust up through the floor, paler than the cave around them so they
+ * stand out: each lit on its right face with a bright edge and tip, over a heap of broken rock.
+ */
+function drawSpikes(g: Phaser.GameObjects.Graphics): void {
+  const spikes: [x: number, w: number, h: number][] = [
+    [-84, 40, 66],
+    [-44, 46, 108],
+    [2, 52, 136],
+    [46, 44, 100],
+    [84, 36, 62],
+  ];
+  g.fillStyle(0x000000, 0.4).fillEllipse(0, 3, 240, 20);
+  const pt = (x: number, y: number) => new Phaser.Geom.Point(x, y);
+  for (const [x, w, h] of spikes) {
+    const tipX = x + w * 0.08;
+    // Dark outline, then the shadowed left face and the lit right face.
+    g.fillStyle(0x07050c, 1).fillPoints(
+      [pt(x - w / 2 - 4, 2), pt(tipX, -h - 6), pt(x + w / 2 + 4, 2)],
+      true,
+    );
+    g.fillStyle(0x5a4a78, 1).fillPoints([pt(x - w / 2, 0), pt(tipX, -h), pt(x, 0)], true);
+    g.fillStyle(0x9484b8, 1).fillPoints([pt(x, 0), pt(tipX, -h), pt(x + w / 2, 0)], true);
+    // Bands of darker rock across the spike.
+    g.fillStyle(0x3e3258, 0.55);
+    for (const f of [0.22, 0.5]) {
+      const y = -h * f;
+      const half = (w / 2) * (1 - f);
+      g.fillRect(x - half, y, half * 2, 5);
+    }
+    // A bright line down the lit edge and a pale tip, catching the crystal light.
+    g.lineStyle(3, 0xd8ccf4, 0.85).lineBetween(tipX + 1, -h + 8, x + w * 0.34, -h * 0.28);
+    g.fillStyle(0xf2ecff, 1).fillPoints(
+      [pt(tipX - 3, -h + 14), pt(tipX, -h), pt(tipX + 4, -h + 14)],
+      true,
+    );
+  }
+  // Broken rock heaped around their feet.
+  g.fillStyle(0x2c243a, 1)
+    .fillEllipse(-90, -3, 46, 16)
+    .fillEllipse(0, 0, 70, 14)
+    .fillEllipse(88, -3, 40, 14);
+  g.fillStyle(0x4a3c62, 1)
+    .fillEllipse(-84, -7, 20, 8)
+    .fillEllipse(10, -4, 26, 7)
+    .fillEllipse(92, -6, 18, 7);
 }
 
 function drawRock(g: Phaser.GameObjects.Graphics): void {
@@ -88,15 +142,4 @@ function drawRock(g: Phaser.GameObjects.Graphics): void {
   );
   g.fillStyle(0x8a8494, 1).fillEllipse(-14, -64, 40, 26);
   g.lineStyle(3, 0x3b3644, 1).lineBetween(-6, -30, 18, -58).lineBetween(18, -58, 10, -80);
-}
-
-function drawBeam(g: Phaser.GameObjects.Graphics, floorY: number): void {
-  // Hangs at head height: low enough that only a roll gets under it.
-  const y = -150;
-  g.lineStyle(4, 0x8b6b3d, 1).lineBetween(-60, -floorY, -60, y).lineBetween(60, -floorY, 60, y);
-  g.fillStyle(0x6b4a22, 1).fillRect(-90, y, 180, 36);
-  g.fillStyle(0x8b6b3d, 1).fillRect(-90, y, 180, 8);
-  g.fillStyle(0x3a2410, 1)
-    .fillCircle(-70, y + 20, 4)
-    .fillCircle(70, y + 20, 4);
 }

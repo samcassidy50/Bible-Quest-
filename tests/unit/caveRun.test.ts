@@ -197,7 +197,7 @@ describe('cave run: questions and obstacles', () => {
     const seen = new Set<string>();
     for (let s = 0; s < 20; s++) for (const p of planRun(POOL, createRng(s))) seen.add(p.obstacle);
     expect([...seen].sort()).toEqual([...OBSTACLES].sort());
-    expect(CLEAR_MOVE).toEqual({ pit: 'jump', rock: 'slash', beam: 'roll' });
+    expect(CLEAR_MOVE).toEqual({ pit: 'jump', rock: 'slash', spikes: 'jump' });
   });
 
   it('four choices become the answer and two others, shuffled', () => {
