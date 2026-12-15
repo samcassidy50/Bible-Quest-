@@ -13,7 +13,7 @@
         "attack": 12,
         "color": "#5a5a8a",
         "size": 0.9,
-        "sprite": "serpent"
+        "sprite": "viper"
       },
       "orbs": [
         {
@@ -47,7 +47,7 @@
         "attack": 13,
         "color": "#241e2a",
         "size": 1.4,
-        "sprite": "shadow-wolf"
+        "sprite": "shade-wisp"
       },
       "orbs": [
         {

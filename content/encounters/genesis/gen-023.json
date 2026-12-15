@@ -40,7 +40,7 @@
         "attack": 13,
         "color": "#123450",
         "size": 1.4,
-        "sprite": "flood-surge"
+        "sprite": "deluge"
       },
       "orbs": [
         {
