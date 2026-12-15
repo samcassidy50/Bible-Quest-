@@ -30,7 +30,7 @@ export const BOY_BLADE_TIPS: BladeTips = {
   power_4: [24, -2],
   power_5: [17, -10],
   walk: [3, -13],
-  thrust: [40, -36],
+  thrust: [40, -35],
   win_0: [10, -9],
   win_1: [-23, -11],
   win_2: [-13, -88],
