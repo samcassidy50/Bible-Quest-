@@ -26,7 +26,7 @@ MARKS = ROOT / 'art' / 'hero-blades.json'
 SHEET_TS = ROOT / 'src' / 'core' / 'anim' / 'heroSheet.ts'
 SHEET_PNG = ROOT / 'src' / 'assets' / 'hero' / 'hero.png'
 OLD_ORIGIN = (67, 107)  # marks are now in the current cells, so old-sword frames are left as they are
-NEW_SWORD = ('idle_', 'run_', 'slash_', 'power_', 'block_', 'cast_')
+NEW_SWORD = ('idle_', 'run_', 'slash_', 'power_', 'block_', 'cast_', 'thrust', 'win_', 'hurt_', 'down_')
 LIGHT = 430
 
 
