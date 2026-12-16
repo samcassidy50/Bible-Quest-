@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ENCOUNTERS } from '../../src/content';
+import { ENCOUNTERS } from './content';
 import { battle, heroTurn, playTurn, snap, state, tap, waitFor, answer } from './helpers';
 
 const ALL = 'sword,shield,breastplate,sandals';

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { ScriptureTestState } from '../../src/services/testHooks';
-import { ENCOUNTERS } from '../../src/content';
+import { ENCOUNTERS } from './content';
 import { battle, heroTurn, playTurn, snap, state, tap, tapIfPresent, waitFor } from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
