@@ -12,6 +12,7 @@ import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
 import { HeroSprite } from '../hero/HeroSprite';
 import { heroNameLine } from '../hero/heroName';
+import { BACK_FILL } from '../menus/menuFrame';
 import { Button } from '../ui/Button';
 import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
 import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
@@ -461,7 +462,7 @@ export class CaveRunScene extends Phaser.Scene {
       radius: 28,
       label: '‹ Leave',
       fontSize: 22,
-      fill: 0x2a2350,
+      fill: BACK_FILL,
       onTap: () => this.toMap(),
     }).setDepth(110);
   }
