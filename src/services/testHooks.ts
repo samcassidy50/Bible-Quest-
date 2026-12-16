@@ -181,6 +181,10 @@ export interface TestState {
    * (a tap on the angel's words, orbs, an answer, the prayer), the line shown, energy gathered,
    * foes on screen, and whether it has finished (or was skipped).
    */
+  /** Name your hero screen: what the field holds (cleaned) and whether Start is enabled. */
+  heroName: { value: string; valid: boolean } | null;
+  /** Text drawn with the hero's name, by place (`title`, `map`, `result`, `armor`…). */
+  nameShown: Record<string, string>;
   intro: {
     step: number;
     steps: number;
@@ -235,6 +239,8 @@ let state: TestState = {
   runes: null,
   revive: null,
   merge: null,
+  heroName: null,
+  nameShown: {},
   intro: null,
 };
 
@@ -242,4 +248,9 @@ export function updateTestState(patch: Partial<TestState>): void {
   if (!TEST_HOOKS_ENABLED) return;
   state = { ...state, ...patch };
   window.__TEST__ = Object.freeze({ ...state });
+}
+
+/** Records a piece of text drawn with the hero's name (tests check the name reaches each place). */
+export function recordNameShown(place: string, text: string): void {
+  updateTestState({ nameShown: { ...state.nameShown, [place]: text } });
 }

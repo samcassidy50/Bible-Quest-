@@ -165,6 +165,9 @@ test('title → choose hero → passage select → chosen passage', async ({ pag
   // A new player picks a hero first.
   await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:boy']");
   await tap(page, 'hero:boy');
+  // Then names the hero (Skip here; tests/e2e/heroName.spec.ts covers typing a name).
+  await waitFor(page, "s.scene === 'heroName' && !!s.targets.skip");
+  await tap(page, 'skip');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-027']");
   await snap(page, test.info().outputPath('map.png'));
   await tap(page, 'stage:gen-027'); // ?unlockAll centres the map on the end of the Noah path

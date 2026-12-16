@@ -9,6 +9,7 @@ import type { DebugParams } from '../core/debugParams';
 import { getEncounter } from '../content';
 import { Backdrop } from './backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from './hero/HeroSprite';
+import { heroNameLine, savedHeroName } from './hero/heroName';
 import { FONT_READ, FONT_VERSE } from './util';
 
 /**
@@ -81,9 +82,11 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
 
-    const pill = pixelBox(this, UI.button, 0, 0, 330, 72).setTint(0xe0503e);
+    // A returning player whose hero has a name is greeted by it.
+    const label =
+      savedHeroName(this) !== null ? heroNameLine(this, 'continue', 'title') : 'Tap to begin';
     const begin = this.add
-      .text(0, 0, 'Tap to begin', {
+      .text(0, 0, label, {
         fontFamily: FONT_READ,
         fontSize: '30px',
         fontStyle: 'bold',
@@ -91,6 +94,9 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setStroke('#5a120a', 6);
+    const pill = pixelBox(this, UI.button, 0, 0, Math.max(330, begin.width + 64), 72).setTint(
+      0xe0503e,
+    );
     this.prompt = this.add.container(0, 0, [pill, begin]).setDepth(6);
 
     if (!this.frozen) {
@@ -136,9 +142,10 @@ export class TitleScene extends Phaser.Scene {
           this.registry.set('heroSelectNext', 'map');
           this.scene.start('heroSelect');
         } else if (!progress.save.introSeen) {
-          // The app was closed before the guardian angel's intro finished: play it again.
-          this.registry.set('introNext', 'map');
-          this.scene.start('intro');
+          // The app was closed before the guardian angel's intro finished: name the hero (the
+          // field keeps any name already given), then the intro plays again.
+          this.registry.set('heroNameNext', 'map');
+          this.scene.start('heroName');
         } else this.scene.start('map');
       });
     };

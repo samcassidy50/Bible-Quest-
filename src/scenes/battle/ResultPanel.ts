@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { FONT_PIXEL, FONT_READ, tweenAsync } from '../util';
 import { COLOR } from './actionInfo';
+import { heroNameLine } from '../hero/heroName';
 import { pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
 
 /** Dark brown ink for text on the parchment panel. */
@@ -42,9 +43,11 @@ export class ResultPanel extends Phaser.GameObjects.Container {
       .text(
         0,
         -ph / 2 + 150,
-        victory
-          ? `You answered ${stats.correct} of ${stats.asked} questions correctly.`
-          : `You answered ${stats.correct} of ${stats.asked} correctly.\nRead the verse again and give it another go!`,
+        // The first line greets the hero by name (heroName.ts), then how the questions went.
+        `${heroNameLine(scene, victory ? 'victory' : 'defeat', 'result')}\n` +
+          (victory
+            ? `You answered ${stats.correct} of ${stats.asked} questions correctly.`
+            : `You answered ${stats.correct} of ${stats.asked} correctly.\nRead the verse again and give it another go!`),
         {
           fontFamily: FONT_READ,
           fontSize: '26px',

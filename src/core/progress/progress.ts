@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SPECIAL_IDS, type SpecialId } from '../battle/types';
 import { ITEM_IDS, RUNE_SLOTS, type ItemId } from '../battle/runes';
+import { cleanHeroName } from './heroName';
 
 /**
  * Player progression (docs/DESIGN.md §2.5): stars per passage, unlocks in reading order,
@@ -105,6 +106,15 @@ export const saveSchema = z.object({
       unlockAll: z.boolean().catch(false),
       /** The hero the player chose; null until they pick one (then the choose screen shows). */
       hero: z.enum(['boy', 'girl']).nullable().catch(null),
+      /**
+       * The name the player gave their hero (core/progress/heroName.ts); null until they name it
+       * or if they skipped (then "Pilgrim" is shown). Kept on the device only.
+       */
+      heroName: z
+        .string()
+        .nullable()
+        .catch(null)
+        .transform((n) => (n === null ? null : cleanHeroName(n))),
     })
     .catch({
       sound: true,
@@ -118,6 +128,7 @@ export const saveSchema = z.object({
       quickTest: false,
       unlockAll: false,
       hero: null,
+      heroName: null,
     }),
 });
 

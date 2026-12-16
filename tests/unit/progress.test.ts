@@ -83,6 +83,7 @@ describe('save data', () => {
       quickTest: false,
       unlockAll: false,
       hero: null,
+      heroName: null,
     });
     expect(s.runes).toEqual({
       sword: [null, null],
@@ -165,6 +166,7 @@ describe('save data', () => {
       quickTest: false,
       unlockAll: false,
       hero: null,
+      heroName: null,
     });
   });
 

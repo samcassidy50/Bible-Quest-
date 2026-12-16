@@ -53,6 +53,8 @@ The target _layout and feel_ is the screenshot the project started from: a side-
 
 **First-launch intro (2026-12-11):** after a new player chooses their hero and before the map, the guardian angel introduces the Word's power, orb collecting, the armor, the foes (with one practice question), and the Lord's Prayer revive (the real ReviveScene). It plays once (`introSeen` in the save), can be skipped, and Settings → ▶ Intro plays it again. Script and staging: `docs/intro-script.md` (draft lines in `core/intro/introScript.ts`).
 
+**Hero name (2026-12-17):** between Choose your hero and the intro, the player names their hero (`HeroNameScene`, saved as `settings.heroName`; rules in `core/progress/heroName.ts`: letters, spaces, `-` and `'`, up to 12 characters). Skip leaves it empty and the hero is called "Pilgrim". The name is only shown, never spoken (the angel's lines are recorded clips): "Welcome, Sam!" before the intro, "For Sam" over the armor gift, the Character heading, the map, "Well done, Sam!" / "Keep going, Sam!" on battle and Cave Run results, "Continue, Sam" on the title, and Settings → Name. It stays on the device. Plan: `docs/hero-name-plan.md`.
+
 ### 2.1 Scripture intro scene
 
 | Element      | Behavior                                                                                                                                                                                                                           |
@@ -466,6 +468,7 @@ Each phase ends in something playable, deployed to a preview URL.
 - `?faith=5`: start the fight with the Faith meter at that value (to test the ultimate).
 - `?fast=1`: speeds up tweens and narration 10×.
 - `?freeze=1`: disables idle animations for screenshots.
+- `?name=Sam`: show this hero name whatever the save says (`?scene=heroName` opens the name screen).
 - `window.__TEST__`: read-only game state for Playwright assertions.
 - All of these are stripped from production builds with `import.meta.env.DEV` guards.
 

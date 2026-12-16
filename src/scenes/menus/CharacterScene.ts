@@ -4,7 +4,8 @@ import { characterSheet } from '../../core/progress/characterSheet';
 import { RUNES } from '../../core/battle/runes';
 import { runeIcon } from '../runeIcon';
 import { progress } from '../../services/progress';
-import { updateTestState } from '../../services/testHooks';
+import { recordNameShown, updateTestState } from '../../services/testHooks';
+import { savedHeroName } from '../hero/heroName';
 import { ACTION_INFO } from '../battle/actionInfo';
 import { HERO_SCALE, HeroSprite, currentHero } from '../hero/HeroSprite';
 import { iconSprite } from '../icons';
@@ -27,7 +28,10 @@ export class CharacterScene extends Phaser.Scene {
 
   create(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    const { insets, back } = menuFrame(this, 'Your Hero', 'map');
+    // The heading is the hero's name once they have one.
+    const heading = savedHeroName(this) ?? 'Your Hero';
+    recordNameShown('character', heading);
+    const { insets, back } = menuFrame(this, heading, 'map');
     const { width: W, height: H } = this.scale.gameSize;
     const sheet = characterSheet(progress.save, ENCOUNTERS);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
@@ -95,11 +99,11 @@ export class CharacterScene extends Phaser.Scene {
         color: '#b07d00',
       })
       .setOrigin(0.5);
-    const change = new Button(this, lx, bottom - 62, {
-      width: 220,
+    const change = new Button(this, lx - 76, bottom - 62, {
+      width: 144,
       height: 54,
       label: 'Change hero',
-      fontSize: 20,
+      fontSize: 18,
       fill: 0x8e6bd8,
       onTap: () => {
         this.registry.set('heroSelectNext', 'character');
@@ -107,6 +111,18 @@ export class CharacterScene extends Phaser.Scene {
       },
     });
     targets['change-hero'] = center(change);
+    const rename = new Button(this, lx + 76, bottom - 62, {
+      width: 144,
+      height: 54,
+      label: 'Change name',
+      fontSize: 18,
+      fill: 0x8e6bd8,
+      onTap: () => {
+        this.registry.set('heroNameNext', 'character');
+        this.scene.start('heroName');
+      },
+    });
+    targets['change-name'] = center(rename);
 
     // ── Right: the stats ────────────────────────────────────────────────────────
     const rx = x0 + leftW + gap;

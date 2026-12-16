@@ -11,6 +11,7 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
 import { HeroSprite } from '../hero/HeroSprite';
+import { heroNameLine } from '../hero/heroName';
 import { Button } from '../ui/Button';
 import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
 import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
@@ -333,9 +334,10 @@ export class CaveRunScene extends Phaser.Scene {
     const name = this.trial.reward.name;
     this.endPanel(
       'Treasure found!',
-      r.firstWin
-        ? `You found the ${name}! It is yours to keep.`
-        : `You already have the ${name}. Well run!`,
+      `${heroNameLine(this, 'victory', 'caveRun')}\n` +
+        (r.firstWin
+          ? `You found the ${name}! It is yours to keep.`
+          : `You already have the ${name}. Well run!`),
       [
         { key: 'map', label: 'Back to map', fill: COLOR.correct, onTap: () => this.toMap() },
         { key: 'retry', label: 'Run again', fill: 0x8e6bd8, onTap: () => this.again() },
@@ -357,7 +359,8 @@ export class CaveRunScene extends Phaser.Scene {
     const opening = missed.chosen === null ? 'Time ran out.' : 'Not this time.';
     this.endPanel(
       'Not quite!',
-      `${opening} The answer was “${q.choices[q.answerIndex]}”.\n📖 ${q.highlight}`,
+      `${heroNameLine(this, 'defeat', 'caveRun')}\n` +
+        `${opening} The answer was “${q.choices[q.answerIndex]}”.\n📖 ${q.highlight}`,
       [
         { key: 'retry', label: 'Try again', fill: COLOR.correct, onTap: () => this.again() },
         { key: 'map', label: 'Back to map', fill: 0x8e6bd8, onTap: () => this.toMap() },
@@ -389,7 +392,7 @@ export class CaveRunScene extends Phaser.Scene {
   ): void {
     const { width: W } = this.scale.gameSize;
     const pw = Math.min(W - 48, 640);
-    const ph = 260;
+    const ph = 296;
     const cy = this.insets.top + 86 + ph / 2; // below the progress bar
     const c = this.add.container(W / 2, cy).setDepth(120);
     c.add(pixelBox(this, UI.panel, 0, 0, pw, ph));

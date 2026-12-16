@@ -95,6 +95,7 @@ describe('parseDebugParams: hero', () => {
     expect(parseDebugParams('?hero=boy').hero).toBe('boy');
     expect(parseDebugParams('?hero=dragon').hero).toBeUndefined();
     expect(parseDebugParams('?scene=heroSelect').scene).toBe('heroSelect');
+    expect(parseDebugParams('?scene=heroName').scene).toBe('heroName');
   });
 });
 
@@ -103,5 +104,14 @@ describe('parseDebugParams: map', () => {
     expect(parseDebugParams('?map=egypt').map).toBe('egypt');
     expect(parseDebugParams('?map=genesis').map).toBe('genesis');
     expect(parseDebugParams('?map=narnia').map).toBeUndefined();
+  });
+});
+
+describe('parseDebugParams: name', () => {
+  it('cleans the name and ignores one with no letters', () => {
+    expect(parseDebugParams('?name=Sam').name).toBe('Sam');
+    expect(parseDebugParams('?name=%20Mary%20Ann7').name).toBe('Mary Ann');
+    expect(parseDebugParams('?name=123').name).toBeUndefined();
+    expect(parseDebugParams('').name).toBeUndefined();
   });
 });

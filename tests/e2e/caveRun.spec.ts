@@ -38,6 +38,7 @@ function save(patch: Partial<SaveData> = {}, settings: Partial<SaveData['setting
       quickTest: false,
       unlockAll: false,
       hero: 'boy',
+      heroName: null,
       ...settings,
     },
     ...patch,

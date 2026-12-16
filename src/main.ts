@@ -21,6 +21,7 @@ import { JournalScene } from './scenes/menus/JournalScene';
 import { SettingsScene } from './scenes/menus/SettingsScene';
 import { HeroSelectScene } from './scenes/menus/HeroSelectScene';
 import { CharacterScene } from './scenes/menus/CharacterScene';
+import { HeroNameScene } from './scenes/menus/HeroNameScene';
 import { IntroScene } from './scenes/intro/IntroScene';
 import { AnimViewerScene } from './scenes/hero/AnimViewerScene';
 import { SoundBoardScene } from './scenes/debug/SoundBoardScene';
@@ -63,6 +64,8 @@ async function start(): Promise<void> {
     render: { antialias: true, roundPixels: false },
     fps: { target: 60 },
     input: { activePointers: 2 },
+    // HTML elements over the canvas (the hero name field needs a real <input> for the keyboard).
+    dom: { createContainer: true },
     scene: [
       BootScene,
       TitleScene,
@@ -72,6 +75,7 @@ async function start(): Promise<void> {
       JournalScene,
       SettingsScene,
       HeroSelectScene,
+      HeroNameScene,
       CharacterScene,
       IntroScene,
       ScriptureScene,

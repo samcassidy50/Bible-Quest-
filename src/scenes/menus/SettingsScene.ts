@@ -14,6 +14,7 @@ import { Button } from '../ui/Button';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { FONT_UI } from '../util';
 import { center, menuFrame } from './menuFrame';
+import { heroNameLine } from '../hero/heroName';
 
 const SPEEDS: ReadingSpeed[] = ['slow', 'normal', 'fast'];
 
@@ -205,6 +206,21 @@ export class SettingsScene extends Phaser.Scene {
       },
     });
     targets['reset'] = center(reset);
+
+    // The hero's name, beside Reset (the top row is full): opens Name your hero with a Back button.
+    const nameBtn = new Button(this, reset.x - 150 - 20 - 140, reset.y, {
+      width: 280,
+      height: 56,
+      radius: 28,
+      label: heroNameLine(this, 'settings', 'settings'),
+      fontSize: 21,
+      fill: 0x8e6bd8,
+      onTap: () => {
+        this.registry.set('heroNameNext', 'settings');
+        this.scene.start('heroName');
+      },
+    });
+    targets['name'] = center(nameBtn);
     updateTestState({ ready: true, scene: 'settings', targets, gameWidth: W, gameHeight: H });
   }
 }

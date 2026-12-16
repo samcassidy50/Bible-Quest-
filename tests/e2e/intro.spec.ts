@@ -68,7 +68,7 @@ test('the angel intro plays through: orbs, a question and the prayer, then the m
   for (const cue of ['orbCollect', 'wrong', 'foeDefeat']) expect(heard, cue).toContain(cue);
 });
 
-test('a new player meets the angel after choosing a hero, and plays on to the map', async ({
+test('a new player meets the angel after choosing and naming a hero, and plays on to the map', async ({
   page,
 }) => {
   await page.goto('/?narration=off&fast=1');
@@ -78,6 +78,9 @@ test('a new player meets the angel after choosing a hero, and plays on to the ma
   await page.locator('#game canvas').tap();
   await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:girl']");
   await tap(page, 'hero:girl');
+  // Then names her (tests/e2e/heroName.spec.ts covers typing); Skip goes straight on.
+  await waitFor(page, "s.scene === 'heroName' && !!s.targets.skip");
+  await tap(page, 'skip');
   await waitFor(page, "s.scene === 'intro' && !!s.intro");
   await playIntro(page, false);
   await waitFor(page, "s.scene === 'map'");

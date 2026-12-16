@@ -21,6 +21,7 @@ import { COLOR } from '../battle/actionInfo';
 import { FoeSprite } from '../battle/FoeSprite';
 import type { ReviveData } from '../battle/ReviveScene';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
+import { heroNameLine } from '../hero/heroName';
 import { EnergyCount } from '../icons';
 import { itemArtSprite } from '../itemArt';
 import { Orb } from '../scripture/Orb';
@@ -177,6 +178,7 @@ export class IntroScene extends Phaser.Scene {
   // ── The script ─────────────────────────────────────────────────────────────
 
   private async run(): Promise<void> {
+    await this.welcome();
     for (let i = 0; i < INTRO_STEPS.length; i++) {
       if (this.leaving) return;
       this.stepIndex = i;
@@ -184,6 +186,34 @@ export class IntroScene extends Phaser.Scene {
       await this.playStep(INTRO_STEPS[i]!);
     }
     await this.leave();
+  }
+
+  /**
+   * "Welcome, Sam!" in gold on the black sky before the angel arrives. Shown only, not spoken:
+   * the angel's lines are recorded clips and can't say a typed name.
+   */
+  private async welcome(): Promise<void> {
+    const text = this.add
+      .text(this.W / 2, this.H * 0.4, heroNameLine(this, 'introWelcome', 'intro'), {
+        fontFamily: FONT_TITLE,
+        fontSize: '64px',
+        fontStyle: 'bold',
+        color: '#ffd76a',
+        stroke: '#3a1d08',
+        strokeThickness: 10,
+      })
+      .setOrigin(0.5)
+      .setDepth(70)
+      .setAlpha(0);
+    if (this.frozen) {
+      text.setAlpha(1);
+      await wait(this, 1200);
+    } else {
+      await tweenAsync(this, { targets: text, alpha: 1, duration: 500 });
+      await wait(this, 1200);
+      await tweenAsync(this, { targets: text, alpha: 0, duration: 400 });
+    }
+    text.destroy();
   }
 
   private async playStep(step: IntroStep): Promise<void> {

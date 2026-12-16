@@ -45,6 +45,7 @@ import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
 import { Angel } from '../angel/Angel';
 import { ANGEL_LINES } from '../../core/angel/angelLines';
+import { heroNameLine } from '../hero/heroName';
 import { itemSprite } from '../items';
 import { Button } from '../ui/Button';
 import { hapticTap } from '../../services/haptics';
@@ -1199,10 +1200,20 @@ export class BattleScene extends Phaser.Scene {
         wordWrap: { width: bw - 100, useAdvancedWrap: true },
       })
       .setOrigin(0.5, 0);
-    const bh = line.height + 64;
+    // A heading with the hero's name over the angel's words (shown only: her line is recorded).
+    const tag = this.add
+      .text(0, 0, heroNameLine(this, 'armorFor', 'armor'), {
+        fontFamily: FONT_TITLE,
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#b07d00',
+      })
+      .setOrigin(0.5, 0);
+    line.setY(tag.height + 6);
+    const bh = line.y + line.height + 64;
     const bubbleBg = pixelBox(this, UI.panel, 0, bh / 2 - 32, bw, bh);
     const bubble = this.add
-      .container(W / 2, this.insets.top + 48, [bubbleBg, line])
+      .container(W / 2, this.insets.top + 48, [bubbleBg, tag, line])
       .setDepth(153)
       .setAlpha(0);
     await tweenAsync(this, { targets: bubble, alpha: 1, duration: 300 });

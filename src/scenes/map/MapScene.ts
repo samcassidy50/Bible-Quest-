@@ -38,8 +38,9 @@ import { createRng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
-import { updateTestState } from '../../services/testHooks';
+import { recordNameShown, updateTestState } from '../../services/testHooks';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
+import { currentHeroName } from '../hero/heroName';
 import { Button } from '../ui/Button';
 import { FONT_PIXEL, FONT_READ, tweenAsync, wait } from '../util';
 
@@ -640,13 +641,28 @@ export class MapScene extends Phaser.Scene {
         })
         .setOrigin(0.5),
     );
-    fixed(
+    const stars = fixed(
       this.add
         .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save)}`, {
           fontFamily: FONT_READ,
           fontSize: '30px',
           fontStyle: 'bold',
           color: '#f4c95d',
+          stroke: '#3a2410',
+          strokeThickness: 6,
+        })
+        .setOrigin(1, 0.5),
+    );
+    // The hero's name, left of the stars (between them and the title plate).
+    const name = currentHeroName(this);
+    recordNameShown('map', name);
+    fixed(
+      this.add
+        .text(stars.x - stars.width - 22, ins.top + 41, name, {
+          fontFamily: FONT_PIXEL,
+          fontSize: '26px',
+          fontStyle: 'bold',
+          color: '#fdf6e3',
           stroke: '#3a2410',
           strokeThickness: 6,
         })

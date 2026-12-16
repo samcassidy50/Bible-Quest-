@@ -32,6 +32,7 @@ const base = (): SaveData => ({
     quickTest: false,
     unlockAll: false,
     hero: 'boy',
+    heroName: null,
   },
 });
 
@@ -265,8 +266,9 @@ test('a new player chooses a hero after the title; the choice is saved and used'
   expect((await state(page)).targets['back']).toBeUndefined(); // a new player must pick
   await snap(page, test.info().outputPath('hero-select.png'));
   await tap(page, 'hero:girl');
-  // The guardian angel's intro comes next (tests/e2e/intro.spec.ts plays it by tapping);
-  // autoAnswer and autoCollect let it play itself through to the map.
+  // Naming the hero and the guardian angel's intro come next (heroName.spec.ts and intro.spec.ts
+  // play them by tapping); autoAnswer and autoCollect let both play themselves through to the map.
+  await waitFor(page, "s.scene === 'heroName'", 30_000);
   await waitFor(page, "s.scene === 'intro'", 30_000);
   await waitFor(page, "s.scene === 'map' && s.save.settings.hero === 'girl'", 90_000);
 
