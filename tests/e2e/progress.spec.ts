@@ -202,7 +202,8 @@ test('settings are saved; reset needs two taps and keeps settings', async ({ pag
   await waitFor(page, "s.scene === 'settings' && !!s.targets['setting:sound']");
   await tap(page, 'setting:sound');
   await waitFor(page, 's.save.settings.sound === false');
-  await tap(page, 'setting:readingSpeed');
+  await waitFor(page, "!!s.targets['speed:fast']");
+  await tap(page, 'speed:fast');
   await waitFor(page, "s.save.settings.readingSpeed === 'fast'");
   await tap(page, 'setting:timer');
   await waitFor(page, 's.save.settings.timer === true');

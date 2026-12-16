@@ -13,13 +13,16 @@ export function menuFrame(
   heading: string,
   backTo = 'map',
   backData?: object,
+  /** False when the scene draws its own background (e.g. a Backdrop). */
+  background = true,
 ): { insets: Insets; back: Button } {
   const { width: W, height: H } = scene.scale.gameSize;
   const insets = toGameInsets(readSafeAreaInsets(), W, scene.scale.displaySize.width);
-  scene.add
-    .graphics()
-    .fillGradientStyle(0x1b1340, 0x1b1340, 0x3d2a5c, 0x3d2a5c, 1)
-    .fillRect(0, 0, W, H);
+  if (background)
+    scene.add
+      .graphics()
+      .fillGradientStyle(0x1b1340, 0x1b1340, 0x3d2a5c, 0x3d2a5c, 1)
+      .fillRect(0, 0, W, H);
   scene.add
     .text(W / 2, insets.top + 22, heading, {
       fontFamily: FONT_TITLE,
