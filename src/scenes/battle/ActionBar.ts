@@ -7,9 +7,8 @@ import { EnergyCount, iconScale, iconSource } from '../icons';
 import { ACTION_INFO, COLOR } from './actionInfo';
 
 const LOCKED_FILL = 0x4a4560;
-/** Every special sits on the same plain backing, so the armor icons carry the colour. */
-const SPECIAL_FILL = 0x241d44;
-const SPECIAL_RING = 0xf4c95d;
+/** Every button sits on the same dark face in the HUD's gold ring, so the icons carry the colour. */
+const FACE = 0x2a1d16;
 
 /**
  * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the two
@@ -40,17 +39,14 @@ export class ActionBar extends Phaser.GameObjects.Container {
 
     const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
       const info = ACTION_INFO[id];
-      const special = (BATTLE_SPECIAL_IDS as readonly string[]).includes(id);
-      // Attack sits on the same plain backing as the specials, so its icon carries the colour.
-      const plain = special || id === 'attack';
       const b = new Button(scene, x, y, {
         width: diameter,
         height: diameter,
         radius: diameter / 2,
         label: '',
         icon: { ...iconSource(id), scale: iconScale(id, iconSteps) },
-        fill: plain ? SPECIAL_FILL : info.color,
-        ...(plain ? { stroke: SPECIAL_RING, strokeAlpha: 0.9 } : {}),
+        fill: id === 'ultimate' ? info.color : FACE,
+        gold: true,
         onTap: () => onAction(id),
       });
       const caption = scene.add
@@ -71,10 +67,8 @@ export class ActionBar extends Phaser.GameObjects.Container {
     BATTLE_SPECIAL_IDS.forEach((id) => {
       const { x, y } = specialPos[id];
       make(id, x, y, 84, 3);
-      const badge = scene.add
-        .circle(x + 30, y - 30, 19, 0x1d1838, 0.92)
-        .setStrokeStyle(2, 0xffd34d);
-      const cost = new EnergyCount(scene, x + 30, y - 30, 18, FONT_UI);
+      const badge = scene.add.circle(x + 32, y - 32, 19, FACE, 0.95).setStrokeStyle(3, 0xffb938);
+      const cost = new EnergyCount(scene, x + 32, y - 32, 18, FONT_UI);
       const group = scene.add.container(0, 0, [badge, cost]);
       this.add(group);
       this.costGroups.set(id, group);

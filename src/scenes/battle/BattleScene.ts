@@ -34,6 +34,7 @@ import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
 import { HpBar } from './HpBar';
 import { HeroHud, HUD_H } from './HeroHud';
+import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 import { QuestionCard, type CardVoice } from './QuestionCard';
 import { BlessingCard } from './BlessingCard';
 import { ResultPanel } from './ResultPanel';
@@ -429,47 +430,14 @@ export class BattleScene extends Phaser.Scene {
     const bx = W / 2 - bw / 2;
     const top = y - bh / 2;
     const won = this.engine.phase === 'VICTORY' ? n : Math.min(this.engine.waveIndex, n);
-    // Frame: drop shadow, dark rim, gold body with a bright upper bevel, then the dark track.
-    g.fillStyle(0x000000, 0.3).fillRoundedRect(bx - 12, top - 9, bw + 24, bh + 24, 16);
-    g.fillStyle(0x8a4a0a).fillRoundedRect(bx - 13, top - 13, bw + 26, bh + 26, 16);
-    g.fillStyle(0xe08a1c).fillRoundedRect(bx - 11, top - 11, bw + 22, bh + 22, 14);
-    g.fillStyle(0xffb938).fillRoundedRect(bx - 11, top - 11, bw + 22, (bh + 22) * 0.55, {
-      tl: 14,
-      tr: 14,
-      bl: 6,
-      br: 6,
-    });
-    g.fillStyle(0xfff0b0, 0.8).fillRoundedRect(bx - 4, top - 9, bw + 8, 3, 2);
-    g.fillStyle(0x6b3608).fillRoundedRect(bx - 4, top - 4, bw + 8, bh + 8, 10);
-    g.fillStyle(0x1b1512).fillRoundedRect(bx - 2, top - 2, bw + 4, bh + 4, 9);
-    g.fillStyle(0x2e2620).fillRoundedRect(bx, top + bh * 0.55, bw, bh * 0.45, {
-      tl: 0,
-      tr: 0,
-      bl: 8,
-      br: 8,
-    });
+    drawGoldBar(g, bx, top, bw, bh, 11, 8);
     // Striped green fill, as far as the last fight won.
-    if (won > 0) {
-      const fw = (bw * won) / n;
-      g.fillStyle(0x3f8f1c).fillRoundedRect(bx, top, fw, bh, 8);
-      g.fillStyle(0x6cc531).fillRoundedRect(bx, top, fw, bh - 4, 8);
-      g.fillStyle(0xa8ec5c, 0.85);
-      for (let sx = bx - bh; sx < bx + fw; sx += 26) {
-        const xs = [sx, sx + 12, sx + 12 + bh * 0.7, sx + bh * 0.7].map((v) =>
-          Phaser.Math.Clamp(v, bx + 4, bx + fw - 4),
-        );
-        g.fillPoints(
-          [
-            { x: xs[0]!, y: top + bh - 5 },
-            { x: xs[1]!, y: top + bh - 5 },
-            { x: xs[2]!, y: top + 2 },
-            { x: xs[3]!, y: top + 2 },
-          ],
-          true,
-        );
-      }
-      g.fillStyle(0xffffff, 0.3).fillRoundedRect(bx + 5, top + 3, Math.max(0, fw - 10), 4, 2);
-    }
+    if (won > 0)
+      drawGlossyFill(g, bx, top, (bw * won) / n, bh, {
+        base: 0x3f8f1c,
+        main: 0x6cc531,
+        stripe: 0xa8ec5c,
+      });
     // One sword badge at the end of each step.
     for (let i = 0; i < n; i++) {
       const x = bx + (bw * (i + 1)) / n - (i === n - 1 ? 6 : 0);

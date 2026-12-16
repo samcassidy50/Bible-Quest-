@@ -1,18 +1,19 @@
 import Phaser from 'phaser';
 import { FONT_UI } from '../util';
 import { EnergyBar } from '../EnergyBar';
+import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 
 export const HUD_W = 372;
 export const HUD_H = 104;
 const BAR_X = 40;
 const BAR_W = 310;
 const LEAD = 22; // the part of the track the icon covers
-const BAR_Y = 16;
+const BAR_Y = 12;
 const BAR_H = 32;
-const EN_Y = 62;
+const EN_Y = 66;
 const EN_H = 26;
-const OUTLINE = 0x3a86c8;
-const TRACK = 0x0f1538;
+/** Thickness of the gold frame around each bar. */
+const FRAME = 8;
 
 const mix = (a: number, b: number, t: number): number => {
   const ar = (a >> 16) & 255;
@@ -25,9 +26,9 @@ const mix = (a: number, b: number, t: number): number => {
 };
 
 /**
- * The hero's status panel, in a neon game-UI style: a glowing heart and a glossy health bar (with
- * a pale trail that drains after a hit, and a warning pulse when low), then a bolt and one segment
- * per point of energy. Origin is the panel's top-left corner.
+ * The hero's status: a heart and a glossy striped health bar (with a pale trail that drains after a
+ * hit, and a warning pulse when low), then a bolt and one segment per point of energy. Both bars
+ * wear the gold frame of the battle HUD (ui/goldFrame.ts). Origin is the panel's top-left corner.
  */
 export class HeroHud extends Phaser.GameObjects.Container {
   private readonly frame: Phaser.GameObjects.Graphics;
@@ -130,18 +131,9 @@ export class HeroHud extends Phaser.GameObjects.Container {
     this.energy.setValue(n);
   }
 
-  /** A dark navy glass plate with a thin blue rim. */
+  /** The gold frame around the health bar (EnergyBar draws its own). */
   private drawFrame(): void {
-    const g = this.frame;
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(3, 5, HUD_W, HUD_H, 16);
-    g.fillStyle(0x0a0f2e, 0.88).fillRoundedRect(0, 0, HUD_W, HUD_H, 16);
-    g.fillStyle(0xffffff, 0.06).fillRoundedRect(3, 3, HUD_W - 6, 22, {
-      tl: 13,
-      tr: 13,
-      bl: 0,
-      br: 0,
-    });
-    g.lineStyle(2, OUTLINE, 0.9).strokeRoundedRect(0, 0, HUD_W, HUD_H, 16);
+    drawGoldBar(this.frame, BAR_X, BAR_Y, BAR_W, BAR_H, FRAME, 7);
   }
 
   /** The glowing heart at the left of the health bar; it pales and throbs when health is low. */
@@ -153,6 +145,10 @@ export class HeroHud extends Phaser.GameObjects.Container {
       .fillCircle(cx - 8, cy - 4, 10)
       .fillCircle(cx + 8, cy - 4, 10)
       .fillTriangle(cx - 17, cy, cx + 17, cy, cx, cy + 19);
+    g.fillStyle(0x7a1420)
+      .fillCircle(cx - 8, cy - 6, 12)
+      .fillCircle(cx + 8, cy - 6, 12)
+      .fillTriangle(cx - 20, cy - 3, cx + 20, cy - 3, cx, cy + 19.5);
     g.fillStyle(col)
       .fillCircle(cx - 8, cy - 6, 10)
       .fillCircle(cx + 8, cy - 6, 10)
@@ -166,32 +162,31 @@ export class HeroHud extends Phaser.GameObjects.Container {
     const gpct = Phaser.Math.Clamp(this.ghost / this.maxHp, 0, 1);
     const low = this.low;
     const base = low ? mix(0xe0303a, 0xff9a9a, this.pulse) : 0xff4350;
-    // Track.
-    g.fillStyle(OUTLINE).fillRoundedRect(BAR_X - 3, BAR_Y - 3, BAR_W + 6, BAR_H + 6, 8);
-    g.fillStyle(TRACK).fillRoundedRect(BAR_X, BAR_Y, BAR_W, BAR_H, 6);
     // Trail: the part of the bar that was just lost.
+    const x = BAR_X + LEAD;
+    const fullW = BAR_W - LEAD - 3;
     if (gpct > pct)
       g.fillStyle(0xfff0c0, 0.85).fillRoundedRect(
-        BAR_X + LEAD,
+        x,
         BAR_Y + 3,
-        Math.max(8, (BAR_W - LEAD - 3) * gpct),
+        Math.max(8, fullW * gpct),
         BAR_H - 6,
-        4,
+        5,
       );
-    if (pct > 0) {
-      const fw = Math.max(8, (BAR_W - LEAD - 3) * pct);
-      const x = BAR_X + LEAD;
-      const y = BAR_Y + 3;
-      const h = BAR_H - 6;
-      g.fillStyle(mix(base, 0x000000, 0.25)).fillRoundedRect(x, y, fw, h, 4);
-      g.fillStyle(base).fillRoundedRect(x, y, fw, h * 0.62, {
-        tl: 4,
-        tr: Math.min(4, fw / 2),
-        bl: 0,
-        br: 0,
-      });
-      g.fillStyle(0xffffff, 0.4).fillRoundedRect(x + 4, y + 2, Math.max(0, fw - 8), 3, 1.5);
-    }
+    if (pct > 0)
+      drawGlossyFill(
+        g,
+        x,
+        BAR_Y + 3,
+        Math.max(10, fullW * pct),
+        BAR_H - 6,
+        {
+          base: mix(base, 0x000000, 0.35),
+          main: base,
+          stripe: mix(base, 0xffffff, 0.35),
+        },
+        6,
+      );
     this.drawHeart(g, low ? this.pulse : 0);
     this.hpText.setText(`${Math.round(this.shown)} / ${this.maxHp}`);
   }
