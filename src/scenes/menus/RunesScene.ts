@@ -23,6 +23,10 @@ import { center, menuFrame } from './menuFrame';
 
 const SOFT_INK = '#7a5a3a';
 const SLOT = 120;
+/** Parchment frame width in design pixels (14 native pixels at the UI's 3x). */
+const FRAME = 40;
+/** Warm painted setting behind both views. */
+const BACKDROP = 'granary';
 
 type Targets = Record<string, { x: number; y: number }>;
 
@@ -56,7 +60,7 @@ export class RunesScene extends Phaser.Scene {
 
   // ── The item buttons ──────────────────────────────────────────────────────
   private drawOverview(): void {
-    const { insets, back } = menuFrame(this, 'Equipment', 'map');
+    const { insets, back } = menuFrame(this, 'Equipment', 'map', undefined, BACKDROP);
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
     const runes = ownedRunes(save, ENCOUNTERS);
@@ -72,7 +76,7 @@ export class RunesScene extends Phaser.Scene {
       radius: 30,
       label: pairs > 0 ? `Merge stones (${pairs})` : 'Merge stones',
       fontSize: 22,
-      fill: pairs > 0 ? 0x2f7a3a : 0x2a2350,
+      fill: pairs > 0 ? 0x2f7a3a : 0x6b4a3a,
       onTap: () => this.scene.start('merge'),
     });
     targets['merge'] = center(mergeButton);
@@ -90,37 +94,28 @@ export class RunesScene extends Phaser.Scene {
     const PANEL_H = 210;
     const picH = cardH - PANEL_H;
     // Whole-number scale of the item picture so it stays crisp, as big as fits the space.
-    const artScale = Math.max(1, Math.floor(Math.min(picH - 30, cardW - 40) / ITEM_ART_CELL));
+    const artScale = Math.max(
+      1,
+      Math.floor(Math.min(picH - FRAME - 20, cardW - 2 * FRAME - 10) / ITEM_ART_CELL),
+    );
 
     ITEM_IDS.forEach((item, i) => {
       const cx = x0 + i * (cardW + gap) + cardW / 2;
       const open = itemOpen(save, ENCOUNTERS, item);
       const waiting = runes.filter((r) => r.item === item && !r.slot).length;
       const y0 = cy - cardH / 2;
-      // A border round the whole column: the item picture, then one panel with its name, slots
-      // and news, set inside the border.
-      const PAD = 10;
-      this.add
-        .graphics()
-        .fillStyle(0x120c26, 0.55)
-        .fillRoundedRect(cx - cardW / 2, y0, cardW, cardH, 14)
-        .lineStyle(4, open ? 0xc9a24a : 0x6b5a3a, 1)
-        .strokeRoundedRect(cx - cardW / 2, y0, cardW, cardH, 14);
+      // One parchment card per item: the picture on a soft glow, then its name, slots and news
+      // under a divider. Locked items are greyed.
+      const card = pixelBox(this, UI.panel, cx, cy, cardW, cardH);
+      if (!open) card.setTint(0xc4b8a2);
+      if (open) this.add.circle(cx, y0 + picH / 2 + 8, (ITEM_ART_CELL * artScale) / 2, 0xfff1b0, 0.7);
       const nameH = 64;
       const panelTop = y0 + picH;
-      const panel = pixelBox(
-        this,
-        UI.panel,
-        cx,
-        panelTop + (cardH - picH - PAD) / 2,
-        cardW - PAD * 2,
-        cardH - picH - PAD,
-      );
-      if (!open) panel.setTint(0x9a9080);
-      const nameTop = panelTop + 8;
+      this.add.rectangle(cx, panelTop, cardW - 2 * FRAME, 3, 0x4a2c12, 0.3);
+      const nameTop = panelTop + 4;
       const slotTop = nameTop + nameH - 8;
 
-      const icon = itemArtSprite(this, item, artScale).setPosition(cx, y0 + picH / 2);
+      const icon = itemArtSprite(this, item, artScale).setPosition(cx, y0 + picH / 2 + 8);
       if (!open) icon.setAlpha(0.45);
 
       const name = this.add
@@ -132,7 +127,7 @@ export class RunesScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
       // Long names (Breastplate) shrink to fit the panel rather than spill over its edge.
-      const room = cardW - PAD * 2 - 36;
+      const room = cardW - 2 * FRAME - 16;
       if (name.width > room) name.setFontSize(Math.floor((36 * room) / name.width));
 
       // The two slots in small, so the player sees what is set without opening the item.
@@ -182,10 +177,13 @@ export class RunesScene extends Phaser.Scene {
 
   // ── One item: its slots and the blessings that fit it ─────────────────────────
   private drawItem(item: ItemId): void {
-    const { insets, back } = menuFrame(this, `${ITEMS[item].name} Blessings`, 'runes', {
-      item: null,
-      selected: null,
-    });
+    const { insets, back } = menuFrame(
+      this,
+      `${ITEMS[item].name} Blessings`,
+      'runes',
+      { item: null, selected: null },
+      BACKDROP,
+    );
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
     const open = itemOpen(save, ENCOUNTERS, item);

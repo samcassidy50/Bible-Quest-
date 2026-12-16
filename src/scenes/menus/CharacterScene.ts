@@ -9,7 +9,6 @@ import { savedHeroName } from '../hero/heroName';
 import { ACTION_INFO } from '../battle/actionInfo';
 import { HERO_SCALE, HeroSprite, currentHero } from '../hero/HeroSprite';
 import { iconSprite } from '../icons';
-import { Backdrop } from '../backdrop/Backdrop';
 import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
 import { FONT_UI } from '../util';
@@ -23,9 +22,6 @@ const SOFT_INK = '#7a5a3a';
  * (core/progress/characterSheet.ts, the same numbers a fight uses). Pixel UI throughout.
  */
 export class CharacterScene extends Phaser.Scene {
-  private backdrop?: Backdrop;
-  private frozen = false;
-
   constructor() {
     super('character');
   }
@@ -36,13 +32,8 @@ export class CharacterScene extends Phaser.Scene {
     const heading = savedHeroName(this) ?? 'Your Hero';
     recordNameShown('character', heading);
     const { width: W, height: H } = this.scale.gameSize;
-    // A warm painted Goshen evening behind the parchment, dimmed a little so the panels stand out.
-    this.frozen = debug.freeze;
-    this.backdrop = new Backdrop(this, 'goshen', undefined, this.frozen);
-    this.backdrop.layout(W, H, H * 0.9);
-    this.events.once('shutdown', () => this.backdrop?.destroy());
-    this.add.rectangle(0, 0, W, H, 0x120a06, 0.3).setOrigin(0).setDepth(-5);
-    const { insets, back } = menuFrame(this, heading, 'map', undefined, false);
+    // A warm painted Goshen evening behind the parchment.
+    const { insets, back } = menuFrame(this, heading, 'map', undefined, 'goshen');
     const sheet = characterSheet(progress.save, ENCOUNTERS);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
 
@@ -180,9 +171,5 @@ export class CharacterScene extends Phaser.Scene {
         armor: pieces,
       },
     });
-  }
-
-  update(_t: number, delta: number): void {
-    if (!this.frozen) this.backdrop?.scroll(delta * 0.15);
   }
 }

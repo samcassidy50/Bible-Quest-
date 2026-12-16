@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import type { DebugParams } from '../../core/debugParams';
 import {
   resetProgress,
   updateSettings,
@@ -11,7 +10,6 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { TEST_HOOKS_ENABLED } from '../../config';
 import { COLOR } from '../battle/actionInfo';
-import { Backdrop } from '../backdrop/Backdrop';
 import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
@@ -67,24 +65,15 @@ const BOX = 36;
  */
 export class SettingsScene extends Phaser.Scene {
   private confirmReset = false;
-  private backdrop?: Backdrop;
-  private frozen = false;
 
   constructor() {
     super('settings');
   }
 
   create(): void {
-    const debug = this.registry.get('debug') as DebugParams | undefined;
-    this.frozen = debug?.freeze ?? false;
     const { width: W, height: H } = this.scale.gameSize;
-    this.backdrop = new Backdrop(this, 'fields', undefined, this.frozen);
-    this.backdrop.layout(W, H, H * 0.9);
-    this.events.once('shutdown', () => this.backdrop?.destroy());
-    this.add.rectangle(0, 0, W, H, 0x120a06, 0.3).setOrigin(0).setDepth(-5);
-
     const from = (this.registry.get('settingsBack') as string | undefined) ?? 'map';
-    const { insets, back } = menuFrame(this, 'Settings', from, undefined, false);
+    const { insets, back } = menuFrame(this, 'Settings', from, undefined, 'fields');
     const s = progress.save.settings;
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
 
@@ -258,10 +247,6 @@ export class SettingsScene extends Phaser.Scene {
     });
     targets['reset'] = center(reset);
     updateTestState({ ready: true, scene: 'settings', targets, gameWidth: W, gameHeight: H });
-  }
-
-  update(_t: number, delta: number): void {
-    if (!this.frozen) this.backdrop?.scroll(delta * 0.15);
   }
 
   /** A chunky pixel-style checkbox: cream when off, green with a white tick when on. */
