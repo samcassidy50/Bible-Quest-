@@ -25,10 +25,14 @@ export class MergeScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { insets, back } = menuFrame(this, 'Merge Stones', 'runes', {
-      item: null,
-      selected: null,
-    });
+    // Same granary backdrop as Equipment, which this screen opens from.
+    const { insets, back } = menuFrame(
+      this,
+      'Merge Stones',
+      'runes',
+      { item: null, selected: null },
+      'granary',
+    );
     const { width: W, height: H } = this.scale.gameSize;
     const owned = ownedRunes(progress.save, ENCOUNTERS);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
@@ -38,11 +42,12 @@ export class MergeScene extends Phaser.Scene {
     const x0 = (W - total) / 2;
     const top = insets.top + 100;
     const kinds = MERGEABLE_RUNES.filter((k) => owned.some((r) => r.kind === k));
-    const panelH = Math.min(H - insets.bottom - 16 - top, 90 + Math.max(1, kinds.length) * ROW_H);
+    // The panel fills the screen down to the bottom edge, so an empty screen doesn't look unfinished.
+    const panelH = H - insets.bottom - 20 - top;
     pixelBox(this, UI.panel, W / 2, top + panelH / 2, total, panelH);
 
     this.add
-      .text(W / 2, top + 22, 'Two stones of a kind make one stronger stone that takes one slot.', {
+      .text(W / 2, top + 30, 'Two stones of a kind make one stronger stone that takes one slot.', {
         fontFamily: FONT_UI,
         fontSize: '21px',
         fontStyle: 'bold',
@@ -53,10 +58,21 @@ export class MergeScene extends Phaser.Scene {
       .setOrigin(0.5, 0);
 
     if (kinds.length === 0) {
+      // An example in place of the rows: two faded stones becoming one stronger one.
+      const kind = MERGEABLE_RUNES[0]!;
+      const item = RUNES[kind].item;
+      const ey = top + panelH / 2 - 10;
+      this.add.circle(W / 2, ey, 120, 0xfff1b0, 0.55);
+      runeIcon(this, W / 2 - 110, ey, 64, item, kind).setAlpha(0.45);
+      runeIcon(this, W / 2 - 36, ey, 64, item, kind).setAlpha(0.45);
       this.add
-        .text(W / 2, top + 100, 'Win passages on the map to earn stones to merge.', {
+        .text(W / 2 + 28, ey, '→', { fontFamily: FONT_UI, fontSize: '38px', color: SOFT_INK })
+        .setOrigin(0.5);
+      runeIcon(this, W / 2 + 100, ey, 80, item, kind, true, 2).setAlpha(0.6);
+      this.add
+        .text(W / 2, ey + 92, 'Win passages on the map to earn stones to merge.', {
           fontFamily: FONT_UI,
-          fontSize: '20px',
+          fontSize: '21px',
           color: SOFT_INK,
         })
         .setOrigin(0.5, 0);
@@ -66,14 +82,14 @@ export class MergeScene extends Phaser.Scene {
       const plain = owned.filter((r) => r.kind === kind && r.tier === 1);
       const merged = owned.filter((r) => r.kind === kind && r.tier === 2).length;
       const item = RUNES[kind].item;
-      const y = top + 74 + i * ROW_H + ROW_H / 2;
+      const y = top + 84 + i * ROW_H + ROW_H / 2;
       const keep = plain.find((r) => r.slot) ?? plain[0];
       const absorb = plain.find((r) => r !== keep && !r.slot) ?? plain.find((r) => r !== keep);
       const can = !!keep && !!absorb;
       if (can) ready.push(kind);
 
       this.add
-        .rectangle(W / 2, y, total - 40, ROW_H - 12, 0x000000, 0.08)
+        .rectangle(W / 2, y, total - 80, ROW_H - 12, 0x4a2c12, 0.1)
         .setStrokeStyle(0, 0x000000);
       // Two plain stones → one tier-2 stone.
       const gx = x0 + 100;
@@ -117,7 +133,7 @@ export class MergeScene extends Phaser.Scene {
         radius: 20,
         label: can ? 'Merge' : 'Need 2',
         fontSize: 24,
-        fill: can ? 0x2f7a3a : 0x6b5a3a,
+        fill: can ? 0x2f7a3a : 0x9a7a52,
         onTap: () => (can ? this.merge(keep!.id, absorb!.id) : undefined),
       }).setAlpha(can ? 1 : 0.55);
       if (can) targets[`merge:${kind}`] = center(button);

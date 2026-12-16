@@ -108,7 +108,8 @@ export class RunesScene extends Phaser.Scene {
       // under a divider. Locked items are greyed.
       const card = pixelBox(this, UI.panel, cx, cy, cardW, cardH);
       if (!open) card.setTint(0xc4b8a2);
-      if (open) this.add.circle(cx, y0 + picH / 2 + 8, (ITEM_ART_CELL * artScale) / 2, 0xfff1b0, 0.7);
+      if (open)
+        this.add.circle(cx, y0 + picH / 2 + 8, (ITEM_ART_CELL * artScale) / 2, 0xfff1b0, 0.7);
       const nameH = 64;
       const panelTop = y0 + picH;
       this.add.rectangle(cx, panelTop, cardW - 2 * FRAME, 3, 0x4a2c12, 0.3);
