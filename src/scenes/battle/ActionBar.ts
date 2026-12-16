@@ -27,10 +27,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, onAction: (a: ActionId) => void) {
     super(scene, 0, 0);
 
-    // Specials on a loose arc up and to the left of Attack, spaced so captions never overlap.
+    // Shield straight above Attack, Sword to its left, spaced so captions never overlap.
     const specialPos: Record<(typeof BATTLE_SPECIAL_IDS)[number], { x: number; y: number }> = {
       sword: { x: -178, y: 22 },
-      shield: { x: -168, y: -112 },
+      shield: { x: 0, y: -140 },
     };
     const ULT = { x: -322, y: 20 };
 
