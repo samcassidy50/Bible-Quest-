@@ -16,6 +16,7 @@ import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
 import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
 import { CaveBackdrop } from './CaveBackdrop';
 import { CaveCard } from './CaveCard';
+import { CaveProgress } from './CaveProgress';
 import { Obstacle } from './Obstacle';
 
 /** How fast the hero runs past an obstacle once it is cleared (px per ms of play). */
@@ -49,7 +50,7 @@ export class CaveRunScene extends Phaser.Scene {
   private scrolling = true;
   private card?: CaveCard;
   /** Right answers so far out of those needed (not the chest's gem). */
-  private tally!: Phaser.GameObjects.Text;
+  private progressBar!: CaveProgress;
   private quit?: Button;
   private endButtons = new Map<string, Button>();
   private voice?: Narration;
@@ -389,7 +390,7 @@ export class CaveRunScene extends Phaser.Scene {
     const { width: W } = this.scale.gameSize;
     const pw = Math.min(W - 48, 640);
     const ph = 260;
-    const cy = this.insets.top + 40 + ph / 2;
+    const cy = this.insets.top + 86 + ph / 2; // below the progress bar
     const c = this.add.container(W / 2, cy).setDepth(120);
     c.add(pixelBox(this, UI.panel, 0, 0, pw, ph));
     c.add(
@@ -442,17 +443,15 @@ export class CaveRunScene extends Phaser.Scene {
 
   private buildHud(W: number): void {
     const top = this.insets.top + 34;
-    this.tally = this.add
-      .text(this.insets.left + 28, top, '', {
-        fontFamily: FONT_READ,
-        fontSize: '28px',
-        fontStyle: 'bold',
-        color: '#7ee08a',
-        stroke: '#1d1838',
-        strokeThickness: 5,
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(110);
+    // Gold progress bar, centred, kept clear of the Leave button on the right.
+    const barW = Phaser.Math.Clamp(W - 2 * (this.insets.right + 200), 220, 380);
+    this.progressBar = new CaveProgress(
+      this,
+      W / 2,
+      top + 6,
+      barW,
+      this.run.tuning.correctToWin,
+    ).setDepth(110);
     this.quit = new Button(this, W - this.insets.right - 24 - 70, top, {
       width: 140,
       height: 56,
@@ -500,7 +499,7 @@ export class CaveRunScene extends Phaser.Scene {
   private sync(): void {
     const { width, height } = this.scale.gameSize;
     const run = this.run;
-    this.tally?.setText(`✓ ${run.correct} / ${run.tuning.correctToWin}`);
+    this.progressBar?.setProgress(run.correct, run.phase === 'won', !this.debug.freeze);
     const targets: Record<string, { x: number; y: number }> = {};
     const card = this.card;
     if (
