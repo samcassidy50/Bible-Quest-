@@ -8,6 +8,7 @@ import { updateTestState } from '../../services/testHooks';
 import { Backdrop } from '../backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
+import { BACK_FILL } from './menuFrame';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { COLOR } from '../battle/actionInfo';
@@ -88,7 +89,7 @@ export class HeroSelectScene extends Phaser.Scene {
         radius: 30,
         label: '‹ Back',
         fontSize: 22,
-        fill: 0x2a2350,
+        fill: BACK_FILL,
         onTap: () => this.scene.start(next),
       });
       targets['back'] = { x: Math.round(back.x), y: Math.round(back.y) };

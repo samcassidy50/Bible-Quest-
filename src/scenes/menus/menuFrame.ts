@@ -6,6 +6,9 @@ import { Backdrop } from '../backdrop/Backdrop';
 import { Button } from '../ui/Button';
 import { FONT_TITLE } from '../util';
 
+/** Fill of every menu's Back button: a warm brown that sits well on parchment and backdrops. */
+export const BACK_FILL = 0x6b4a3a;
+
 /**
  * Shared background, heading and back button for the menu screens. Returns the safe insets.
  * `backData` is passed to the scene Back opens (needed when it is this scene, which otherwise
@@ -43,7 +46,7 @@ export function menuFrame(
     radius: 30,
     label: '‹ Back',
     fontSize: 22,
-    fill: 0x2a2350,
+    fill: BACK_FILL,
     onTap: () => scene.scene.start(backTo, backData),
   });
   return { insets, back };
