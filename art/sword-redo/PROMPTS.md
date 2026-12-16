@@ -32,16 +32,16 @@ Upload the strip from this folder with the prompt:
 
 Extra notes for specific strips:
 
-| Strip | Upload | Notes |
-| --- | --- | --- |
-| idle | `idle.png` | 4 frames. The sword hangs low in front of the legs |
-| slash | `slash.png` | 6 frames. Keep the white swing arc in frame 4 exactly as it is |
-| slash-powered | `slash-powered.png` | 6 frames. In frame 3 the sword is raised overhead: same length as the rest |
-| block | `block.png` | 4 frames. The blade is held across the face in frames 2 and 3: keep it fully visible |
-| cast | `cast.png` | 5 frames. Sword raised straight up in frames 3 and 4 |
-| hurt | `hurt.png` | 3 frames |
-| victory | `victory.png` | 5 frames. Sword raised in frames 3 to 5 |
-| down | `down.png` | 5 frames. The sword lies on the ground in frames 3 to 5 |
+| Strip         | Upload              | Notes                                                                                |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------ |
+| idle          | `idle.png`          | 4 frames. The sword hangs low in front of the legs                                   |
+| slash         | `slash.png`         | 6 frames. Keep the white swing arc in frame 4 exactly as it is                       |
+| slash-powered | `slash-powered.png` | 6 frames. In frame 3 the sword is raised overhead: same length as the rest           |
+| block         | `block.png`         | 4 frames. The blade is held across the face in frames 2 and 3: keep it fully visible |
+| cast          | `cast.png`          | 5 frames. Sword raised straight up in frames 3 and 4                                 |
+| hurt          | `hurt.png`          | 3 frames                                                                             |
+| victory       | `victory.png`       | 5 frames. Sword raised in frames 3 to 5                                              |
+| down          | `down.png`          | 5 frames. The sword lies on the ground in frames 3 to 5                              |
 
 Check each result for: same blade length in every frame, sword not hidden behind the cape or
 body, hand on the hilt, and nothing else changed (face, hair, feet).

@@ -4,6 +4,7 @@ Testers get an email with a download link for each new Android build. Currently:
 (change the `-Testers` default in `scripts/distribute-android.ps1`, or pass `-Testers "a@x.com,b@y.com"`).
 
 ## One-time setup
+
 1. https://console.firebase.google.com → Add project → Add app → Android, package `com.biblequest.app`
    (skip the google-services.json step; App Distribution doesn't need it).
 2. Release & Monitor → App Distribution → Get started.
@@ -12,6 +13,7 @@ Testers get an email with a download link for each new Android build. Currently:
 5. The tester opens the invite email on their Android phone and installs the App Tester prompt.
 
 ## Each update
+
 ```powershell
 powershell -File scripts/distribute-android.ps1 -Notes "Added background music"
 ```

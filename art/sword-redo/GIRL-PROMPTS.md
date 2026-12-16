@@ -35,16 +35,16 @@ strip below, and save it as `art/hero-girl-raw/run.png`.
 > frames and each frame's feet on the same ground line. Return one image with the same layout as
 > the one I uploaded.
 
-| Strip | Upload | Notes to add |
-| --- | --- | --- |
-| idle | `idle.png` | 4 frames. The sword hangs low in front of her legs |
-| slash | `slash.png` | 6 frames. Keep the swing arc in frame 4 exactly as it is |
-| slash-powered | `slash-powered.png` | 6 frames. Sword raised overhead in frame 3: same length as the rest |
-| block | `block.png` | 4 frames. The blade is held across her face in frames 2 and 3: keep it fully visible |
-| cast | `cast.png` | 5 frames. Sword raised straight up in frames 3 and 4 |
-| hurt | `hurt.png` | 3 frames. Sword held low, pointing down and forward |
-| down | `down.png` | 5 frames. Sword held in frames 1 and 2, then lying flat and fully visible on the ground in frames 3 to 5 with the hand on the hilt. Say: steel BLUE blade, not grey |
-| poses | `poses.png` | 2 frames: walk and thrust. In thrust the blade is horizontal at chest height and fully visible |
+| Strip         | Upload              | Notes to add                                                                                                                                                        |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| idle          | `idle.png`          | 4 frames. The sword hangs low in front of her legs                                                                                                                  |
+| slash         | `slash.png`         | 6 frames. Keep the swing arc in frame 4 exactly as it is                                                                                                            |
+| slash-powered | `slash-powered.png` | 6 frames. Sword raised overhead in frame 3: same length as the rest                                                                                                 |
+| block         | `block.png`         | 4 frames. The blade is held across her face in frames 2 and 3: keep it fully visible                                                                                |
+| cast          | `cast.png`          | 5 frames. Sword raised straight up in frames 3 and 4                                                                                                                |
+| hurt          | `hurt.png`          | 3 frames. Sword held low, pointing down and forward                                                                                                                 |
+| down          | `down.png`          | 5 frames. Sword held in frames 1 and 2, then lying flat and fully visible on the ground in frames 3 to 5 with the hand on the hilt. Say: steel BLUE blade, not grey |
+| poses         | `poses.png`         | 2 frames: walk and thrust. In thrust the blade is horizontal at chest height and fully visible                                                                      |
 
 ## Victory (special: her current strip has two problems)
 

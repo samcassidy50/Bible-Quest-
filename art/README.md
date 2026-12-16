@@ -70,14 +70,14 @@ re-run it.
 - `src/assets/items/icons32.png` holds 32x32 **third-party art** by Idylwild, all **CC0** (no credit
   required), built by `python3 scripts/art/build_icons32.py <armory dir> <arsenal dir>`:
 
-  | Icon              | Source                                                                       |
-  | ----------------- | ---------------------------------------------------------------------------- |
-  | Attack            | `sword2`, Idylwilds Arsenal (https://opengameart.org/content/idylwilds-arsenal) |
-  | Sword of Spirit   | `sword3`, Idylwilds Arsenal, recoloured by the script (blue blade, gold hilt)  |
-  | Shield            | `wood_kite_shield`, Idylwild's Armory (https://opengameart.org/content/idylwilds-armory) |
-  | Breastplate       | `breastplate`, Idylwild's Armory                                              |
-  | Sandals           | `cloth_shoes`, Idylwild's Armory                                              |
-  | Full Armor        | `platemail_helmet`, Idylwild's Armory                                         |
+  | Icon            | Source                                                                                   |
+  | --------------- | ---------------------------------------------------------------------------------------- |
+  | Attack          | `sword2`, Idylwilds Arsenal (https://opengameart.org/content/idylwilds-arsenal)          |
+  | Sword of Spirit | `sword3`, Idylwilds Arsenal, recoloured by the script (blue blade, gold hilt)            |
+  | Shield          | `wood_kite_shield`, Idylwild's Armory (https://opengameart.org/content/idylwilds-armory) |
+  | Breastplate     | `breastplate`, Idylwild's Armory                                                         |
+  | Sandals         | `cloth_shoes`, Idylwild's Armory                                                         |
+  | Full Armor      | `platemail_helmet`, Idylwild's Armory                                                    |
 
 - Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
   other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
@@ -97,10 +97,10 @@ re-run it.
   (https://opengameart.org/content/enemy-galore-i), under **CC-BY 4.0** — the credits screen must
   name _Admurin_:
 
-  | Sheet          | Character      |
-  | -------------- | -------------- |
-  | `night-bat`    | Bat            |
-  | `spiked-slime` | Spiked Slime   |
+  | Sheet          | Character    |
+  | -------------- | ------------ |
+  | `night-bat`    | Bat          |
+  | `spiked-slime` | Spiked Slime |
 
   This pack draws each state in its own file, as a strip that wraps onto further rows, so
   `process_foes.py` reads it in reading order and drops the blank padding cells. Its characters
@@ -115,12 +115,12 @@ re-run it.
   `python3 scripts/art/paint_foes.py [name…] --preview` (engine in `scripts/art/foe_engine.py`,
   previews in `art/foe-previews/`):
 
-  | Sheet                 | Passage               | Foe                             |
-  | --------------------- | --------------------- | ------------------------------- |
-  | `hissling`            | Gen 3:1–6 (gen-005)   | Hissling                        |
-  | `gust`                | Gen 6:13–14 (gen-008) | Gust                            |
-  | `wave`                | Gen 7:11–12 (gen-009) | Rising Wave                     |
-  | `squall`              | Gen 9:12–13 (gen-010) | Squall                          |
+  | Sheet      | Passage               | Foe         |
+  | ---------- | --------------------- | ----------- |
+  | `hissling` | Gen 3:1–6 (gen-005)   | Hissling    |
+  | `gust`     | Gen 6:13–14 (gen-008) | Gust        |
+  | `wave`     | Gen 7:11–12 (gen-009) | Rising Wave |
+  | `squall`   | Gen 9:12–13 (gen-010) | Squall      |
 
   Each is a grid of 128px cells, 8 wide, with rows idle, attack, hurt and death (8, 8, 4 and 8
   frames), facing left, the ground line 8px above the bottom of the cell. Shapes are lit round
@@ -141,7 +141,7 @@ re-run it.
   painted `serpent`, `storm-cloud`, `flood-surge` and `tempest` (those sheets are since removed; git history has them): their own idle and attack frames
   re-rendered in Stable Diffusion XL (img2img, strength 0.5, seed 7, `pixel-art-xl` LoRA by nerijs,
   CreativeML OpenRAIL-M) through a local ComfyUI. `scripts/art/comfy/gen_i2i.py <game sheet>
-  <comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
+<comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
   server address assume the author's ComfyUI install); run it for row 0 (idle) and row 1
   (attack). `scripts/art/comfy/build_foe.py <out.png> <game sheet> <idle prefix> <attack prefix>`
   keys out the background with the original's silhouette as a guide, snaps every frame to one
@@ -157,7 +157,7 @@ re-run it.
 
 - `grain-scarab` (Greedy Hoarder, gen-136) is a **brand-new AI-drafted creature**, not a restyle: a
   golden scarab beetle seen from the side, facing left. `scripts/art/comfy/gen_txt2img.py "<prompt>"
-  <seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
+<seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
   avoid-terms). SDXL draws beetles from above and toads facing the camera unless the prompt asks
   for a strict side profile at ground level and the negative prompt rules out top-down and front
   views; even then only three of eight were side-on. The chosen one was enlarged and redrawn by
@@ -181,14 +181,14 @@ re-run it.
      full of gold teeth:1.4)"): `WIN=26,50,76` idle `8,0,0,0` prefix `hid`; `WIN=0,22,104` attack
      `0,8,0,0` `hat`; `WIN=34,50,76` hurt `0,0,4,0` `hhu`; `WIN=28,52,76` death `0,0,0,8` `hde`.
   3. `KEEP_EYES=1 PAINTED=3:3 scripts/art/comfy/lock_face.py src/assets/foes/grabsack.png <body.json>
-     <comfy output> src/assets/foes/grabsack.png art/foe-wip/grabsack-face-ref.png 30,52,76
-     66,102,17,16 hid:0:8:26,50,76:1 hat:1:8:0,22,104:1 hhu:2:4:34,50,76:0 hde:3:8:28,52,76:0`
+<comfy output> src/assets/foes/grabsack.png art/foe-wip/grabsack-face-ref.png 30,52,76
+66,102,17,16 hid:0:8:26,50,76:1 hat:1:8:0,22,104:1 hhu:2:4:34,50,76:0 hde:3:8:28,52,76:0`
      pastes one face (the chosen frame, `art/foe-wip/grabsack-face-ref.png`, an earlier redraw that
      still had feet) onto every idle and attack frame, copies the painter's yellow eyes back over it,
      takes death frames 4–8 (smoke and spilled coins) from the painted sheet, and shrinks to 128px cells
      on one palette with a separate accent palette for gold, yellow and teal.
-  Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
-  `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
+     Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
+     `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
 # UI art
 

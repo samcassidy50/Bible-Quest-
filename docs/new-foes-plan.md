@@ -33,17 +33,17 @@ Abraham, Jacob).
 
 Swap counts are the current fights that would move to the new sheet.
 
-| Sprite id    | Foe idea                                                                                  | Idle / attack / death                                                          | Swaps now | Later uses                                                |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------- | --------------------------------------------------------- |
-| `shiverling` | **Fear.** A tall, wobbly shadow-puppet with big white eyes that looms larger than it is.  | trembles and flickers / lunges and stretches tall / shrinks to a tiny puff     | ~8        | Abram (15:1 "do not be afraid"), Jacob before Esau (32)   |
-| `murk`       | **Confusion and forgetting.** A low rolling fog bank with two lantern eyes.               | drifts and thins / rolls over the hero / burns off in sunlight                 | ~6        | Gen 15:12 great darkness, any "didn't understand"         |
-| `sorrow-drop`| **Grief and heaviness.** A droopy blue teardrop with a raincloud hat.                      | drips and sighs / splashes a wave of drops / evaporates to a small sparkle     | ~10       | Sarah's death (23), Hagar in the desert (21), Esau's cry  |
-| `swellhead`  | **Pride.** A puffed-up balloon toad, nose in the air, a little crown of air.              | swells and shrinks / belly-bumps / pops and flies off deflating                | ~5        | Babel, Laban, Joseph's brothers bowing                    |
-| `grabsack`   | **Greed.** A coin pouch with grabby little hands and coin teeth.                          | jingles, eyes darting / snatches / spills its coins and goes flat              | ~8        | Lot chooses the best land (13), Laban's wages (29–31)     |
-| `babble-imp` | **Lies, gossip, grumbling.** A big mouth on legs that shouts scrambled letters.           | chatters / spits jumbled letter shapes / its words fall apart, mouth zips shut | ~8        | Babel (11), Laban's sons grumbling (31), Esau's threats   |
-| `grudge-stone`| **Guilt, blame, old grudges.** A mossy boulder with a heavy frown, arms crossed.          | grumbles, pebbles fall / rolls and slams / cracks open, moss turns to flowers  | ~5        | Esau's grudge (27:41), Joseph's brothers (50:15)          |
-| `chain-crawler`| **Captivity and despair.** A caterpillar made of iron links with a padlock head.          | clinks and coils / lashes out / links break apart and fall                     | ~3        | Lot captured (14), all of Exodus (slavery)                |
-| `green-eye`  | **Envy and suspicion.** A small green imp, all eyes, glowing jealous light.               | peeks and narrows its eyes / green glare beam / blinks out                     | ~3        | Cain (4), Philistines and the wells (26), Rachel and Leah |
+| Sprite id       | Foe idea                                                                                 | Idle / attack / death                                                          | Swaps now | Later uses                                                |
+| --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------- | --------------------------------------------------------- |
+| `shiverling`    | **Fear.** A tall, wobbly shadow-puppet with big white eyes that looms larger than it is. | trembles and flickers / lunges and stretches tall / shrinks to a tiny puff     | ~8        | Abram (15:1 "do not be afraid"), Jacob before Esau (32)   |
+| `murk`          | **Confusion and forgetting.** A low rolling fog bank with two lantern eyes.              | drifts and thins / rolls over the hero / burns off in sunlight                 | ~6        | Gen 15:12 great darkness, any "didn't understand"         |
+| `sorrow-drop`   | **Grief and heaviness.** A droopy blue teardrop with a raincloud hat.                    | drips and sighs / splashes a wave of drops / evaporates to a small sparkle     | ~10       | Sarah's death (23), Hagar in the desert (21), Esau's cry  |
+| `swellhead`     | **Pride.** A puffed-up balloon toad, nose in the air, a little crown of air.             | swells and shrinks / belly-bumps / pops and flies off deflating                | ~5        | Babel, Laban, Joseph's brothers bowing                    |
+| `grabsack`      | **Greed.** A coin pouch with grabby little hands and coin teeth.                         | jingles, eyes darting / snatches / spills its coins and goes flat              | ~8        | Lot chooses the best land (13), Laban's wages (29–31)     |
+| `babble-imp`    | **Lies, gossip, grumbling.** A big mouth on legs that shouts scrambled letters.          | chatters / spits jumbled letter shapes / its words fall apart, mouth zips shut | ~8        | Babel (11), Laban's sons grumbling (31), Esau's threats   |
+| `grudge-stone`  | **Guilt, blame, old grudges.** A mossy boulder with a heavy frown, arms crossed.         | grumbles, pebbles fall / rolls and slams / cracks open, moss turns to flowers  | ~5        | Esau's grudge (27:41), Joseph's brothers (50:15)          |
+| `chain-crawler` | **Captivity and despair.** A caterpillar made of iron links with a padlock head.         | clinks and coils / lashes out / links break apart and fall                     | ~3        | Lot captured (14), all of Exodus (slavery)                |
+| `green-eye`     | **Envy and suspicion.** A small green imp, all eyes, glowing jealous light.              | peeks and narrows its eyes / green glare beam / blinks out                     | ~3        | Cain (4), Philistines and the wells (26), Rachel and Leah |
 
 Draft swaps (current name → new sheet):
 
@@ -70,14 +70,14 @@ each.
 
 ## Tier 2: the wishlist and the arcs not built yet
 
-| Sprite id        | Foe idea                                                                                              | Idle / attack / death                                         | Where                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `brick-golem`    | **Stacked bricks** with a kiln glow inside, cracks of fire between bricks.                            | creaks, bricks shift / stomps / topples into a pile of bricks | Babel boss (replaces Pride Brute), Exodus brick-making           |
-| `slogmire`       | **Mud.** A sleepy mud blob that leaves footprints and pulls at feet.                                  | bubbles / glops onto the hero / dries and crumbles to dust    | Flood aftermath (gen-025 puddles), Heavy Toil (124), Weary Feet  |
-| `doorcrouch`     | **"Sin is crouching at your door" (Gen 4:7).** Two eyes and claws in the dark gap of a doorway.        | eyes blink in the gap / pounces out / door swings shut, gone  | Gen 4:1-7 boss; a general temptation foe after that              |
-| `snatching-swoop`| **A shadow bird spirit** (not a real vulture) that dives to steal.                                    | hovers, wings beat / dives / scatters into feathers           | Gen 15:11 birds Abram drives away; Pecking Flock (gen-129)       |
-| `parchclod`      | **Famine and drought.** A cracked clod of dry earth with dead grass hair.                             | crumbles and puffs dust / dust blast / breaks apart, a sprout pokes out | Famines (12, 26, 41–47), Hagar's empty water (21), Barren Field (158) |
-| `fibber-mask`    | **Trickery.** A floating smiling mask that flips to show a frown behind it.                           | bobs, smiling / flips and strikes / cracks in two             | Jacob arc: the stolen blessing (27), Laban's trick (29), the robe (37) |
+| Sprite id         | Foe idea                                                                                        | Idle / attack / death                                                   | Where                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `brick-golem`     | **Stacked bricks** with a kiln glow inside, cracks of fire between bricks.                      | creaks, bricks shift / stomps / topples into a pile of bricks           | Babel boss (replaces Pride Brute), Exodus brick-making                 |
+| `slogmire`        | **Mud.** A sleepy mud blob that leaves footprints and pulls at feet.                            | bubbles / glops onto the hero / dries and crumbles to dust              | Flood aftermath (gen-025 puddles), Heavy Toil (124), Weary Feet        |
+| `doorcrouch`      | **"Sin is crouching at your door" (Gen 4:7).** Two eyes and claws in the dark gap of a doorway. | eyes blink in the gap / pounces out / door swings shut, gone            | Gen 4:1-7 boss; a general temptation foe after that                    |
+| `snatching-swoop` | **A shadow bird spirit** (not a real vulture) that dives to steal.                              | hovers, wings beat / dives / scatters into feathers                     | Gen 15:11 birds Abram drives away; Pecking Flock (gen-129)             |
+| `parchclod`       | **Famine and drought.** A cracked clod of dry earth with dead grass hair.                       | crumbles and puffs dust / dust blast / breaks apart, a sprout pokes out | Famines (12, 26, 41–47), Hagar's empty water (21), Barren Field (158)  |
+| `fibber-mask`     | **Trickery.** A floating smiling mask that flips to show a frown behind it.                     | bobs, smiling / flips and strikes / cracks in two                       | Jacob arc: the stolen blessing (27), Laban's trick (29), the robe (37) |
 
 ## How to build it
 
