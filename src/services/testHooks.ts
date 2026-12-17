@@ -33,6 +33,8 @@ export interface BattleTestState {
   gift: string | null;
   /** Blessing (rune id) on the new-blessing card shown after the victory card. */
   blessing: string | null;
+  /** The win screen is done (after any blessing card): wait for this before tapping its buttons. */
+  winSettled: boolean;
   /** `selected`: read-aloud mode's answer tapped but not yet confirmed. */
   question: { id: string; answerIndex: number; choices: number; selected: number | null } | null;
   feedback: 'correct' | 'wrong' | null;

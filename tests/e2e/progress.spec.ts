@@ -97,6 +97,7 @@ test('winning earns stars and reveals the next location once', async ({ page }) 
   await waitFor(page, 's.battle.blessing === null && !s.targets["blessing-ok"]', 10_000);
   await expect.poll(() => stored(page)).toMatchObject({ completed: { 'gen-001': { stars: 3 } } });
 
+  await waitFor(page, 's.battle.winSettled && !!s.targets.secondary');
   await tap(page, 'secondary'); // Passages → map
   await waitFor(page, "s.scene === 'map' && s.mapRevealing === true");
   await waitFor(page, '!s.mapRevealing && !!s.targets["stage:gen-002"]', 30_000);

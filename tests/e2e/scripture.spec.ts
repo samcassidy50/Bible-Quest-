@@ -171,7 +171,8 @@ test('a long section scrolls inside the Full text panel instead of running off t
 test('Skip appears after the verse has been heard once, and forfeits orbs', async ({ page }) => {
   // First reading (fast, auto-win) marks the verse as heard; go back to it via Passages.
   await page.goto('/?scene=scripture&seed=1&fast=1&autoAnswer=correct');
-  await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.secondary", 60_000);
+  // A first win shows its blessing card over the victory card: tap once that is done.
+  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.secondary', 60_000);
   await tap(page, 'secondary');
   await waitFor(
     page,
@@ -206,8 +207,10 @@ test('reading and fighting take turns, and each fight only asks about what has b
     await waitFor(page, `s.scene === 'battle' && s.battle && s.battle.wave === ${i}`, 60_000);
     expect((await battle(page)).foeId).toBe(e.waves[i]!.id);
     // Win this fight, checking every question belongs to a section already read.
-    while ((await state(page)).scene === 'battle' && !(await battle(page)).result) {
-      if ((await battle(page)).wave !== i) break;
+    // The fight is over once the next reading starts (no battle state) or the passage is won.
+    for (;;) {
+      const s = await state(page);
+      if (s.scene !== 'battle' || !s.battle || s.battle.result || s.battle.wave !== i) break;
       await playTurn(page, 'attack', true);
       const asked = (await state(page)).save!.asked.at(-1)!;
       expect(sectionOf.get(asked), asked).toBeLessThanOrEqual(i + 1);

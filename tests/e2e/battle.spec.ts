@@ -169,8 +169,9 @@ test('specials not yet earned are hidden from the action bar', async ({ page }) 
 });
 
 test('title → choose hero → passage select → chosen passage', async ({ page }) => {
-  // autoAnswer plays the angel's intro through by itself (tests/e2e/intro.spec.ts taps through it).
-  await page.goto('/?seed=1&narration=off&unlockAll=1&autoAnswer=correct');
+  // autoAnswer and autoCollect play the angel's intro through by themselves (orbs need the
+  // second); tests/e2e/intro.spec.ts taps through it.
+  await page.goto('/?seed=1&narration=off&unlockAll=1&autoAnswer=correct&autoCollect=1');
   await waitFor(page, "s.ready && s.scene === 'title'");
   const box = (await page.locator('#game canvas').boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -198,7 +199,8 @@ test('title → choose hero → passage select → chosen passage', async ({ pag
 
 test('victory → Next passage goes to the next reading', async ({ page }) => {
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
+  // A first win shows its blessing card over the victory card: tap once that is done.
+  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
   await tap(page, 'primary');
   await waitFor(page, "s.scene === 'scripture' && !!s.scripture");
   expect((await state(page)).scripture!.encounter).toBe('gen-002');
@@ -371,7 +373,8 @@ test('tapping the back foe of a pair targets it, and the hit lands there', async
     30_000,
   );
   const b = await battle(page);
-  expect(b.foeHp).toBe(20);
+  const front = ENCOUNTERS.find((e) => e.id === 'gen-022')!.waves[1]!;
+  expect(b.foeHp).toBe(front.maxHp);
   expect(b.target).toBe('front');
 });
 

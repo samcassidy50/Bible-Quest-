@@ -25,7 +25,10 @@ test('the Sandals double orb energy and the Breastplate adds a heal orb between 
   expect((await battle(page)).energy).toBe(Math.min(10, 2 * orbs));
 
   // Win the first fight; the reading that follows has a heal orb, and collecting it heals.
-  while ((await state(page)).scene === 'battle' && (await battle(page)).wave === 0) {
+  // The fight is over once the next reading starts (no battle state).
+  for (;;) {
+    const s = await state(page);
+    if (s.scene !== 'battle' || !s.battle || s.battle.wave !== 0) break;
     await playTurn(page, 'attack', true);
   }
   await waitFor(page, "s.scene === 'scripture' && s.scripture.section === 1", 60_000);

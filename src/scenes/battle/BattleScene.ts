@@ -108,6 +108,8 @@ export class BattleScene extends Phaser.Scene {
   /** The new-blessing card shown over the victory card after a first win. */
   private blessingCard?: BlessingCard;
   private blessing: string | null = null;
+  /** The win screen is done (after any blessing card), so its buttons take taps. */
+  private winSettled = false;
   /** Top-right button that leaves the fight for the map, and its confirm prompt while open. */
   private leaveButton!: Button;
   private leaveConfirm?: { root: Phaser.GameObjects.Container; leave: Button; stay: Button };
@@ -136,6 +138,7 @@ export class BattleScene extends Phaser.Scene {
     this.result = undefined;
     this.blessingCard = undefined;
     this.blessing = null;
+    this.winSettled = false;
     this.leaveConfirm = undefined;
     this.busy = true;
     this.reviving = false;
@@ -1401,6 +1404,8 @@ export class BattleScene extends Phaser.Scene {
     await this.result.appear();
     this.sync();
     if (firstWin && this.encounter.rune) await this.showBlessing(this.encounter.rune);
+    this.winSettled = true;
+    this.sync();
   }
 
   /**
@@ -1507,7 +1512,9 @@ export class BattleScene extends Phaser.Scene {
       targets['leave-stay'] = center(this.leaveConfirm.stay);
     }
     if (this.blessingCard) targets['blessing-ok'] = center(this.blessingCard.okButton);
-    if (this.result) {
+    // Only while the victory card shows: it hides while a blessing card is up, and a hidden
+    // button takes no taps.
+    if (this.result?.visible) {
       targets['primary'] = center(this.result.primaryButton);
       targets['secondary'] = center(this.result.secondaryButton);
     }
@@ -1541,6 +1548,7 @@ export class BattleScene extends Phaser.Scene {
         energy: e.energy,
         gift: this.gift,
         blessing: this.blessing,
+        winSettled: this.winSettled,
         ultimateUnlocked: e.ultimateUnlocked,
         question: this.question
           ? {
