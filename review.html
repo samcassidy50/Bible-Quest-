@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bible Quest — content review</title>
+    <link rel="stylesheet" href="/src/review/review.css" />
+  </head>
+  <body>
+    <!-- Dev-only page (npm run dev, then /review.html): every verse and question, with narration and edit fields. -->
+    <header class="bar">
+      <h1>Content review</h1>
+      <input id="search" type="search" placeholder="Search verses, questions, answers…" />
+      <label class="toggle"><input id="only-edited" type="checkbox" /> Edited only</label>
+      <button id="expand-all" type="button">Expand all</button>
+      <button id="collapse-all" type="button">Collapse all</button>
+      <span id="counts" class="muted"></span>
+      <span id="save-status" class="muted"></span>
+      <button id="download" type="button">Download edits</button>
+    </header>
+    <main id="app"></main>
+    <script type="module" src="/src/review/main.ts"></script>
+  </body>
+</html>

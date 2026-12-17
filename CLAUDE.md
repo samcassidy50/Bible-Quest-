@@ -37,6 +37,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - Each encounter splits its passage into 1–4 `sections` (verse range, foe, orbs), read and fought in turn. Every question has a `section`: it must be answerable from the verses read by then, and its `highlight` must appear word for word in that section or an earlier one. At least 2 questions per section.
 - Foes are personified obstacles, chaos, or temptations, never biblical people.
 - AI-drafted questions are **drafts**: say so in the PR so a human reviews them.
+- Content review page (dev only): `npm run dev`, open `/review.html`. Every verse, question and answer with its narration clip and an edit/note field per line. Edits save to `content/review/edits.json` (keys like `verse GEN 1:1`, `gen-002-q1 choice 0`; each keeps the `original` it was made against). Nothing applies them to content yet.
 
 ## Testing and verification
 
