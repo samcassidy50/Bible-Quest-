@@ -6,7 +6,7 @@ still plan only. Foe names, looks and the swaps below are drafts for review.
 
 ## Why
 
-The 66 built passages use 21 sprite sheets, and four of them do most of the work: Shade Wisp and
+The 66 passages built when this plan was written (68 now) use 21 sprite sheets, and four of them do most of the work: Shade Wisp and
 Storm Cloud (17 fights each), Blue Slime and Gust (15 each). The Joseph arc is the main problem.
 Its foes are feelings (fear, grief, pride, greed, lies, guilt), but they are drawn with weather
 and slime sheets: _Hidden Tears_ is a sea wave, _Old Grudge_ is a stone golem, _False Tongue_ is

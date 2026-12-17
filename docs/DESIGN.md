@@ -1,6 +1,6 @@
 # Bible Quest — Design Document
 
-**Status:** Draft v0.2 (mobile-first, AI-built) · **Date:** 2026-11-10
+**Status:** Draft v0.3 (mobile-first, AI-built) · **Date:** 2026-12-18 (v0.2: 2026-11-10)
 
 ---
 
@@ -23,7 +23,7 @@ The game teaches Scripture through repetition and recall, wrapped in a combat lo
 - Work fully offline: all Scripture, questions, art, and narration are bundled in the app.
 - **Mostly written by AI:** code, tests, question drafts, and narration audio are produced by AI agents (Claude Code), with a human reviewing and approving. See §11.
 - Walk through the Bible in canonical order, starting at Genesis 1:1.
-- Be suitable for all ages: no gore, and nothing that mocks Scripture.
+- **Audience (decided 2026-12-18):** children aged 8–12, often playing with their family. Reading level, timer default and store policy follow from this (§7 Phase 6). Nothing gory, and nothing that mocks Scripture.
 
 ### 1.2 Non-goals for v1
 
@@ -42,14 +42,18 @@ The target _layout and feel_ is the screenshot the project started from: a side-
 ## 2. Core Gameplay Loop
 
 ```
-┌────────────┐   ┌──────────────────┐   ┌───────────────────────────────┐   ┌──────────┐
-│  World Map │──▶│  Scripture Intro │──▶│  Battle (1–3 waves)           │──▶│ Victory  │
-│  (chapter  │   │  verse read aloud│   │  ┌─ Question ─▶ Hero attack ─┐│   │ recap +  │
-│   select)  │   │  text scrolls,   │   │  │  (right = powered up)     ││   │ rewards  │
-└────────────┘   │  hero runs ▶     │   │  └──────── Enemy turn ◀────┘ │   └──────────┘
-      ▲          └──────────────────┘   └───────────────────────────────┘        │
-      └──────────────────────────────────────────────────────────────────────────┘
+                 ┌──────────── for each of the passage's 1–4 sections ────────────┐
+┌────────────┐   │ ┌──────────────────┐   ┌──────────────────────────────────┐    │   ┌───────────┐
+│  Passage   │──▶│ │ Reading          │──▶│ Fight (one foe, or a pair)       │    │──▶│ Victory   │
+│  map       │   │ │ verses read aloud│   │ ┌─ Question ─▶ Hero action ──┐   │    │   │ blessing  │
+│            │   │ │ text scrolls,    │   │ │  (right = powered up)      │   │    │   │ stone,    │
+└────────────┘   │ │ tap energy orbs  │   │ └──────── Foe turn ◀────────┘   │    │   │ armor,    │
+      ▲          │ └──────────────────┘   └──────────────────────────────────┘    │   │ stars     │
+      │          └────────────────────────────────────────────────────────────────┘   └───────────┘
+      └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Start of the game:** Title → Choose your hero (boy or girl, `settings.hero`) → name the hero → the guardian angel intro → the passage map. Later launches go from the title straight to the map ("Continue").
 
 **First-launch intro (2026-12-11):** after a new player chooses their hero and before the map, the guardian angel introduces the Word's power, orb collecting, the armor, the foes (with one practice question), and the Lord's Prayer revive (the real ReviveScene). It plays once (`introSeen` in the save), can be skipped, and Settings → ▶ Intro plays it again. Script and staging: `docs/intro-script.md` (draft lines in `core/intro/introScript.ts`).
 
@@ -62,8 +66,8 @@ The target _layout and feel_ is the screenshot the project started from: a side-
 | Background   | Parallax layers (sky, far hills, near ground) scroll left to suggest running.                                                                                                                                                                                                                                            |
 | Hero         | Run-cycle animation. The hero moves from the left edge toward the center/right over the length of the reading.                                                                                                                                                                                                           |
 | Verse text   | A banner along the bottom with a semi-opaque backdrop. Text scrolls right to left like a news ticker, and the scroll speed is synced to the narration length. No reference on screen while reading or fighting (it is on the map card and in Full text); the energy bar sits at the bottom right, just above the banner. |
-| Narration    | Audio reads the verse. Recorded clips (one per verse, Kokoro "Bella" voice, `scripts/audio/narrate.py`) play when they match the verse text; any other verse is read by the device's TTS.                                                                                                                                |
-| Glowing orbs | While the verse is read, glowing **Armor orbs** float up along the hero's path. Tapping an orb unlocks that special attack **for the upcoming fight only**. See §2.6.                                                                                                                                                    |
+| Narration    | Audio reads the verse. Recorded clips (one per verse, Kokoro "Bella" voice, `scripts/audio/narrate.py`) play when they match the verse text; any other verse falls back to the device's TTS. Background music ducks under it.                                                                                            |
+| Glowing orbs | While the verse is read, glowing **energy orbs** float up along the hero's path; each one tapped is +1 energy for the fight that follows (and a green heal orb once the Breastplate is owned). See §2.6.                                                                                                                 |
 | Controls     | **Skip** (after the first time the verse is heard; skipping forfeits any orbs not yet collected), **Replay** (uncollected orbs appear again), and **Show full text** (a static readable panel for slow readers and accessibility).                                                                                       |
 | Exit         | When narration ends, the hero reaches the foe and the scene cross-fades into battle.                                                                                                                                                                                                                                     |
 
@@ -72,21 +76,23 @@ The target _layout and feel_ is the screenshot the project started from: a side-
 - **Turn-based:** Hero turn → Enemy turn → repeat.
 - **Waves:** one foe (or a pair) per section, so 1–4 per encounter, shown as pips at the top of the screen (our own icon, not skulls copied from the reference). Between waves the battle sleeps while the next section is read.
 - **Hero turn:**
-  1. **Choose an action** from the action bar: **Attack**, one of the **special attacks** unlocked by orbs this fight (§2.6), or the **Faith Ultimate** when the Faith meter is full.
+  1. **Choose an action** from the action bar: **Attack**, a **special** the hero owns and has the energy for (§2.6), or the **Faith Ultimate** when the Faith meter is full.
   2. A question card slides in (it pauses combat). The Faith Ultimate skips this step, because it was already earned by answering questions.
-  3. The player answers. Formats are multiple choice (4 options), true/false, or "fill in the missing word".
+  3. The player answers. Formats are multiple choice (4 options) or true/false; there is no fill-in-the-blank, because questions are read aloud. With **Read questions aloud** on (the default) the tapped answer is read and a **Confirm** button locks it in (§5).
   4. **Correct:** the action's **powered** version: Attack does 3× damage, a special has its full effect, special VFX play, and the Faith meter gains +1.
   5. **Wrong:** the action's **base** version: Attack does 1× damage and a special has its weaker effect. The correct answer is shown with the relevant phrase of the verse highlighted. Learning comes first, so there is no extra punishment.
-  6. _Optional, setting-controlled:_ a timer (off by default, 20 s when on). Answering fast gives a small bonus but is never required.
+  6. _Optional, setting-controlled:_ a timer (off by default, 20 s when on; running out counts as wrong). There is no bonus for answering fast.
 - **Faith meter:** +1 for each correct answer, plus a +1 bonus for 3 correct in a row. Wrong answers don't drain it. At 5 it is full and the **Faith Ultimate** is ready (§2.6). The meter carries across waves within a fight and resets after each fight.
 - **Enemy turn:** the foe attacks on simple timing; damage is fixed per foe with light variance.
+- **Pairs and targeting:** some waves have two foes; tapping the back foe targets it, and a sweep can hit both. When the front one falls, the back one steps up.
+- **Leaving:** a ✕ Leave button (top right) pauses the fight and asks before going back to the map.
 - **Lose state:** if hero HP reaches 0, the hero falls, the HUD fades and the camera zooms in on the hero. The screen goes black except for a dim beam of light from the sky onto the hero. The player prays the start of the Lord's Prayer (Matthew 6:9-10, retold in `core/content/prayer.ts`), tapping once for each phrase; the beam brightens with each one. Then the hero rises at full life ("Full of life again!") and the screen fades to the map. There is no permanent loss: nothing is saved on a defeat, and the next try at the passage rolls differently.
 
 ### 2.3 Question pool per encounter
 
 - Each encounter needs **at least 6 questions**, and **at least 2 per section**. Every question names its `section`; its `highlight` must be in that section or an earlier one, so a fight never asks about verses not read yet. Questions are shuffled without replacement and recycled only if the pool runs out.
 - **Short fights (2026-11-20):** foes have less HP and hit harder, and a right answer hits for 3×, so the first two foes fall to one right answer each and a fight at 60% accuracy takes about 5 questions (the balance test keeps the median at 3–6). The save remembers which questions were asked (`asked`); the next fight on a passage asks the unasked ones first, and the list for a passage starts over once all of its questions have been asked.
-- **Longer fights (2026-11-26):** with one foe per reading section, foes got tougher so each takes **2–3 hits**: minions about 50 HP (two right answers), bosses 80 HP (three), a pair 26 HP each (one each). Foe attack dropped to about 60% so a passage of up to 4 fights still meets the balance targets (≥ 92% wins at 60% accuracy). `tests/unit/balance.test.ts` checks every passage at full accuracy takes 2–3 hits per foe. Energy carries across a passage's fights, and each reading shows the carried energy plus its own orbs.
+- **Longer fights (2026-11-26):** with one foe per reading section, foes got tougher so each takes **2–3 hits**: minions about 50 HP (two right answers), bosses 80 HP (three), a pair 26 HP each (one each). Foe attack dropped to about 60% so a passage of up to 4 fights still meets the balance targets (§8.4: at least 80% wins at 60% accuracy). `tests/unit/balance.test.ts` checks every passage at full accuracy takes 2–3 hits per foe. Energy carries across a passage's fights, and each reading shows the carried energy plus its own orbs.
 - Questions must be answerable **from the verse(s) just read**. This is a hard content rule that we check in review.
 - Difficulty tags (`easy` / `medium` / `hard`) let a future difficulty setting filter the pool.
 
@@ -94,24 +100,25 @@ The target _layout and feel_ is the screenshot the project started from: a side-
 
 To keep combat age-appropriate and theologically careful, foes are **personified obstacles, chaos, and temptations, not biblical people**. Examples for Genesis:
 
-| Passage                           | Foe concept                                       |
-| --------------------------------- | ------------------------------------------------- |
-| Gen 1:1–2 (formless and void)     | _Shade of the Deep_: a swirling darkness creature |
-| Gen 3 (the Fall)                  | _The Serpent_                                     |
-| Gen 3:17–18 (thorns and thistles) | _Thornbeast_                                      |
-| Gen 6–8 (the Flood)               | _Flood Surge_: a water elemental                  |
-| Gen 11 (Babel)                    | _Pride Brute_ (was Tower Golem)                   |
+| Passage                           | Foe concept                                              |
+| --------------------------------- | -------------------------------------------------------- |
+| Gen 1:1–2 (formless and void)     | _Shade of the Deep_ (Smudge, Blot): swirling darkness    |
+| Gen 3 (the Fall)                  | _Hissling_ and _The Serpent_                             |
+| Gen 3:17–18 (thorns and thistles) | _Thistle Brute_ and _Thornbeast_                         |
+| Gen 6–8 (the Flood)               | _Flood Surge_: a water elemental                         |
+| Gen 11 (Babel)                    | _Kiln Spark_, _Babble Gust_ and _Pride Brute_            |
+| Gen 37–50 (Joseph)                | Feelings: fear, grief, pride, greed, lies, guilt (below) |
 
 **Foe review (2026-11-26):** every fight's foe was checked against the verses read before it, and foes that clashed with the passage were swapped, using only the existing sprites for now: no thorns or wild beasts before the Fall (Eden has Lazy Oozes and a Whisper of Want; the animals' creation has formless waters), no storms after the rain stops (receding waters and a restless wind while waiting for the dove, puddles as the earth dries), the violence of Gen 6 as a Strife Spark and a Raging Shadow, and Babel as Kiln Sparks ("bake them hard in the fire"), a Babble Gust and a Pride Brute. Purpose-made art (brick golems, a babble imp, fog, mud, a slug and others) is a possible later step.
 
-This is an open question for review: confirm the tone with the stakeholders (see §10).
+**Tone (decided 2026-12-18):** personified obstacles, chaos and feelings are the right tone. Several foe sheets were restyled or replaced on 2026-12-10 (bats became shade wisps, slimes became stone golems), and the Joseph arc's feelings are still drawn with borrowed weather and slime sheets; `docs/new-foes-plan.md` plans 14 original foes for them (the grabsack, for greed, is built).
 
 ### 2.5 Progression (Phase 5+)
 
 - **Chapters** map to Bible books; **stages** map to passages.
 - Stars per stage (1–3) based on how many questions were answered correctly.
 - ~~A light upgrade track bought with stars~~ (replaced 2026-11-20 by blessings, below). Stars are now only a score per passage. No grinding is required to keep reading forward.
-- **Blessings (2026-11-20; called runes until 2026-11-24, and code, saves and encounter files still say `rune`):** each passage awards one blessing the first time it is won (`rune` in its encounter file, shown on the victory panel). The hero's four items each have **2 blessing slots**, and each blessing fits **one item only**, colour-coded (and shape-coded, for colour-blind players) by item: each item's blessings are one pixel-art crystal (CraftPix crystals pack, see `art/README.md`) with the blessing's mark on a badge. The sword is carried from the start; the other items' slots open when the angel gives that armor, and blessings for them wait in the blessing bag until then. A new blessing goes straight into a free slot of its item (and blessings waiting for an item go in when it is earned), so a player who never opens the Equipment screen still benefits. The Equipment screen (🛡️ Equipment on the map; scene key `runes`) opens on one button per item; tapping one shows that item's two slots and only the blessings that fit it. Tapping a blessing sets it in a free slot (when both are full, tap a slot next to swap it in), and tapping a set blessing takes it out. Rules: `core/progress/runes.ts`; catalog and numbers: `core/battle/runes.ts` (drafts, checked by the balance simulation).
+- **Blessings (2026-11-20; called runes until 2026-11-24, and code, saves and encounter files still say `rune`):** each passage awards one blessing the first time it is won (`rune` in its encounter file). The last foe leaves it on the ground as a glowing stone where it fell (2026-12-18); tapping it opens the New Blessing card, which closes by itself after 5 s, then any armor gift, then the victory card. An arrow bounces over the stone if it is left untapped. The hero's four items each have **2 blessing slots**, and each blessing fits **one item only**, colour-coded (and shape-coded, for colour-blind players) by item: each item's blessings are one pixel-art crystal (CraftPix crystals pack, see `art/README.md`) with the blessing's mark on a badge. The sword is carried from the start; the other items' slots open when the angel gives that armor, and blessings for them wait in the blessing bag until then. A new blessing goes straight into a free slot of its item (and blessings waiting for an item go in when it is earned), so a player who never opens the Equipment screen still benefits. The Equipment screen (🛡️ Equipment on the map; scene key `runes`) opens on one button per item; tapping one shows that item's two slots and only the blessings that fit it. Tapping a blessing sets it in a free slot (when both are full, tap a slot next to swap it in), and tapping a set blessing takes it out. Rules: `core/progress/runes.ts`; catalog and numbers: `core/battle/runes.ts` (drafts, checked by the balance simulation).
 
   | Item (gem)                    | Blessing | Effect (per blessing; two stack)          |
   | ----------------------------- | -------- | ----------------------------------------- |
@@ -124,58 +131,50 @@ This is an open question for review: confirm the tone with the stakeholders (see
   | Sandals (gold topaz ▲)        | Haste    | Start each fight with +2 energy           |
   |                               | Peace    | First energy orb of each reading gives +1 |
 
-  Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, Haste (11 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, Life, Mending, Peace, Might, Peace, and Babel awards Zeal. Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
+  Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, Haste (11 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, Life, Mending, Peace, Might, Peace, and Babel awards Zeal (Sodom and Joseph passages award more of the same kinds). Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
 
 - **Merging blessings (2026-12-13):** two unmerged blessings of the same kind can merge into one tier-2 blessing that takes one slot (on a Merge Stones screen opened from the Equipment screen; the kept blessing grows a golden ring and star, the other is used up; there is no tier 3). Tier 2 is worth at least two stacked tier 1s and at most three: Might II +3 attack, Zeal II +60%, Life II +50 max HP, Guarding II 2 blocks, Renewal II 7 HP. Mending, Haste and Peace only stack. The point is freeing a slot for a second kind, not raw power; `tests/unit/runes.test.ts` keeps the best merged loadout from trivialising fights (median 4+ hero turns at 60% accuracy, real damage taken at 30%). Saved as `merges` (kept passage id → absorbed id); a save can't merge what the rules don't allow.
 
 - A "Verse Journal" collects every passage completed, so players can reread it outside of battle.
 - **Passage map (2026-11-12):** passage select is an original parchment map of the Genesis 1–11 lands (The Deep, Eden, Ararat, Shinar), drawn in code. Only won and playable locations show; winning reveals the next one once (trail draws itself, the hero walks it). Drag to pan; tap a location for its card and Begin.
+- **Second map, Joseph in Egypt (2026-11-27):** opens once the Noah path is won (`gen-027`); a "To Egypt" signpost stands past the rainbow and a button switches maps. One trail of 44 passages (`gen-118`–`gen-168`) winding in two bands from Canaan to Goshen. Plan: `docs/joseph-map-plan.md`.
+- **Your Hero (Character screen):** the chosen hero with the armor they have earned and their battle stats (`core/progress/characterSheet.ts`, the same numbers a fight uses), with Change hero and Change name buttons.
 - **Paths (2026-11-25):** the map is a tree (`after` on each location in `core/map/worldMap.ts`). Beginnings is one trail; winning its last passage reveals two paths at once, Noah and the Flood (9 passages) and The Tower of Babel (1), and a "Choose your path" sign stands at the fork until one is started. Each path then opens on its own, and the other stays playable. After a win, "Next passage" follows the trail; at the fork the win panel offers "Choose your path" (to the map) instead.
 
-### 2.6 Special attacks, Faith Ultimate, and Armor orbs
+### 2.6 Armor, energy, and the Faith Ultimate
 
-> **Revised 2026-11-12 (supersedes the orb-unlock rules below):**
->
-> - **Armor is earned along the map.** The hero starts with only Attack. An angel (original character) presents each piece the first time its passage is won: Sword of the Spirit after passage 1 (the first battle), Shield of Faith after 5, Breastplate of Righteousness after 7, Sandals of Peace after 9, and the Full Armor of God ultimate after 11, the last passage of Beginnings, so either path starts fully armed (`unlocks` in each encounter file).
-> - **Reading orbs give energy.** Each orb tapped during the reading is +1 ⚡ (3 orbs in passages 1–3, then 5). Energy carries into that fight.
-> - **Breastplate and Sandals work while you read (2026-12-14).** They are no longer battle actions. The Sandals make every energy orb worth +1 extra energy. The Breastplate adds one green **heal orb** to each reading between two fights of the same passage (not the first reading, where the hero is at full health); tapping it heals 25% of max HP when the fight resumes (Mending: +40%; Peace: the first energy orb of a reading gives +1 more). Health still does not carry between passages, and nothing damages the hero while reading. Rules: `core/scripture/reading.ts`.
-> - **Specials cost energy** (Sword 3, Shield 2; max 10) and can be used as often as energy allows, not once per fight. A wrong answer still spends the energy. The ultimate still uses the Faith meter.
+The hero's abilities are themed on the armor of God (Ephesians 6:13–17). The names are **final (decided 2026-12-18)**; the numbers are tuned by the balance simulation (§8.4) and live in `TUNING` (`core/battle/tuning.ts`).
 
-The hero has **2 special attacks** (the Breastplate and Sandals now work while reading, see above) and **1 Faith Ultimate**, themed on the armor of God (Ephesians 6:13–17). The names and effects are working drafts; all numbers are tuned by the balance simulation (§8.4).
+- **Armor is earned along the map.** The hero starts with only Attack. The guardian angel (original character) presents each piece the first time its passage is won: Sword of the Spirit after passage 1, Shield of Faith after 5, Breastplate of Righteousness after 7, Sandals of Peace after 9, and the Full Armor of God ultimate after 11, the last passage of Beginnings, so every later path starts fully armed (`unlocks` in each encounter file; `ownedArmor()` in `core/progress`). A page about the new armor follows the gift.
+- **Reading orbs give energy.** Each energy orb tapped during a reading is +1 ⚡ (up to 4 per reading, `orbs` in each section). Energy carries across a passage's fights, max 10.
+- **Specials cost energy** (Sword 3, Shield 2) and can be used as often as energy allows. A wrong answer still spends the energy. Attack is always free, so a player who collected no orbs can still win.
+- **Breastplate and Sandals work while you read (2026-12-14)**, not as battle actions. The Sandals make every energy orb worth +1 extra. The Breastplate adds one green **heal orb** to each reading between two fights of the same passage (not the first reading, where the hero is at full health); tapping it heals 25% of max HP when the fight resumes. Nothing damages the hero while reading. Rules: `core/scripture/reading.ts`.
+- **Faith Ultimate:** the Faith meter (§2.2) fills to 5; the Ultimate needs no question and can be used whenever the meter is full, so more than once in a long fight.
 
-| Ability                                | Unlocked by          | Powered effect (correct answer)                                                   | Base effect (wrong answer)   |
-| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
-| **Sword of the Spirit**                | Sword orb            | Heavy strike: 4× damage                                                           | 1.5× damage                  |
-| **Shield of Faith**                    | Shield orb           | Normal hit, and blocks the next 2 enemy attacks                                   | Blocks the next enemy attack |
-| **Breastplate of Righteousness**       | Breastplate orb      | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                            |
-| **Sandals of Peace**                   | Sandals orb          | Not a battle action: every energy orb gives +1 extra energy                       | —                            |
-| **Full Armor of God** (Faith Ultimate) | Full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                            |
+| Ability                                | Earned after                     | Powered effect (correct answer)                                                   | Base effect (wrong answer) |
+| -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
+| **Sword of the Spirit** (3 ⚡)         | Passage 1                        | Heavy strike: 4× damage                                                           | 1.5× damage                |
+| **Shield of Faith** (2 ⚡)             | Passage 5                        | Normal hit, and blocks the next 2 foe attacks                                     | Blocks the next foe attack |
+| **Breastplate of Righteousness**       | Passage 7                        | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                          |
+| **Sandals of Peace**                   | Passage 9                        | Not a battle action: every energy orb gives +1 extra energy                       | —                          |
+| **Full Armor of God** (Faith Ultimate) | Passage 11; full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                          |
 
-**Rules**
+**Energy orbs (reading scene)**
 
-- Each unlocked special can be used **once per fight**. The ultimate can be used whenever the meter is full, so it can happen more than once in a long fight.
-- **Attack** is always available, so a player who collected no orbs can still win.
-- Specials are unlocked **for the next fight only**. The orbs have to be collected again for each encounter, which keeps the player watching the verse.
-
-**Armor orbs (Scripture intro scene)**
-
-- Each encounter defines which orbs appear (`orbs` in the content file). The early Genesis encounters introduce them gradually: 1 orb in the first fight, 2 in the next, and so on up to all 4. This works as a tutorial.
-- Orbs appear **one at a time**, spread evenly across the narration. Each one floats up for about 4 s and then fades. The time scales with the text-speed setting.
-- An orb may be **anchored to a key word** in the verse (`orbs[].word`): it rises as that word scrolls past and the word glows. This links the reward to paying attention to the text (Phase 2 stretch goal).
-- A tap target of at least 64 px. A collected orb flies into its slot on the action bar, with a chime and haptic feedback.
+- Orbs appear **one at a time**, spread evenly across the narration. Each one floats up for about 4 s and then fades. The time scales with the reading-speed setting.
+- An orb may be **anchored to a key word** in the verse (`orbs[].word`): it rises as that word scrolls past and the word glows.
+- A tap target of at least 64 px. A collected orb flies to the energy bar, with a chime and haptic feedback.
 - **Accessibility:** an "Auto-collect orbs" setting for players with motor difficulties.
 - Skip forfeits uncollected orbs; Replay brings back uncollected orbs.
 
-**Content schema addition**
-
 ```jsonc
-"orbs": [
-  { "special": "sword", "word": "created" },
-  { "special": "shield", "word": "Spirit" }
-]
+// one section of an encounter file
+"orbs": [{ "word": "created" }, {}, { "word": "Spirit" }]
 ```
 
-Validation: `special` must be one of `sword | shield | breastplate | sandals`, with no duplicates. `word` (optional) must appear in the verse text.
+Validation: at most 4 orbs per section; `word` (optional) must appear in that section's verse text.
+
+_History: until 2026-11-12, four kinds of Armor orb each unlocked one special for the next fight only, usable once per fight. Energy and armor earned on the map replaced that._
 
 ### 2.7 Cave Run trials (2026-12-15)
 
@@ -191,23 +190,23 @@ An optional side cave after a group of passages. The first one is **The Cave of 
 
 ## 3. Tech Stack
 
-| Layer           | Choice                                                                                                                                                                      | Why                                                                                                                                                                                                                           |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language        | **TypeScript**                                                                                                                                                              | Type safety for the content schema and game state.                                                                                                                                                                            |
-| Game engine     | **Phaser 3**                                                                                                                                                                | A mature 2D engine with sprites, tweens, particles, parallax, scenes, and audio. It renders well on mobile and has a huge example base.                                                                                       |
-| Build/dev       | **Vite**                                                                                                                                                                    | Instant dev server, hot module reload, and simple static builds.                                                                                                                                                              |
-| UI overlays     | Phaser-native UI (scenes and containers)                                                                                                                                    | Keeps one rendering model. A DOM overlay can be added later for the accessible text panel.                                                                                                                                    |
-| Narration       | Prototype: native device TTS via `@capacitor-community/text-to-speech`. Release: **pre-generated AI neural-voice audio files** bundled in the app                           | Browser `speechSynthesis` is unreliable inside Android WebViews, so it isn't used on mobile. Pre-generated audio sounds the same on every device, works offline, and can include word timings for karaoke-style highlighting. |
-| Bible text      | **Kid-friendly retelling** (2026-11-23) in `content/source/retelling/`: simple words, same meaning, retold verse by verse from a public-domain translation                  | Easier to read and hear for children. Retold verses are drafts until a human reviews them. Avoid basing retellings on NIV/ESV unless they are licensed.                                                                       |
-| Content         | JSON files in `content/`, validated by **Zod** schemas                                                                                                                      | Easy to author and diff, and broken content is caught at build time.                                                                                                                                                          |
-| Save data       | **`@capacitor/preferences`** (native key-value storage) behind a `SaveService` interface; `localStorage` only in the web dev build                                          | iOS can clear WebView `localStorage` when the device is low on space, so native storage is used for real saves. The interface allows cloud sync later.                                                                        |
-| Native features | `@capacitor/haptics` (powered hits), `@capacitor/screen-orientation` (lock landscape), `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/app` (pause/resume) | Makes the game feel native, and it pauses correctly when interrupted by a phone call.                                                                                                                                         |
-| Art pipeline    | Sprite sheets/atlases from **TexturePacker** or free-tex-packer; skeletal animation from **Spine** or **DragonBones** (optional)                                            | The chibi style in the reference uses skeletal animation. Start with frame sprites and upgrade if needed.                                                                                                                     |
-| Placeholder art | CC0 packs (e.g. Kenney), or simple shapes                                                                                                                                   | Unblocks programming before custom art exists.                                                                                                                                                                                |
-| Packaging       | **Capacitor** iOS and Android projects from **Phase 0**                                                                                                                     | One TypeScript codebase that ships as real store apps.                                                                                                                                                                        |
-| Mobile builds   | **Fastlane** + GitHub Actions (macOS runner) → TestFlight and Google Play internal testing                                                                                  | Every merge to `main` can reach a real phone with no manual Xcode work.                                                                                                                                                       |
-| Web preview     | Netlify/Vercel preview per PR                                                                                                                                               | Quick playtesting in a phone browser before a native build exists.                                                                                                                                                            |
-| CI              | **GitHub Actions**                                                                                                                                                          | Lint, type check, unit tests, content validation, and end-to-end tests on every PR.                                                                                                                                           |
+| Layer           | Choice                                                                                                                                                                                                                                                                                              | Why                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language        | **TypeScript**                                                                                                                                                                                                                                                                                      | Type safety for the content schema and game state.                                                                                                      |
+| Game engine     | **Phaser 3**                                                                                                                                                                                                                                                                                        | A mature 2D engine with sprites, tweens, particles, parallax, scenes, and audio. It renders well on mobile and has a huge example base.                 |
+| Build/dev       | **Vite**                                                                                                                                                                                                                                                                                            | Instant dev server, hot module reload, and simple static builds.                                                                                        |
+| UI overlays     | Phaser-native UI (scenes and containers)                                                                                                                                                                                                                                                            | Keeps one rendering model. A DOM overlay can be added later for the accessible text panel.                                                              |
+| Narration       | **Recorded clips** (Kokoro TTS, "Bella" voice, generated offline by `scripts/audio/narrate.py`) for every verse, question, answer and angel line; device TTS (`@capacitor-community/text-to-speech`) only as a fallback                                                                             | Sounds the same on every device and works offline. Browser `speechSynthesis` is unreliable inside Android WebViews.                                     |
+| Bible text      | **Kid-friendly retelling** (2026-11-23) in `content/source/retelling/`: simple words, same meaning, retold verse by verse from a public-domain translation                                                                                                                                          | Easier to read and hear for children. Retold verses are drafts until a human reviews them. Avoid basing retellings on NIV/ESV unless they are licensed. |
+| Content         | JSON files in `content/`, validated by **Zod** schemas                                                                                                                                                                                                                                              | Easy to author and diff, and broken content is caught at build time.                                                                                    |
+| Save data       | **`@capacitor/preferences`** (native key-value storage) behind a small storage interface in `services/progress.ts`; `localStorage` only in the web dev build                                                                                                                                        | iOS can clear WebView `localStorage` when the device is low on space, so native storage is used for real saves. The interface allows cloud sync later.  |
+| Native features | `@capacitor/haptics` (powered hits), `@capacitor/screen-orientation` (lock landscape), `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/app` (pause/resume)                                                                                                                         | Makes the game feel native, and it pauses correctly when interrupted by a phone call.                                                                   |
+| Art pipeline    | **Pixel art (decided 2026-12-18):** hero strips drafted in ChatGPT and cut by `scripts/art/process_hero.py`; original foes, backdrops and icons painted by Python scripts (`scripts/art/paint_*.py`, Pillow); some foes and the blessing crystals from licensed third-party packs (`art/README.md`) | Consistent, original look that an AI agent can redraw by changing a script and re-running it. Generated PNGs are never edited by hand.                  |
+| Music and SFX   | Sound effects synthesized in code (`core/audio/synth.ts`); five CC0 music tracks played per scene (`services/music.ts`, 2026-12-12); CC0 foe voice clips                                                                                                                                            | No licence risk, and sound effects can be tuned in code.                                                                                                |
+| Packaging       | **Capacitor** iOS and Android projects from **Phase 0**                                                                                                                                                                                                                                             | One TypeScript codebase that ships as real store apps.                                                                                                  |
+| Mobile builds   | Android debug APKs to testers through **Firebase App Distribution** (`docs/distribution.md`); later **Fastlane** + GitHub Actions → TestFlight and Google Play internal testing (planned)                                                                                                           | Testers get every Android build by email; store lanes come with Phase 6.                                                                                |
+| Web preview     | `npm run dev` on the LAN (a phone can open it)                                                                                                                                                                                                                                                      | Quick playtesting in a phone browser without a native build.                                                                                            |
+| CI              | **GitHub Actions** (`.github/workflows/ci.yml`)                                                                                                                                                                                                                                                     | Prettier, lint, typecheck, content validation, unit tests with coverage, build, e2e, and Android/iOS native builds on every push.                       |
 
 #### Why stay on Phaser + Capacitor now that the game is mobile-first
 
@@ -224,32 +223,35 @@ The main mobile risk with Phaser is performance on low-end Android. We address i
 
 ```
 src/
-  main.ts                  # Phaser game config, scene registration
-  scenes/
-    BootScene.ts           # load assets, read save
-    MapScene.ts            # chapter/stage select
-    ScriptureScene.ts      # parallax run + scrolling verse + narration
-    BattleScene.ts         # battlefield rendering, input, animations
-    QuestionOverlay.ts     # question card UI (runs over BattleScene)
-    ResultScene.ts         # victory/defeat recap
-  core/                    # ★ PURE TypeScript: no Phaser imports, fully unit-testable
-    battle/BattleEngine.ts # turn state machine, damage calc, combo, win/lose
-    quiz/QuestionDeck.ts   # shuffle-without-replacement, difficulty filter
-    progression/Progress.ts
+  main.ts                  # Phaser game config, scene registration, debug params
+  scenes/                  # render and forward input only
+    BootScene.ts, TitleScene.ts
+    scripture/             # reading: parallax run, verse ticker, orbs, narration
+    battle/                # BattleScene, QuestionCard, ActionBar, ResultPanel, ReviveScene,
+                           #   BlessingStone/BlessingCard, ArmorPage, FoeSprite …
+    map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt)
+    caveRun/               # Cave Run trials
+    intro/IntroScene.ts    # guardian angel intro
+    menus/                 # hero select, hero name, character, equipment, merge, journal, settings
+    hero/, angel/, backdrop/, fx/, ui/
+    debug/                 # backdrop viewer, foe gallery, sound board
+  core/                    # ★ PURE TypeScript: no Phaser, no Capacitor, fully unit-tested
+    battle/                # BattleEngine (turn state machine, damage, faith, energy), TUNING, blessings
+    quiz/QuestionDeck.ts   # shuffle without replacement, asked-first
+    content/               # Zod schema, passage parsing, encounter build
+    scripture/, map/, progress/, caveRun/, intro/, angel/, anim/, audio/
+    debugParams.ts
     rng.ts                 # seedable RNG (deterministic tests)
-  services/
-    NarrationService.ts    # interface; TtsNarration + AudioNarration impls
-    SaveService.ts
-    ContentService.ts      # loads + validates content JSON
+  content/index.ts         # resolves passages to verse text and validates every rule at startup
+  services/                # narration, progress (saves), music, sfx, haptics, safe area, test hooks
+  assets/                  # sprites, backdrops, narration clips, music
 content/
-  schema.ts                # Zod schemas
-  genesis/
-    001-creation.json
-    ...
-public/assets/             # sprites, backgrounds, audio
+  encounters/genesis/gen-001.json …   # passage references, sections, foes, orbs, questions
+  trials/creation-cave.json
+  source/retelling/                   # the kid-friendly retelling, one verse per line
 tests/
   unit/                    # Vitest
-  e2e/                     # Playwright
+  e2e/                     # Playwright (phone-landscape Chromium + WebKit)
 ```
 
 **Key principle:** the scenes only _render_ and _forward input_. Every rule (damage, turn order, question selection, scoring) lives in `core/` as plain TypeScript that can be driven entirely by tests.
@@ -257,15 +259,17 @@ tests/
 #### Battle state machine (`BattleEngine`)
 
 ```
-INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION → HERO_ACTION(powered|base) → CHECK_WIN
-                    └─(ultimate)──────────────────────────▶ HERO_ACTION(ultimate)  ┘
-      → ENEMY_ATTACK (skipped if stunned, absorbed if shielded) → CHECK_LOSE
-      → HERO_CHOOSE … → NEXT_WAVE | VICTORY | DEFEAT
+INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION ─(answer: powered | base)─┐
+                    └─(ultimate)─────────────────────────────────────────────────┤
+        ┌────────────────────────────────────────────────────────────────────────┘
+        ├─ foe falls, more waves ─▶ (next section is read) ─▶ HERO_CHOOSE
+        ├─ last foe falls ─▶ VICTORY
+        └─ ENEMY_TURN (absorbed if shielded) ─▶ HERO_CHOOSE | DEFEAT (pray, revive, back to the map)
 ```
 
 ### 3.2 Content schema
 
-> **Implemented in Phase 3 with one change:** encounter files store a `passage` reference (e.g. `"GEN 1:1-2"`) instead of verse text. The game resolves the text from the retelling source (`content/source/retelling/`) at load time, so verse text lives in one place. The draft below is kept for history; see `content/encounters/genesis/` and `src/core/content/schema.ts` for the real format.
+> **The draft below is kept for history.** The real format (`src/core/content/schema.ts`, files in `content/encounters/genesis/`) differs: an encounter stores a `passage` reference (e.g. `"GEN 1:1-2"`), never verse text (the game resolves it from `content/source/retelling/`, and the schema rejects a `verses` field), and splits it into 1–4 `sections`, each with its own verse range, foe (or pair), `setting` backdrop and energy `orbs`. Every question names its `section`; long questions may carry a `short` form for the Cave Run.
 
 ```jsonc
 // content/genesis/001-creation.json
@@ -317,8 +321,8 @@ INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION → HERO_ACTION(
 
 **Validation rules** (enforced by `npm run validate:content` and in CI):
 
-- Each `highlight` string must appear word for word in that encounter's `verses[].text`. This guarantees every question is grounded in the verse.
-- At least 6 questions per encounter, with unique IDs across the whole game.
+- Each `highlight` string must appear word for word in the verses read by the question's `section` (that section or an earlier one). This guarantees every question is grounded in the verse.
+- At least 6 questions per encounter and 2 per section, with unique IDs across the whole game.
 - `answerIndex` must be within the choices, and there must be no duplicate choices.
 - Encounters within a book must follow canonical verse order.
 
@@ -326,49 +330,53 @@ INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION → HERO_ACTION(
 
 ## 4. Content Plan: Starting in Genesis
 
-Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). What is built now:
+Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). Built so far (68 passages, all retellings and questions still AI drafts for review):
 
-| Arc / path         | Encounters      | Passages                              |
-| ------------------ | --------------- | ------------------------------------- |
-| Beginnings         | gen-001–gen-011 | Gen 1:1–3:19 (creation to Eden)       |
-| Noah and the Flood | gen-019–gen-027 | Gen 6:9–9:17 (the ark to the rainbow) |
-| The Tower of Babel | gen-031         | Gen 11:1-9                            |
+| Map / path                     | Encounters                            | Passages                                  |
+| ------------------------------ | ------------------------------------- | ----------------------------------------- |
+| Genesis 1–11 · Beginnings      | gen-001–gen-011                       | Gen 1:1–3:19 (creation to Eden)           |
+| ↳ Noah and the Flood           | gen-019–gen-027                       | Gen 6:9–9:17 (the ark to the rainbow)     |
+| ↳ The Tower of Babel           | gen-031                               | Gen 11:1-9                                |
+| ↳ Sodom (side path)            | gen-052–gen-054                       | Gen 19:1-29                               |
+| ↳ The Cave of Creation (trial) | after gen-008                         | questions from gen-001–gen-008 (§2.7)     |
+| Genesis 37–50 · Joseph         | gen-118–120, gen-124–161, gen-166–168 | Gen 37, 39:1–48:22, 50:1-21 (44 passages) |
 
-Not built yet (left out for now, as chosen in the plan): Gen 3:20–6:8, 9:18–10:32, 11:10-32. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
+Not built yet (left out for now, as chosen in the plan): Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
 
-Later arcs: Abraham (12–25), Isaac and Jacob (25–36), Joseph (37–50), and then Exodus.
+Later arcs: Abraham (12–25), Isaac and Jacob (25–36), and then Exodus.
 
 ---
 
 ## 5. UI / UX
 
-- **Layout:** landscape is **locked**. Designed at 1280×720 with `Scale.FIT`, and the background extends to fill wider phones (19.5:9) with no letterboxing. Battle layout follows §1.3.
+- **Layout:** landscape is **locked**. Designed at 1280×720 with `Scale.EXPAND`, so the game fills wider phones (19.5:9) with no letterboxing; layouts are computed from `this.scale.gameSize`. Battle layout follows §1.3.
 - **Safe areas:** HUD elements stay clear of the notch, Dynamic Island, and home indicator (CSS `env(safe-area-inset-*)` passed into the game).
 - **Thumb zones:** answer buttons sit in the lower half of the screen within thumb reach. Nothing important is placed in the top corners.
 - **Interruptions:** the game auto-pauses on app background or phone call and resumes on the same question.
 - **Audio:** audio unlocks on the first tap (iOS requirement) and respects the device's silent switch for music while still letting narration play when enabled.
 - **Performance budget:** 60 fps on an iPhone 11 and Pixel 6a; 30 fps minimum on a low-end Android device (about 3 GB of RAM). Cold start under 3 s. App size under 150 MB.
-- **HUD:** wave pips (top), pause/settings (top right), hero portrait with HP and Faith meter (bottom left), **action bar** with Attack, 4 special slots and the Ultimate button (bottom right, thumb zone), damage numbers (floating).
-- **Question card:** large tap targets (at least 48 px), and readable font (at least 24 px at 720p). The card shows only the question and its answers (the passage reference is on the battle screen's top-left).
+- **HUD (gold style, 2026-12-16):** a glossy progress bar for the passage's fights with sword badges (top), ✕ Leave (top right), health and energy bars (bottom left), and the **action bar** (bottom right, thumb zone): Attack, the Shield straight above it, the Sword, and the Ultimate with the Faith gauge running into its bottom. Specials show only once earned. Floating damage numbers.
+- **Question card:** large tap targets (at least 48 px), and readable font (at least 24 px at 720p). The card shows only the question and its answers. The passage reference is not on screen while reading or fighting (it is on the map card and in Full text).
 - **Read questions aloud** (setting, on by default): the device voice reads each question (tap it to hear it again) and each answer the player taps; the tapped answer is highlighted and a separate **Confirm** button locks it in. With the setting off, tapping an answer answers at once. Prompts are always whole questions (no fill-in-the-blank), so they read well aloud.
-- **Accessibility:** a text-speed slider, narration on/off, captions always on, a high-contrast option, colorblind-safe right/wrong feedback (icon plus color), and no reliance on the timer.
-- **Audio:** music bed, SFX for hits and powered hits, narration ducking (music volume drops during the verse).
+- **Accessibility:** reading speed (slow, normal, fast), narration and question reading on/off, auto-collect orbs, Cave Run slow mode, the verse always shown on screen while it is read, colorblind-safe right/wrong feedback (icon plus color), and no reliance on the timer. Planned: a high-contrast option.
+- **Audio:** a music track per scene (Music setting), synthesized SFX for hits, powered hits and feedback, and narration ducking (music volume drops during the verse).
+- **Settings:** sound, music, read verses aloud, read questions aloud, reading speed, auto-collect orbs, question timer, Cave Run slow mode, hero (boy/girl), name, ▶ Intro, reset; test builds add Quick test mode and Unlock all passages.
 
 ---
 
 ## 6. Content Authoring and Review
 
-1. Pick the passage and add its kid-friendly retelling to `content/source/retelling/`, retold verse by verse from a public-domain translation (never from memory). **A human reviews every retold verse** for faithfulness. Record its narration with `scripts/audio/narrate.py`.
-2. An AI agent drafts at least 6 questions per encounter using a fixed prompt template, and the same script also records the `highlight` phrases. **A human reviews every question** for accuracy and grounding before it is merged.
-3. Run `npm run validate:content`.
-4. Theological/content review: a checklist in the PR template.
-5. Merge. The new encounter shows up in the map automatically.
+1. Pick the passage from `docs/genesis-encounters.md` and add its kid-friendly retelling to `content/source/retelling/`, retold verse by verse from a public-domain translation (never from memory). **A human reviews every retold verse** for faithfulness.
+2. An AI agent writes the encounter file: 1–4 sections with foes, backdrops and orbs, and at least 6 questions (2 per section), each with its `highlight` phrase. **A human reviews every question** for accuracy and grounding.
+3. Add the passage to the map tree (`after` in `core/map/worldMap.ts`).
+4. Record the narration for the verses, questions and answers with `scripts/audio/narrate.py`; a unit test fails while any clip is missing or stale.
+5. Run `npm run validate:content`, then the full checks, and commit to `main`, saying in the commit that the retelling and questions are drafts for review.
 
 ---
 
 ## 7. Phased Approach
 
-Each phase ends in something playable, deployed to a preview URL.
+Each phase ends in something playable. Phases 0–5 are done: their bullets are the plan as it was written (some, like the four orb-unlocked specials, were replaced later; §2 is current), and the status lines say what was built.
 
 ### Phase 0: Foundation (≈1 week)
 
@@ -413,21 +421,21 @@ Each phase ends in something playable, deployed to a preview URL.
 ### Phase 4: Art, animation, and audio (≈3–4 weeks, can start in parallel with Phase 3)
 
 - Original hero design: idle, run, attack, powered attack, hit, and victory animations.
-  - **Status (2026-11-11):** done as an original chibi cutout rig drawn in code, with keyframed clips: idle, run, jab, slash, powered slam, hurt, die, victory, block, cast. Wrong-answer attacks are a short unlit sword jab, right answers slash; hits land on each clip's `impact` frame. Viewer at `?scene=rig`.
+  - **Status (2026-12-17):** first built (2026-11-11) as a cutout rig drawn in code; now original **pixel-art sprite sheets** for a boy and a girl hero (`src/scenes/hero/HeroSprite.ts`; strips drafted in ChatGPT, kept in `art/hero-raw/` and `art/hero-girl-raw/`, cut by `scripts/art/process_hero.py`). Clips are frame sequences in `core/anim/heroClips.ts`: idle, run, jab, slash, powered slash, hurt, die, victory, block, cast; the girl shares every clip, some still drawn from borrowed frames until her strips are done. Wrong-answer attacks are a short unlit sword jab; a right answer lights the sword (a painted glow sheet) and slashes. Hits land on each clip's `impact` event. Viewer at `?scene=rig`.
 - Foe sprites for the arc, plus backgrounds per setting (void, garden, wilderness, flood, Babel).
-  - **Backgrounds status (2026-11-13):** every passage has its own original painted environment: The Deep (1:1–2), First Light (1:3–5), The Shore of the young earth (1:26–27), The Garden (2:15–17), The Grove with the tree (3:1–6), The Wilderness (3:17–19), The Fields with a dark doorway (4:6–7), The Shipyard with the ark half built (6:13–14), The Flood in storm (7:11–12) and clearing with a rainbow (9:12–13), and Shinar with the tower (11:4–7). Added 2026-11-26: The Wilds of the young earth, before any field or house (1:20–25); Sodom's gate at nightfall (19:1–11); dawn on the plain with the hills and Zoar (19:12–22); and Brimstone, the cities burning (19:23–29). Parallax layers, living effects (mist, rays, butterflies, gulls, fireflies, dust, rain and lightning, sparkles). Viewer at `?scene=backdrops`.
-  - **Foe sprites status (2026-11-13):** every foe has animated sprite art (idle, attack, hurt, defeat). Passages 1–4, 6, 7 and 11 use third-party packs (see `art/README.md`); the serpent, storm and flood passages (5, 8, 9, 10) use original foes painted by `scripts/art/paint_foes.py`: Hissling and The Serpent, Gust and Storm Cloud, Rising Wave and Flood Surge, Squall and Tempest. Gallery at `?scene=foes`.
+  - **Backgrounds status (2026-11-27):** 24 original pixel-art environments painted by `scripts/art/paint_backdrops.py` (CLAUDE.md lists them), including nine for Joseph in Egypt (Canaan, Dothan, the caravan, Potiphar's estate, the prison, the Nile, the palace, the granary, Goshen) and the Cave Run's cave. First pass (2026-11-13): every passage has its own original painted environment: The Deep (1:1–2), First Light (1:3–5), The Shore of the young earth (1:26–27), The Garden (2:15–17), The Grove with the tree (3:1–6), The Wilderness (3:17–19), The Fields with a dark doorway (4:6–7), The Shipyard with the ark half built (6:13–14), The Flood in storm (7:11–12) and clearing with a rainbow (9:12–13), and Shinar with the tower (11:4–7). Added 2026-11-26: The Wilds of the young earth, before any field or house (1:20–25); Sodom's gate at nightfall (19:1–11); dawn on the plain with the hills and Zoar (19:12–22); and Brimstone, the cities burning (19:23–29). Parallax layers, living effects (mist, rays, butterflies, gulls, fireflies, dust, rain and lightning, sparkles). Viewer at `?scene=backdrops`.
+  - **Foe sprites status (2026-12-14):** every foe has animated sprite art (one row each for idle, attack, hurt, death). Some sheets are third-party packs cut by `scripts/art/process_foes.py` (credits in `art/README.md`); the original foes are painted by `scripts/art/paint_foes.py`. On 2026-12-10 many sheets were restyled (AI-drafted, needs review), and the bat, slime, hound, minotaur and werewolf sheets were replaced. The grabsack (greed) is the first of the planned new foes (`docs/new-foes-plan.md`). Gallery at `?scene=foes`.
 - VFX: powered-attack glow and particles, hit sparks.
 - A unique animation and effect for each special attack and the Faith Ultimate; orb glow, collect, and fly-to-slot effects.
 - Music, SFX, and recorded narration for arc 1 (optional at this point).
-  - **Status (2026-11-11):** 22 sound effects done, synthesized in code (no files or licences): hits timed to animation frames, specials, answer feedback, orbs, waves, victory and defeat. Sound board at `?scene=sounds`. Music not started.
-  - **Narration status (2026-11-23):** every verse is recorded with the free, offline Kokoro voice model (Apache 2.0), voice "Bella", one MP3 per verse in `src/assets/narration/` (`scripts/audio/narrate.py`). The reading scrolls to the clips' real lengths. No word-level timings yet.
+  - **Status (2026-11-11):** 22 sound effects done, synthesized in code (no files or licences): hits timed to animation frames, specials, answer feedback, orbs, waves, victory and defeat. Sound board at `?scene=sounds`. **Music (2026-12-12):** five CC0 tracks (title, map, scripture, intro, battle) played per scene, with a Music setting. Foes have CC0 recorded voices (`src/scenes/battle/foeSounds.ts`).
+  - **Narration status (2026-11-23):** every verse is recorded with the free, offline Kokoro voice model (Apache 2.0), voice "Bella", one MP3 per verse in `src/assets/narration/` (`scripts/audio/narrate.py`). The reading scrolls to the clips' real lengths. No word-level timings yet. Since 2026-12-08 the question prompts and answers are recorded too, and since 2026-12-11 every line of the guardian angel (intro, armor gifts, prayer).
 - **Exit:** the slice looks and sounds like the target feel.
 
 ### Phase 5: Progression and retention (≈2 weeks)
 
 - Save/load, stars, upgrades (including special attack and ultimate upgrades), Verse Journal. (Upgrades replaced by blessings on 2026-11-20, see §2.5.)
-- **Status (2026-11-11):** done. Saves (native Preferences / localStorage, validated and self-repairing), stars 1–3 by accuracy, passages unlock in order, upgrades (Health, Strength, Armor Mastery, Faith; 3 levels at 2/3/4 stars), Verse Journal, Settings (sound, narration, reading speed, auto-collect orbs, 20 s question timer, reset). Not done: fast-answer timer bonus.
+- **Status (2026-12-17):** done. Saves (native Preferences / localStorage, validated and self-repairing), stars 1–3 by accuracy, the passage maps, blessings and Merge Stones (which replaced the upgrades, §2.5), Verse Journal, the hero's name and Character screen, and the Settings in §5. Dropped: the fast-answer timer bonus.
 - Settings: timer, text speed, difficulty.
 - **Exit:** a player can play for several sessions with persistent progress.
 
@@ -435,7 +443,8 @@ Each phase ends in something playable, deployed to a preview URL.
 
 - Fastlane lanes for TestFlight and Play internal testing, run from CI (set up earlier for testers, finalized here).
 - Store listings, screenshots (captured automatically by Playwright/Fastlane), privacy policy, and privacy labels.
-- **If children are a target audience:** Apple Kids Category and Google Play Families policy. That means no third-party analytics or ads, a parental gate before external links, and COPPA compliance. Question-accuracy stats are then aggregated on-device only, or collected with a first-party, anonymous endpoint.
+- **Android first (decided 2026-12-18):** testers already get Android builds through Firebase App Distribution; iOS follows once there is an Apple Developer account.
+- **Children are the audience (§1.1), so:** Apple Kids Category and Google Play Families policy. That means no third-party analytics or ads, a parental gate before external links, and COPPA compliance. Question-accuracy stats are then aggregated on-device only, or collected with a first-party, anonymous endpoint.
 - **Exit:** the app is approved in the App Store and Google Play.
 
 ### Phase 7 and later: More content
@@ -452,40 +461,41 @@ Each phase ends in something playable, deployed to a preview URL.
 | ---------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Unit**               | **Vitest**                                                                                  | `core/`: battle state transitions, damage math (normal vs powered), combo/special, wave progression, win/lose, `QuestionDeck` (no repeats until the pool is empty, difficulty filtering), progression and stars. The RNG is seeded, so results are deterministic. Target: at least 90% coverage of `core/`. |
 | **Content**            | Vitest + Zod (`validate:content`)                                                           | Every JSON file matches the schema; highlights appear word for word in the verses, read by the question's section; sections cover the passage in order; at least 6 questions and 2 per section; unique IDs; canonical order. Runs on every PR.                                                              |
-| **Integration**        | Vitest + jsdom/headless Phaser                                                              | `ContentService` loading, `SaveService` round-trip, `NarrationService` with a fake TTS.                                                                                                                                                                                                                     |
-| **End to end**         | **Playwright** (Chromium, WebKit, mobile viewport)                                          | Boot → Scripture scene → skip → answer correctly → see powered attack → win → result. Also the lose path and retry. Uses debug URL params and a `window.__TEST__` hook that exposes game state (e.g. hero HP, current question ID).                                                                         |
-| **Visual regression**  | Playwright screenshots                                                                      | Battle HUD and question card at 1280×720 and phone landscape, compared against baselines. Animations are frozen with `?seed=…&freeze=1`.                                                                                                                                                                    |
-| **Native smoke**       | **Maestro** (YAML flows) on the iOS Simulator and Android emulator                          | The app launches, landscape is locked, the full loop works, background/resume works, and saves survive an app restart. Runs nightly and before every store build.                                                                                                                                           |
+| **Integration**        | Vitest (Node)                                                                               | Every encounter loads and validates at startup (`content/index.ts`), narration clips are up to date, save repair and round-trip, balance simulation (§8.4).                                                                                                                                                 |
+| **End to end**         | **Playwright** (Chromium as a Pixel 7 and WebKit as an iPhone 13, both landscape, touch)    | Reading → battle → win, the lose path and the prayer, armor gifts, the blessing stone, maps, menus, Cave Run, sound cues. Uses debug URL params and a `window.__TEST__` hook that exposes game state (hero HP, question id, tap targets…). Screenshots are written for review, not compared.                |
+| **Screenshots**        | Playwright `outputPath` screenshots                                                         | Looked at by the agent before claiming a UI change works, and attached for review. Animations can be frozen with `?seed=…&freeze=1`. No pixel baselines.                                                                                                                                                    |
+| **Native smoke**       | Android emulator / iOS simulator by hand (CLAUDE.md tips), plus CI's native debug builds    | The app launches, landscape is locked, the loop works, saves survive a restart.                                                                                                                                                                                                                             |
 | **Device performance** | Real devices via TestFlight / Play internal testing, plus an in-game FPS overlay (`?fps=1`) | The §5 performance budget on a low-end Android device and an older iPhone. Run once per phase.                                                                                                                                                                                                              |
 | **Manual / playtest**  | TestFlight / Play internal builds + checklist                                               | Feel, readability, narration sync, age-appropriateness, thumb reach. Playtest with the target audience on their own phones at the end of each phase.                                                                                                                                                        |
 
 ### 8.2 Test hooks built into the game (debug builds only)
 
-- `?scene=<name>&encounter=<id>`: jump straight to a scene.
+- CLAUDE.md has the complete, current list. The main ones:
+- `?scene=<name>&encounter=<id>`: jump straight to a scene (also `?scene=rig`, `foes`, `backdrops`, `sounds`, `revive`, `intro`, `heroName`, `caverun`).
 - `?seed=<n>`: deterministic RNG.
 - `?autoAnswer=correct|wrong`: answer questions automatically, to soak-test balance.
-- `?specials=sword,shield,breastplate,sandals`: unlock specials without collecting orbs.
+- `?specials=sword,shield,breastplate,sandals`: grant armor (and the ultimate) without earning it; `?energy=N` sets starting energy.
 - `?faith=5`: start the fight with the Faith meter at that value (to test the ultimate).
-- `?fast=1`: speeds up tweens and narration 10×.
+- `?fast=1`: runs the game clock 10× faster (tweens, timers) and silences narration.
 - `?freeze=1`: disables idle animations for screenshots.
+- `?oneShot=1`: every damaging hit defeats the foe. `?autoCollect=1`: orbs collect themselves. `?narration=off`, `?fps=1`.
+- `?map=egypt`: which map `?scene=map` shows. `?unlockAll=1`: every passage open. `?hero=girl`: force the girl hero.
 - `?name=Sam`: show this hero name whatever the save says (`?scene=heroName` opens the name screen).
 - `window.__TEST__`: read-only game state for Playwright assertions.
 - All of these are stripped from production builds with `import.meta.env.DEV` guards.
 
 ### 8.3 Environments
 
-| Env            | Purpose                | How                                                                                                                                                                                                                                 |
-| -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Local**      | Development            | `npm run dev` (Vite with hot reload) in a phone-landscape browser viewport for the fast loop. `npx cap run ios` / `npx cap run android` for the simulator/emulator. Capacitor live reload points the native app at the Vite server. |
-| **CI**         | Gatekeeping            | GitHub Actions: `lint` → `typecheck` → `test:unit` → `validate:content` → `build` → `test:e2e` (Playwright against `vite preview`).                                                                                                 |
-| **Preview**    | Per-PR playtesting     | Netlify/Vercel deploy preview URL posted on each PR.                                                                                                                                                                                |
-| **Staging**    | Release candidate      | Main branch auto-deploys to `staging.<domain>`.                                                                                                                                                                                     |
-| **Beta**       | Testers on real phones | Every merge to `main` goes to TestFlight and Play internal testing through Fastlane.                                                                                                                                                |
-| **Production** | Players                | Tagged releases are promoted from beta in App Store Connect and the Play Console.                                                                                                                                                   |
+| Env            | Purpose                | How                                                                                                                                                                                                                                                                                               |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Local**      | Development            | `npm run dev` (Vite with hot reload) in a phone-landscape browser viewport for the fast loop. `npx cap run ios` / `npx cap run android` for the simulator/emulator. Capacitor live reload points the native app at the Vite server.                                                               |
+| **CI**         | Gatekeeping            | GitHub Actions on every push to `main`: Prettier → lint → typecheck → `validate:content` → unit tests with coverage → build, then e2e (Playwright against `vite preview`) and Android/iOS debug builds.                                                                                           |
+| **Beta**       | Testers on real phones | Android debug builds sent by email through Firebase App Distribution (`scripts/distribute-android.ps1`, `docs/distribution.md`); `npm run android:test` / `ios:test` builds keep the test settings (Quick test mode, Unlock all). Planned: TestFlight and Play internal testing through Fastlane. |
+| **Production** | Players                | Tagged releases are promoted from beta in App Store Connect and the Play Console.                                                                                                                                                                                                                 |
 
 ### 8.4 Balance simulation
 
-A Vitest script runs 10,000 simulated battles per encounter at answer accuracies of 30%, 60%, and 90% and reports win rates. Targets: about 60% accuracy wins at least 80% of the time, and 90% accuracy wins about 100% of the time. Struggling players can still win, so the game never blocks someone from moving on to the next passage.
+`tests/unit/balance.test.ts` runs 2,000 simulated passages per encounter at answer accuracies of 30%, 60%, and 90%. Targets (decided 2026-12-18): 60% accuracy wins at least 80% of the time, 90% accuracy at least 98%, and 30% more than 5%; at full accuracy each foe takes 2–3 hits. Struggling players can still win, so the game never blocks someone from moving on to the next passage.
 
 ---
 
@@ -497,23 +507,28 @@ A Vitest script runs 10,000 simulated battles per encounter at answer accuracies
 | AI writes code that "passes" but is wrong                | Rules live in `core/` with high test coverage. A human reviews every PR. Screenshots and the e2e video are attached to PRs. |
 | AI introduces Scripture errors                           | Verse text is imported from the source file only and checked word for word in CI (§6).                                      |
 | WebView performance on low-end Android                   | Performance budget plus real-device checks each phase. Godot is the fallback (§3).                                          |
-| App store rejection (kids, privacy)                      | Decide the audience early (§10). Follow the Phase 6 policy checklist from the start.                                        |
+| App store rejection (kids, privacy)                      | Audience decided: children 8–12 (§1.1). Follow the Phase 6 kids-policy checklist from the start.                            |
 | Questions that aren't actually answerable from the verse | Automatic `highlight` check plus human review. Track accuracy per question after launch.                                    |
-| TTS quality varies by device                             | Recorded narration (done 2026-11-23); captions always on.                                                                   |
+| TTS quality varies by device                             | Recorded narration (done 2026-11-23); the verse text is always on screen while it is read.                                  |
 | Translation licensing                                    | Retell only from public-domain translations, unless a license is obtained.                                                  |
 | Doctrinal sensitivity                                    | Foes are abstract or temptation-themed; a content reviewer signs off on each arc.                                           |
 | Players skip reading                                     | Questions require the verse, the replay button is always there, and stars reward accuracy.                                  |
 
 ## 10. Open Questions
 
-1. Target audience: children (8–12), families, or all ages? This affects reading level, the timer default, and COPPA.
-2. ~~Translation~~: **decided 2026-11-23, a kid-friendly retelling** (see §3).
-3. Is the foe theming in §2.4 the right tone?
-4. ~~Narration voice~~: **decided 2026-11-23, Kokoro TTS ("Bella")**, recorded ahead of time.
-5. ~~Platform priority~~: **decided, mobile-first (iOS + Android).** Which ships first, or both at once? (An Apple Developer account costs $99/yr; Google Play is a one-time $25.)
-6. Hero identity: a named original character, or a customizable "pilgrim"?
-7. Art: AI-generated, purchased packs, or a commissioned artist (§11.3)?
-8. Are the special-attack names and effects in §2.6 right? (Armor-of-God theme, draft.)
+All of the original questions are decided (2026-12-18 unless noted):
+
+1. ~~Target audience~~: **children 8–12, often playing with family** (§1.1).
+2. ~~Translation~~: **a kid-friendly retelling** (2026-11-23, §3).
+3. ~~Foe tone~~: **personified obstacles, chaos and feelings** (§2.4).
+4. ~~Narration voice~~: **Kokoro TTS ("Bella")**, recorded ahead of time (2026-11-23).
+5. ~~Platform priority~~: **mobile-first, Android first** (§7 Phase 6).
+6. ~~Hero identity~~: **a boy or girl hero the player names** (§2, hero name).
+7. ~~Art~~: **pixel art**: ChatGPT-drafted hero strips, Python-painted foes and backdrops, and licensed packs (§3).
+8. ~~Special-attack names~~: **the Armor-of-God names are final** (§2.6).
+9. ~~Balance target~~: **at least 80% wins at 60% accuracy** (§8.4).
+
+Still open: none.
 
 ---
 
@@ -525,7 +540,7 @@ The game is mostly built by AI agents (Claude Code). The human acts as **product
 
 | AI does                                                                        | Human does                                            |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| All code, tests, CI, Fastlane setup                                            | Approves and merges every PR                          |
+| All code, tests, CI, build scripts                                             | Decides what to build and reviews the changes         |
 | Drafts kid-friendly retellings and questions                                   | Reviews every retold verse and question for accuracy  |
 | Generates narration audio (neural TTS)                                         | Listens and spot-checks pronunciation (Hebrew names!) |
 | Drafts store listings and screenshots                                          | Store accounts, signing certificates, submission      |
@@ -534,13 +549,13 @@ The game is mostly built by AI agents (Claude Code). The human acts as **product
 
 ### 11.2 Working rules (go into `CLAUDE.md`)
 
-- **Small tasks:** each task is one GitHub issue with acceptance criteria and becomes one PR. Phases are split into tasks of about a day each.
+- **Small tasks, straight to `main`:** a solo project, so each task is committed directly to `main` once all checks pass, and pushed (no PRs for now; CLAUDE.md).
 - **Tests first for `core/`:** new rules come with unit tests. A PR without tests for new logic isn't merged.
-- **Show, don't tell:** every UI PR includes Playwright screenshots at phone-landscape size (and simulator screenshots for native changes), so the reviewer can see the change without running it.
+- **Show, don't tell:** for every UI change the agent looks at Playwright screenshots at phone-landscape size (and emulator screenshots for native changes) before saying it works.
 - **Determinism:** debug params (§8.2) let the AI reproduce any state headlessly and verify its own work.
-- **Architecture guardrails:** no Phaser imports in `core/`; content only through `ContentService`; native features only behind service interfaces (so the web build and tests use fakes).
+- **Architecture guardrails:** no Phaser imports in `core/`; content only through `src/content/index.ts`; native features only behind service interfaces (so the web build and tests use fakes).
 - **Content guardrail:** verse text comes only from `content/source/`. CI fails on any mismatch.
-- **CI is the gate:** lint, typecheck, unit, content validation, e2e, and build must all pass before review.
+- **Checks are the gate:** `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e` must pass before a commit; CI runs them again with Prettier, content validation and the native builds.
 
 ### 11.3 Art options for an AI-built game
 
@@ -550,4 +565,4 @@ Animated character art is the hardest part to get from AI. Options, roughly in o
 2. **AI-generated character sheets + cutout rig:** generate one consistent design per character, split it into body parts, and animate with Spine/DragonBones or Phaser tweens (the bouncy chibi style in the reference works well this way). Check the image tool's commercial-use terms and the stores' AI-content disclosure rules.
 3. **Commissioned artist** for the hero only, with AI or purchased art for backgrounds and foes.
 
-Recommendation: start with option 1 for Phases 1–3, then decide between 2 and 3 for Phase 4 once the gameplay is proven.
+Recommendation (2026-11-10): start with option 1 for Phases 1–3, then decide between 2 and 3 for Phase 4 once the gameplay is proven. **Outcome:** a mix of options 1 and 2, in pixel art rather than a cutout rig (§3, §10 #7).

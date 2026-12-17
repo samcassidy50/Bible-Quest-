@@ -1,6 +1,6 @@
 # Intro: "Your Guardian Angel" (script draft)
 
-Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`); the lines live in `src/core/intro/introScript.ts`, which is the source of truth if this page and the code differ. All dialog and the retold verse are AI drafts until a human reviews them. Debug: `?scene=intro`. The angel's lines are read by the device voice for now (no recorded clip yet).
+Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`); the lines live in `src/core/intro/introScript.ts`, which is the source of truth if this page and the code differ. All dialog and the retold verse are AI drafts until a human reviews them. Debug: `?scene=intro`. Every angel line is recorded in the Bella voice (2026-12-11; `scripts/audio/narrate.py`), with the device voice only as a fallback if a line's text changes before it is re-recorded.
 
 - **When:** after the Choose your hero screen on first launch, before the map. Replayable from Settings.
 - **Controls:** tap to advance each line; a **Next** button in the corner (there is no skip).

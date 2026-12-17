@@ -82,7 +82,9 @@ by `withName`, so scenes hold no wording rules.
 
 ## Open questions
 
-1. Name everywhere in the table above, or fewer places to start?
-2. Allow Skip (fallback "Pilgrim"), or require a name?
-3. Should the angel ever _say_ the name? Only possible by recording a set of common names, or by
-   generating speech on the device (Kokoro is offline-only in our scripts). Recommended: not now.
+Decided 2026-12-17 (see Status): the name shows everywhere above, Skip is allowed ("Pilgrim"), and
+the angel never says it.
+
+1. ~~Name everywhere in the table above, or fewer places to start?~~ Everywhere.
+2. ~~Allow Skip (fallback "Pilgrim"), or require a name?~~ Skip allowed.
+3. ~~Should the angel ever _say_ the name?~~ No.

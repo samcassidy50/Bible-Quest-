@@ -9,9 +9,11 @@ so you can judge the split and the tone. The in-game text is still retold **vers
 `content/source/retelling/GEN.txt` from a public-domain translation (BSB/WEB) open beside the
 writer, as the content rules require. Everything here is an AI draft for a human to review.
 
-**Built so far (2026-11-26):** encounters 1–11 (the Beginnings arc), then a choice of three paths
-on the map: 19–27 (Noah), 31 (Babel) and 52–54 (a short side path: Sodom's destruction). Each encounter's id is its number here (`gen-019`). The
-others are left out for now, as picked in the Genesis Passage Picker.
+**Built so far (2026-11-27):** on the Genesis 1–11 map, encounters 1–11 (the Beginnings arc), then a
+choice of three paths: 19–27 (Noah), 31 (Babel) and 52–54 (a short side path: Sodom's destruction).
+On the second map, Joseph in Egypt: 118–120, 124–161 and 166–168 (`docs/joseph-map-plan.md`). Each
+encounter's id is its number here (`gen-019`). The others are left out for now, as picked in the
+Genesis Passage Picker.
 
 **Flags** (nothing is skipped unless you say so):
 

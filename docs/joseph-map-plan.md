@@ -4,8 +4,9 @@ Status (2026-11-27): **built, as drafts for review.** All 44 passages are playab
 the nine environments, the retelling (from the World English Bible) with narration, and the
 encounter files. The retelling and the questions are AI drafts that still need a human review.
 The built questions follow this plan closely but not word for word (see the encounter files).
-Foes use only sprite sheets that are committed (serpent, gust, shadow-wolf, storm-cloud…), not
-the newer wisp, hound, bat and slime sheets named below; swap those in once they are committed.
+Foes use the committed sprite sheets. The hound, bat and slime sheets named below were dropped on
+2026-12-10 (bats became shade wisps, slimes became stone golems), so those names are out of date;
+purpose-made foes for Joseph's feelings are planned in `docs/new-foes-plan.md`.
 
 ## What it is
 
