@@ -42,7 +42,8 @@ import { Orb } from './Orb';
 import { Backdrop } from '../backdrop/Backdrop';
 
 const BANNER_H = 118;
-const REF_BOX_W = 250;
+/** Width of the energy bar's segment track. */
+const ENERGY_W = 240;
 /** Characters per ticker chunk: about 1,500 px at the verse font size. */
 const TICKER_CHUNK_CHARS = 60;
 const TICKER_STYLE = { fontFamily: FONT_VERSE, fontSize: '44px', color: '#fdf6e3' };
@@ -83,7 +84,6 @@ export class ScriptureScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private hero!: Fighter;
   private banner!: Phaser.GameObjects.Graphics;
-  private refLabel!: Phaser.GameObjects.Text;
   private ticker!: Phaser.GameObjects.Container;
   private tickerWidth = 0;
   private tickerMask!: Phaser.GameObjects.Graphics;
@@ -236,18 +236,8 @@ export class ScriptureScene extends Phaser.Scene {
     this.hero = new Fighter(this, 0, 0, 'hero');
     this.hero.run();
 
-    // Bottom banner: reference box on the left, ticker text scrolling behind a mask.
+    // Bottom banner: the ticker text scrolls across it behind a mask.
     this.banner = this.add.graphics().setDepth(20);
-    this.refLabel = this.add
-      .text(0, 0, `📖 ${this.encounter.reference}`, {
-        fontFamily: FONT_UI,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: '#f4c95d',
-        wordWrap: { width: REF_BOX_W - 30 },
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(22);
     this.ticker = this.buildTicker();
     this.ticker.setDepth(21);
     this.tickerMask = this.make.graphics({}, false);
@@ -287,20 +277,12 @@ export class ScriptureScene extends Phaser.Scene {
       this.verseMs,
     );
 
-    // Energy collected so far, top right.
+    // Energy collected so far, bottom right just above the banner (the container's origin is the
+    // bar's right end).
     this.loadout = this.add.container(0, 0).setDepth(30);
-    const label = this.add
-      .text(0, 0, 'Energy for this fight', {
-        fontFamily: FONT_UI,
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#fdf6e3',
-      })
-      .setOrigin(1, 0)
-      .setShadow(2, 2, '#000', 3);
-    this.energyText = new EnergyBar(this, -140, 58, 240, 28, 0, 1.4);
+    this.energyText = new EnergyBar(this, -ENERGY_W / 2, 0, ENERGY_W, 28, 0, 1.4);
     this.energyText.setValue(this.shownEnergy);
-    this.loadout.add([label, this.energyText]);
+    this.loadout.add(this.energyText);
 
     // Controls, top left.
     const pill = (label: string, onTap: () => void, w = 170) =>
@@ -336,18 +318,12 @@ export class ScriptureScene extends Phaser.Scene {
       .fillStyle(0x0d0a1c, 0.82)
       .fillRect(0, bannerY, W, BANNER_H)
       .lineStyle(3, COLOR.gold, 0.7)
-      .lineBetween(0, bannerY, W, bannerY)
-      .fillStyle(0x2a2350, 1)
-      .fillRect(0, bannerY + 2, ins.left + REF_BOX_W, BANNER_H - 2);
-    this.refLabel.setPosition(ins.left + 20, bannerY + BANNER_H / 2 - ins.bottom / 2);
-    this.tickerMask
-      .clear()
-      .fillStyle(0xffffff)
-      .fillRect(ins.left + REF_BOX_W, bannerY, W, BANNER_H);
+      .lineBetween(0, bannerY, W, bannerY);
+    this.tickerMask.clear().fillStyle(0xffffff).fillRect(ins.left, bannerY, W, BANNER_H);
     this.ticker.setY(bannerY + BANNER_H / 2 - ins.bottom / 2);
     for (const glow of this.wordGlows.values()) glow.setY(this.ticker.y);
 
-    this.loadout.setPosition(W - ins.right - 24, ins.top + 16);
+    this.loadout.setPosition(W - ins.right - 24, bannerY - 34);
     this.fullTextBtn.setPosition(ins.left + 24 + 85, ins.top + 48);
     this.replayBtn.setPosition(ins.left + 24 + 170 + 16 + 75, ins.top + 48);
     this.skipBtn.setPosition(ins.left + 24 + 170 + 16 + 150 + 16 + 65, ins.top + 48);

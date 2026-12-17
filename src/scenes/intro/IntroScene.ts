@@ -635,11 +635,18 @@ export class IntroScene extends Phaser.Scene {
         heroTop: this.groundY - figure,
         heroFeet: this.groundY,
         autoPray: this.debug.autoAnswer !== undefined,
+        // The angel reads each line as it is prayed (her own intro lines lead in, so no comfort).
+        angel: {
+          enabled: progress.save.settings.narration && !this.debug.narrationOff && !this.debug.fast,
+          rate: READING_SPEEDS[progress.save.settings.readingSpeed],
+        },
+        comfort: false,
         onPrayed: async () => {
           sfx.play('heal');
           await this.hero.act('victory');
         },
         onFinished: resolve,
+        cheer: false,
       };
       this.scene.launch('revive', data);
     });

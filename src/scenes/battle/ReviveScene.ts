@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
 import { ANGEL_LINES } from '../../core/angel/angelLines';
-import { REVIVE_PRAYER } from '../../core/content/prayer';
+import { REVIVE_PRAYER, prayerTap } from '../../core/content/prayer';
+import type { DebugParams } from '../../core/debugParams';
+import { READING_SPEEDS } from '../../core/progress/progress';
 import { angelClip, createNarration, type Narration } from '../../services/narration';
-import { updateTestState } from '../../services/testHooks';
+import { progress } from '../../services/progress';
+import { updateTestState, type RevivePhraseRead } from '../../services/testHooks';
 import { sfx } from '../../services/sfx';
 import { FONT_TITLE, FONT_VERSE, tweenAsync, wait } from '../util';
 
@@ -21,12 +24,16 @@ export interface ReviveData {
    * player and carries on). The prayer scene stops itself first.
    */
   onFinished?: () => void;
+  /** Shows "Full of life again!" over the hero once risen (default true; the intro leaves it out). */
+  cheer?: boolean;
   /**
    * The guardian angel's voice-over (the battle sets it, the intro has its own lines): she comforts
    * the hero, then reads each line of the prayer as it is prayed. `enabled` is false when
    * narration is off.
    */
   angel?: { enabled: boolean; rate: number };
+  /** The angel's word of comfort before the prayer (default true; the intro has its own lines). */
+  comfort?: boolean;
 }
 
 const DARK_KEY = 'revive-dark';
@@ -45,20 +52,29 @@ export class ReviveScene extends Phaser.Scene {
   private prayed = 0;
   private ready = false;
   private revived = false;
+  /** "Full of life again!" has been shown. */
+  private cheered = false;
   private pulse?: Phaser.Tweens.Tween;
   private hint?: Phaser.GameObjects.Text;
   private voice?: Narration;
+  private read: RevivePhraseRead[] = [];
+  /** Opened by `?scene=revive` on its own, not over a battle or the intro. */
+  private standalone = false;
 
   constructor() {
     super('revive');
   }
 
-  create(data: ReviveData): void {
-    this.data_ = data;
+  create(data?: ReviveData): void {
+    this.standalone = !data?.onPrayed;
+    this.data_ = data?.onPrayed ? data : this.preview();
+    data = this.data_;
     this.lines = [];
+    this.read = [];
     this.prayed = 0;
     this.ready = false;
     this.revived = false;
+    this.cheered = false;
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
     this.time.timeScale = timeScale;
@@ -71,12 +87,12 @@ export class ReviveScene extends Phaser.Scene {
       .setOrigin(0)
       .setAlpha(0)
       .setBlendMode(Phaser.BlendModes.ADD);
-    // Taps anywhere pray the next phrase.
+    // A tap on a phrase already prayed reads it again; any other tap prays the next phrase.
     this.add
       .zone(0, 0, W, H)
       .setOrigin(0)
       .setInteractive()
-      .on('pointerdown', () => void this.pray(glow));
+      .on('pointerdown', (p: Phaser.Input.Pointer) => this.tap(p.x, p.y, glow));
 
     // The prayer sits in the dark to the right of the hero, one phrase per line.
     const colX = (data.heroX + W) / 2 + 20;
@@ -152,10 +168,31 @@ export class ReviveScene extends Phaser.Scene {
     if (this.data_.autoPray) this.autoPray(glow);
   }
 
+  /**
+   * `?scene=revive` on its own (dev and e2e): the prayer over an empty stage, voiced as in battle,
+   * then on to the map.
+   */
+  private preview(): ReviveData {
+    const { width: W, height: H } = this.scale.gameSize;
+    const debug = this.registry.get('debug') as DebugParams;
+    const settings = progress.save.settings;
+    return {
+      heroX: W * 0.28,
+      heroTop: H * 0.32,
+      heroFeet: H * 0.78,
+      autoPray: debug.autoAnswer !== undefined,
+      angel: {
+        enabled: settings.narration && !debug.narrationOff && !debug.fast,
+        rate: READING_SPEEDS[settings.readingSpeed],
+      },
+      onPrayed: () => wait(this, 300),
+    };
+  }
+
   /** The angel's word of comfort, shown as a caption while it is spoken (silent when narration is off). */
   private async comfort(): Promise<void> {
     const text = ANGEL_LINES.comfort;
-    if (!this.voice || !text) return;
+    if (!this.voice || !text || this.data_.comfort === false) return;
     const { width: W } = this.scale.gameSize;
     const caption = this.add
       .text(this.hint?.x ?? W / 2, 56, `“${text}”`, {
@@ -173,12 +210,26 @@ export class ReviveScene extends Phaser.Scene {
     void tweenAsync(this, { targets: caption, alpha: 0, duration: 500 });
   }
 
-  /** The angel reads the line that was just prayed. */
+  /** The angel reads one line of the prayer aloud (just that line: any line still playing stops). */
   private readAloud(index: number): void {
     const text = REVIVE_PRAYER.phrases[index];
-    if (!this.voice || !this.data_.angel?.enabled || !text) return;
-    this.voice.stop();
-    void this.voice.speak(text, angelClip(text));
+    if (!text) return;
+    const voiced = !!this.voice && !!this.data_.angel?.enabled;
+    const clip = voiced ? angelClip(text) : undefined;
+    this.read = [...this.read, { line: index, clip: clip?.url ?? null }];
+    this.sync();
+    if (!voiced) return;
+    this.voice!.stop();
+    void this.voice!.speak(text, clip);
+  }
+
+  /** Routes a tap: the phrase under the finger is read again if prayed, otherwise the next is prayed. */
+  private tap(x: number, y: number, glow: Phaser.GameObjects.Image): void {
+    if (this.revived) return;
+    const hit = this.lines.findIndex((l) => l.getBounds().contains(x, y));
+    const action = prayerTap(this.prayed, hit < 0 ? null : hit, this.lines.length);
+    if (action?.kind === 'replay') this.readAloud(action.line);
+    else if (action?.kind === 'pray') void this.pray(glow);
   }
 
   private autoPray(glow: Phaser.GameObjects.Image): void {
@@ -188,7 +239,7 @@ export class ReviveScene extends Phaser.Scene {
     });
   }
 
-  /** The next phrase lights up and the beam grows a little brighter. */
+  /** The next phrase lights up, the angel reads it, and the beam grows a little brighter. */
   private async pray(glow: Phaser.GameObjects.Image): Promise<void> {
     if (!this.ready || this.prayed >= this.lines.length) return;
     const line = this.lines[this.prayed]!;
@@ -231,11 +282,28 @@ export class ReviveScene extends Phaser.Scene {
 
   /** The light pours down, the hero gets up at full life, then the screen fades to the map. */
   private async rise(glow: Phaser.GameObjects.Image): Promise<void> {
-    const { width: W } = this.scale.gameSize;
     void tweenAsync(this, { targets: glow, alpha: 1, duration: 600 });
     await this.data_.onPrayed();
     this.revived = true;
     this.sync();
+    if (this.data_.cheer === false) await wait(this, 600);
+    else await this.cheer();
+    const finished = this.data_.onFinished;
+    if (finished) {
+      await tweenAsync(this, { targets: this.children.list, alpha: 0, duration: 600 });
+      this.scene.stop();
+      finished();
+      return;
+    }
+    this.cameras.main.fadeOut(700, 0, 0, 0);
+    await wait(this, 800);
+    this.scene.stop('battle');
+    this.scene.start('map');
+  }
+
+  /** "Full of life again!" rises over the hero and stays a moment. */
+  private async cheer(): Promise<void> {
+    const { width: W } = this.scale.gameSize;
     const words = this.add
       .text(this.data_.heroX, this.data_.heroTop - 40, 'Full of life again!', {
         fontFamily: FONT_TITLE,
@@ -248,19 +316,10 @@ export class ReviveScene extends Phaser.Scene {
       .setAlpha(0);
     // Keep it on screen however near the edge the hero stands.
     words.setX(Phaser.Math.Clamp(words.x, words.width / 2 + 20, W - words.width / 2 - 20));
+    this.cheered = true;
+    this.sync();
     await tweenAsync(this, { targets: words, alpha: 1, y: words.y - 16, duration: 400 });
     await wait(this, 1400);
-    const finished = this.data_.onFinished;
-    if (finished) {
-      await tweenAsync(this, { targets: this.children.list, alpha: 0, duration: 600 });
-      this.scene.stop();
-      finished();
-      return;
-    }
-    this.cameras.main.fadeOut(700, 0, 0, 0);
-    await wait(this, 800);
-    this.scene.stop('battle');
-    this.scene.start('map');
   }
 
   /**
@@ -321,13 +380,25 @@ export class ReviveScene extends Phaser.Scene {
     const targets: Record<string, { x: number; y: number }> = {};
     const next = this.lines[this.prayed];
     if (this.ready && next) targets['pray'] = { x: Math.round(next.x), y: Math.round(next.y) };
+    if (!this.revived)
+      this.lines.slice(0, this.prayed).forEach((l, i) => {
+        targets[`line:${i}`] = { x: Math.round(l.x), y: Math.round(l.y) };
+      });
+    // On its own the scene also reports itself (over a battle or the intro, they do).
+    const { width, height } = this.scale.gameSize;
+    const own = this.standalone
+      ? { ready: true, scene: 'revive', gameWidth: width, gameHeight: height }
+      : {};
     updateTestState({
+      ...own,
       targets,
       revive: {
         prayed: this.prayed,
         phrases: this.lines.length,
         ready: this.ready,
         revived: this.revived,
+        cheered: this.cheered,
+        read: this.read,
       },
     });
   }

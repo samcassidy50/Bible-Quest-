@@ -97,7 +97,6 @@ export class BattleScene extends Phaser.Scene {
   private targetZones: Phaser.GameObjects.Zone[] = [];
   private targetMarker?: Phaser.GameObjects.Text;
   private wavePips!: Phaser.GameObjects.Graphics;
-  private refText!: Phaser.GameObjects.Text;
   private actionBar!: ActionBar;
   private card?: QuestionCard;
   /** Read-aloud mode (settings → Read questions aloud); undefined when it is off. */
@@ -240,13 +239,6 @@ export class BattleScene extends Phaser.Scene {
     this.heroHud = new HeroHud(this, this.engine.heroMaxHp, this.debug.freeze);
 
     this.wavePips = this.add.graphics();
-    this.refText = this.add
-      .text(0, 0, `📖 ${this.encounter.reference}`, {
-        fontFamily: FONT_UI,
-        fontSize: '22px',
-        color: '#fdf6e3',
-      })
-      .setShadow(2, 2, '#000', 3);
 
     this.actionBar = new ActionBar(this, (a) => void this.onAction(a));
 
@@ -402,7 +394,6 @@ export class BattleScene extends Phaser.Scene {
     this.back?.setPosition(this.backX, this.groundY);
     this.placeFoeBar();
     this.heroHud.setPosition(ins.left + 24, H - ins.bottom - HUD_H - 16);
-    this.refText.setPosition(ins.left + 24, ins.top + 20);
     this.actionBar.setPosition(W - ins.right - 116, H - ins.bottom - 104);
     this.leaveButton.setPosition(W - ins.right - 24 - 65, ins.top + 41);
     this.leaveConfirm?.root.setPosition(W / 2, H / 2);
@@ -1319,7 +1310,6 @@ export class BattleScene extends Phaser.Scene {
       this.foeBar,
       this.backBar,
       this.wavePips,
-      this.refText,
       this.targetMarker,
     ].filter((o) => o !== undefined);
     void tweenAsync(this, { targets: hud, alpha: 0, duration: 400 });

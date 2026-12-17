@@ -49,6 +49,12 @@ export interface BattleTestState {
   spoken: string[];
 }
 
+/** One phrase of the revive prayer read aloud: its index and the recorded clip's URL, if played. */
+export interface RevivePhraseRead {
+  line: number;
+  clip: string | null;
+}
+
 export interface ScriptureTestState {
   encounter: string;
   /** Which reading section this is (0-based), and how many the passage has. */
@@ -175,9 +181,21 @@ export interface TestState {
   hitExplosions: number;
   /**
    * After a defeat: phrases of the prayer prayed so far, whether a tap prays the next one, and
-   * whether the hero has risen at full life.
+   * whether the hero has risen at full life, and whether "Full of life again!" was shown (the
+   * intro leaves it out).
    */
-  revive: { prayed: number; phrases: number; ready: boolean; revived: boolean } | null;
+  revive: {
+    prayed: number;
+    phrases: number;
+    ready: boolean;
+    revived: boolean;
+    cheered: boolean;
+    /**
+     * Each phrase read aloud, oldest first (a tap on a prayed phrase reads it again): the URL of
+     * the recorded clip played, or null when narration is off or the phrase has no clip.
+     */
+    read: RevivePhraseRead[];
+  } | null;
   /**
    * The guardian angel's intro: the step playing (index into INTRO_STEPS), what it waits for
    * (a tap on the angel's words, orbs, an answer, the prayer), the line shown, energy gathered,

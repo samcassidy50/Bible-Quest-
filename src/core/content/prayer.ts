@@ -14,3 +14,19 @@ export const REVIVE_PRAYER = {
     'on earth as it is in heaven.',
   ],
 } as const;
+
+/** What a tap on the prayer screen does: pray the next phrase, or read an already-prayed one again. */
+export type PrayerTap = { kind: 'pray'; line: number } | { kind: 'replay'; line: number } | null;
+
+/**
+ * Decides what a tap does. `tapped` is the phrase under the finger (null for a tap elsewhere).
+ * A phrase already prayed is read aloud again; any other tap prays the next phrase in order, so
+ * the prayer is always prayed from the start. Nothing happens once every phrase is prayed and the
+ * tap missed them all.
+ */
+export function prayerTap(prayed: number, tapped: number | null, phrases: number): PrayerTap {
+  if (tapped !== null && tapped >= 0 && tapped < Math.min(prayed, phrases))
+    return { kind: 'replay', line: tapped };
+  if (prayed >= phrases) return null;
+  return { kind: 'pray', line: prayed };
+}

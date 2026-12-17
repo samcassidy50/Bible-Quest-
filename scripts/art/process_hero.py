@@ -54,10 +54,16 @@ class Strip:
     # How frames line up sideways: 'feet' (centre of the lowest rows) or 'body' (upper body).
     # Use 'body' for cycles where the planted foot swaps each step (run), or the hero lurches.
     anchor: str = 'feet'
+    # Optional lean per frame: native pixels the top of the head shifts sideways (negative =
+    # back, away from the foe), easing to none at the feet. Adds sway to a strip drawn standing
+    # still; the feet stay planted.
+    lean: list[int] | None = None
 
 
 STRIPS = [
-    Strip('idle.webp', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
+    # His idle was drawn standing still (only the cape moves), so it gets a gentle lean back
+    # and forth, like the girl's idle has in her art.
+    Strip('idle.webp', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0, lean=[0, -2, -3, -1]),
     Strip(
         'run.webp',
         ['run_0', 'run_1', 'run_2', 'run_3', 'run_4', 'run_5', 'run_6', 'run_7'],
@@ -250,6 +256,22 @@ def body_anchor_x(img: Image.Image) -> float:
     return sum(xs) / len(xs)
 
 
+def lean(img: Image.Image, shift: int) -> Image.Image:
+    """Shears a frame sideways: the top row moves `shift` px, easing row by row to 0 at the feet.
+    Whole-pixel row shifts keep the art crisp. Pads both sides so nothing is cut off."""
+    if not shift:
+        return img
+    w, h = img.size
+    _, top, _, bottom = opaque_bounds(img)
+    pad = abs(shift)
+    out = Image.new('RGBA', (w + 2 * pad, h), (0, 0, 0, 0))
+    for y in range(h):
+        t = (bottom - 1 - y) / max(1, bottom - 1 - top)
+        dx = round(shift * min(1.0, max(0.0, t)))
+        out.paste(img.crop((0, y, w, y + 1)), (pad + dx, y))
+    return out
+
+
 def strip_anchors(strip: Strip, imgs: list[Image.Image]) -> list[int]:
     """Sideways anchor per frame. 'body' strips line up on the upper body, shifted so the strip
     sits where its feet would put it on average (no jump when switching from idle)."""
@@ -278,6 +300,8 @@ def load_frames() -> list[Frame]:
         masks = find_frames(src, len(strip.names))
         # Ground line of the strip = lowest opaque row of any frame, so jumps keep their height.
         shrunk = [shrink(src, m, scale) for m in masks]
+        if strip.lean:
+            shrunk = [lean(img, s) for img, s in zip(shrunk, strip.lean)]
         ground = max(opaque_bounds(s)[3] for s in shrunk)
         for name, img, anchor_x in zip(strip.names, shrunk, strip_anchors(strip, shrunk)):
             if name:

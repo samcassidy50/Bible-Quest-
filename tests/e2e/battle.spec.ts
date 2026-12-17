@@ -61,6 +61,7 @@ test('a fallen hero prays in the light, rises at full life and returns to the ma
   expect(rose.battle!.heroHp).toBe(rose.battle!.heroMaxHp);
   expect(rose.battle!.heroAnims.at(-1)).toBe('victory');
   expect(rose.revive!.prayed).toBe(rose.revive!.phrases);
+  expect(await loggedState(page, 's.revive && s.revive.cheered')).toBeDefined();
   expect((await state(page)).save!.completed).not.toHaveProperty('gen-001');
 });
 

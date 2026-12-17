@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { snap, state, tap, tapIfPresent, waitFor } from './helpers';
+import { loggedState, logStates, snap, state, tap, tapIfPresent, waitFor } from './helpers';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -59,6 +59,8 @@ async function playIntro(page: Page, shots: boolean): Promise<Set<string>> {
 test('the angel intro plays through: orbs, a question and the prayer, then the map', async ({
   page,
 }) => {
+  // Log every state: the hero rises and the prayer ends in moments.
+  await logStates(page);
   await page.goto('/?scene=intro&narration=off&fast=1&seed=1');
   await waitFor(page, "s.scene === 'intro' && !!s.intro");
   const heard = await playIntro(page, true);
@@ -66,6 +68,9 @@ test('the angel intro plays through: orbs, a question and the prayer, then the m
   const s = await state(page);
   expect(s.save?.introSeen).toBe(true);
   for (const cue of ['orbCollect', 'wrong', 'foeDefeat']) expect(heard, cue).toContain(cue);
+  // The hero rises without the battle's "Full of life again!" words.
+  expect(await loggedState(page, 's.revive && s.revive.revived')).toBeDefined();
+  expect(await loggedState(page, 's.revive && s.revive.cheered')).toBeUndefined();
 });
 
 test('a new player meets the angel after choosing and naming a hero, and plays on to the map', async ({
