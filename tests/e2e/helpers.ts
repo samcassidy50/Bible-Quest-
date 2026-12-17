@@ -65,6 +65,39 @@ export async function playTurn(page: Page, action: string, correct = true): Prom
   await waitFor(page, '!s.battle || s.battle.question === null');
 }
 
+/**
+ * Keeps every test-state snapshot from page load on (the game replaces window.__TEST__ on each
+ * update), so a test can check states that only last a moment: in fast mode, or on a busy machine,
+ * one can come and go between two polls. Call before page.goto.
+ */
+export async function logStates(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const log: unknown[] = [];
+    let current: unknown;
+    Object.defineProperty(window, '__TEST_LOG__', { value: log });
+    Object.defineProperty(window, '__TEST__', {
+      configurable: true,
+      get: () => current,
+      set: (v: unknown) => {
+        current = v;
+        log.push(v);
+      },
+    });
+  });
+}
+
+/** The first (or last) snapshot logged by logStates that matches a predicate over `s`. */
+export async function loggedState(
+  page: Page,
+  fn: string,
+  which: 'first' | 'last' = 'first',
+): Promise<TestState | undefined> {
+  return page.evaluate(
+    `(() => { const log = window.__TEST_LOG__ || []; const f = (s) => !!s && (${fn}); ` +
+      `return log.${which === 'first' ? 'find' : 'findLast'}(f); })()`,
+  );
+}
+
 /** Screenshot after the canvas has drawn the latest state (state updates land a frame early). */
 export async function snap(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(150);

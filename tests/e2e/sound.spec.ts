@@ -54,7 +54,8 @@ test('win and loss play their own cues', async ({ page }) => {
   let sounds = (await state(page)).sounds;
   expect(sounds).toContain('slam');
   expect(sounds).toContain('foeDefeat');
-  expect(sounds[sounds.length - 1]).toBe('victory');
+  // The victory cue follows the last foe's fall (a first win's blessing card may chime after it).
+  expect(sounds.slice(sounds.lastIndexOf('foeDefeat'))).toContain('victory');
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=wrong&fast=1&specials=');
   await waitFor(page, 's.revive && s.revive.revived', 60_000);

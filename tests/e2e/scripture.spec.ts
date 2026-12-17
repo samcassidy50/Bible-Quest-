@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ScriptureTestState } from '../../src/services/testHooks';
 import { ENCOUNTERS } from './content';
 import { battle, heroTurn, playTurn, snap, state, tap, tapIfPresent, waitFor } from './helpers';
@@ -64,13 +66,18 @@ test('tapping an energy orb during the reading carries energy into the fight', a
 test('the reading uses the recorded voice for every verse, timed by the clips', async ({
   page,
 }) => {
-  // Genesis 1:3–5. Narration on (no narration=off or fast=1), so the recorded clips are in use.
+  // gen-002's first reading. Narration on (no narration=off or fast=1), so the recorded clips play.
   await page.goto('/?scene=scripture&encounter=gen-002&seed=1');
   await waitFor(page, "s.scripture && s.scripture.encounter === 'gen-002'");
   const s0 = await scripture(page);
-  expect(s0.recordedRefs).toEqual(['1:3', '1:4', '1:5']);
-  // The reading lasts as long as the three clips (3.75 s + 5.375 s + 8.325 s at normal speed).
-  expect(Math.abs(s0.durationMs - 17_450)).toBeLessThan(50);
+  const verses = ENCOUNTERS.find((e) => e.id === 'gen-002')!.sections[0]!.verses;
+  expect(s0.recordedRefs).toEqual(verses.map((v) => v.ref));
+  // The reading lasts as long as its clips, at normal speed (lengths from the narration manifest).
+  const clips = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../src/assets/narration/manifest.json'), 'utf8'),
+  ) as Record<string, { ms: number }>;
+  const clipMs = verses.reduce((sum, v) => sum + clips[`GEN ${v.ref}`]!.ms, 0);
+  expect(Math.abs(s0.durationMs - clipMs)).toBeLessThan(50);
 
   // With narration off, nothing plays and the reading falls back to the estimated pace.
   await page.goto('/?scene=scripture&encounter=gen-002&seed=1&narration=off');
@@ -110,7 +117,9 @@ test('auto-collect setting collects every orb without a tap', async ({ page }) =
   await page.goto('/?scene=scripture&seed=1&fast=1&autoCollect=1');
   await waitFor(page, "s.scene === 'battle' && !!s.battle");
   await heroTurn(page);
-  expect((await battle(page)).energy).toBe(3); // Genesis 1:1–2 has 3 orbs
+  // Every orb of gen-001's first reading.
+  const orbs = ENCOUNTERS.find((e) => e.id === 'gen-001')!.sections[0]!.orbs.length;
+  expect((await battle(page)).energy).toBe(orbs);
 });
 
 test('Replay restarts the reading and brings back a missed orb', async ({ page }) => {
@@ -194,7 +203,7 @@ test('reading and fighting take turns, and each fight only asks about what has b
     expect(sc.sectionCount).toBe(3);
     expect(sc.verseRefs).toEqual(e.sections[i]!.verses.map((v) => v.ref));
     if (i === 1) await snap(page, test.info().outputPath('second-reading.png'));
-    await waitFor(page, `s.scene === 'battle' && s.battle.wave === ${i}`, 60_000);
+    await waitFor(page, `s.scene === 'battle' && s.battle && s.battle.wave === ${i}`, 60_000);
     expect((await battle(page)).foeId).toBe(e.waves[i]!.id);
     // Win this fight, checking every question belongs to a section already read.
     while ((await state(page)).scene === 'battle' && !(await battle(page)).result) {
