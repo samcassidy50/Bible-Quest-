@@ -1,10 +1,9 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
-import { FONT_PIXEL, tweenAsync } from '../util';
+import { FONT_PIXEL, FONT_READ, tweenAsync } from '../util';
 import { COLOR } from './actionInfo';
+import { heroNameLine } from '../hero/heroName';
 import { pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
-import { ITEMS, RUNES, type RuneId } from '../../core/battle/runes';
-import { runeIcon } from '../runeIcon';
 
 /** Dark brown ink for text on the parchment panel. */
 const INK = '#4a2c12';
@@ -17,7 +16,7 @@ export class ResultPanel extends Phaser.GameObjects.Container {
   constructor(
     scene: Phaser.Scene,
     victory: boolean,
-    stats: { correct: number; asked: number; stars?: number; newBest?: boolean; rune?: RuneId },
+    stats: { correct: number; asked: number; stars?: number; newBest?: boolean },
     primary: { label: string; onTap: () => void },
     secondary: { label: string; onTap: () => void },
   ) {
@@ -31,24 +30,26 @@ export class ResultPanel extends Phaser.GameObjects.Container {
     const panel = pixelBox(scene, UI.panel, 0, 0, pw, ph);
 
     const title = scene.add
-      .text(0, -ph / 2 + 72, victory ? 'Victory!' : 'Try again!', {
+      .text(0, -ph / 2 + 66, victory ? 'Victory!' : 'Try again!', {
         fontFamily: FONT_PIXEL,
-        fontSize: '64px',
+        fontSize: '92px',
         fontStyle: 'bold',
         color: victory ? '#f4c95d' : '#c9a36b',
         stroke: '#4a2c12',
-        strokeThickness: 8,
+        strokeThickness: 10,
       })
       .setOrigin(0.5);
     const detail = scene.add
       .text(
         0,
         -ph / 2 + 150,
-        victory
-          ? `You answered ${stats.correct} of ${stats.asked} questions correctly.`
-          : `You answered ${stats.correct} of ${stats.asked} correctly.\nRead the verse again and give it another go!`,
+        // The first line greets the hero by name (heroName.ts), then how the questions went.
+        `${heroNameLine(scene, victory ? 'victory' : 'defeat', 'result')}\n` +
+          (victory
+            ? `You answered ${stats.correct} of ${stats.asked} questions correctly.`
+            : `You answered ${stats.correct} of ${stats.asked} correctly.\nRead the verse again and give it another go!`),
         {
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_READ,
           fontSize: '26px',
           fontStyle: 'bold',
           color: INK,
@@ -64,7 +65,7 @@ export class ResultPanel extends Phaser.GameObjects.Container {
         height: 28 * UI_SCALE,
         label,
         fontSize: 28,
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_READ,
         fill,
         onTap,
       });
@@ -88,7 +89,7 @@ export class ResultPanel extends Phaser.GameObjects.Container {
         this.add(
           scene.add
             .text(pw / 2 - 36, -ph / 2 + 30, 'New best!', {
-              fontFamily: FONT_PIXEL,
+              fontFamily: FONT_READ,
               fontSize: '22px',
               fontStyle: 'bold',
               color: '#2e8b57',
@@ -96,23 +97,6 @@ export class ResultPanel extends Phaser.GameObjects.Container {
             .setOrigin(1, 0),
         );
       }
-    }
-    if (victory && stats.rune) {
-      // The blessing this first win awarded, in its item's colour.
-      const info = RUNES[stats.rune];
-      const y = ph / 2 - 148;
-      const text = scene.add
-        .text(0, y, `New blessing: ${info.name}  (${ITEMS[info.item].name})`, {
-          fontFamily: FONT_PIXEL,
-          fontSize: '22px',
-          fontStyle: 'bold',
-          color: INK,
-        })
-        .setOrigin(0.5);
-      text.setX(22);
-      const gem = runeIcon(scene, 22 - text.width / 2 - 30, y, 44, info.item, stats.rune);
-      this.add([gem, text]);
-      detail.setY(detail.y - 14);
     }
     this.setDepth(200).setScale(0.6).setAlpha(0);
     scene.add.existing(this);

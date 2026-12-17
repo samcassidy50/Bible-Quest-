@@ -25,12 +25,12 @@
       "verses": "9-10",
       "foe": {
         "id": "churning-wave-2",
-        "name": "Tide Wisp",
+        "name": "Rolling Surf",
         "maxHp": 50,
         "attack": 11,
         "color": "#285f85",
         "size": 0.9,
-        "sprite": "tide-wisp"
+        "sprite": "surf-wisp"
       },
       "orbs": [
         {
@@ -47,7 +47,7 @@
         "attack": 13,
         "color": "#173e5c",
         "size": 1.3,
-        "sprite": "flood-surge"
+        "sprite": "deluge"
       },
       "orbs": [
         {

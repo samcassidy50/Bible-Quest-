@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { FONT_UI } from '../util';
 import { sfx } from '../../services/sfx';
 import { pixelBox, UI } from './pixelUi';
+import { drawGoldRing } from './goldFrame';
 
 export interface ButtonOptions {
   width: number;
@@ -19,6 +20,8 @@ export interface ButtonOptions {
   stroke?: number;
   /** Opacity of the outline (default: a faint 0.35). */
   strokeAlpha?: number;
+  /** Round buttons only: the battle HUD's gold frame around a face of `fill` (ui/goldFrame.ts). */
+  gold?: boolean;
   onTap: () => void;
 }
 
@@ -110,6 +113,10 @@ export class Button extends Phaser.GameObjects.Container {
     const { width: w, height: h } = this.opts;
     const r = this.opts.radius ?? 18;
     this.bg.clear();
+    if (this.opts.gold) {
+      drawGoldRing(this.bg, w / 2, this.fill);
+      return;
+    }
     this.bg.fillStyle(0x000000, 0.35).fillRoundedRect(-w / 2 + 3, -h / 2 + 5, w, h, r);
     this.bg.fillStyle(this.fill, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
     this.bg

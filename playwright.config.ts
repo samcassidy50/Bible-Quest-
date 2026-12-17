@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// E2E_PORT picks another port when 4173 is taken.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -22,10 +23,14 @@ export default defineConfig({
     { name: 'android-landscape', use: { ...devices['Pixel 7 landscape'] } },
   ],
   webServer: {
-    // Production build with test hooks enabled (hooks are stripped from store builds).
-    command: `VITE_TEST_HOOKS=true npx vite build && npx vite preview --port ${PORT} --strictPort`,
+    // Production build with test hooks enabled (hooks are stripped from store builds). The
+    // variable goes through `env` (not `VAR=1 cmd`) so the command also runs in Windows shells.
+    command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
+    env: { VITE_TEST_HOOKS: 'true' },
     port: PORT,
-    reuseExistingServer: !process.env.CI,
+    // Always build and serve this checkout: reusing a server already on the port would test
+    // whatever build it happens to serve.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

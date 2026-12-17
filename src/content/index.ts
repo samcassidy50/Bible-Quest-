@@ -1,3 +1,4 @@
+import { buildTrial, validateTrials, type Trial } from '../core/caveRun/trial';
 import { parseVpl } from '../core/content/bible';
 import { buildEncounter, canonicalOrder, validateCollection } from '../core/content/build';
 import type { Encounter } from '../core/content/types';
@@ -42,4 +43,23 @@ export function getEncounter(id: string | undefined): Encounter {
 export function nextEncounter(id: string): Encounter | null {
   const next = nextOnMap(id);
   return ENCOUNTERS.find((e) => e.id === next) ?? null;
+}
+
+const trialFiles = import.meta.glob('../../content/trials/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+/** Cave Run trials (content/trials/), validated against the encounters at startup. */
+export const TRIALS: readonly Trial[] = (() => {
+  const built = Object.entries(trialFiles).map(([path, raw]) =>
+    buildTrial(raw, ENCOUNTERS, path.replace('../../', '')),
+  );
+  const errors = validateTrials(built);
+  if (errors.length > 0) throw new Error(`Trial errors:\n${errors.join('\n')}`);
+  return built;
+})();
+
+export function getTrial(id: string | undefined): Trial {
+  return TRIALS.find((t) => t.id === id) ?? (TRIALS[0] as Trial);
 }

@@ -12,17 +12,30 @@ export const TUNING = {
   sword: { powered: 4, base: 1.5 },
   /** Shield also lands a normal (1×) hit when powered. */
   shield: { poweredBlocks: 2, baseBlocks: 1, poweredHit: 1 },
-  /** Fractions of max HP. */
-  breastplate: { poweredHeal: 0.35, baseHeal: 0.15 },
-  /** Sandals stun the foe for one turn either way; powered also lands a normal hit. */
-  sandals: { stunTurns: 1, poweredHit: 1 },
+  /** Breastplate: a heal orb appears in each reading between fights; it heals this fraction of max HP. */
+  breastplate: { orbHeal: 0.25 },
+  /** Sandals: every energy orb collected gives this much extra energy. */
+  sandals: { extraEnergyPerOrb: 1 },
 
   ultimate: { damage: 5, heal: 0.2 },
 
   faith: { max: 5, perCorrect: 1, streakLength: 3, streakBonus: 1 },
 
   /** Energy from reading orbs; each special costs some (docs/DESIGN.md §2.6). */
-  energy: { max: 10, cost: { sword: 3, shield: 2, breastplate: 3, sandals: 2 } },
+  energy: { max: 10, cost: { sword: 3, shield: 2 } },
+
+  /**
+   * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each
+   * question may take (the time bar); how long the hero runs up to each obstacle; and how long a
+   * clear or a miss plays. One miss ends the run (a free retry follows).
+   */
+  caveRun: {
+    correctToWin: 5,
+    questionMs: 11_000,
+    approachMs: 2_000,
+    clearMs: 1_400,
+    missMs: 1_400,
+  },
 } as const;
 
 export type Tuning = typeof TUNING;

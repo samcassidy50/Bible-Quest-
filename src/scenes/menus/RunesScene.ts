@@ -1,16 +1,10 @@
 import Phaser from 'phaser';
 import { ENCOUNTERS } from '../../content';
-import {
-  ITEM_IDS,
-  ITEMS,
-  RUNE_SLOTS,
-  RUNES,
-  type ItemId,
-  type RuneId,
-} from '../../core/battle/runes';
+import { ITEM_IDS, ITEMS, RUNE_SLOTS, runeLabel, type ItemId } from '../../core/battle/runes';
 import {
   clearSlot,
   itemOpen,
+  mergePairs,
   ownedRunes,
   setRune,
   validSlots,
@@ -22,12 +16,17 @@ import { updateTestState } from '../../services/testHooks';
 import { ACTION_INFO } from '../battle/actionInfo';
 import { ITEM_ART_CELL, itemArtSprite } from '../itemArt';
 import { runeHex, runeIcon } from '../runeIcon';
+import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
 import { FONT_UI } from '../util';
 import { center, menuFrame } from './menuFrame';
 
 const SOFT_INK = '#7a5a3a';
 const SLOT = 120;
+/** Parchment frame width in design pixels (14 native pixels at the UI's 3x). */
+const FRAME = 40;
+/** Warm painted setting behind both views. */
+const BACKDROP = 'granary';
 
 type Targets = Record<string, { x: number; y: number }>;
 
@@ -61,13 +60,26 @@ export class RunesScene extends Phaser.Scene {
 
   // ── The item buttons ──────────────────────────────────────────────────────
   private drawOverview(): void {
-    const { insets, back } = menuFrame(this, 'Equipment', 'map');
+    const { insets, back } = menuFrame(this, 'Equipment', 'map', undefined, BACKDROP);
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
     const runes = ownedRunes(save, ENCOUNTERS);
     const slots = validSlots(save, ENCOUNTERS);
     const byId = new Map(runes.map((r) => [r.id, r]));
     const targets: Targets = { back: center(back) };
+
+    // Two of a kind merge into a stronger blessing on a screen of their own.
+    const pairs = mergePairs(save, ENCOUNTERS);
+    const mergeButton = new Button(this, W - insets.right - 24 - 130, insets.top + 50, {
+      width: 260,
+      height: 60,
+      radius: 30,
+      label: pairs > 0 ? `Merge stones (${pairs})` : 'Merge stones',
+      fontSize: 22,
+      fill: pairs > 0 ? 0x2f7a3a : 0x6b4a3a,
+      onTap: () => this.scene.start('merge'),
+    });
+    targets['merge'] = center(mergeButton);
 
     // Use nearly the whole width: the Back button sits above the row, so no side margin is needed.
     const total = Math.min(W - insets.left - insets.right - 40, 1600);
@@ -82,37 +94,29 @@ export class RunesScene extends Phaser.Scene {
     const PANEL_H = 210;
     const picH = cardH - PANEL_H;
     // Whole-number scale of the item picture so it stays crisp, as big as fits the space.
-    const artScale = Math.max(1, Math.floor(Math.min(picH - 30, cardW - 40) / ITEM_ART_CELL));
+    const artScale = Math.max(
+      1,
+      Math.floor(Math.min(picH - FRAME - 20, cardW - 2 * FRAME - 10) / ITEM_ART_CELL),
+    );
 
     ITEM_IDS.forEach((item, i) => {
       const cx = x0 + i * (cardW + gap) + cardW / 2;
       const open = itemOpen(save, ENCOUNTERS, item);
       const waiting = runes.filter((r) => r.item === item && !r.slot).length;
       const y0 = cy - cardH / 2;
-      // A border round the whole column: the item picture, then one panel with its name, slots
-      // and news, set inside the border.
-      const PAD = 10;
-      this.add
-        .graphics()
-        .fillStyle(0x120c26, 0.55)
-        .fillRoundedRect(cx - cardW / 2, y0, cardW, cardH, 14)
-        .lineStyle(4, open ? 0xc9a24a : 0x6b5a3a, 1)
-        .strokeRoundedRect(cx - cardW / 2, y0, cardW, cardH, 14);
+      // One parchment card per item: the picture on a soft glow, then its name, slots and news
+      // under a divider. Locked items are greyed.
+      const card = pixelBox(this, UI.panel, cx, cy, cardW, cardH);
+      if (!open) card.setTint(0xc4b8a2);
+      if (open)
+        this.add.circle(cx, y0 + picH / 2 + 8, (ITEM_ART_CELL * artScale) / 2, 0xfff1b0, 0.7);
       const nameH = 64;
       const panelTop = y0 + picH;
-      const panel = pixelBox(
-        this,
-        UI.panel,
-        cx,
-        panelTop + (cardH - picH - PAD) / 2,
-        cardW - PAD * 2,
-        cardH - picH - PAD,
-      );
-      if (!open) panel.setTint(0x9a9080);
-      const nameTop = panelTop + 8;
+      this.add.rectangle(cx, panelTop, cardW - 2 * FRAME, 3, 0x4a2c12, 0.3);
+      const nameTop = panelTop + 4;
       const slotTop = nameTop + nameH - 8;
 
-      const icon = itemArtSprite(this, item, artScale).setPosition(cx, y0 + picH / 2);
+      const icon = itemArtSprite(this, item, artScale).setPosition(cx, y0 + picH / 2 + 8);
       if (!open) icon.setAlpha(0.45);
 
       const name = this.add
@@ -124,7 +128,7 @@ export class RunesScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
       // Long names (Breastplate) shrink to fit the panel rather than spill over its edge.
-      const room = cardW - PAD * 2 - 36;
+      const room = cardW - 2 * FRAME - 16;
       if (name.width > room) name.setFontSize(Math.floor((36 * room) / name.width));
 
       // The two slots in small, so the player sees what is set without opening the item.
@@ -136,7 +140,8 @@ export class RunesScene extends Phaser.Scene {
           .setStrokeStyle(3, 0x6b4a22);
         if (open) {
           const id = slots[item][s];
-          runeIcon(this, sx, miniY, 44, item, id ? byId.get(id)?.kind : undefined);
+          const held = id ? byId.get(id) : undefined;
+          runeIcon(this, sx, miniY, 44, item, held?.kind, true, held?.tier);
         } else {
           this.add.text(sx, miniY, '🔒', { fontSize: '22px' }).setOrigin(0.5).setAlpha(0.6);
         }
@@ -173,10 +178,13 @@ export class RunesScene extends Phaser.Scene {
 
   // ── One item: its slots and the blessings that fit it ─────────────────────────
   private drawItem(item: ItemId): void {
-    const { insets, back } = menuFrame(this, `${ITEMS[item].name} Blessings`, 'runes', {
-      item: null,
-      selected: null,
-    });
+    const { insets, back } = menuFrame(
+      this,
+      `${ITEMS[item].name} Blessings`,
+      'runes',
+      { item: null, selected: null },
+      BACKDROP,
+    );
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
     const open = itemOpen(save, ENCOUNTERS, item);
@@ -220,26 +228,36 @@ export class RunesScene extends Phaser.Scene {
         .setStrokeStyle(swap ? 5 : 3, swap ? 0xfff1b0 : 0x6b4a22);
       if (open) {
         const rune = id ? byId.get(id) : undefined;
-        runeIcon(this, sx, slotY, SLOT - 34, item, rune?.kind);
+        runeIcon(this, sx, slotY, SLOT - 34, item, rune?.kind, true, rune?.tier);
         if (rune)
           this.add
-            .text(sx, slotY + SLOT / 2 + 8, RUNES[rune.kind].name.replace('Blessing of ', ''), {
-              fontFamily: FONT_UI,
-              fontSize: '19px',
-              fontStyle: 'bold',
-              color: runeHex(item),
-              stroke: '#3a2410',
-              strokeThickness: 3,
-            })
+            .text(
+              sx,
+              slotY + SLOT / 2 + 8,
+              runeLabel(rune.kind, rune.tier).name.replace('Blessing of ', ''),
+              {
+                fontFamily: FONT_UI,
+                fontSize: '19px',
+                fontStyle: 'bold',
+                color: runeHex(item),
+                stroke: '#3a2410',
+                strokeThickness: 3,
+              },
+            )
             .setOrigin(0.5, 0);
         this.add
-          .text(sx, slotY + SLOT / 2 + (rune ? 36 : 8), rune ? RUNES[rune.kind].effect : 'Empty', {
-            fontFamily: FONT_UI,
-            fontSize: '15px',
-            color: rune ? PIXEL_INK : SOFT_INK,
-            align: 'center',
-            wordWrap: { width: SLOT + 20, useAdvancedWrap: true },
-          })
+          .text(
+            sx,
+            slotY + SLOT / 2 + (rune ? 36 : 8),
+            rune ? runeLabel(rune.kind, rune.tier).effect : 'Empty',
+            {
+              fontFamily: FONT_UI,
+              fontSize: '15px',
+              color: rune ? PIXEL_INK : SOFT_INK,
+              align: 'center',
+              wordWrap: { width: SLOT + 20, useAdvancedWrap: true },
+            },
+          )
           .setOrigin(0.5, 0);
       } else {
         this.add.text(sx, slotY, '🔒', { fontSize: '34px' }).setOrigin(0.5).setAlpha(0.6);
@@ -263,35 +281,33 @@ export class RunesScene extends Phaser.Scene {
     // One row per kind of blessing (each item takes two kinds), with how many are waiting: a long
     // map awards many of each, and one row apiece would run off the screen. Tapping a row sets
     // the first one of that kind.
-    const kinds = new Map<RuneId, OwnedRune[]>();
-    for (const r of bag) kinds.set(r.kind, [...(kinds.get(r.kind) ?? []), r]);
-    const rowH = 84;
-    [...kinds.values()].forEach((group, i) => {
+    const rows = new Map<string, OwnedRune[]>();
+    for (const r of bag)
+      rows.set(`${r.kind}:${r.tier}`, [...(rows.get(`${r.kind}:${r.tier}`) ?? []), r]);
+    const rowH = 76;
+    [...rows.values()].forEach((group, i) => {
       const r = group[0]!;
+      const label = runeLabel(r.kind, r.tier);
       const y = top + 100 + i * rowH;
-      const isSel = !!selected && selected.kind === r.kind && !selected.slot;
+      const isSel =
+        !!selected && selected.kind === r.kind && selected.tier === r.tier && !selected.slot;
       const hit = this.add
         .rectangle(rx + rightW / 2, y, rightW - 48, rowH - 10, isSel ? 0xfff1b0 : 0x000000)
         .setFillStyle(isSel ? 0xfff1b0 : 0x000000, isSel ? 0.9 : 0.08)
         .setStrokeStyle(isSel ? 4 : 0, 0xb07d00);
-      runeIcon(this, rx + 70, y, 54, item, r.kind);
+      runeIcon(this, rx + 70, y, 54, item, r.kind, true, r.tier);
       this.add
-        .text(
-          rx + 114,
-          y - 4,
-          RUNES[r.kind].name + (group.length > 1 ? `  x${group.length}` : ''),
-          {
-            fontFamily: FONT_UI,
-            fontSize: '19px',
-            fontStyle: 'bold',
-            color: runeHex(item),
-            stroke: '#3a2410',
-            strokeThickness: 3,
-          },
-        )
+        .text(rx + 114, y - 4, label.name + (group.length > 1 ? `  x${group.length}` : ''), {
+          fontFamily: FONT_UI,
+          fontSize: '19px',
+          fontStyle: 'bold',
+          color: runeHex(item),
+          stroke: '#3a2410',
+          strokeThickness: 3,
+        })
         .setOrigin(0, 1);
       this.add
-        .text(rx + 114, y + 2, RUNES[r.kind].effect, {
+        .text(rx + 114, y + 2, label.effect, {
           fontFamily: FONT_UI,
           fontSize: '16px',
           color: PIXEL_INK,
@@ -315,7 +331,7 @@ export class RunesScene extends Phaser.Scene {
       this.info.setText(`Earn the ${ACTION_INFO[item].short} on the map to set these blessings.`);
     else if (selected)
       this.info.setText(
-        `Both slots are full: tap a slot to swap in the ${RUNES[selected.kind].name}.`,
+        `Both slots are full: tap a slot to swap in the ${runeLabel(selected.kind, selected.tier).name}.`,
       );
     else if (runes.length === 0)
       this.info.setText(`Win passages on the map to earn blessings for the ${name}.`);

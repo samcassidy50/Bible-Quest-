@@ -48,10 +48,46 @@ export const SFX = {
       },
     ],
   },
-  punch: {
+  // The wrong-answer sword jab landing: a light blade tick, a smaller and duller cousin of
+  // swordHit (no fist thud, no long ring).
+  jab: {
     layers: [
-      { wave: 'sine', freq: 180, freqEnd: 50, dur: 0.18, attack: 0.002, release: 0.14, volume: 1 },
-      { wave: 'noise', dur: 0.04, attack: 0.001, release: 0.03, lowpass: 2000, volume: 0.5 },
+      { wave: 'noise', dur: 0.05, attack: 0.001, release: 0.04, highpass: 1800, volume: 0.35 },
+      {
+        wave: 'square',
+        freq: 1100,
+        freqEnd: 1060,
+        dur: 0.16,
+        attack: 0.001,
+        decay: 0.14,
+        sustain: 0,
+        lowpass: 2800,
+        volume: 0.12,
+      },
+      {
+        wave: 'sine',
+        freq: 240,
+        freqEnd: 140,
+        dur: 0.07,
+        attack: 0.001,
+        release: 0.05,
+        volume: 0.3,
+      },
+    ],
+  },
+  // The blast where a powered blow lands: a low thump under a bright crackle.
+  explosion: {
+    layers: [
+      { wave: 'sine', freq: 140, freqEnd: 40, dur: 0.4, attack: 0.002, release: 0.3, volume: 0.8 },
+      {
+        wave: 'noise',
+        dur: 0.35,
+        attack: 0.002,
+        release: 0.28,
+        lowpass: 4000,
+        lowpassEnd: 500,
+        volume: 0.6,
+      },
     ],
   },
   swordHit: {

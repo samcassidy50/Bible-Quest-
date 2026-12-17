@@ -108,10 +108,16 @@ describe('Special attacks', () => {
     );
 
   it('only unlocked specials are offered, in a stable order', () => {
-    const e = started(oneWave({ unlockedSpecials: ['sandals', 'sword'] }));
-    expect(e.availableActions()).toEqual(['attack', 'sword', 'sandals']);
-    expect(e.isUnlocked('shield')).toBe(false);
-    expect(() => e.choose('shield')).toThrow(/not available/);
+    const e = started(oneWave({ unlockedSpecials: ['shield', 'sword'] }));
+    expect(e.availableActions()).toEqual(['attack', 'sword', 'shield']);
+    const e2 = started(oneWave({ unlockedSpecials: ['sword'] }));
+    expect(e2.isUnlocked('shield')).toBe(false);
+    expect(() => e2.choose('shield')).toThrow(/not available/);
+  });
+
+  it('the Breastplate and Sandals are not battle actions (they work while reading)', () => {
+    const e = started(oneWave({ unlockedSpecials: ALL, startingEnergy: 10 }));
+    expect(e.availableActions()).toEqual(['attack', 'sword', 'shield']);
   });
 
   it('specials spend energy and can be used again while energy lasts', () => {
@@ -179,44 +185,16 @@ describe('Special attacks', () => {
     expect(e.blocks).toBe(1);
   });
 
-  it('Breastplate heals 35% powered / 15% base, capped at max HP', () => {
+  it('a heal orb heals a share of max HP, capped at max HP', () => {
     const e = started(
       oneWave({ unlockedSpecials: ALL, waves: [{ id: 'b', name: 'b', maxHp: 500, attack: 50 }] }),
     );
     act(e, 'attack');
     e.enemyTurn(); // hero 100 → 50
-    expect(act(e, 'breastplate', true).healed).toBe(35);
-    expect(e.heroHp).toBe(85);
-
-    const e2 = started(
-      oneWave({ unlockedSpecials: ALL, waves: [{ id: 'b', name: 'b', maxHp: 500, attack: 10 }] }),
-    );
-    act(e2, 'attack');
-    e2.enemyTurn(); // 100 → 90
-    expect(act(e2, 'breastplate', false).healed).toBe(10); // 15 would overheal
-    expect(e2.heroHp).toBe(100);
-  });
-
-  it('Sandals: foe skips its next turn; powered also hits', () => {
-    const e = withAll();
-    expect(act(e, 'sandals', true)).toMatchObject({ damage: 10, stunned: true });
-    expect(e.foeStunned).toBe(true);
-    expect(e.enemyTurn()).toMatchObject({ skippedStunned: true, damage: 0 });
-    expect(e.foeStunned).toBe(false);
-    act(e, 'attack');
-    expect(e.enemyTurn().damage).toBe(10);
-
-    const e2 = withAll();
-    expect(act(e2, 'sandals', false)).toMatchObject({ damage: 0, stunned: true });
-  });
-
-  it('a stun is used before a shield block (the block is kept)', () => {
-    const e = withAll();
-    act(e, 'shield', true); // 2 blocks
-    e.enemyTurn(); // 1 block left
-    act(e, 'sandals');
-    expect(e.enemyTurn()).toMatchObject({ skippedStunned: true, blocked: false });
-    expect(e.blocks).toBe(1);
+    expect(e.heal(0.25)).toBe(25);
+    expect(e.heroHp).toBe(75);
+    expect(e.heal(0.5)).toBe(25); // 50 would overheal
+    expect(e.heroHp).toBe(100);
   });
 });
 
@@ -309,18 +287,6 @@ describe('Waves, victory and defeat', () => {
       }),
     );
 
-  it('a stun does not carry over to the next foe', () => {
-    const e = twoWaves();
-    expect(act(e, 'sandals', true)).toMatchObject({
-      stunned: true,
-      foeDefeated: true,
-      nextWave: 1,
-    });
-    expect(e.foeStunned).toBe(false);
-    act(e, 'attack');
-    expect(e.enemyTurn().skippedStunned).toBe(false);
-  });
-
   it('shield blocks do carry over to the next foe', () => {
     const e = twoWaves();
     expect(act(e, 'shield', true)).toMatchObject({ blocksAdded: 2, foeDefeated: true });
@@ -372,12 +338,6 @@ describe('BattleEngine oneShot (debug)', () => {
     expect(act(e, 'attack').nextWave).toBe(2);
     expect(act(e, 'attack').victory).toBe(true);
   });
-
-  it('does not defeat the foe with an action that deals no damage', () => {
-    const e = started(oneWave({ oneShot: true, unlockedSpecials: ['breastplate'] }));
-    expect(act(e, 'breastplate').foeDefeated).toBe(false);
-    expect(e.foeHp).toBe(60);
-  });
 });
 
 describe('BattleEngine foe pairs', () => {
@@ -392,7 +352,7 @@ describe('BattleEngine foe pairs', () => {
           partner: { id: 'back', name: 'Back', maxHp: 30, attack: 8 },
         },
       ],
-      unlockedSpecials: ['sword', 'sandals'],
+      unlockedSpecials: ['sword'],
       ...overrides,
     });
 
@@ -456,14 +416,6 @@ describe('BattleEngine foe pairs', () => {
     const r = act(e, 'ultimate');
     expect(r.victory).toBe(true);
     expect(e.phase).toBe('VICTORY');
-  });
-
-  it('a stun skips the whole pair once', () => {
-    const e = started(pair({ waves: [{ ...pair().waves[0]!, maxHp: 100 }] }));
-    act(e, 'sandals', false);
-    expect(e.enemyTurn().skippedStunned).toBe(true);
-    act(e, 'attack', false);
-    expect(e.enemyTurn().skippedStunned).toBe(false);
   });
 });
 

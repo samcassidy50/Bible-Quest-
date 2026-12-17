@@ -51,17 +51,21 @@ The target _layout and feel_ is the screenshot the project started from: a side-
       └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**First-launch intro (2026-12-11):** after a new player chooses their hero and before the map, the guardian angel introduces the Word's power, orb collecting, the armor, the foes (with one practice question), and the Lord's Prayer revive (the real ReviveScene). It plays once (`introSeen` in the save), can be skipped, and Settings → ▶ Intro plays it again. Script and staging: `docs/intro-script.md` (draft lines in `core/intro/introScript.ts`).
+
+**Hero name (2026-12-17):** between Choose your hero and the intro, the player names their hero (`HeroNameScene`, saved as `settings.heroName`; rules in `core/progress/heroName.ts`: letters, spaces, `-` and `'`, up to 12 characters). Skip leaves it empty and the hero is called "Pilgrim". The name is only shown, never spoken (the angel's lines are recorded clips): "Welcome, Sam!" before the intro, "For Sam" over the armor gift, the Character heading, the map, "Well done, Sam!" / "Keep going, Sam!" on battle and Cave Run results, "Continue, Sam" on the title, and Settings → Name. It stays on the device. Plan: `docs/hero-name-plan.md`.
+
 ### 2.1 Scripture intro scene
 
-| Element      | Behavior                                                                                                                                                                                                                           |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Background   | Parallax layers (sky, far hills, near ground) scroll left to suggest running.                                                                                                                                                      |
-| Hero         | Run-cycle animation. The hero moves from the left edge toward the center/right over the length of the reading.                                                                                                                     |
-| Verse text   | A banner along the bottom with a semi-opaque backdrop. Text scrolls right to left like a news ticker, and the scroll speed is synced to the narration length. Reference shown (e.g. _Genesis 1:1–2_).                              |
-| Narration    | Audio reads the verse. Recorded clips (one per verse, Kokoro "Bella" voice, `scripts/audio/narrate.py`) play when they match the verse text; any other verse is read by the device's TTS.                                          |
-| Glowing orbs | While the verse is read, glowing **Armor orbs** float up along the hero's path. Tapping an orb unlocks that special attack **for the upcoming fight only**. See §2.6.                                                              |
-| Controls     | **Skip** (after the first time the verse is heard; skipping forfeits any orbs not yet collected), **Replay** (uncollected orbs appear again), and **Show full text** (a static readable panel for slow readers and accessibility). |
-| Exit         | When narration ends, the hero reaches the foe and the scene cross-fades into battle.                                                                                                                                               |
+| Element      | Behavior                                                                                                                                                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Background   | Parallax layers (sky, far hills, near ground) scroll left to suggest running.                                                                                                                                                                                                                                            |
+| Hero         | Run-cycle animation. The hero moves from the left edge toward the center/right over the length of the reading.                                                                                                                                                                                                           |
+| Verse text   | A banner along the bottom with a semi-opaque backdrop. Text scrolls right to left like a news ticker, and the scroll speed is synced to the narration length. No reference on screen while reading or fighting (it is on the map card and in Full text); the energy bar sits at the bottom right, just above the banner. |
+| Narration    | Audio reads the verse. Recorded clips (one per verse, Kokoro "Bella" voice, `scripts/audio/narrate.py`) play when they match the verse text; any other verse is read by the device's TTS.                                                                                                                                |
+| Glowing orbs | While the verse is read, glowing **Armor orbs** float up along the hero's path. Tapping an orb unlocks that special attack **for the upcoming fight only**. See §2.6.                                                                                                                                                    |
+| Controls     | **Skip** (after the first time the verse is heard; skipping forfeits any orbs not yet collected), **Replay** (uncollected orbs appear again), and **Show full text** (a static readable panel for slow readers and accessibility).                                                                                       |
+| Exit         | When narration ends, the hero reaches the foe and the scene cross-fades into battle.                                                                                                                                                                                                                                     |
 
 ### 2.2 Battle
 
@@ -115,12 +119,14 @@ This is an open question for review: confirm the tone with the stakeholders (see
   |                               | Zeal     | Hits after a right answer land 25% harder |
   | Shield (blue sapphire ⬣)      | Life     | +20 max HP                                |
   |                               | Guarding | Start each fight with 1 shield block      |
-  | Breastplate (green emerald ■) | Mending  | Breastplate heals 40% more                |
+  | Breastplate (green emerald ■) | Mending  | Heal orbs heal 40% more                   |
   |                               | Renewal  | Heal 3 HP on each right answer            |
   | Sandals (gold topaz ▲)        | Haste    | Start each fight with +2 energy           |
-  |                               | Peace    | Sandals stun lasts 1 more turn            |
+  |                               | Peace    | First energy orb of each reading gives +1 |
 
   Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, Haste (11 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, Life, Mending, Peace, Might, Peace, and Babel awards Zeal. Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
+
+- **Merging blessings (2026-12-13):** two unmerged blessings of the same kind can merge into one tier-2 blessing that takes one slot (on a Merge Stones screen opened from the Equipment screen; the kept blessing grows a golden ring and star, the other is used up; there is no tier 3). Tier 2 is worth at least two stacked tier 1s and at most three: Might II +3 attack, Zeal II +60%, Life II +50 max HP, Guarding II 2 blocks, Renewal II 7 HP. Mending, Haste and Peace only stack. The point is freeing a slot for a second kind, not raw power; `tests/unit/runes.test.ts` keeps the best merged loadout from trivialising fights (median 4+ hero turns at 60% accuracy, real damage taken at 30%). Saved as `merges` (kept passage id → absorbed id); a save can't merge what the rules don't allow.
 
 - A "Verse Journal" collects every passage completed, so players can reread it outside of battle.
 - **Passage map (2026-11-12):** passage select is an original parchment map of the Genesis 1–11 lands (The Deep, Eden, Ararat, Shinar), drawn in code. Only won and playable locations show; winning reveals the next one once (trail draws itself, the hero walks it). Drag to pan; tap a location for its card and Begin.
@@ -132,17 +138,18 @@ This is an open question for review: confirm the tone with the stakeholders (see
 >
 > - **Armor is earned along the map.** The hero starts with only Attack. An angel (original character) presents each piece the first time its passage is won: Sword of the Spirit after passage 1 (the first battle), Shield of Faith after 5, Breastplate of Righteousness after 7, Sandals of Peace after 9, and the Full Armor of God ultimate after 11, the last passage of Beginnings, so either path starts fully armed (`unlocks` in each encounter file).
 > - **Reading orbs give energy.** Each orb tapped during the reading is +1 ⚡ (3 orbs in passages 1–3, then 5). Energy carries into that fight.
-> - **Specials cost energy** (Sword 3, Shield 2, Breastplate 3, Sandals 2; max 10) and can be used as often as energy allows, not once per fight. A wrong answer still spends the energy. The ultimate still uses the Faith meter.
+> - **Breastplate and Sandals work while you read (2026-12-14).** They are no longer battle actions. The Sandals make every energy orb worth +1 extra energy. The Breastplate adds one green **heal orb** to each reading between two fights of the same passage (not the first reading, where the hero is at full health); tapping it heals 25% of max HP when the fight resumes (Mending: +40%; Peace: the first energy orb of a reading gives +1 more). Health still does not carry between passages, and nothing damages the hero while reading. Rules: `core/scripture/reading.ts`.
+> - **Specials cost energy** (Sword 3, Shield 2; max 10) and can be used as often as energy allows, not once per fight. A wrong answer still spends the energy. The ultimate still uses the Faith meter.
 
-The hero has **4 special attacks** and **1 Faith Ultimate**, themed on the armor of God (Ephesians 6:13–17). The names and effects are working drafts; all numbers are tuned by the balance simulation (§8.4).
+The hero has **2 special attacks** (the Breastplate and Sandals now work while reading, see above) and **1 Faith Ultimate**, themed on the armor of God (Ephesians 6:13–17). The names and effects are working drafts; all numbers are tuned by the balance simulation (§8.4).
 
-| Ability                                | Unlocked by          | Powered effect (correct answer)                                                   | Base effect (wrong answer)               |
-| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |
-| **Sword of the Spirit**                | Sword orb            | Heavy strike: 4× damage                                                           | 1.5× damage                              |
-| **Shield of Faith**                    | Shield orb           | Normal hit, and blocks the next 2 enemy attacks                                   | Blocks the next enemy attack             |
-| **Breastplate of Righteousness**       | Breastplate orb      | Heals 35% of max HP                                                               | Heals 15% of max HP                      |
-| **Sandals of Peace**                   | Sandals orb          | Normal hit, and the foe loses its next turn                                       | The foe loses its next turn, with no hit |
-| **Full Armor of God** (Faith Ultimate) | Full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                                        |
+| Ability                                | Unlocked by          | Powered effect (correct answer)                                                   | Base effect (wrong answer)   |
+| -------------------------------------- | -------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
+| **Sword of the Spirit**                | Sword orb            | Heavy strike: 4× damage                                                           | 1.5× damage                  |
+| **Shield of Faith**                    | Shield orb           | Normal hit, and blocks the next 2 enemy attacks                                   | Blocks the next enemy attack |
+| **Breastplate of Righteousness**       | Breastplate orb      | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                            |
+| **Sandals of Peace**                   | Sandals orb          | Not a battle action: every energy orb gives +1 extra energy                       | —                            |
+| **Full Armor of God** (Faith Ultimate) | Full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                            |
 
 **Rules**
 
@@ -169,6 +176,16 @@ The hero has **4 special attacks** and **1 Faith Ultimate**, themed on the armor
 ```
 
 Validation: `special` must be one of `sword | shield | breastplate | sandals`, with no duplicates. `word` (optional) must appear in the verse text.
+
+### 2.7 Cave Run trials (2026-12-15)
+
+An optional side cave after a group of passages. The first one is **The Cave of Creation**, after the Creation stories (gen-001 to gen-008). On the map it is a spur off the group's last passage (`TRIAL_NODES` in `core/map/worldMap.ts`). It is not part of the trail, so it never blocks the main path, and skipping it costs nothing.
+
+- **The run:** the hero runs on their own with no reading phase. As each obstacle comes into view the run pauses: the hero stops mid-stride a little way from it while its question is up. A time bar under the answer buttons counts down (`TUNING.caveRun.questionMs`, 11 s). A right answer clears the obstacle: jump a wide pit or a row of spikes from the ground, slash a rock. The obstacle type is picked per question from the seed, never the same twice in a row. There are no hearts: on a wrong answer, or when time runs out, the hero runs into the obstacle (bumps the rock or the spikes, drops into the pit) and the run ends on a gentle "Not quite!" screen that shows the right answer and the words of the verse, with a free retry. 5 right answers reach the treasure chamber. The numbers are in `TUNING.caveRun`; the rules are in `core/caveRun/caveRun.ts`.
+- **Slow mode** (Settings → Cave Run: slow mode): no time limit on questions, so slow readers are never rushed.
+- **Questions:** a trial file (`content/trials/<id>.json`) lists question ids from its passages; the text stays in the encounter files. Every passage gives at least one question, a run never repeats one, and the pool covers the longest possible run (5 questions, since a miss ends it). Questions show one line and 2–3 big buttons: four-choice questions show the right answer and two others. A question too long for that gets an optional `short` form in its encounter file (`draft: true` until reviewed). `npm run validate:content` checks all of this (`core/caveRun/trial.ts`).
+- **Reward:** the first win opens the chest and gives the trial's `reward`. For now that is a keepsake treasure (the Creation Gem), shown in the chest and on the map, with no effect on battles. Later wins are counted (`save.trials`) but the chest gives nothing new. Rewards are a union of kinds in the trial schema, so a blessing or armor reward can be added later.
+- **Art:** the cave is the painted `cave` environment (`paint_backdrops.py cave`: a crystal-lit back wall, distant spires, stalagmites with glowing crystal clusters, a rock floor, and a stalactite ceiling strip only the Cave Run draws), with drips and drifting crystal light. The obstacles and the chest are still drawn in code (`scenes/caveRun/`), and the jump is the run frames moved by a tween. The chest is plain (a mimic comes later).
 
 ---
 
@@ -396,7 +413,7 @@ Each phase ends in something playable, deployed to a preview URL.
 ### Phase 4: Art, animation, and audio (≈3–4 weeks, can start in parallel with Phase 3)
 
 - Original hero design: idle, run, attack, powered attack, hit, and victory animations.
-  - **Status (2026-11-11):** done as an original chibi cutout rig drawn in code, with keyframed clips: idle, run, punch, slash, powered slam, hurt, die, victory, block, cast. Wrong-answer attacks punch, right answers slash; hits land on each clip's `impact` frame. Viewer at `?scene=rig`.
+  - **Status (2026-11-11):** done as an original chibi cutout rig drawn in code, with keyframed clips: idle, run, jab, slash, powered slam, hurt, die, victory, block, cast. Wrong-answer attacks are a short unlit sword jab, right answers slash; hits land on each clip's `impact` frame. Viewer at `?scene=rig`.
 - Foe sprites for the arc, plus backgrounds per setting (void, garden, wilderness, flood, Babel).
   - **Backgrounds status (2026-11-13):** every passage has its own original painted environment: The Deep (1:1–2), First Light (1:3–5), The Shore of the young earth (1:26–27), The Garden (2:15–17), The Grove with the tree (3:1–6), The Wilderness (3:17–19), The Fields with a dark doorway (4:6–7), The Shipyard with the ark half built (6:13–14), The Flood in storm (7:11–12) and clearing with a rainbow (9:12–13), and Shinar with the tower (11:4–7). Added 2026-11-26: The Wilds of the young earth, before any field or house (1:20–25); Sodom's gate at nightfall (19:1–11); dawn on the plain with the hills and Zoar (19:12–22); and Brimstone, the cities burning (19:23–29). Parallax layers, living effects (mist, rays, butterflies, gulls, fireflies, dust, rain and lightning, sparkles). Viewer at `?scene=backdrops`.
   - **Foe sprites status (2026-11-13):** every foe has animated sprite art (idle, attack, hurt, defeat). Passages 1–4, 6, 7 and 11 use third-party packs (see `art/README.md`); the serpent, storm and flood passages (5, 8, 9, 10) use original foes painted by `scripts/art/paint_foes.py`: Hissling and The Serpent, Gust and Storm Cloud, Rising Wave and Flood Surge, Squall and Tempest. Gallery at `?scene=foes`.
@@ -451,6 +468,7 @@ Each phase ends in something playable, deployed to a preview URL.
 - `?faith=5`: start the fight with the Faith meter at that value (to test the ultimate).
 - `?fast=1`: speeds up tweens and narration 10×.
 - `?freeze=1`: disables idle animations for screenshots.
+- `?name=Sam`: show this hero name whatever the save says (`?scene=heroName` opens the name screen).
 - `window.__TEST__`: read-only game state for Playwright assertions.
 - All of these are stripped from production builds with `import.meta.env.DEV` guards.
 

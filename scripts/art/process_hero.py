@@ -54,10 +54,16 @@ class Strip:
     # How frames line up sideways: 'feet' (centre of the lowest rows) or 'body' (upper body).
     # Use 'body' for cycles where the planted foot swaps each step (run), or the hero lurches.
     anchor: str = 'feet'
+    # Optional lean per frame: native pixels the top of the head shifts sideways (negative =
+    # back, away from the foe), easing to none at the feet. Adds sway to a strip drawn standing
+    # still; the feet stay planted.
+    lean: list[int] | None = None
 
 
 STRIPS = [
-    Strip('idle.webp', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
+    # His idle was drawn standing still (only the cape moves), so it gets a gentle lean back
+    # and forth, like the girl's idle has in her art.
+    Strip('idle.webp', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0, lean=[0, -2, -3, -1]),
     Strip(
         'run.webp',
         ['run_0', 'run_1', 'run_2', 'run_3', 'run_4', 'run_5', 'run_6', 'run_7'],
@@ -74,7 +80,8 @@ STRIPS = [
         ['power_0', 'power_1', 'power_2', 'power_3', 'power_4', 'power_5'],
         0.74,
     ),
-    Strip('poses.webp', [None, 'walk', 'thrust', None, None], 0.82),
+    Strip('poses.webp', [None, 'walk', None, None, None], 0.82),
+    Strip('thrust.webp', ['thrust'], 1.21),
     Strip('victory.webp', ['win_0', 'win_1', 'win_2', 'win_3', 'win_4'], 0.68),
     Strip('block.webp', ['block_0', 'block_1', 'block_2', 'block_3'], 0.70),
     Strip('cast.webp', ['cast_0', 'cast_1', 'cast_2', 'cast_3', 'cast_4'], 0.68),
@@ -249,6 +256,22 @@ def body_anchor_x(img: Image.Image) -> float:
     return sum(xs) / len(xs)
 
 
+def lean(img: Image.Image, shift: int) -> Image.Image:
+    """Shears a frame sideways: the top row moves `shift` px, easing row by row to 0 at the feet.
+    Whole-pixel row shifts keep the art crisp. Pads both sides so nothing is cut off."""
+    if not shift:
+        return img
+    w, h = img.size
+    _, top, _, bottom = opaque_bounds(img)
+    pad = abs(shift)
+    out = Image.new('RGBA', (w + 2 * pad, h), (0, 0, 0, 0))
+    for y in range(h):
+        t = (bottom - 1 - y) / max(1, bottom - 1 - top)
+        dx = round(shift * min(1.0, max(0.0, t)))
+        out.paste(img.crop((0, y, w, y + 1)), (pad + dx, y))
+    return out
+
+
 def strip_anchors(strip: Strip, imgs: list[Image.Image]) -> list[int]:
     """Sideways anchor per frame. 'body' strips line up on the upper body, shifted so the strip
     sits where its feet would put it on average (no jump when switching from idle)."""
@@ -277,6 +300,8 @@ def load_frames() -> list[Frame]:
         masks = find_frames(src, len(strip.names))
         # Ground line of the strip = lowest opaque row of any frame, so jumps keep their height.
         shrunk = [shrink(src, m, scale) for m in masks]
+        if strip.lean:
+            shrunk = [lean(img, s) for img, s in zip(shrunk, strip.lean)]
         ground = max(opaque_bounds(s)[3] for s in shrunk)
         for name, img, anchor_x in zip(strip.names, shrunk, strip_anchors(strip, shrunk)):
             if name:
@@ -284,13 +309,28 @@ def load_frames() -> list[Frame]:
     return frames
 
 
+SWORD_COLOURS = 6  # palette slots kept for the steel-blue sword (its pixels are too few to win a slot)
+
+
 def shared_palette(frames: list[Frame]) -> Image.Image:
-    """Median-cut palette over all opaque pixels of every frame."""
+    """Median-cut palette over all opaque pixels of every frame, plus a few reserved for the sword."""
     pixels = [p[:3] for f in frames for p in f.img.getdata() if p[3]]
     side = int(len(pixels) ** 0.5) + 1
     sample = Image.new('RGB', (side, side))
     sample.putdata(pixels + [pixels[0]] * (side * side - len(pixels)))
-    return sample.quantize(colors=PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
+    main = sample.quantize(colors=PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
+    colours = main.getpalette()[: PALETTE_SIZE * 3]
+    # Light, cool pixels (blue-grey steel) are the new sword; the cape is darker, skin and tunic warm.
+    steel = [p for p in pixels if p[2] >= p[0] + 15 and sum(p) >= 420]
+    if len(steel) >= SWORD_COLOURS:
+        s_side = int(len(steel) ** 0.5) + 1
+        s_img = Image.new('RGB', (s_side, s_side))
+        s_img.putdata(steel + [steel[0]] * (s_side * s_side - len(steel)))
+        extra = s_img.quantize(colors=SWORD_COLOURS, method=Image.Quantize.MEDIANCUT)
+        colours += extra.getpalette()[: SWORD_COLOURS * 3]
+    pal = Image.new('P', (1, 1))
+    pal.putpalette(colours + [0] * (768 - len(colours)))
+    return pal
 
 
 def snap_to_palette(img: Image.Image, pal: Image.Image) -> Image.Image:
@@ -356,7 +396,7 @@ def write_preview(sheet: Image.Image, cell_w: int, cell_h: int, oy: int, n: int)
 GIRL_IDLE_SOURCE_HEIGHT = 415
 GIRL_STRIPS = [
     Strip('idle.png', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
-    Strip('run.png', [f'run_{i}' for i in range(8)], 0.68, anchor='body'),
+    Strip('run.png', [f'run_{i}' for i in range(8)], 0.64, anchor='body'),
     Strip('slash.png', [f'slash_{i}' for i in range(6)], 0.69),
     Strip('slash-powered.png', [f'power_{i}' for i in range(6)], 0.67),
     Strip('victory.png', [f'win_{i}' for i in range(5)], 0.91),

@@ -2,9 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import { estimateNarrationMs } from '../core/scripture/timing';
 import {
   findClip,
+  findIntroClip,
   findLineClip,
   type ClipManifest,
   type LineManifest,
+  findAngelClip,
 } from '../core/audio/narrationClips';
 import clipManifest from '../assets/narration/manifest.json';
 import lineManifest from '../assets/narration/lines.json';
@@ -153,6 +155,20 @@ export function verseClip(book: string, ref: string, text: string): VerseClip | 
 export function lineClip(text: string): VerseClip | undefined {
   const entry = findLineClip(lineManifest as LineManifest, text);
   const url = entry && LINE_URLS[`../assets/narration/lines/${entry.file}`];
+  return entry && url ? { url, ms: entry.ms } : undefined;
+}
+
+/** The recorded clip of one of the guardian angel's intro lines, if it matches the current text. */
+export function introClip(text: string): VerseClip | undefined {
+  const entry = findIntroClip(clipManifest as ClipManifest, text);
+  const url = entry && CLIP_URLS[`../assets/narration/${entry.file}`];
+  return entry && url ? { url, ms: entry.ms } : undefined;
+}
+
+/** The recorded clip of one of the angel's armor-presenting lines, if it matches the current text. */
+export function angelClip(text: string): VerseClip | undefined {
+  const entry = findAngelClip(clipManifest as ClipManifest, text);
+  const url = entry && CLIP_URLS[`../assets/narration/${entry.file}`];
   return entry && url ? { url, ms: entry.ms } : undefined;
 }
 

@@ -1,18 +1,29 @@
 import Phaser from 'phaser';
 import type { BattleEngine } from '../../core/battle/BattleEngine';
-import { SPECIAL_IDS, type ActionId } from '../../core/battle/types';
+import { BATTLE_SPECIAL_IDS, type ActionId } from '../../core/battle/types';
 import { Button } from '../ui/Button';
 import { FONT_UI } from '../util';
-import { EnergyCount, ICONS_TEXTURE, iconFrame } from '../icons';
+import { EnergyCount, iconScale, iconSource } from '../icons';
 import { ACTION_INFO, COLOR } from './actionInfo';
+import { TUNING } from '../../core/battle/tuning';
+import { drawGoldBar } from '../ui/goldFrame';
 
 const LOCKED_FILL = 0x4a4560;
-/** Every special sits on the same plain backing, so the armor icons carry the colour. */
-const SPECIAL_FILL = 0x241d44;
-const SPECIAL_RING = 0xf4c95d;
+/** Every button sits on the same dark face in the HUD's gold ring, so the icons carry the colour. */
+const FACE = 0x2a1d16;
+/** The Ultimate button's centre and diameter. */
+const ULT = { x: -322, y: 20, d: 104 };
+/**
+ * The faith gauge: a horizontal bar left of the Ultimate, level with the button's lower half; its
+ * right end runs under the button's ring.
+ */
+const GAUGE = { left: ULT.x - ULT.d / 2 - 150, y: ULT.y + 22, h: 18, end: ULT.x - 20 };
+/** Where the button's ring starts along the gauge (segments stop short of it). */
+const GAUGE_VISIBLE_END =
+  ULT.x - Math.sqrt((ULT.d / 2) ** 2 - (GAUGE.y + GAUGE.h / 2 - ULT.y) ** 2) - 6;
 
 /**
- * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the four
+ * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the two
  * specials on an arc around it, and the Faith Ultimate further left.
  * The container's origin is the centre of the Attack button.
  */
@@ -24,35 +35,38 @@ export class ActionBar extends Phaser.GameObjects.Container {
   private readonly costGroups = new Map<ActionId, Phaser.GameObjects.Container>();
   private readonly ultGlow: Phaser.GameObjects.Arc;
   private glowTween?: Phaser.Tweens.Tween;
+  private readonly gauge: Phaser.GameObjects.Graphics;
+  /** White flash over segments as they fill. */
+  private readonly gaugeFlash: Phaser.GameObjects.Graphics;
+  private readonly gaugeGlow: Phaser.GameObjects.Graphics;
+  private gaugeTween?: Phaser.Tweens.Tween;
+  private shownFaith = -1;
 
   constructor(scene: Phaser.Scene, onAction: (a: ActionId) => void) {
     super(scene, 0, 0);
 
-    // Specials on a loose arc up and to the left of Attack, spaced so captions never overlap.
-    const specialPos: Record<(typeof SPECIAL_IDS)[number], { x: number; y: number }> = {
+    // Shield straight above Attack, Sword to its left, spaced so captions never overlap.
+    const specialPos: Record<(typeof BATTLE_SPECIAL_IDS)[number], { x: number; y: number }> = {
       sword: { x: -178, y: 22 },
-      shield: { x: -168, y: -112 },
-      breastplate: { x: -66, y: -192 },
-      sandals: { x: 54, y: -196 },
+      shield: { x: 0, y: -140 },
     };
-    const ULT = { x: -322, y: 20 };
-
     this.ultGlow = scene.add.circle(ULT.x, ULT.y, 66, COLOR.gold, 0.35).setVisible(false);
-    this.add(this.ultGlow);
+    // The gauge sits under the Ultimate button, so the button's ring covers its right end.
+    this.gaugeGlow = scene.add.graphics().setVisible(false);
+    this.gauge = scene.add.graphics();
+    this.gaugeFlash = scene.add.graphics();
+    this.add([this.ultGlow, this.gaugeGlow, this.gauge, this.gaugeFlash]);
 
-    const make = (id: ActionId, x: number, y: number, diameter: number, iconScale: number) => {
+    const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
       const info = ACTION_INFO[id];
-      const special = (SPECIAL_IDS as readonly string[]).includes(id);
-      // Attack sits on the same plain backing as the specials, so its icon carries the colour.
-      const plain = special || id === 'attack';
       const b = new Button(scene, x, y, {
         width: diameter,
         height: diameter,
         radius: diameter / 2,
         label: '',
-        icon: { texture: ICONS_TEXTURE, frame: iconFrame(id), scale: iconScale },
-        fill: plain ? SPECIAL_FILL : info.color,
-        ...(plain ? { stroke: SPECIAL_RING, strokeAlpha: 0.9 } : {}),
+        icon: { ...iconSource(id), scale: iconScale(id, iconSteps) },
+        fill: id === 'ultimate' ? info.color : FACE,
+        gold: true,
         onTap: () => onAction(id),
       });
       const caption = scene.add
@@ -70,27 +84,26 @@ export class ActionBar extends Phaser.GameObjects.Container {
     };
 
     make('attack', 0, 0, 132, 4);
-    SPECIAL_IDS.forEach((id) => {
+    BATTLE_SPECIAL_IDS.forEach((id) => {
       const { x, y } = specialPos[id];
       make(id, x, y, 84, 3);
-      const badge = scene.add
-        .circle(x + 30, y - 30, 19, 0x1d1838, 0.92)
-        .setStrokeStyle(2, 0xffd34d);
-      const cost = new EnergyCount(scene, x + 30, y - 30, 18, FONT_UI);
+      const badge = scene.add.circle(x + 32, y - 32, 19, FACE, 0.95).setStrokeStyle(3, 0xffb938);
+      const cost = new EnergyCount(scene, x + 32, y - 32, 18, FONT_UI);
       const group = scene.add.container(0, 0, [badge, cost]);
       this.add(group);
       this.costGroups.set(id, group);
       this.costs.set(id, cost);
     });
-    make('ultimate', ULT.x, ULT.y, 104, 3);
+    make('ultimate', ULT.x, ULT.y, ULT.d, 4);
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
     // unearned armor never flashes up while the battle starts.
-    for (const id of [...SPECIAL_IDS, 'ultimate'] as const) {
+    for (const id of [...BATTLE_SPECIAL_IDS, 'ultimate'] as const) {
       this.buttons.get(id)!.setVisible(false);
       this.captions.get(id)!.setVisible(false);
-      this.costGroups.get(id as (typeof SPECIAL_IDS)[number])?.setVisible(false);
+      this.costGroups.get(id as (typeof BATTLE_SPECIAL_IDS)[number])?.setVisible(false);
     }
+    this.gauge.setVisible(false);
 
     scene.add.existing(this);
   }
@@ -99,7 +112,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
   refresh(engine: BattleEngine, inputEnabled: boolean): void {
     const available = new Set(engine.availableActions());
 
-    for (const id of SPECIAL_IDS) {
+    for (const id of BATTLE_SPECIAL_IDS) {
       const b = this.buttons.get(id)!;
       const caption = this.captions.get(id)!;
       const cost = this.costGroups.get(id)!;
@@ -135,9 +148,73 @@ export class ActionBar extends Phaser.GameObjects.Container {
       .setVisible(engine.ultimateUnlocked);
     this.captions
       .get('ultimate')!
-      .setText(ready ? 'Ultimate!' : `Faith ${engine.faith}/5`)
+      .setText(ready ? 'Ultimate!' : 'Faith')
       .setVisible(engine.ultimateUnlocked);
+    this.gauge.setVisible(engine.ultimateUnlocked);
+    this.gaugeFlash.setVisible(engine.ultimateUnlocked);
+    if (engine.ultimateUnlocked) this.drawGauge(engine.faith);
     this.setGlow(ready);
+  }
+
+  /** One segment per point of faith, filled left to right towards the button; full, it all shines. */
+  private drawGauge(faith: number): void {
+    const max = TUNING.faith.max;
+    const n = Phaser.Math.Clamp(faith, 0, max);
+    const full = n >= max;
+    const g = this.gauge.clear();
+    const { left, y, h, end } = GAUGE;
+    drawGoldBar(g, left, y, end - left, h, 7, 6);
+    // Segments over the part of the track the button does not cover.
+    const gap = 3;
+    const segLeft = left + 3;
+    const segRight = GAUGE_VISIBLE_END;
+    const sw = (segRight - segLeft - gap * (max - 1)) / max;
+    const lit = full ? 0xfff3a0 : 0xffd34d;
+    const litDark = full ? 0xffc43a : 0xd9831a;
+    const segX = (i: number) => segLeft + i * (sw + gap);
+    for (let i = 0; i < max; i++) {
+      const sx = segX(i);
+      if (i < n) {
+        g.fillStyle(litDark).fillRoundedRect(sx, y + 3, sw, h - 6, 2);
+        g.fillStyle(lit).fillRoundedRect(sx, y + 3, sw, (h - 6) * 0.6, {
+          tl: 2,
+          tr: 2,
+          bl: 0,
+          br: 0,
+        });
+        g.fillStyle(0xffffff, 0.5).fillRect(sx + 2, y + 4, sw - 4, 2);
+      } else {
+        g.fillStyle(0x3a2c22).fillRoundedRect(sx, y + 3, sw, h - 6, 2);
+      }
+    }
+    // Full: the charge carries on under the button.
+    if (full) g.fillStyle(lit).fillRect(segRight + gap, y + 3, end - segRight - gap, h - 6);
+    // Flash the segments that just filled.
+    if (this.shownFaith >= 0 && n > this.shownFaith) {
+      const f = this.gaugeFlash.clear().setAlpha(1);
+      f.fillStyle(0xffffff, 0.9);
+      for (let i = this.shownFaith; i < n; i++)
+        f.fillRoundedRect(segX(i) - 2, y + 1, sw + 4, h - 2, 3);
+      this.scene.tweens.add({ targets: f, alpha: 0, duration: 450, ease: 'Quad.easeOut' });
+    }
+    this.shownFaith = n;
+    // A soft glow around the gauge while full.
+    const gl = this.gaugeGlow.clear();
+    gl.fillStyle(COLOR.gold, 0.35).fillRoundedRect(left - 16, y - 16, end - left + 16, h + 32, 16);
+    gl.setVisible(full);
+    if (full && !this.gaugeTween)
+      this.gaugeTween = this.scene.tweens.add({
+        targets: gl,
+        alpha: 0.25,
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+      });
+    else if (!full && this.gaugeTween) {
+      this.gaugeTween.stop();
+      this.gaugeTween = undefined;
+      gl.setAlpha(1);
+    }
   }
 
   private setGlow(on: boolean): void {

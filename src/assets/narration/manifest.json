@@ -2853,5 +2853,145 @@
     "file": "GEN-50-21.mp3",
     "text": "So don’t be afraid. I will take care of you and your little children.” He comforted them and spoke kindly to them.",
     "ms": 7725
+  },
+  "INTRO 0": {
+    "file": "intro-0.mp3",
+    "text": "Peace be with you! Don’t be afraid. I am Gabriel, your guardian angel. The Lord sent me to watch over you on your journey.",
+    "ms": 8725
+  },
+  "INTRO 1": {
+    "file": "intro-1.mp3",
+    "text": "You are about to walk through the great stories of the Bible, from the very beginning of the world.",
+    "ms": 6075
+  },
+  "INTRO 2": {
+    "file": "intro-2.mp3",
+    "text": "Listen closely. God’s Word is not just words on a page. It is alive, and it has power.",
+    "ms": 7200
+  },
+  "INTRO 3": {
+    "file": "intro-3.mp3",
+    "text": "Every time you read and listen to His Word, you gather some of that power.",
+    "ms": 5675
+  },
+  "INTRO 4": {
+    "file": "intro-4.mp3",
+    "text": "See the glowing lights? That is the power of the Word. Tap them to gather it!",
+    "ms": 5450
+  },
+  "INTRO 5": {
+    "file": "intro-5.mp3",
+    "text": "Well done! Your energy is growing.",
+    "ms": 3200
+  },
+  "INTRO 6": {
+    "file": "intro-6.mp3",
+    "text": "This power strengthens the armor of the Lord: the Sword of the Spirit, the Shield of Faith, the Breastplate of Righteousness, and the Sandals of Peace.",
+    "ms": 10475
+  },
+  "INTRO 7": {
+    "file": "intro-7.mp3",
+    "text": "You don’t have them yet. I will bring you each piece as you grow. The power you gather from His Word lets you use them in battle.",
+    "ms": 8525
+  },
+  "INTRO 8": {
+    "file": "intro-8.mp3",
+    "text": "On your way you will face many enemies. Darkness takes many forms: temptation, chaos, fear and pride.",
+    "ms": 8100
+  },
+  "INTRO 9": {
+    "file": "intro-9.mp3",
+    "text": "But don’t worry. I’ll be watching. I will ask you questions about what you have read. Answer them rightly, and the Lord’s strength will fill you!",
+    "ms": 9350
+  },
+  "INTRO 10": {
+    "file": "intro-10.mp3",
+    "text": "Let’s try one together.",
+    "ms": 2325
+  },
+  "INTRO 11": {
+    "file": "intro-11.mp3",
+    "text": "God’s word is sharper than any…",
+    "ms": 2850
+  },
+  "INTRO 12": {
+    "file": "intro-12.mp3",
+    "text": "Remember the verse: God’s word is alive and powerful, sharper than any… Try again!",
+    "ms": 6550
+  },
+  "INTRO 13": {
+    "file": "intro-13.mp3",
+    "text": "That’s it! Every right answer makes you stronger.",
+    "ms": 3850
+  },
+  "INTRO 14": {
+    "file": "intro-14.mp3",
+    "text": "And if you ever fall along the way, don’t be afraid. The Lord your God is watching over you too, and He has the power to lift you up again.",
+    "ms": 9875
+  },
+  "INTRO 15": {
+    "file": "intro-15.mp3",
+    "text": "Just pray the prayer Jesus taught us. Let’s pray it together now.",
+    "ms": 4650
+  },
+  "INTRO 16": {
+    "file": "intro-16.mp3",
+    "text": "Amen! Remember, you never walk alone. Now come, your journey begins in the beginning…",
+    "ms": 6875
+  },
+  "ANGEL sword": {
+    "file": "angel-sword.mp3",
+    "text": "Well done, little pilgrim! You listened closely. Take the Sword of the Spirit.",
+    "ms": 5700
+  },
+  "ANGEL shield": {
+    "file": "angel-shield.mp3",
+    "text": "You are growing brave. Here is the Shield of Faith to guard you.",
+    "ms": 4525
+  },
+  "ANGEL breastplate": {
+    "file": "angel-breastplate.mp3",
+    "text": "Your heart is true. Wear the Breastplate of Righteousness.",
+    "ms": 4200
+  },
+  "ANGEL sandals": {
+    "file": "angel-sandals.mp3",
+    "text": "Walk on in peace, friend. These are the Sandals of Peace.",
+    "ms": 4525
+  },
+  "ANGEL ultimate": {
+    "file": "angel-ultimate.mp3",
+    "text": "You carry every piece now. Stand strong in the Full Armor of God!",
+    "ms": 5125
+  },
+  "ANGEL comfort": {
+    "file": "angel-comfort.mp3",
+    "text": "Don't worry, little pilgrim. The Lord your God will surely help you if you pray to Him. Pray with me.",
+    "ms": 7050
+  },
+  "ANGEL prayer-0": {
+    "file": "angel-prayer-0.mp3",
+    "text": "Our Father in heaven,",
+    "ms": 2100
+  },
+  "ANGEL prayer-1": {
+    "file": "angel-prayer-1.mp3",
+    "text": "may Your name be kept holy.",
+    "ms": 2475
+  },
+  "ANGEL prayer-2": {
+    "file": "angel-prayer-2.mp3",
+    "text": "May Your kingdom come.",
+    "ms": 2125
+  },
+  "ANGEL prayer-3": {
+    "file": "angel-prayer-3.mp3",
+    "text": "May Your will be done",
+    "ms": 2025
+  },
+  "ANGEL prayer-4": {
+    "file": "angel-prayer-4.mp3",
+    "text": "on earth as it is in heaven.",
+    "ms": 2550
   }
 }

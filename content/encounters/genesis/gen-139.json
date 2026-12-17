@@ -13,7 +13,7 @@
         "attack": 12,
         "color": "#4a6a3a",
         "size": 0.9,
-        "sprite": "thorn-plant"
+        "sprite": "grabsack"
       },
       "orbs": [
         {
@@ -47,7 +47,7 @@
         "attack": 13,
         "color": "#2a2434",
         "size": 1.4,
-        "sprite": "night-bat"
+        "sprite": "shade-wisp"
       },
       "orbs": [
         {

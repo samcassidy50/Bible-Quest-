@@ -3,6 +3,8 @@ import { ORB_LIFETIME_MS } from '../../core/scripture/orbs';
 
 /** A plain orb of light that floats up while the verse is read; tap it for +1 energy (docs/DESIGN.md §2.6). */
 export const ENERGY_COLOR = 0xf4b400;
+/** The Breastplate's heal orb is green. */
+export const HEAL_COLOR = 0x4cd964;
 export class Orb extends Phaser.GameObjects.Container {
   private readonly glow: Phaser.GameObjects.Arc;
   private floatTween?: Phaser.Tweens.Tween;
@@ -16,13 +18,15 @@ export class Orb extends Phaser.GameObjects.Container {
     readonly id: string,
     onTap: (orb: Orb) => void,
     private readonly onExpire: (orb: Orb) => void,
+    readonly kind: 'energy' | 'heal' = 'energy',
   ) {
     super(scene, x, y);
-    const color = ENERGY_COLOR;
+    const heal = kind === 'heal';
+    const color = heal ? HEAL_COLOR : ENERGY_COLOR;
     // Light only, no icon: a soft halo, a warm body and a white-hot heart.
     this.glow = scene.add.circle(0, 0, 60, color, 0.28);
-    const halo = scene.add.circle(0, 0, 44, 0xffd34d, 0.55);
-    const body = scene.add.circle(0, 0, 32, 0xffe98a, 0.95);
+    const halo = scene.add.circle(0, 0, 44, heal ? 0x7ff0a0 : 0xffd34d, 0.55);
+    const body = scene.add.circle(0, 0, 32, heal ? 0xc6ffd8 : 0xffe98a, 0.95);
     const heart = scene.add.circle(-4, -5, 18, 0xffffff, 0.95);
     // Generous invisible hit area (≥ 64 px on a phone).
     const hit = scene.add.circle(0, 0, 70, 0x000000, 0).setInteractive();
@@ -65,7 +69,7 @@ export class Orb extends Phaser.GameObjects.Container {
     });
   }
 
-  /** Flies to the loadout slot and disappears. */
+  /** Flies to the loadout slot (or the hero, for a heal orb) and disappears. */
   collectTo(x: number, y: number): Promise<void> {
     this.done = true;
     this.floatTween?.stop();

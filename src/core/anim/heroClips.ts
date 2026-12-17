@@ -5,7 +5,8 @@ import type { HeroFrame } from './heroSheet';
  * Animation clips for the pixel-art hero. Frames come from the sprite sheet built by
  * scripts/art/process_hero.py (see heroSheet.ts for the frame names).
  *
- * Placeholder until its own art lands: `punch` borrows slash frames.
+ * `jab` is the wrong-answer attack: a short, unlit sword jab built from the slash and thrust
+ * frames. The hero keeps the sword in every attack, so there is no fist punch.
  */
 
 const f = (frame: HeroFrame, ms: number): FrameStep<HeroFrame> => ({ frame, ms });
@@ -33,16 +34,12 @@ export const HERO_CLIPS = {
     ],
     { loop: true },
   ),
-  punch: frameClip(
-    'punch',
-    [f('slash_0', 110), f('slash_2', 80), f('thrust', 150), f('idle_0', 80)],
-    {
-      events: [
-        { at: 110, name: 'swing' },
-        { at: 190, name: 'impact' },
-      ],
-    },
-  ),
+  jab: frameClip('jab', [f('slash_0', 110), f('slash_2', 80), f('thrust', 150), f('idle_0', 80)], {
+    events: [
+      { at: 110, name: 'swing' },
+      { at: 190, name: 'impact' },
+    ],
+  }),
   // Ready, anticipation (held), swing (fast), impact, follow-through, recovery.
   slash: frameClip(
     'slash',

@@ -125,8 +125,9 @@ describe('game sound effects', () => {
         'start',
         'swing',
         'swingLight',
-        'punch',
+        'jab',
         'swordHit',
+        'explosion',
         'slam',
         'foeAttack',
         'hurt',
@@ -160,5 +161,12 @@ describe('game sound effects', () => {
     const wrong = renderRecipe(SFX.wrong, 22050);
     const right = renderRecipe(SFX.poweredUp, 22050);
     expect(peak(wrong)).toBeLessThan(peak(right));
+  });
+
+  it('lands the wrong-answer jab as a lighter, shorter blade hit than the sword', () => {
+    const jab = renderRecipe(SFX.jab, 22050);
+    const sword = renderRecipe(SFX.swordHit, 22050);
+    expect(peak(jab)).toBeLessThan(peak(sword));
+    expect(recipeDuration(SFX.jab)).toBeLessThan(recipeDuration(SFX.swordHit));
   });
 });

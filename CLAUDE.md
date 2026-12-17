@@ -43,15 +43,20 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - New `core/` logic ⇒ new Vitest tests in `tests/unit/`.
 - New scene/UI behaviour ⇒ a Playwright test in `tests/e2e/` using the debug params and `window.__TEST__` (`services/testHooks.ts`). Add fields to `TestState` instead of scraping pixels.
-- Debug URL params (dev and e2e builds only): `?scene= &encounter= &seed= &autoAnswer=correct|wrong &fast=1 &freeze=1 &fps=1 &specials= &faith= &narration=off &autoCollect=1 &unlockAll=1 &oneShot=1 &map=egypt` (`oneShot`: every damaging hit defeats the foe; `map`: which map `?scene=map` shows). Parsed in `core/debugParams.ts`.
+- Debug URL params (dev and e2e builds only): `?scene= &encounter= &seed= &autoAnswer=correct|wrong &fast=1 &freeze=1 &fps=1 &specials= &faith= &narration=off &autoCollect=1 &unlockAll=1 &oneShot=1 &map=egypt &name=Sam` (`oneShot`: every damaging hit defeats the foe; `map`: which map `?scene=map` shows; `name`: the hero name shown, whatever the save says). Parsed in `core/debugParams.ts`.
 - Hero animation viewer: `?scene=rig` (tap a clip to play it) or `?scene=rig&clip=slash` (contact sheet of frames). Check new or changed hero clips here before using them in scenes.
-- Foe gallery: `?scene=foes` (one passage per screen with its three foes in its backdrop; tap or → for the next, `&encounter=gen-005` to start on one, `&freeze=1` for still screenshots).
+- Name your hero: `?scene=heroName` (after Choose your hero, before the intro; Settings → Name and the Character screen reopen it). The name is shown on screen only, never narrated; lines with `{name}` are drafts in `src/core/progress/heroName.ts`. The field is a real `<input>` (Phaser DOM container) so phones show their keyboard.
+- Guardian angel intro: `?scene=intro` (first launch after Choose your hero; Settings → ▶ Intro replays it). Lines are drafts in `src/core/intro/introScript.ts`; `&autoAnswer=correct&autoCollect=1` plays it through by itself (without `autoCollect` it waits at the orbs).
+- Revive prayer on its own: `?scene=revive` (the Lord's Prayer screen a fallen hero sees; tapping a line prays it and the angel reads it aloud, tapping a prayed line reads it again; clips `angel-prayer-N` from `src/core/content/prayer.ts`).
+- Foe gallery: `?scene=foes` (one passage per screen with its three foes in its backdrop, each looping idle 5s → attack → 2s idle → hurt → 2s idle → death; tap or → for the next, `&encounter=gen-005` to start on one, `&freeze=1` for still screenshots).
+- Cave Run trial: `?scene=caverun` (`&encounter=cave-creation` picks the trial, `&autoAnswer=correct|wrong` plays it through, `&seed=` fixes questions and obstacles). Rules in `src/core/caveRun/`, numbers in `TUNING.caveRun`, trials in `content/trials/` (question ids only; long questions get a `short` form marked `draft`). See docs/DESIGN.md §2.7.
 
 ## Hero art
 
 - The hero is original pixel art (`src/scenes/hero/HeroSprite.ts`), drafted as strips in ChatGPT and kept in `art/hero-raw/` (see `art/README.md`). `python3 scripts/art/process_hero.py --preview` rebuilds `src/assets/hero/hero.png` and the generated `src/core/anim/heroSheet.ts`; never edit those by hand.
 - A girl hero (`art/hero-girl-raw/`, built with `process_hero.py --hero girl`) shares every clip; the player picks on the Choose your hero screen (`?scene=heroSelect`, saved as `settings.hero`), `?hero=girl` forces one in dev.
 - Clips are frame sequences in `src/core/anim/heroClips.ts` (frame name + ms). Some clips are placeholders that borrow other frames until their own art arrives (listed at the top of that file).
+- A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python3 scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
 - Attack clips must have `swing` and `impact` events; the battle plays the whoosh on `swing` and lands damage and the hit sound on `impact`.
 
 ## Foe art
@@ -64,17 +69,17 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen.
 - Action-button icons and the energy bolt are pixel art painted by `python3 scripts/art/paint_icons.py [--preview]` into `src/assets/items/icons.png` (`src/scenes/icons.ts`); never edit the PNG by hand.
-- Reading orbs are energy (+1 each); specials cost energy (`TUNING.energy` in `core/battle/tuning.ts`). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
+- Reading orbs are energy (+1 each); the Sword and Shield cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a green heal orb to readings between fights (`core/scripture/reading.ts`). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
 
 ## Backgrounds
 
-- Twenty-three original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen. Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
+- Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
 - Their layers are pixel art painted by `python3 scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
 
 ## Sound
 
-- All sound effects are synthesized in code (`src/core/audio/synth.ts`, recipes in `sfxRecipes.ts`); no effect audio files. The only audio files are the recorded verse narration in `src/assets/narration/` (generated by `scripts/audio/narrate.py`; never edit by hand).
+- Sound effects are synthesized in code (`src/core/audio/synth.ts`, recipes in `sfxRecipes.ts`). The exceptions are recorded audio: verse narration in `src/assets/narration/` (generated by `scripts/audio/narrate.py`; never edit by hand) and foe voices in `src/assets/sfx/foes/` (CC0 clips from OpenGameArt, mapped per foe sprite in `src/scenes/battle/foeSounds.ts`, played with `sfx.playSample`; credits in `art/README.md`). Foes without a mapping keep the synthesized `foeAttack`.
 - Play cues with `sfx.play(name)` from `src/services/sfx.ts`; it records every cue in `window.__TEST__.sounds` for tests.
 - Sound board for listening: `?scene=sounds`. Keep wrong-answer feedback gentle (a unit test checks it is quieter than the powered-up cue).
 - For UI changes, look at the screenshot yourself (Playwright `outputPath`, or `adb exec-out screencap -p` on the emulator) before claiming it works, and attach screenshots to the PR.

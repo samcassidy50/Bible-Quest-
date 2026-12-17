@@ -2,7 +2,7 @@ import type { ActionId, SpecialId } from '../../core/battle/types';
 
 /** Display info for each hero action (`icon` is the emoji used inside text; buttons use the pixel icons in scenes/icons.ts). */
 export const ACTION_INFO: Record<
-  ActionId,
+  ActionId | SpecialId,
   { name: string; short: string; icon: string; color: number }
 > = {
   attack: { name: 'Attack', short: 'Attack', icon: '🗡️', color: 0xc0392b },
@@ -22,8 +22,9 @@ export const ACTION_INFO: Record<
 export const ARMOR_ABOUT: Record<SpecialId | 'ultimate', string> = {
   sword: 'You can now channel your energy into the Sword for a more powerful attack.',
   shield: "You can now channel your energy into the Shield to block the foe's next attack.",
-  breastplate: 'You can now channel your energy into the Breastplate to heal your wounds.',
-  sandals: 'You can now channel your energy into the Sandals to stun the foe for a turn.',
+  breastplate:
+    'While you read, a green orb of light will appear between fights. Tap it to heal your wounds.',
+  sandals: 'Now every energy orb you collect while you read gives you one extra energy.',
   ultimate:
     'Answer well to fill your Faith meter, then unleash the Full Armor of God for a mighty strike that also heals you.',
 };

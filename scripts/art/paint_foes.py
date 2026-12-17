@@ -11,6 +11,8 @@ Paints the original foes that appear in the game, pixel by pixel. Deterministic,
   storm-cloud  a thunderhead that throws lightning
   wave         a wave reared up to break
   flood-surge  a wall of floodwater with two crests
+  grabsack     a greedy coin pouch that hops and grabs, with coin teeth (the game's sheet is an
+               SDXL redraw of this one; see art/README.md)
   squall       a racing raincloud that blows a gale
   tempest      a waterspout under a thunderhead
 
@@ -1068,6 +1070,232 @@ def wave_frames(pal: dict, k: float, cx: float, second: bool, reach_k: float):
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
+# The grabsack: a greedy coin pouch with grabby little hands and coin teeth
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+SACK = ramp('5a3418', '8c5426', 'b87a3a', 'dca35a', 'f4cc84')
+SACK_EDGE = hexc('26120a')
+PATCH = ramp('3a4a5c', '4f6478', '6a8296', '8aa2b4')
+HAND = ramp('3d1f10', '62351a', '8a5228', 'b0743c')
+GOLD = ramp('7a4a0c', 'b8801a', 'e8b42c', 'ffe070', 'fffbd8')
+GOLD_EDGE = hexc('4a2a06')
+BODY_AT = [(0.0, 0.0, 0.0, 0.0)]  # the last pouch painted: centre x, centre y, radii
+FACE_AT: dict[tuple[str, int], tuple[float, float, float, float]] = {}  # per frame, for scripts/art/comfy/lock_face.py
+
+
+def coin(c: Canvas, x: float, y: float, turn: float = 0.0, r: float = 3.4) -> None:
+    """An upright coin; `turn` 0..1 spins it edge-on (0 = face on)."""
+    w = max(0.9, r * abs(math.cos(turn * math.pi)))
+    c.solid(ball(x, y, w, r), GOLD, GOLD_EDGE, bands=(0.15, 0.4, 0.7, 0.92), seam=False)
+    if w > 2.2:
+        c.put([(int(x), int(y) - 1), (int(x), int(y)), (int(x), int(y) + 1)], GOLD[1])
+
+
+def grab_hand(c: Canvas, hx: float, hy: float, ang: float, grip: float, wiggle: float = 0.0) -> None:
+    """A small mitten hand at (hx, hy) reaching along `ang` (radians); `grip` 0 open .. 1 closed fist."""
+    ln = 5.0 * (1 - grip) + 1.6
+    spread = 0.55 * (1 - grip) + 0.15
+    for i, d in enumerate((-1, 0, 1)):
+        a = ang + d * spread + wiggle * (0.25 if i != 1 else -0.25)
+        tx, ty = hx + math.cos(a) * (3 + ln), hy + math.sin(a) * (3 + ln)
+        mx, my = hx + math.cos(a) * 2.5, hy + math.sin(a) * 2.5
+        c.solid(tube([(mx, my, 1.7), (tx, ty, 1.3)], smooth=0), HAND, SACK_EDGE, seam=False)
+    c.solid(ball(hx, hy, 3.8, 3.4), HAND, SACK_EDGE, seam=False)
+
+
+def paint_grabsack(
+    c: Canvas,
+    dx: float = 0.0,
+    bob: float = 0.0,
+    squash: float = 0.0,
+    deflate: float = 1.0,
+    look: float = 0.0,
+    eye: str = 'open',
+    mouth: float = 0.0,
+    reach: tuple[float, float] = (0.0, 0.0),
+    grip: float = 0.0,
+    wiggle: float = 0.0,
+    jingle: float = 0.0,
+    coins: int = 3,
+    lean: float = 0.0,
+    holding: bool = False,
+) -> None:
+    """
+    `dx`/`bob` move the pouch (bob < 0 is up, off the ground), `squash` flattens it, `deflate` shrinks it (death), `look` darts the
+    pupils (-1 toward the hero), `mouth` opens the grin 0..1, `reach` pushes the front hand out from
+    its rest spot, `grip` closes it, `jingle` jiggles the coins at the top, `lean` tips the top,
+    `holding` puts a snatched coin in the front fist.
+    """
+    rx = 17.0 * (1 + squash * 0.12) * (0.55 + 0.45 * deflate)
+    ry = 16.0 * (1 - squash * 0.16) * deflate
+    bx = 66 + dx
+    by = GY - 1 - ry * 1.02 + bob  # no feet: the pouch sits on its bottom and hops
+    top = by - ry * 0.92
+    tx = bx + lean
+    BODY_AT[0] = (bx, by, rx, ry)
+
+    arms = deflate > 0.7
+    # Back hand (the right one), held up and rubbing its fingers.
+    sx, sy = bx + rx * 0.8, by + 2
+    hx2, hy2 = bx + rx + 5, by - 3 + wiggle * 1.2
+    if arms:
+        c.solid(tube([(sx, sy, 2.8), (hx2 - 1, hy2 + 2, 2.2)], smooth=0), HAND, SACK_EDGE)
+        grab_hand(c, hx2, hy2, -1.2, 0.35, wiggle)
+
+    # Front hand (the left one), the grabby one.
+    sx, sy = bx - rx * 0.8, by + 2
+    hx, hy = bx - rx - 6 + reach[0], by + 4 + reach[1]
+    mx, my = lerp(sx, hx, 0.5), lerp(sy, hy, 0.5) + 2
+    if arms:
+        c.solid(tube([(sx, sy, 2.8), (mx, my, 2.4), (hx + 1, hy, 2.2)], smooth=4), HAND, SACK_EDGE)
+        ang = math.atan2(hy - my, hx - mx)
+        if holding:
+            coin(c, hx - 3, hy - 3, turn=0.1)
+        grab_hand(c, hx, hy, ang, grip, wiggle)
+
+    # The pouch: rounder and wider at the bottom.
+    body = union(ball(bx, by, rx, ry), ball(bx, by + ry * 0.3, rx * 1.07, ry * 0.72))
+    body_px = c.solid(body, SACK, SACK_EDGE)
+    # A sewn-on patch with stitches.
+    if deflate > 0.6:
+        px0, py0 = int(bx + rx * 0.32), int(by + ry * 0.05)
+        patch = [p for p in block(px0, py0, 7, 7) if p in body_px and p not in ((px0, py0), (px0 + 6, py0), (px0, py0 + 6), (px0 + 6, py0 + 6))]
+        c.put(patch, PATCH[2])
+        c.put([p for p in patch if p[1] == py0 + 6 or p[0] == px0 + 6], PATCH[1])
+        c.put([p for p in patch if p[1] == py0 or p[0] == px0], PATCH[3])
+        stitches = [(px0 - 1, py0 + k) for k in (1, 3, 5)] + [(px0 + k, py0 - 1) for k in (1, 3, 5)] + [(px0 + 7, py0 + k) for k in (1, 3, 5)] + [(px0 + k, py0 + 7) for k in (1, 3, 5)]
+        c.put(stitches, SACK[0], only=body_px)
+
+    # The gathered neck (a frilly ruff) and the gold drawstring.
+    ruff = union(ball(tx, top - 2, 9.5 * (0.6 + 0.4 * deflate), 4.6), *(ball(tx + ox, top - 5.5, 2.4, 2.8) for ox in (-6.5, -2.2, 2.2, 6.5)))
+    c.solid(ruff, SACK, SACK_EDGE, lift=0.08)
+    # Coins heaped in the open top.
+    if deflate > 0.6:
+        for i, (ox, oy) in enumerate(((-5, -8), (4.5, -8.5), (-0.3, -11))[:coins]):
+            j = jingle * (1.4 if i % 2 else -1.2)
+            coin(c, tx + ox, top + oy + j, turn=(jingle * 0.3 + i * 0.27) % 1, r=3.8)
+        c.solid(tube([(tx - 7.5, top - 5, 1.8), (tx + 7.5, top - 5, 1.8)], smooth=0), SACK, SACK_EDGE, lift=0.1)  # the lip in front
+    c.solid(tube([(lerp(bx, tx, 0.6) - 8, top + 1.5, 1.7), (lerp(bx, tx, 0.6) + 8, top + 1.5, 1.7)], smooth=0), GOLD, GOLD_EDGE, seam=False)
+    kx = lerp(bx, tx, 0.6) + 8
+    c.solid(tube([(kx, top + 2, 1.3), (kx + 2.5, top + 6 + wiggle * 0.5, 1.2), (kx + 2, top + 10, 1.0)]), GOLD, GOLD_EDGE, seam=False)
+    c.solid(ball(kx + 2, top + 10.5, 1.8), GOLD, GOLD_EDGE, seam=False)
+    c.solid(ball(kx, top + 1.5, 2.2), GOLD, GOLD_EDGE, seam=False)
+
+    if deflate < 0.6:
+        # A flat, empty pouch: just a sad face line.
+        ey = int(by - 1)
+        for ex in (bx - 9, bx - 2):
+            c.put([(int(ex), ey), (int(ex) + 1, ey + 1), (int(ex) + 2, ey)], SACK_EDGE)
+        return
+
+    # Eyes: greedy yellow, pupils darting.
+    ey = by - ry * 0.42
+    shut = eye == 'shut'
+    pup = None
+    glare(c, bx - 14, ey, 6, 5, 2, GLOW_EYE, SACK_EDGE, shut=shut, pupil=pup)
+    glare(c, bx - 4, ey, 6, 5, -2, GLOW_EYE, SACK_EDGE, shut=shut, pupil=pup)
+    if not shut:
+        o = int(round(look * 1.5))
+        for ex in (bx - 14, bx - 4):
+            px_ = int(ex) + 2 + o
+            c.put([(px_, int(ey) + 2), (px_ + 1, int(ey) + 2), (px_, int(ey) + 3), (px_ + 1, int(ey) + 3)], INK)
+
+    # A wide grin full of coin teeth.
+    my0 = by + ry * 0.18
+    gape = 2 + mouth * 4
+    left, right = bx - 16, bx + 1
+    lip = [(left, my0 - 1), (lerp(left, right, 0.5), my0 + 1), (right, my0 - 2)]
+    low = [(right, my0 - 1), (lerp(left, right, 0.55), my0 + gape + 1), (left, my0)]
+    mouth_px = poly(lip + low)
+    c.put(mouth_px, MOUTH[0], SACK_EDGE)
+    c.put([p for p in mouth_px if p[1] >= my0 + gape * 0.5 + 1], MOUTH[1])
+    for i, tx_ in enumerate(range(int(left) + 2, int(right) - 1, 4)):
+        ty = int(my0 + (0 if i in (1, 2) else -1))
+        c.put(block(tx_, ty, 3, 2), GOLD[3] if i % 2 else GOLD[2])
+        c.put([(tx_ + 2, ty + 1)], GOLD[1])
+    c.put(polyline(lip), SACK_EDGE)
+
+
+def flying_coins(c: Canvas, k: float, n: int = 7, cx: float = 66, cy: float = GY - 30, salt: int = 0) -> None:
+    """Coins bursting out and bouncing down to the ground (k = 0..1)."""
+    for i in range(n):
+        vx = (noise(i, 1, salt) - 0.5) * 46
+        up = 14 + noise(i, 2, salt) * 16
+        t = k * 1.4
+        x = cx + vx * t
+        y = min(GY - 3, cy - up * t + 34 * t * t)
+        coin(c, x, y, turn=(k * 3 + i * 0.3) % 1, r=3.0)
+
+
+def ground_dust(c: Canvas, cx: float, spread: float) -> None:
+    """Two little dust puffs kicked up either side of a landing."""
+    for sx in (-1, 1):
+        for i, (d, r) in enumerate(((0.75, 2.6), (1.0, 1.8))):
+            c.solid(ball(cx + sx * spread * d, GY - 2 - i, r), SMOKE, SMOKE_EDGE, bands=(0.2, 0.5, 0.86), seam=False)
+
+
+def grabsack_frame(state: str, f: int) -> Image.Image:
+    im = _grabsack_frame(state, f)
+    FACE_AT[(state, f)] = BODY_AT[0]
+    return im
+
+
+def _grabsack_frame(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    n = FRAMES[state]
+    if state == 'idle':
+        # One hop per loop: crouch, spring up, hang, drop, land with a squash.
+        bob, sq, jg, rch = (
+            (0, 0.45, 0.0, (2, 3)),
+            (-3, -0.25, 0.6, (0, -2)),
+            (-8, -0.15, 1.0, (-1, -5)),
+            (-11, 0.0, 0.5, (-1, -6)),
+            (-10, 0.0, -0.3, (-1, -5)),
+            (-5, -0.2, -0.8, (0, -3)),
+            (0, 0.55, 1.0, (2, 4)),
+            (0, 0.15, 0.3, (1, 1)),
+        )[f]
+        paint_grabsack(c, bob=bob, squash=sq, jingle=jg, reach=rch, look=(-1, -1, -1, 0, 1, 1, 0, -1)[f], wiggle=wave01(f * 2, n), mouth=0.15)
+        if f == 6:
+            ground_dust(c, 66, 24)
+    elif state == 'attack':
+        # Crouch and pull the hand back, lunge and snatch, then hug it close.
+        dx, sq, rch, grip, mo = (
+            (2, 0.3, (6, -2), 0.0, 0.3),
+            (4, 0.5, (9, -4), 0.0, 0.5),
+            (-4, -0.2, (-14, -6), 0.0, 0.9),
+            (-9, -0.1, (-24, -8), 0.2, 1.0),
+            (-10, 0.0, (-26, -8), 1.0, 1.0),
+            (-6, 0.2, (-14, -4), 1.0, 0.6),
+            (-2, 0.2, (-4, -1), 1.0, 0.4),
+            (0, 0.0, (0, 0), 0.4, 0.2),
+        )[f]
+        bob = (0, 0, -6, -8, -5, 0, 0, 0)[f]
+        paint_grabsack(c, dx=dx, bob=bob, squash=sq, reach=rch, grip=grip, mouth=mo, look=-1, holding=f in (4, 5, 6), jingle=(0, 1, -1, 1, -1, 1, 0, 0)[f], lean=-dx * 0.2)
+        if f == 4:
+            for sx, sy in ((30, GY - 22), (26, GY - 14), (34, GY - 10)):
+                spark(c, sx, sy, big=True)
+    elif state == 'hurt':
+        paint_grabsack(c, dx=(5, 7, 4, 1)[f], bob=(-4, -3, 0, 0)[f], squash=(0.6, 0.8, 0.4, 0.1)[f], eye='shut', mouth=(0.8, 0.6, 0.3, 0.1)[f], reach=(6, -6), grip=0, jingle=(1, -1, 1, 0)[f], lean=(3, 4, 2, 1)[f])
+        if f < 3:
+            flying_coins(c, 0.15 + f * 0.18, n=2, salt=4)
+    else:  # death
+        if f < 5:
+            d = (1.0, 0.85, 0.62, 0.45, 0.35)[f]
+            paint_grabsack(c, dx=4, squash=0.5, deflate=d, eye='shut', mouth=0.8, reach=(4, 4), grip=0, lean=4)
+        if f < 6:
+            flying_coins(c, min(1.0, f / 3.5), salt=7)
+        c.outline()
+        if f >= 3:
+            poof(c, 66, GY - 12, (f - 3) / 4.5, 1.15, salt=3)
+            c.outline()
+        return c.image()
+    c.outline()
+    im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
 
 FOES = {
     'hissling': hissling_frame,
@@ -1078,6 +1306,7 @@ FOES = {
     'tempest': tempest_frame,
     'wave': wave_frames(SEA, 1.0, GX + 5, False, 1.0),
     'flood-surge': wave_frames(SURGE, 1.5, GX - 2, True, 0.75),
+    'grabsack': grabsack_frame,
 }
 
 
@@ -1093,6 +1322,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
+    ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name in args.names or list(FOES):
@@ -1108,6 +1338,11 @@ def main() -> None:
             pv = PREVIEW_DIR / f'{name}.png'
             bg.resize((bg.width * 4, bg.height * 4), Image.NEAREST).save(pv)
             print(f'wrote {pv.relative_to(ROOT)}')
+    if args.faces:
+        import json
+
+        Path(args.faces).write_text(json.dumps({f'{s}_{f}': v for (s, f), v in FACE_AT.items()}))
+        print(f'wrote {args.faces}')
 
 
 if __name__ == '__main__':

@@ -11,6 +11,9 @@ const base = (): SaveData => ({
   heard: [],
   asked: [],
   seenOnMap: [],
+  introSeen: true,
+  merges: {},
+  trials: {},
   runes: {
     sword: [null, null],
     shield: [null, null],
@@ -19,14 +22,17 @@ const base = (): SaveData => ({
   },
   settings: {
     sound: true,
+    music: true,
     narration: true,
     readingSpeed: 'normal',
     autoCollect: false,
     timer: false,
+    caveSlow: false,
     readQuestions: true,
     quickTest: false,
     unlockAll: false,
     hero: 'boy',
+    heroName: null,
   },
 });
 
@@ -76,14 +82,22 @@ test('map buttons still work when the map is scrolled', async ({ page }) => {
 });
 
 test('winning earns stars and reveals the next location once', async ({ page }) => {
+  // See the map once first, as a real player has; otherwise the first location is also "new".
+  await page.goto('/?scene=map&fast=1');
+  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-001']");
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
   await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.secondary", 60_000);
+  // The blessing pops up on its own card after the victory card, then goes away. With autoAnswer
+  // it dismisses itself after 1.5 s, so catch it before taking any slow screenshots.
+  await waitFor(page, "s.battle.blessing === 'might'", 10_000);
   expect((await state(page)).save!.completed['gen-001']!.stars).toBe(3);
   // The first win awards the passage's blessing, set straight into the sword.
   expect((await state(page)).save!.runes.sword).toEqual(['gen-001', null]);
-  await snap(page, test.info().outputPath('victory-rune.png'));
+  await snap(page, test.info().outputPath('blessing-card.png'));
+  await waitFor(page, 's.battle.blessing === null && !s.targets["blessing-ok"]', 10_000);
   await expect.poll(() => stored(page)).toMatchObject({ completed: { 'gen-001': { stars: 3 } } });
 
+  await waitFor(page, 's.battle.winSettled && !!s.targets.secondary');
   await tap(page, 'secondary'); // Passages → map
   await waitFor(page, "s.scene === 'map' && s.mapRevealing === true");
   await waitFor(page, '!s.mapRevealing && !!s.targets["stage:gen-002"]', 30_000);
@@ -189,7 +203,8 @@ test('settings are saved; reset needs two taps and keeps settings', async ({ pag
   await waitFor(page, "s.scene === 'settings' && !!s.targets['setting:sound']");
   await tap(page, 'setting:sound');
   await waitFor(page, 's.save.settings.sound === false');
-  await tap(page, 'setting:readingSpeed');
+  await waitFor(page, "!!s.targets['speed:fast']");
+  await tap(page, 'speed:fast');
   await waitFor(page, "s.save.settings.readingSpeed === 'fast'");
   await tap(page, 'setting:timer');
   await waitFor(page, 's.save.settings.timer === true');
@@ -244,7 +259,8 @@ test('quick test mode: Skip on a first reading, and one hit defeats a foe', asyn
 test('a new player chooses a hero after the title; the choice is saved and used', async ({
   page,
 }) => {
-  await page.goto('/?seed=1&fast=1');
+  test.setTimeout(150_000);
+  await page.goto('/?seed=1&fast=1&autoAnswer=correct&autoCollect=1&narration=off');
   await waitFor(page, "s.scene === 'title'");
   const box = (await page.locator('#game canvas').boundingBox())!;
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -252,7 +268,11 @@ test('a new player chooses a hero after the title; the choice is saved and used'
   expect((await state(page)).targets['back']).toBeUndefined(); // a new player must pick
   await snap(page, test.info().outputPath('hero-select.png'));
   await tap(page, 'hero:girl');
-  await waitFor(page, "s.scene === 'map' && s.save.settings.hero === 'girl'", 30_000);
+  // Naming the hero and the guardian angel's intro come next (heroName.spec.ts and intro.spec.ts
+  // play them by tapping); autoAnswer and autoCollect let both play themselves through to the map.
+  await waitFor(page, "s.scene === 'heroName'", 30_000);
+  await waitFor(page, "s.scene === 'intro'", 30_000);
+  await waitFor(page, "s.scene === 'map' && s.save.settings.hero === 'girl'", 90_000);
 
   // Later screens draw her, and Settings can change it back.
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&fast=1');

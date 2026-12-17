@@ -38,7 +38,8 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
   const hasShield = owned.specials.includes('shield');
   const hasBreastplate = owned.specials.includes('breastplate');
   const blocks = (n: number) => `${n} attack${n === 1 ? '' : 's'}`;
-  const pct = (f: number) => `${Math.round(f * build.healPower * 100)}%`;
+  const hasSandals = owned.specials.includes('sandals');
+  const orbHeal = Math.round(TUNING.breastplate.orbHeal * build.healPower * 100);
 
   const defence: string[] = [];
   if (build.startingBlocks > 0)
@@ -53,7 +54,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
     healing.push(`Heals ${build.healOnCorrect} HP on each right answer.`);
   healing.push(
     hasBreastplate
-      ? `The Breastplate heals ${pct(TUNING.breastplate.baseHeal)} of your health; ${pct(TUNING.breastplate.poweredHeal)} when you answer right.`
+      ? `The Breastplate adds a heal orb to each reading between fights: it heals ${orbHeal}% of your health.`
       : 'Earn the Breastplate of Righteousness on the map to heal.',
   );
 
@@ -82,7 +83,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
     {
       id: 'healing',
       label: 'Healing',
-      value: hasBreastplate ? pct(TUNING.breastplate.poweredHeal) : '—',
+      value: hasBreastplate ? `${orbHeal}%` : '—',
       detail: healing.join(' '),
       runes: runes('mending', 'renewal'),
     },
@@ -93,8 +94,11 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       detail:
         (build.bonusEnergy > 0 ? `Starts each fight with ${build.bonusEnergy} energy. ` : '') +
         'Collect energy orbs while the verse is read to use your armor.' +
-        (build.stunBonus > 0
-          ? ` Sandals stun for ${TUNING.sandals.stunTurns + build.stunBonus} turns.`
+        (hasSandals
+          ? ` The Sandals make each orb give ${1 + TUNING.sandals.extraEnergyPerOrb} energy.`
+          : '') +
+        (build.firstOrbEnergy > 0
+          ? ` The first orb of each reading gives ${build.firstOrbEnergy} more.`
           : ''),
       runes: runes('haste', 'peace'),
     },

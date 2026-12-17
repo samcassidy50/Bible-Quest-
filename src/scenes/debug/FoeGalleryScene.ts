@@ -9,9 +9,17 @@ import { updateTestState } from '../../services/testHooks';
 
 /**
  * Foe gallery (dev builds, `?scene=foes`): one passage per screen, with its foes lined up in
- * that passage's backdrop and named. Tap (or press →) for the next passage;
+ * that passage's backdrop and named. Every foe loops its whole cycle: idle for 5 seconds, then
+ * attack, hurt and death (2 seconds of idle between each), then stands up and starts again. Tap (or press →) for the next passage;
  * `&encounter=gen-005` starts on a given one and `&freeze=1` holds still for screenshots.
  */
+/** How long each foe idles before it attacks, is hurt and dies. */
+const IDLE_MS = 5000;
+/** Idle time between the attack, the hurt and the death. */
+const GAP_MS = 2000;
+/** How long the stage stays empty after a foe dies, before it stands up again. */
+const DEAD_MS = 1000;
+
 export class FoeGalleryScene extends Phaser.Scene {
   private index = 0;
   private backdrop?: Backdrop;
@@ -36,6 +44,28 @@ export class FoeGalleryScene extends Phaser.Scene {
   private next(step = 1): void {
     this.index = (this.index + step + ENCOUNTERS.length) % ENCOUNTERS.length;
     this.show();
+  }
+
+  /** Idle, attack, hurt, death, then again, until the foe is removed (next passage or resize). */
+  private async cycle(foe: Fighter): Promise<void> {
+    const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
+    while (foe.active) {
+      await wait(IDLE_MS);
+      if (!foe.active) return;
+      await foe.foeAct('attack');
+      await wait(GAP_MS);
+      if (!foe.active) return;
+      await foe.foeAct('hurt');
+      await wait(GAP_MS);
+      if (!foe.active) return;
+      await foe.foeAct('death');
+      if (!foe.active) return;
+      foe.foeSprite?.setVisible(false); // nothing (puddle, smoke, shadow) is left behind
+      await wait(DEAD_MS);
+      if (!foe.active) return;
+      foe.foeSprite?.setVisible(true);
+      foe.foeRevive();
+    }
   }
 
   private show(): void {
@@ -71,7 +101,10 @@ export class FoeGalleryScene extends Phaser.Scene {
     waves.forEach((spec, i) => {
       const x = W * slots[i]!;
       const foe = new Fighter(this, x, groundY, 'foe', spec.color, spec.size, spec.sprite);
-      if (!debug.freeze) foe.idle();
+      if (!debug.freeze) {
+        foe.idle();
+        void this.cycle(foe);
+      }
       this.shown.push(
         foe,
         label(x, groundY + 24, spec.name, 26),

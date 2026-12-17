@@ -47,7 +47,9 @@ const IMAGES = Object.entries(IMAGE_URLS).map(([path, url]) => ({
     .replace(/\.png$/, '')}`,
   url,
 }));
-const imageKey = (env: string, layer: Layer) => `bdimg-${env}-${layer}`;
+const imageKey = (env: string, layer: Layer | 'ceiling') => `bdimg-${env}-${layer}`;
+/** The texture key of a painted layer, for layers drawn outside this class (the cave's ceiling). */
+export const backdropImageKey = imageKey;
 
 /** Where each painted landmark stands: x as a fraction of the width, bottom below the ground line. */
 const LANDMARK_AT: Record<string, { x: number; dy: number }> = {
@@ -114,6 +116,7 @@ const LOOKS: Record<string, Look> = {
   palace: { sky: [0x0e1a3a, 0xac865a, 0xe2c290] },
   granary: { sky: [0x5a7ab0, 0xbab8b4, 0xf8d07a] },
   goshen: { sky: [0x3a5a96, 0x9c9ca4, 0xf8d080] },
+  cave: { sky: [0x06050b, 0x151226, 0x2e2547] },
 };
 
 /** Draws `fn` at x and again one tile left/right when near an edge, so tiles repeat seamlessly. */
@@ -1419,6 +1422,42 @@ export class Backdrop {
           });
         }
         this.birds(add, loop, rng, 0x3a4a5e, 3);
+        break;
+      case 'cave':
+        // Water dripping from the stalactites, and specks of crystal light drifting up.
+        for (let i = 0; i < 7; i++) {
+          const d = add(
+            this.scene.add.rectangle(rng.next() * W, 70 + rng.next() * 70, 3, 7, 0x8fe8dc, 0.8),
+          );
+          loop(d, {
+            y: gy - 4,
+            alpha: 0.2,
+            duration: 900 + rng.next() * 500,
+            ease: 'Quad.in',
+            delay: rng.next() * 4000,
+            repeatDelay: 1500 + rng.next() * 3500,
+          });
+        }
+        for (let i = 0; i < 16; i++) {
+          const m = add(
+            this.scene.add.circle(
+              rng.next() * W,
+              gy - 20 - rng.next() * 240,
+              1.5 + rng.next() * 1.5,
+              i % 3 ? 0x6cd8cc : 0xb488e4,
+              0.7,
+            ),
+          );
+          loop(m, {
+            x: m.x + 20 - rng.next() * 40,
+            y: m.y - 50,
+            alpha: 0.05,
+            duration: 2500 + rng.next() * 3000,
+            yoyo: true,
+            ease: 'Sine.inOut',
+            delay: rng.next() * 2000,
+          });
+        }
         break;
       case 'prison':
       case 'palace':

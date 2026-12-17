@@ -31,6 +31,17 @@ export interface Question {
    * (and later ones, as review), so its highlight must be in that section or an earlier one.
    */
   section: number;
+  /** Cave Run form, where the question is too long for it (see schema.ts). */
+  short?: ShortForm;
+}
+
+/** A question shortened for the Cave Run: one line and 2–3 answers. */
+export interface ShortForm {
+  prompt: string;
+  choices: readonly string[];
+  answerIndex: number;
+  /** True until a human has reviewed the wording. */
+  draft: boolean;
 }
 
 export interface EncounterFoe extends FoeSpec {

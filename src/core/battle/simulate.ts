@@ -10,10 +10,8 @@ export function pickAction(engine: BattleEngine): ActionId {
   const actions = engine.availableActions();
   const has = (a: ActionId) => actions.includes(a);
   if (has('ultimate')) return 'ultimate';
-  if (has('breastplate') && engine.heroHp < engine.heroMaxHp * 0.5) return 'breastplate';
   if (has('shield') && engine.blocks === 0) return 'shield';
   if (has('sword')) return 'sword';
-  if (has('sandals')) return 'sandals';
   return 'attack';
 }
 

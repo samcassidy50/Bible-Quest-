@@ -8,6 +8,7 @@ import { updateTestState } from '../../services/testHooks';
 import { Backdrop } from '../backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
+import { BACK_FILL } from './menuFrame';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { COLOR } from '../battle/actionInfo';
@@ -16,7 +17,8 @@ const HEROES: HeroKind[] = ['boy', 'girl'];
 
 /**
  * "Choose your hero": both heroes side by side on parchment cards. New players see it after the
- * title; Settings opens it again. Tapping a hero saves the choice and moves on.
+ * title; Settings opens it again. Tapping a hero saves the choice and moves on (the first time,
+ * through Name your hero and the guardian angel's intro).
  * Registry `heroSelectNext` names the scene to go to afterwards (default: the map).
  */
 export class HeroSelectScene extends Phaser.Scene {
@@ -87,7 +89,7 @@ export class HeroSelectScene extends Phaser.Scene {
         radius: 30,
         label: '‹ Back',
         fontSize: 22,
-        fill: 0x2a2350,
+        fill: BACK_FILL,
         onTap: () => this.scene.start(next),
       });
       targets['back'] = { x: Math.round(back.x), y: Math.round(back.y) };
@@ -104,11 +106,18 @@ export class HeroSelectScene extends Phaser.Scene {
   private async choose(kind: HeroKind, hero: HeroSprite, next: string): Promise<void> {
     if (this.choosing) return;
     this.choosing = true;
+    const firstTime = progress.save.settings.hero === null;
     progress.update((s) => updateSettings(s, { hero: kind }));
     updateTestState({ save: progress.save });
     sfx.play('start');
     await hero.act('victory');
     this.cameras.main.fadeOut(200, 27, 21, 48);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(next));
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      // A new player names their hero next, then meets their guardian angel.
+      if (firstTime && !progress.save.introSeen) {
+        this.registry.set('heroNameNext', next);
+        this.scene.start('heroName');
+      } else this.scene.start(next);
+    });
   }
 }

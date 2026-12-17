@@ -4,29 +4,20 @@ import slimeBlueUrl from '../../assets/foes/slime-blue.png';
 import slimeLavaUrl from '../../assets/foes/slime-lava.png';
 import thornPlantUrl from '../../assets/foes/thorn-plant.png';
 import fireSpiritUrl from '../../assets/foes/fire-spirit.png';
-import shadowWolfUrl from '../../assets/foes/shadow-wolf.png';
-import minotaurUrl from '../../assets/foes/minotaur.png';
 import rockRhinoUrl from '../../assets/foes/rock-rhino.png';
 import stoneGolemUrl from '../../assets/foes/stone-golem.png';
 import hisslingUrl from '../../assets/foes/hissling.png';
-import serpentUrl from '../../assets/foes/serpent.png';
 import viperUrl from '../../assets/foes/viper.png';
 import gustUrl from '../../assets/foes/gust.png';
-import stormCloudUrl from '../../assets/foes/storm-cloud.png';
 import thunderCloudUrl from '../../assets/foes/thunder-cloud.png';
 import waveUrl from '../../assets/foes/wave.png';
-import floodSurgeUrl from '../../assets/foes/flood-surge.png';
 import delugeUrl from '../../assets/foes/deluge.png';
 import squallUrl from '../../assets/foes/squall.png';
-import tempestUrl from '../../assets/foes/tempest.png';
 import whirlwindUrl from '../../assets/foes/whirlwind.png';
 import grainScarabUrl from '../../assets/foes/grain-scarab.png';
-import duskHoundUrl from '../../assets/foes/dusk-hound.png';
-import nightBatUrl from '../../assets/foes/night-bat.png';
-import spikedSlimeUrl from '../../assets/foes/spiked-slime.png';
+import grabsackUrl from '../../assets/foes/grabsack.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
-import tideWispUrl from '../../assets/foes/tide-wisp.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp.png';
@@ -67,6 +58,8 @@ interface Sheet {
   gait?: FoeGait;
   /** Attack frame on which the blow lands (default: about 60% through the attack row). */
   impact?: number;
+  /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
+  smooth?: boolean;
 }
 
 /** The slimes are tiny, so they are shown at twice the hero's pixel size. */
@@ -100,9 +93,16 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cols: 11,
     frames: { idle: 6, attack: 11, hurt: 5, death: 10 },
   },
+  // The original slime redrawn at 4x resolution, frame by frame (scripts/art/comfy/upscale_sheet.py).
   'slime-lava': {
     ...SLIME,
     url: slimeLavaUrl,
+    cell: 256,
+    feet: { x: 134, y: 160 },
+    bodyHeight: 112,
+    scale: 1.5,
+    smooth: true,
+    shadow: 104,
     cols: 10,
     frames: { idle: 6, attack: 9, hurt: 5, death: 10 },
   },
@@ -127,43 +127,12 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 22,
     gait: 'glide',
   },
-  'shadow-wolf': {
-    url: shadowWolfUrl,
-    cell: 128,
-    cols: 8,
-    frames: { idle: 8, attack: 6, hurt: 2, death: 2 },
-    feet: { x: 54, y: GROUNDED },
-    bodyHeight: 60,
-    scale: 3,
-    shadow: 64,
-  },
-  minotaur: {
-    url: minotaurUrl,
-    cell: 128,
-    cols: 10,
-    frames: { idle: 10, attack: 5, hurt: 3, death: 5 },
-    feet: { x: 70, y: GROUNDED },
-    bodyHeight: 93,
-    scale: 3,
-    shadow: 54,
-    front: 30,
-  },
   hissling: { ...PAINTED, url: hisslingUrl, bodyHeight: 54, shadow: 52, front: 26 },
-  serpent: { ...PAINTED, ...GLIDE, url: serpentUrl, bodyHeight: 90, shadow: 84, front: 46 },
-  // AI-drafted restyle of the serpent (scripts/art/comfy/), drawn on the serpent's own poses, so
-  // it shares the serpent's cell geometry.
+  // AI-drafted viper (scripts/art/comfy/), drawn on the old serpent's poses, so it shares that cell
+  // geometry.
   viper: { ...PAINTED, ...GLIDE, url: viperUrl, bodyHeight: 90, shadow: 84, front: 46 },
   gust: { ...PAINTED, ...GLIDE, url: gustUrl, bodyHeight: 60, shadow: 30 },
-  'storm-cloud': {
-    ...PAINTED,
-    ...GLIDE,
-    url: stormCloudUrl,
-    bodyHeight: 92,
-    shadow: 64,
-    front: 36,
-  },
-  // AI-drafted restyle of the storm cloud (scripts/art/comfy/), drawn on its poses, so it shares
-  // its cell geometry.
+  // AI-drafted thunder cloud (scripts/art/comfy/), drawn on the old storm cloud's poses.
   'thunder-cloud': {
     ...PAINTED,
     ...GLIDE,
@@ -173,14 +142,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     front: 36,
   },
   wave: { ...PAINTED, ...GLIDE, url: waveUrl, bodyHeight: 54, shadow: 60, front: 26 },
-  'flood-surge': {
-    ...PAINTED,
-    ...GLIDE,
-    url: floodSurgeUrl,
-    bodyHeight: 78,
-    shadow: 96,
-    front: 46,
-  },
   // AI-drafted restyle of the flood surge (scripts/art/comfy/), drawn on its poses, so it shares
   // its cell geometry.
   deluge: {
@@ -192,49 +153,19 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     front: 46,
   },
   squall: { ...PAINTED, ...GLIDE, url: squallUrl, bodyHeight: 54, shadow: 40, front: 24 },
-  tempest: { ...PAINTED, ...GLIDE, url: tempestUrl, bodyHeight: 96, shadow: 40, front: 34 },
-  // AI-drafted restyle of the tempest (scripts/art/comfy/), drawn on its poses, so it shares its
-  // cell geometry.
+  // AI-drafted whirlwind (scripts/art/comfy/), drawn on the old tempest's poses.
   whirlwind: { ...PAINTED, ...GLIDE, url: whirlwindUrl, bodyHeight: 96, shadow: 40, front: 34 },
   // A brand-new AI-drafted creature (scripts/art/comfy/), not a restyle: one generated image
   // animated in code (build_from_scratch.py). It scuttles, so it keeps the default gait.
   'grain-scarab': { ...PAINTED, url: grainScarabUrl, bodyHeight: 59, shadow: 92, front: 50 },
+  // Greed: a coin pouch that hops (no feet) and grabs with a stretchy arm. Painted by paint_foes.py,
+  // then redrawn by SDXL img2img with one face on every frame (scripts/art/comfy/lock_face.py).
+  // AI-drafted; its arm reaches about 64 native pixels, so it stops a little way from the hero.
+  grabsack: { ...PAINTED, url: grabsackUrl, bodyHeight: 45, shadow: 40, front: 32 },
   // A brand-new AI-drafted creature (scripts/art/comfy/), side-on, animated in code like the grain scarab.
   'rock-rhino': { ...PAINTED, url: rockRhinoUrl, bodyHeight: 70, shadow: 90, front: 50 },
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.
   'stone-golem': { ...PAINTED, url: stoneGolemUrl, bodyHeight: 74, shadow: 64, front: 40 },
-  'dusk-hound': {
-    url: duskHoundUrl,
-    cell: 32,
-    cols: 12,
-    frames: { idle: 6, attack: 11, hurt: 6, death: 12 },
-    feet: { x: 16, y: 33 }, // its paws sit on the bottom edge of the cell
-    bodyHeight: 23,
-    scale: 7,
-    shadow: 30,
-    front: 14,
-  },
-  'night-bat': {
-    url: nightBatUrl,
-    cell: 64,
-    cols: 11,
-    frames: { idle: 4, attack: 7, hurt: 5, death: 11 },
-    feet: { x: 32, y: 54 }, // it flies, so it hangs above the ground line
-    bodyHeight: 19,
-    scale: 8,
-    shadow: 14,
-    gait: 'glide',
-  },
-  'spiked-slime': {
-    url: spikedSlimeUrl,
-    cell: 64,
-    cols: 6,
-    frames: { idle: 4, attack: 4, hurt: 4, death: 6 },
-    feet: { x: 30, y: 48 },
-    bodyHeight: 18,
-    scale: 8,
-    shadow: 22,
-  },
   // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
   // it hovers, so its lowest wisp sits above the ground line.
   'wind-wisp': {
@@ -255,15 +186,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     bodyHeight: 62,
     shadow: 34,
     front: 24,
-  },
-  // Stands on its own puddle, so its feet are on the ground line.
-  'tide-wisp': {
-    ...PAINTED,
-    url: tideWispUrl,
-    frames: { idle: 8, attack: 5, hurt: 4, death: 6 },
-    bodyHeight: 58,
-    shadow: 34,
-    front: 30,
   },
   // The blast is fully out on frame 4.
   'storm-wisp': {
@@ -324,7 +246,13 @@ export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
 export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager): void {
   for (const id of Object.keys(SHEETS) as FoeSpriteId[])
     if (textures.exists(textureKey(id)))
-      textures.get(textureKey(id)).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      textures
+        .get(textureKey(id))
+        .setFilter(
+          SHEETS[id].smooth
+            ? Phaser.Textures.FilterMode.LINEAR
+            : Phaser.Textures.FilterMode.NEAREST,
+        );
 }
 
 /**
@@ -433,6 +361,12 @@ export class FoeSprite extends Phaser.GameObjects.Container {
         resolve();
       });
     });
+  }
+
+  /** Brings a foe that has died back to its idle loop (the foe gallery replays the whole cycle). */
+  revive(): void {
+    this.dead = false;
+    this.idle();
   }
 
   /** Sheets face left; facing right mirrors the cell about the feet so the foe stays put. */

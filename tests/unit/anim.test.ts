@@ -93,7 +93,7 @@ describe('hero clips', () => {
       expect.arrayContaining([
         'idle',
         'run',
-        'punch',
+        'jab',
         'slash',
         'slashPowered',
         'hurt',
@@ -109,7 +109,7 @@ describe('hero clips', () => {
     expect(validateClip(HERO_CLIPS[name], frames)).toEqual([]);
   });
 
-  it.each(['punch', 'slash', 'slashPowered'] as const)(
+  it.each(['jab', 'slash', 'slashPowered'] as const)(
     '%s lands its hit with an impact event',
     (name) => {
       const c: Clip = HERO_CLIPS[name];

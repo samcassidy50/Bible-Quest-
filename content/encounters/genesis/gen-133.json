@@ -13,7 +13,7 @@
         "attack": 12,
         "color": "#8a90a0",
         "size": 0.9,
-        "sprite": "storm-cloud"
+        "sprite": "thunder-cloud"
       },
       "orbs": [
         {
@@ -33,7 +33,7 @@
         "attack": 13,
         "color": "#7a5a3a",
         "size": 1.4,
-        "sprite": "tempest"
+        "sprite": "whirlwind"
       },
       "orbs": [
         {

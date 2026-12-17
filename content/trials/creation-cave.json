@@ -1,0 +1,34 @@
+{
+  "id": "cave-creation",
+  "title": "The Cave of Creation",
+  "passages": [
+    "gen-001",
+    "gen-002",
+    "gen-003",
+    "gen-004",
+    "gen-005",
+    "gen-006",
+    "gen-007",
+    "gen-008"
+  ],
+  "questions": [
+    "gen-001-q1",
+    "gen-001-q6",
+    "gen-002-q1",
+    "gen-002-q3",
+    "gen-003-q1",
+    "gen-003-q3",
+    "gen-004-q2",
+    "gen-004-q6",
+    "gen-005-q1",
+    "gen-005-q5",
+    "gen-006-q1",
+    "gen-006-q4",
+    "gen-007-q1",
+    "gen-007-q3",
+    "gen-008-q1",
+    "gen-008-q3",
+    "gen-008-q5"
+  ],
+  "reward": { "kind": "treasure", "id": "creation-gem", "name": "Creation Gem", "icon": "💎" }
+}

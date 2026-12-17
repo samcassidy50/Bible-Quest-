@@ -1,5 +1,6 @@
 import { SPECIAL_IDS, type SpecialId } from './battle/types';
 import { MAP_IDS, type MapId } from './map/worldMap';
+import { cleanHeroName } from './progress/heroName';
 
 /**
  * Debug/test URL parameters (see docs/DESIGN.md §8.2).
@@ -12,6 +13,7 @@ export const SCENE_KEYS = [
   'scripture',
   'battle',
   'runes',
+  'merge',
   'journal',
   'settings',
   'rig',
@@ -19,12 +21,17 @@ export const SCENE_KEYS = [
   'backdrops',
   'foes',
   'heroSelect',
+  'heroName',
   'character',
+  'intro',
+  'caverun',
+  'revive',
 ] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 
 export interface DebugParams {
   scene?: SceneKey;
+  /** A passage id, or with `?scene=caverun` a trial id (`cave-creation`). */
   encounter?: string;
   seed?: number;
   autoAnswer?: 'correct' | 'wrong';
@@ -50,6 +57,8 @@ export interface DebugParams {
   map?: MapId;
   /** `?hero=girl`: draw this hero whatever the save says. */
   hero?: 'boy' | 'girl';
+  /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
+  name?: string;
   fast: boolean;
   freeze: boolean;
   fps: boolean;
@@ -82,6 +91,12 @@ export function parseDebugParams(search: string): DebugParams {
 
   const hero = p.get('hero');
   if (hero === 'boy' || hero === 'girl') result.hero = hero;
+
+  const name = p.get('name');
+  if (name !== null) {
+    const clean = cleanHeroName(name);
+    if (clean) result.name = clean;
+  }
 
   const map = p.get('map');
   if (map && (MAP_IDS as readonly string[]).includes(map)) result.map = map as MapId;

@@ -86,21 +86,21 @@ describe('balance: foes take 2–3 hits', () => {
 });
 
 describe('auto-play policy', () => {
-  it('prefers ultimate, then heal when low, then shield, sword, sandals, attack', () => {
+  it('prefers ultimate, then shield, sword, attack', () => {
     const e = new BattleEngine(oneWave({ unlockedSpecials: ALL, startingFaith: 5 }), createRng(1));
     e.start();
     expect(pickAction(e)).toBe('ultimate');
     const f = new BattleEngine(
-      oneWave({ unlockedSpecials: ['sword', 'sandals'], startingEnergy: 5 }),
+      oneWave({ unlockedSpecials: ['sword', 'shield'], startingEnergy: 5 }),
       createRng(1),
     );
     f.start();
+    expect(pickAction(f)).toBe('shield');
+    f.choose('shield');
+    f.answer(true);
+    f.enemyTurn(); // 3 energy left, one block still up: enough for the sword
     expect(pickAction(f)).toBe('sword');
     f.choose('sword');
-    f.answer(true);
-    f.enemyTurn(); // 2 energy left: enough for sandals, not sword
-    expect(pickAction(f)).toBe('sandals');
-    f.choose('sandals');
     f.answer(true);
     f.enemyTurn(); // out of energy
     expect(pickAction(f)).toBe('attack');

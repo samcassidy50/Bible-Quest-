@@ -68,6 +68,7 @@ test('backdrop viewer shows every environment with no text, tap for the next', a
     'palace',
     'granary',
     'goshen',
+    'cave', // the Cave Run's, with no passage
   ]) {
     await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${name}'`);
     const painted = (await state(page)).backdropPainted;

@@ -25,9 +25,10 @@ export class Fighter extends Phaser.GameObjects.Container {
     readonly kind: 'hero' | 'foe',
     color = 0x3b6fd8,
     size = 1,
-    sprite?: FoeSpriteId,
+    readonly spriteId?: FoeSpriteId,
   ) {
     super(scene, x, y);
+    const sprite = spriteId;
     this.figure = scene.add.container(0, 0);
     this.add(this.figure);
     if (kind === 'hero') {
@@ -109,6 +110,11 @@ export class Fighter extends Phaser.GameObjects.Container {
   /** How close the hero should stand to strike this foe without running into it. */
   get strikeDistance(): number {
     return Math.max(150, (this.foeSprite?.frontReach ?? 0) + 90);
+  }
+
+  /** Stands a defeated sprite foe back up in its idle loop. */
+  foeRevive(): void {
+    this.foeSprite?.revive();
   }
 
   /** Plays a sprite foe's attack, hurt or death frames (no-op for placeholder foes). */

@@ -6,7 +6,8 @@ import {
   recordAsked,
   recordVictory,
 } from '../../core/progress/progress';
-import { createNarration, lineClip, type Narration } from '../../services/narration';
+import { createNarration, lineClip, type Narration, angelClip } from '../../services/narration';
+import type { RuneId } from '../../core/battle/runes';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
 import { pickAction } from '../../core/battle/simulate';
@@ -32,27 +33,32 @@ import { ActionBar } from './ActionBar';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
 import { HpBar } from './HpBar';
+import { HeroHud, HUD_H } from './HeroHud';
+import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 import { QuestionCard, type CardVoice } from './QuestionCard';
+import { BlessingCard } from './BlessingCard';
 import { ResultPanel } from './ResultPanel';
 import type { ReviveData } from './ReviveScene';
 import { ArmorPage } from './ArmorPage';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
-import { Angel, ANGEL_LINES } from '../angel/Angel';
+import { Angel } from '../angel/Angel';
+import { ANGEL_LINES } from '../../core/angel/angelLines';
+import { heroNameLine } from '../hero/heroName';
 import { itemSprite } from '../items';
-import { EnergyCount } from '../icons';
 import { Button } from '../ui/Button';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
+import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
 
 /** The sound of each swing landing. */
-type StrikeClip = Extract<HeroClipName, 'punch' | 'slash' | 'slashPowered'>;
+type StrikeClip = Extract<HeroClipName, 'jab' | 'slash' | 'slashPowered'>;
 
 const IMPACT_SOUND: Record<StrikeClip, SfxName> = {
-  punch: 'punch',
+  jab: 'jab',
   slash: 'swordHit',
   slashPowered: 'slam',
 };
@@ -60,8 +66,7 @@ const IMPACT_SOUND: Record<StrikeClip, SfxName> = {
 /** Which swing the hero uses for a damaging action. */
 function strikeClip(action: ActionId, powered: boolean): StrikeClip {
   if (action === 'ultimate' || (action === 'sword' && powered)) return 'slashPowered';
-  if (action === 'attack') return powered ? 'slash' : 'punch';
-  if (action === 'sandals') return 'punch';
+  if (action === 'attack') return powered ? 'slash' : 'jab';
   return 'slash';
 }
 
@@ -80,10 +85,7 @@ export class BattleScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private hero!: Fighter;
   private foe!: Fighter;
-  private heroPanel!: Phaser.GameObjects.Container;
-  private heroBar!: HpBar;
-  private faithPips!: Phaser.GameObjects.Graphics;
-  private energyText!: EnergyCount;
+  private heroHud!: HeroHud;
   private gift: string | null = null;
   private giftContinue?: Button;
   private armorPage?: ArmorPage;
@@ -95,7 +97,6 @@ export class BattleScene extends Phaser.Scene {
   private targetZones: Phaser.GameObjects.Zone[] = [];
   private targetMarker?: Phaser.GameObjects.Text;
   private wavePips!: Phaser.GameObjects.Graphics;
-  private refText!: Phaser.GameObjects.Text;
   private actionBar!: ActionBar;
   private card?: QuestionCard;
   /** Read-aloud mode (settings → Read questions aloud); undefined when it is off. */
@@ -103,6 +104,11 @@ export class BattleScene extends Phaser.Scene {
   /** Everything the question voice read this fight, oldest first. */
   private spoken: string[] = [];
   private result?: ResultPanel;
+  /** The new-blessing card shown over the victory card after a first win. */
+  private blessingCard?: BlessingCard;
+  private blessing: string | null = null;
+  /** The win screen is done (after any blessing card), so its buttons take taps. */
+  private winSettled = false;
   /** Top-right button that leaves the fight for the map, and its confirm prompt while open. */
   private leaveButton!: Button;
   private leaveConfirm?: { root: Phaser.GameObjects.Container; leave: Button; stay: Button };
@@ -129,6 +135,9 @@ export class BattleScene extends Phaser.Scene {
     this.armorPage = undefined;
     this.card = undefined;
     this.result = undefined;
+    this.blessingCard = undefined;
+    this.blessing = null;
+    this.winSettled = false;
     this.leaveConfirm = undefined;
     this.busy = true;
     this.reviving = false;
@@ -227,29 +236,9 @@ export class BattleScene extends Phaser.Scene {
     );
     this.buildBack();
 
-    this.heroPanel = this.add.container(0, 0);
-    const panelBg = pixelBox(this, UI.button, 180, 58, 366, 117).setTint(0x3a3166);
-    this.heroBar = new HpBar(this, 180, 44, 320, COLOR.heroHp, 'Hero', this.engine.heroMaxHp);
-    const faithLabel = this.add
-      .text(20, 76, 'Faith', {
-        fontFamily: FONT_UI,
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#f4c95d',
-      })
-      .setShadow(2, 2, '#000', 2);
-    this.faithPips = this.add.graphics();
-    this.energyText = new EnergyCount(this, 322, 88, 22, FONT_UI);
-    this.heroPanel.add([panelBg, this.heroBar, faithLabel, this.faithPips, this.energyText]);
+    this.heroHud = new HeroHud(this, this.engine.heroMaxHp, this.debug.freeze);
 
     this.wavePips = this.add.graphics();
-    this.refText = this.add
-      .text(0, 0, `📖 ${this.encounter.reference}`, {
-        fontFamily: FONT_UI,
-        fontSize: '22px',
-        color: '#fdf6e3',
-      })
-      .setShadow(2, 2, '#000', 3);
 
     this.actionBar = new ActionBar(this, (a) => void this.onAction(a));
 
@@ -265,8 +254,25 @@ export class BattleScene extends Phaser.Scene {
 
     this.hero.setFrozen(this.debug.freeze);
     if (!this.debug.freeze) this.foe.idle();
+    this.startFoeIdleSounds();
     this.drawFaith();
     this.drawWaves();
+  }
+
+  /** Foes with recorded voices make an idle sound every few seconds while they stand there. */
+  private startFoeIdleSounds(): void {
+    if (this.debug.freeze) return;
+    let n = 0;
+    this.time.addEvent({
+      delay: FOE_IDLE_SOUND_MS,
+      loop: true,
+      callback: () => {
+        const clips = this.foe.spriteId ? FOE_SOUNDS[this.foe.spriteId]?.idle : undefined;
+        if (!clips?.length || this.engine.foeHp <= 0) return;
+        const clip = clips[n++ % clips.length]!;
+        sfx.playSample(clip.name, clip.url, { vary: true, volume: 0.7 });
+      },
+    });
   }
 
   private makeFoe(spec: EncounterFoe): Fighter {
@@ -387,45 +393,138 @@ export class BattleScene extends Phaser.Scene {
     this.foe.setPosition(this.frontX, this.groundY);
     this.back?.setPosition(this.backX, this.groundY);
     this.placeFoeBar();
-    this.heroPanel.setPosition(ins.left + 24, H - ins.bottom - 136);
-    this.refText.setPosition(ins.left + 24, ins.top + 20);
+    this.heroHud.setPosition(ins.left + 24, H - ins.bottom - HUD_H - 16);
     this.actionBar.setPosition(W - ins.right - 116, H - ins.bottom - 104);
     this.leaveButton.setPosition(W - ins.right - 24 - 65, ins.top + 41);
     this.leaveConfirm?.root.setPosition(W / 2, H / 2);
     this.card?.setPosition(W / 2, H / 2);
     this.result?.setPosition(W / 2, H / 2);
+    this.blessingCard?.setPosition(W / 2, H / 2);
     this.drawWaves();
     this.sync();
   }
 
-  /** Faith pips and the energy count in the hero panel. */
+  /** The energy bar in the hero panel. */
   private drawFaith(): void {
-    this.energyText.setValue(this.engine.energy);
-    const g = this.faithPips.clear();
-    for (let i = 0; i < 5; i++) {
-      const x = 100 + i * 44;
-      g.fillStyle(0x000000, 0.5).fillCircle(x, 88, 15);
-      g.fillStyle(i < this.engine.faith ? COLOR.faith : 0x3a3150).fillCircle(x, 88, 12);
-    }
+    this.heroHud.setEnergy(this.engine.energy);
   }
 
+  /**
+   * The fights in this battle as one gold-framed progress bar at the top. Its striped green fill
+   * grows one step for every fight won; each step ends in a sword badge hanging over the bar: gold
+   * once that fight is won, glowing for the current fight, dark with an orange rim for the rest.
+   */
   private drawWaves(): void {
     if (!this.wavePips) return;
     const { width: W } = this.scale.gameSize;
     const n = this.engine.waveCount;
     const g = this.wavePips.clear();
-    const y = this.insets.top + 36;
+    const y = this.insets.top + 50;
+    const bw = Math.max(300, 140 * n);
+    const bh = 22;
+    const bx = W / 2 - bw / 2;
+    const top = y - bh / 2;
+    const won = this.engine.phase === 'VICTORY' ? n : Math.min(this.engine.waveIndex, n);
+    drawGoldBar(g, bx, top, bw, bh, 11, 8);
+    // Striped green fill, as far as the last fight won.
+    if (won > 0)
+      drawGlossyFill(g, bx, top, (bw * won) / n, bh, {
+        base: 0x3f8f1c,
+        main: 0x6cc531,
+        stripe: 0xa8ec5c,
+      });
+    // One sword badge at the end of each step.
     for (let i = 0; i < n; i++) {
-      const x = W / 2 + (i - (n - 1) / 2) * 64;
-      const done = i < this.engine.waveIndex || this.engine.phase === 'VICTORY';
-      const current = i === this.engine.waveIndex && !done;
-      g.fillStyle(0x000000, 0.5).fillCircle(x, y, 24);
-      g.fillStyle(done ? 0x5c5470 : current ? 0xc0392b : 0x3a3150).fillCircle(x, y, 20);
-      g.lineStyle(3, current ? COLOR.gold : 0x8e86a8).strokeCircle(x, y, 20);
-      if (done)
-        g.lineStyle(4, 0xffffff, 0.8)
-          .lineBetween(x - 8, y, x - 2, y + 7)
-          .lineBetween(x - 2, y + 7, x + 10, y - 8);
+      const x = bx + (bw * (i + 1)) / n - (i === n - 1 ? 6 : 0);
+      const style = i < won ? 'won' : i === won ? 'current' : 'locked';
+      this.drawSwordBadge(g, x, y + 1, 1.3, style);
+    }
+  }
+
+  /** A chunky upright sword badge (beveled blade, curled guard, grip, pommel) centred on x, y. */
+  private drawSwordBadge(
+    g: Phaser.GameObjects.Graphics,
+    x: number,
+    y: number,
+    k: number,
+    style: 'won' | 'current' | 'locked',
+  ): void {
+    const pal = {
+      won: {
+        rim: 0x7a3c06,
+        lit: 0xfff09a,
+        shade: 0xf2a61f,
+        guard: 0xffc43a,
+        guardShade: 0xd9831a,
+        grip: 0x9c4f17,
+      },
+      current: {
+        rim: 0xffd34d,
+        lit: 0x86625a,
+        shade: 0x5e4038,
+        guard: 0x9a6a4e,
+        guardShade: 0x6e4a36,
+        grip: 0x3e2a22,
+      },
+      locked: {
+        rim: 0xe0892a,
+        lit: 0x6b4c42,
+        shade: 0x4a3229,
+        guard: 0x7a5440,
+        guardShade: 0x553a2c,
+        grip: 0x33231c,
+      },
+    }[style];
+    const P = (pts: number[], dx = 0, dy = 0): Phaser.Types.Math.Vector2Like[] => {
+      const out: Phaser.Types.Math.Vector2Like[] = [];
+      for (let j = 0; j < pts.length; j += 2)
+        out.push({ x: x + pts[j]! * k + dx, y: y + pts[j + 1]! * k + dy });
+      return out;
+    };
+    const blade = [0, -24, 6, -17, 6, 3, -6, 3, -6, -17];
+    const bladeLeft = [0, -24, 0, 3, -6, 3, -6, -17];
+    const guard = { x: x - 13 * k, y: y + 3 * k, w: 26 * k, h: 6 * k };
+    const grip = { x: x - 2.6 * k, y: y + 9 * k, w: 5.2 * k, h: 9 * k };
+    const pommel = { x, y: y + 20.5 * k, r: 4 * k };
+    const ends = [-13, 13].map((ex) => ({ x: x + ex * k, y: y + 6 * k, r: 3.8 * k }));
+    // Soft glow behind the current fight's sword.
+    if (style === 'current') {
+      g.fillStyle(0xffd34d, 0.18).fillCircle(x, y, 30 * k);
+      g.fillStyle(0xffe27a, 0.22).fillCircle(x, y, 22 * k);
+    }
+    // Drop shadow, then the rim: every piece stroked thick so the outline wraps the silhouette.
+    const silhouette = (color: number, alpha: number, dx: number, dy: number, line: number) => {
+      g.lineStyle(line, color, alpha).fillStyle(color, alpha);
+      g.fillPoints(P(blade, dx, dy), true).strokePoints(P(blade, dx, dy), true, true);
+      g.fillRoundedRect(guard.x + dx, guard.y + dy, guard.w, guard.h, 2 * k);
+      g.strokeRoundedRect(guard.x + dx, guard.y + dy, guard.w, guard.h, 2 * k);
+      for (const e of ends) g.fillCircle(e.x + dx, e.y + dy, e.r + line / 2);
+      g.fillRect(grip.x + dx - line / 2, grip.y + dy, grip.w + line, grip.h);
+      g.fillCircle(pommel.x + dx, pommel.y + dy, pommel.r + line / 2);
+    };
+    silhouette(0x000000, 0.35, 2, 3, 6);
+    silhouette(pal.rim, 1, 0, 0, 6);
+    // Pieces, each with a light and a shaded half like a bevel.
+    g.fillStyle(pal.grip).fillRect(grip.x, grip.y, grip.w, grip.h);
+    g.fillStyle(0x000000, 0.25);
+    for (let gy = 2; gy < 9; gy += 3) g.fillRect(grip.x, grip.y + gy * k, grip.w, 1.2 * k);
+    g.fillStyle(pal.guardShade).fillCircle(pommel.x, pommel.y, pommel.r);
+    g.fillStyle(pal.guard).fillCircle(pommel.x - 0.8 * k, pommel.y - 0.8 * k, pommel.r * 0.65);
+    g.fillStyle(pal.guardShade).fillRoundedRect(guard.x, guard.y, guard.w, guard.h, 2 * k);
+    g.fillStyle(pal.guard).fillRoundedRect(guard.x, guard.y, guard.w, guard.h * 0.5, {
+      tl: 2 * k,
+      tr: 2 * k,
+      bl: 0,
+      br: 0,
+    });
+    for (const e of ends) {
+      g.fillStyle(pal.guardShade).fillCircle(e.x, e.y, e.r);
+      g.fillStyle(pal.guard).fillCircle(e.x - 0.6 * k, e.y - 0.6 * k, e.r * 0.6);
+    }
+    g.fillStyle(pal.shade).fillPoints(P(blade), true);
+    g.fillStyle(pal.lit).fillPoints(P(bladeLeft), true);
+    if (style === 'won') {
+      g.fillStyle(0xffffff, 0.85).fillPoints(P([-1.5, -19, -1.5, 0, -3.5, 0, -3.5, -16.5]), true);
     }
   }
 
@@ -577,6 +676,8 @@ export class BattleScene extends Phaser.Scene {
     const correct = index === q.answerIndex;
     sfx.play(correct ? 'poweredUp' : 'wrong');
     if (correct) this.correct++;
+    // A right answer lights the sword until the blow it powers lands.
+    if (correct) this.hero.rig?.setBladeGlow(true);
     this.feedback = correct ? 'correct' : 'wrong';
     this.sync();
 
@@ -671,6 +772,75 @@ export class BattleScene extends Phaser.Scene {
     for (const o of [burst, beam, pool]) o.destroy();
   }
 
+  /**
+   * A burst where a powered blow lands: a white-hot flash, an orange shockwave ring and sparks
+   * flying outward. Fixed angles (no randomness) so every hit looks the same under test.
+   */
+  private explosions = 0;
+
+  private hitExplosion(x: number, y: number, scale = 1): void {
+    const depth = 105;
+    sfx.play('explosion', { vary: true, volume: Math.min(1, 0.6 * scale) });
+    const flash = this.add
+      .circle(x, y, 40 * scale, 0xffffff, 0.95)
+      .setDepth(depth)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    const fire = this.add
+      .circle(x, y, 60 * scale, 0xff9a2e, 0.6)
+      .setDepth(depth - 1)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    const ring = this.add
+      .circle(x, y, 30 * scale)
+      .setStrokeStyle(8 * scale, 0xffd34d, 1)
+      .setDepth(depth);
+    const done = (o: Phaser.GameObjects.GameObject) => () => o.destroy();
+    this.tweens.add({
+      targets: flash,
+      scale: 1.8,
+      alpha: 0,
+      duration: 220,
+      ease: 'Quad.out',
+      onComplete: done(flash),
+    });
+    this.tweens.add({
+      targets: fire,
+      scale: 2.2,
+      alpha: 0,
+      duration: 380,
+      ease: 'Quad.out',
+      onComplete: done(fire),
+    });
+    this.tweens.add({
+      targets: ring,
+      scale: 5,
+      alpha: 0,
+      duration: 420,
+      ease: 'Cubic.out',
+      onComplete: done(ring),
+    });
+    const count = 12;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + 0.2;
+      const dist = (i % 2 ? 150 : 100) * scale;
+      const spark = this.add
+        .text(x, y, '✦', { fontSize: `${(i % 2 ? 30 : 22) * scale}px`, color: '#ffe9a0' })
+        .setOrigin(0.5)
+        .setDepth(depth);
+      this.tweens.add({
+        targets: spark,
+        x: x + Math.cos(a) * dist,
+        y: y + Math.sin(a) * dist,
+        alpha: 0,
+        angle: 180,
+        duration: 450,
+        ease: 'Quad.out',
+        onComplete: done(spark),
+      });
+    }
+    this.explosions++;
+    updateTestState({ hitExplosions: this.explosions });
+  }
+
   private async afterHero(res: HeroActionResult): Promise<void> {
     if (res.backDefeated) await this.backDefeated();
     if (res.steppedUp) await this.stepUp();
@@ -714,10 +884,6 @@ export class BattleScene extends Phaser.Scene {
       void this.banner(`${info.icon} ${info.name}`, powered ? '#f4c95d' : '#ffffff', 700);
     }
 
-    if (res.action === 'breastplate') {
-      sfx.play('heal');
-      await this.hero.act('cast');
-    }
     if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
     if (res.blocksAdded > 0) {
       sfx.play('shield');
@@ -733,21 +899,18 @@ export class BattleScene extends Phaser.Scene {
     }
     if (res.healed > 0) {
       this.floatText(this.hero.x, this.hero.y - 220, `+${res.healed}`, COLOR.heal, 44);
-      this.heroBar.setValue(this.engine.heroHp);
-    }
-    if (res.stunned) {
-      sfx.play('calm');
-      this.foe.setStunned(true);
-      this.back?.setStunned(true);
+      this.heroHud.setHp(this.engine.heroHp);
     }
     this.drawFaith();
     this.sync();
+    // Actions without a strike (shield, calm…) still spend the glow.
+    this.hero.rig?.setBladeGlow(false);
     await wait(this, 350);
   }
 
   /**
    * Hero runs up, swings, and the hit lands on the clip's "impact" frame, then runs back.
-   * Wrong-answer attacks are a punch; right answers swing the sword (docs/DESIGN.md §2.2).
+   * Wrong-answer attacks are a short sword jab; right answers swing the sword (docs/DESIGN.md §2.2).
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
     const ultimate = res.action === 'ultimate';
@@ -768,6 +931,10 @@ export class BattleScene extends Phaser.Scene {
       if (powered) {
         this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
         void hapticTap(true);
+      }
+      if (powered && (res.damage > 0 || res.backDamage > 0)) {
+        const target = res.damage === 0 && this.back ? this.back : this.foe;
+        this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
       }
       if (res.damage > 0) {
         this.foe.figure.setAlpha(0.4);
@@ -804,13 +971,15 @@ export class BattleScene extends Phaser.Scene {
     };
     const clip = strikeClip(res.action, powered);
     await this.hero.act(clip, (e) => {
-      if (e === 'swing') sfx.play(clip === 'punch' ? 'swingLight' : 'swing', { vary: true });
+      if (e === 'swing') sfx.play(clip === 'jab' ? 'swingLight' : 'swing', { vary: true });
       if (e === 'impact') {
         sfx.play(IMPACT_SOUND[clip], { vary: true });
         land();
+        this.hero.rig?.setBladeGlow(false);
       }
     });
     land(); // in case the clip had no impact event
+    this.hero.rig?.setBladeGlow(false);
 
     this.hero.face(-1);
     this.hero.run();
@@ -820,15 +989,6 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async playEnemy(res: EnemyTurnResult): Promise<void> {
-    if (res.skippedStunned) {
-      sfx.play('calm');
-      this.floatText(this.foe.x, this.foeTextY, 'Calmed… skips its turn', '#d7c8ff', 28);
-      this.foe.setStunned(false);
-      this.back?.setStunned(false);
-      this.sync();
-      await wait(this, 700);
-      return;
-    }
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
     const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
@@ -843,7 +1003,9 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Sine.inOut',
     });
     attacker.foeStop();
-    sfx.play('foeAttack', { vary: true });
+    const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
+    if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
+    else sfx.play('foeAttack', { vary: true });
     await attacker.foeStrike(() => {
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
@@ -855,7 +1017,7 @@ export class BattleScene extends Phaser.Scene {
         void this.hero.act('hurt');
         this.cameras.main.shake(150, 0.006);
         this.floatText(this.hero.x, this.hero.y - 220, `-${res.damage}`, '#ff6b6b', 48);
-        this.heroBar.setValue(this.engine.heroHp);
+        this.heroHud.setHp(this.engine.heroHp);
       }
       this.sync();
     });
@@ -874,12 +1036,14 @@ export class BattleScene extends Phaser.Scene {
     sfx.play('foeDefeat');
     this.tweens.killTweensOf(foe.figure);
     if (foe.foeSprite) {
-      // Sprite foes have their own defeat frames; just fade what is left.
+      // Sprite foes have their own defeat frames; when they end nothing is left: the last frame
+      // (a puddle, a wisp of smoke), the shadow and the health bar all go at once.
       await foe.foeAct('death');
-      await tweenAsync(this, { targets: foe, alpha: 0, duration: 200 });
-      return;
+      foe.setVisible(false);
+    } else {
+      await tweenAsync(this, { targets: foe, alpha: 0, y: foe.y - 40, duration: 450 });
     }
-    await tweenAsync(this, { targets: foe, alpha: 0, y: foe.y - 40, duration: 450 });
+    if (foe === this.foe) this.foeBar.setVisible(false);
   }
 
   /** The back foe of a pair falls (a sweep got it); its bar goes with it. */
@@ -925,9 +1089,9 @@ export class BattleScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.fadeOut(300, 5, 3, 13);
     await new Promise<void>((r) => cam.once('camerafadeoutcomplete', () => r()));
-    const energy = await new Promise<number>((resolve) => {
-      this.events.once('wake', (_sys: unknown, data?: { energy?: number }) =>
-        resolve(data?.energy ?? 0),
+    const gained = await new Promise<{ energy: number; heal: number }>((resolve) => {
+      this.events.once('wake', (_sys: unknown, data?: { energy?: number; heal?: number }) =>
+        resolve({ energy: data?.energy ?? 0, heal: data?.heal ?? 0 }),
       );
       this.registry.set('readingSection', this.engine.waveIndex);
       this.registry.set('carriedEnergy', this.engine.energy);
@@ -937,7 +1101,12 @@ export class BattleScene extends Phaser.Scene {
     updateTestState({ ready: true, scene: 'battle', scripture: null });
     if (!this.debug.freeze) this.hero.idle(); // out of the cheer from the last fight
     cam.fadeIn(300, 5, 3, 13);
-    this.engine.addEnergy(energy);
+    this.engine.addEnergy(gained.energy);
+    const healed = gained.heal > 0 ? this.engine.heal(gained.heal) : 0;
+    if (healed > 0) {
+      this.heroHud.setHp(this.engine.heroHp);
+      this.floatText(this.hero.x, this.hero.y - 220, `+${healed}`, COLOR.heal, 44);
+    }
     this.drawFaith();
     this.dealDeck();
     this.actionBar.refresh(this.engine, false);
@@ -952,6 +1121,7 @@ export class BattleScene extends Phaser.Scene {
     this.back?.setPosition(this.backX, this.groundY).setAlpha(0);
     this.children.moveBelow(this.foe, this.foeBar);
     this.foeBar.reset(spec.name, spec.maxHp);
+    this.foeBar.setVisible(true);
     this.placeFoeBar();
     if (!this.debug.freeze) this.foe.idle();
     this.drawWaves();
@@ -1024,13 +1194,32 @@ export class BattleScene extends Phaser.Scene {
         wordWrap: { width: bw - 100, useAdvancedWrap: true },
       })
       .setOrigin(0.5, 0);
-    const bh = line.height + 64;
+    // A heading with the hero's name over the angel's words (shown only: her line is recorded).
+    const tag = this.add
+      .text(0, 0, heroNameLine(this, 'armorFor', 'armor'), {
+        fontFamily: FONT_TITLE,
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#b07d00',
+      })
+      .setOrigin(0.5, 0);
+    line.setY(tag.height + 6);
+    const bh = line.y + line.height + 64;
     const bubbleBg = pixelBox(this, UI.panel, 0, bh / 2 - 32, bw, bh);
     const bubble = this.add
-      .container(W / 2, this.insets.top + 48, [bubbleBg, line])
+      .container(W / 2, this.insets.top + 48, [bubbleBg, tag, line])
       .setDepth(153)
       .setAlpha(0);
     await tweenAsync(this, { targets: bubble, alpha: 1, duration: 300 });
+    // The angel speaks her line aloud (recorded voice; the device voice if there is no clip).
+    const settings = progress.save.settings;
+    const voice = createNarration({
+      enabled: settings.narration && !this.debug.narrationOff && !this.debug.fast,
+      wait: (ms) => wait(this, ms),
+      rate: READING_SPEEDS[settings.readingSpeed],
+    });
+    const spoken = ANGEL_LINES[unlock]!;
+    void voice.speak(spoken, angelClip(spoken));
 
     await new Promise<void>((resolve) => {
       this.giftContinue = new Button(
@@ -1052,6 +1241,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.giftContinue?.destroy();
     this.giftContinue = undefined;
+    voice.stop();
 
     // The gift flies to the hero; the angel rises away.
     const m = item.getWorldTransformMatrix();
@@ -1115,12 +1305,11 @@ export class BattleScene extends Phaser.Scene {
     this.sync();
 
     const hud = [
-      this.heroPanel,
+      this.heroHud,
       this.actionBar,
       this.foeBar,
       this.backBar,
       this.wavePips,
-      this.refText,
       this.targetMarker,
     ].filter((o) => o !== undefined);
     void tweenAsync(this, { targets: hud, alpha: 0, duration: 400 });
@@ -1147,9 +1336,13 @@ export class BattleScene extends Phaser.Scene {
       heroTop: H / 2 - (figure * zoom) / 2,
       heroFeet: H / 2 + (figure * zoom) / 2,
       autoPray: this.debug.autoAnswer !== undefined,
+      angel: {
+        enabled: progress.save.settings.narration && !this.debug.narrationOff && !this.debug.fast,
+        rate: READING_SPEEDS[progress.save.settings.readingSpeed],
+      },
       onPrayed: async () => {
         this.engine.revive();
-        this.heroBar.setValue(this.engine.heroHp);
+        this.heroHud.setHp(this.engine.heroHp);
         sfx.play('heal');
         this.sync();
         await this.hero.act('victory');
@@ -1192,7 +1385,6 @@ export class BattleScene extends Phaser.Scene {
         asked: this.asked,
         stars: result.stars,
         newBest: result.newBest,
-        rune: firstWin ? this.encounter.rune : undefined,
       },
       atFork
         ? { label: 'Choose your path', onTap: () => this.scene.start('map') }
@@ -1200,6 +1392,36 @@ export class BattleScene extends Phaser.Scene {
       { label: 'Passages', onTap: () => this.scene.start('map') },
     );
     await this.result.appear();
+    this.sync();
+    if (firstWin && this.encounter.rune) await this.showBlessing(this.encounter.rune);
+    this.winSettled = true;
+    this.sync();
+  }
+
+  /**
+   * After the victory card: the blessing this first win awarded gets a card of its own. The victory
+   * card steps aside while it shows, then comes back with its buttons.
+   */
+  private async showBlessing(rune: RuneId): Promise<void> {
+    await wait(this, 900);
+    const victory = this.result;
+    await tweenAsync(this, { targets: victory, alpha: 0, duration: 200 });
+    victory?.setVisible(false);
+    sfx.play('poweredUp');
+    this.blessing = rune;
+    await new Promise<void>((resolve) => {
+      this.blessingCard = new BlessingCard(this, rune, () => resolve());
+      void this.blessingCard.appear().then(() => this.sync());
+      this.sync();
+      if (this.debug.autoAnswer) this.time.delayedCall(1500, resolve);
+    });
+    const card = this.blessingCard;
+    this.blessingCard = undefined;
+    this.blessing = null;
+    this.sync();
+    await card?.disappear();
+    victory?.setVisible(true);
+    await tweenAsync(this, { targets: victory, alpha: 1, duration: 250 });
     this.sync();
   }
 
@@ -1279,7 +1501,10 @@ export class BattleScene extends Phaser.Scene {
       targets['leave-confirm'] = center(this.leaveConfirm.leave);
       targets['leave-stay'] = center(this.leaveConfirm.stay);
     }
-    if (this.result) {
+    if (this.blessingCard) targets['blessing-ok'] = center(this.blessingCard.okButton);
+    // Only while the victory card shows: it hides while a blessing card is up, and a hidden
+    // button takes no taps.
+    if (this.result?.visible) {
       targets['primary'] = center(this.result.primaryButton);
       targets['secondary'] = center(this.result.secondaryButton);
     }
@@ -1308,11 +1533,12 @@ export class BattleScene extends Phaser.Scene {
         target: e.target,
         faith: e.faith,
         blocks: e.blocks,
-        foeStunned: e.foeStunned,
         available: this.busy ? [] : e.availableActions(),
         unlocked: e.specialsAvailable.concat(),
         energy: e.energy,
         gift: this.gift,
+        blessing: this.blessing,
+        winSettled: this.winSettled,
         ultimateUnlocked: e.ultimateUnlocked,
         question: this.question
           ? {

@@ -286,9 +286,9 @@ describe('content: Genesis', () => {
     expect(getEncounter('gen-009').waves.map((w) => w.sprite)).toEqual([
       'hissling',
       'hissling',
-      'serpent',
+      'viper',
     ]);
-    expect(getEncounter('gen-027').waves.at(-1)?.sprite).toBe('tempest');
+    expect(getEncounter('gen-027').waves.at(-1)?.sprite).toBe('whirlwind');
   });
 
   it('nextEncounter follows the map trail, stopping at the fork and at the end of a path', () => {

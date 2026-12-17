@@ -38,6 +38,17 @@ other frames for a while (`GIRL_FALLBACKS` in the script) until it is added to `
 Her `poses.png` has just two frames, `walk` and `thrust`.
 Each strip's `rel_scale` there is her size relative to `idle.png` (check `art/hero-girl-preview.png`).
 
+# Sword glow
+
+After a right answer the hero's sword glows. The glow is a second sheet per hero
+(`src/assets/hero/hero-blade.png`, `hero-girl-blade.png`) with exactly the hero sheet's cells,
+drawn over the hero on the same frame with an additive blend, so the hero art itself is untouched.
+`hero-blades.json` marks the blade in every frame as a rough `[hiltX, hiltY, tipX, tipY]` line in
+cell pixels; `python3 scripts/art/paint_blade_glow.py --preview` snaps each line onto the blade,
+paints the glow and writes the tips to `src/core/anim/heroBlade.ts` (sparks fly from them). Check
+`hero-blade-preview.png` and `hero-girl-blade-preview.png`. Re-run it after `process_hero.py`, and
+re-mark a frame in `hero-blades.json` if its glow lands off the blade.
+
 # Angel art
 
 `angel-raw/` holds the angel strips drafted in ChatGPT, in the same format as the hero strips
@@ -54,6 +65,24 @@ hover bob. Check `art/angel-preview.png`: the red dot marks the hands, where the
 To add a strip (descend, present, depart…), save it here, add it to `STRIPS` in the script and
 re-run it.
 
+# Action icons
+
+- `src/assets/items/icons32.png` holds 32x32 **third-party art** by Idylwild, all **CC0** (no credit
+  required), built by `python3 scripts/art/build_icons32.py <armory dir> <arsenal dir>`:
+
+  | Icon            | Source                                                                                   |
+  | --------------- | ---------------------------------------------------------------------------------------- |
+  | Attack          | `sword2`, Idylwilds Arsenal (https://opengameart.org/content/idylwilds-arsenal)          |
+  | Sword of Spirit | `sword3`, Idylwilds Arsenal, recoloured by the script (blue blade, gold hilt)            |
+  | Shield          | `wood_kite_shield`, Idylwild's Armory (https://opengameart.org/content/idylwilds-armory) |
+  | Breastplate     | `breastplate`, Idylwild's Armory                                                         |
+  | Sandals         | `cloth_shoes`, Idylwild's Armory                                                         |
+  | Full Armor      | `platemail_helmet`, Idylwild's Armory                                                    |
+
+- Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
+  other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
+  steps to the 32 px icons' equivalent size.
+
 # Foe art
 
 - These sheets in `src/assets/foes/` are **third-party art** from CraftPix free packs
@@ -63,18 +92,15 @@ re-run it.
   | ---------------------------- | ---------------------------------------------- | ------------------ |
   | `slime-blue`, `slime-lava`   | Free Slime Mobs Pixel Art Top-Down Sprite Pack | Slime2, Slime3     |
   | `thorn-plant`, `fire-spirit` | Free Fantasy Enemies Pixel Art Sprite Pack     | Plent, Fire_Spirit |
-  | `shadow-wolf`                | Free Werewolf Sprite Sheets Pixel Art          | Black_Werewolf     |
-  | `minotaur`                   | Free Minotaur Sprite Sheet Pixel Art Pack      | Minotaur_1         |
 
 - These sheets in `src/assets/foes/` are **third-party art** from Admurin's "Enemy Galore I"
   (https://opengameart.org/content/enemy-galore-i), under **CC-BY 4.0** — the credits screen must
   name _Admurin_:
 
-  | Sheet          | Character      |
-  | -------------- | -------------- |
-  | `dusk-hound`   | Canine (Black) |
-  | `night-bat`    | Bat            |
-  | `spiked-slime` | Spiked Slime   |
+  | Sheet          | Character    |
+  | -------------- | ------------ |
+  | `night-bat`    | Bat          |
+  | `spiked-slime` | Spiked Slime |
 
   This pack draws each state in its own file, as a strip that wraps onto further rows, so
   `process_foes.py` reads it in reading order and drops the blank padding cells. Its characters
@@ -89,12 +115,12 @@ re-run it.
   `python3 scripts/art/paint_foes.py [name…] --preview` (engine in `scripts/art/foe_engine.py`,
   previews in `art/foe-previews/`):
 
-  | Sheet                 | Passage               | Foe                             |
-  | --------------------- | --------------------- | ------------------------------- |
-  | `hissling`, `serpent` | Gen 3:1–6 (gen-005)   | Hissling, The Serpent (boss)    |
-  | `gust`, `storm-cloud` | Gen 6:13–14 (gen-008) | Gust, Storm Cloud (boss)        |
-  | `wave`, `flood-surge` | Gen 7:11–12 (gen-009) | Rising Wave, Flood Surge (boss) |
-  | `squall`, `tempest`   | Gen 9:12–13 (gen-010) | Squall, Tempest (boss)          |
+  | Sheet      | Passage               | Foe         |
+  | ---------- | --------------------- | ----------- |
+  | `hissling` | Gen 3:1–6 (gen-005)   | Hissling    |
+  | `gust`     | Gen 6:13–14 (gen-008) | Gust        |
+  | `wave`     | Gen 7:11–12 (gen-009) | Rising Wave |
+  | `squall`   | Gen 9:12–13 (gen-010) | Squall      |
 
   Each is a grid of 128px cells, 8 wide, with rows idle, attack, hurt and death (8, 8, 4 and 8
   frames), facing left, the ground line 8px above the bottom of the cell. Shapes are lit round
@@ -102,7 +128,7 @@ re-run it.
   editing a PNG. `?scene=foes` shows every passage's foes in the game; `art/foe-gallery.jpg` is a
   picture of all of them.
 
-- `wind-wisp` (Formless Swirl, gen-004), `flame-wisp` (Restless Spark, gen-006), `tide-wisp` (Tide Wisp, gen-002), `storm-wisp` (Thunderhead, gen-021), `leaf-wisp` (Thistle Brute, gen-011), `shade-wisp` (Shade of the Deep, gen-001; Lingering Dark, gen-003) and `surf-wisp` (Churning Wave, gen-002) are **AI-drafted** (generated by Sam in ChatGPT, original
+- `wind-wisp` (Formless Swirl, gen-004), `flame-wisp` (Restless Spark, gen-006), `storm-wisp` (Thunderhead, gen-021), `leaf-wisp` (Thistle Brute, gen-011), `shade-wisp` (Shade of the Deep, gen-001; Lingering Dark, gen-003) and `surf-wisp` (Churning Wave, gen-002) are **AI-drafted** (generated by Sam in ChatGPT, original
   characters): the raw 8×4 pictures are in `art/foe-raw/` (rows idle, run, attack, death; the run
   row is unused, and hurt reuses the first death frames; the flame wisp's last row is 4 hurt then
   the burst, so it has a 6-frame death). Rebuild with
@@ -112,10 +138,10 @@ re-run it.
 
 - `viper` (False Tongue, gen-126), `thunder-cloud` (Night Worry, gen-127), `deluge` (The
   Deluge, gen-023) and `whirlwind` (Troubled Mind, gen-130) are **AI-drafted** restyles of the
-  painted `serpent`, `storm-cloud`, `flood-surge` and `tempest`: their own idle and attack frames
+  painted `serpent`, `storm-cloud`, `flood-surge` and `tempest` (those sheets are since removed; git history has them): their own idle and attack frames
   re-rendered in Stable Diffusion XL (img2img, strength 0.5, seed 7, `pixel-art-xl` LoRA by nerijs,
   CreativeML OpenRAIL-M) through a local ComfyUI. `scripts/art/comfy/gen_i2i.py <game sheet>
-  <comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
+<comfy input dir> <prefix> <row> 8 0.5 7 "<prompt>"` generates 8 frames of a row (paths and
   server address assume the author's ComfyUI install); run it for row 0 (idle) and row 1
   (attack). `scripts/art/comfy/build_foe.py <out.png> <game sheet> <idle prefix> <attack prefix>`
   keys out the background with the original's silhouette as a guide, snaps every frame to one
@@ -131,7 +157,7 @@ re-run it.
 
 - `grain-scarab` (Greedy Hoarder, gen-136) is a **brand-new AI-drafted creature**, not a restyle: a
   golden scarab beetle seen from the side, facing left. `scripts/art/comfy/gen_txt2img.py "<prompt>"
-  <seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
+<seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
   avoid-terms). SDXL draws beetles from above and toads facing the camera unless the prompt asks
   for a strict side profile at ground level and the negative prompt rules out top-down and front
   views; even then only three of eight were side-on. The chosen one was enlarged and redrawn by
@@ -141,8 +167,28 @@ re-run it.
   idle, a crouch-lunge-slam attack, a white-flash knock-back hurt and a flatten-and-dissolve
   death. Same layout as the painted foes. Needs human review.
 
-- `demon`, `shade` and `thornbeast` are original too, painted by
-  `python3 scripts/art/paint_monsters.py --preview`. They are not used in the game yet.
+- `slime-lava` (Dust Wraith) is the CraftPix slime redrawn at 4x resolution, frame by frame, keeping its original animation: `scripts/art/comfy/upscale_sheet.py` runs each 64px frame through img2img (SDXL + pixel-art-xl, strength 0.4, one seed and prompt for every frame), keys out the grey and reduces to 256px cells. Shown at scale 1.5. AI-drafted; needs human review.
+
+- `grabsack` (greed: Silver Greed gen-120, Greedy Grabber gen-026, Greedy Hoarder gen-136, Empty
+  Basket gen-137, Tight Grip gen-139, Gleaming Trap gen-145, Stingy Grip gen-151, Empty Purse gen-157)
+  is a **new foe, painted first, then redrawn by SDXL (AI-drafted)**. A burlap coin pouch with no
+  feet: it hops, and grabs with a stretchy arm. Recipe:
+  1. `python3 scripts/art/paint_foes.py grabsack --preview --faces <body.json>` paints the guide sheet
+     into `src/assets/foes/grabsack.png` and writes where the body is in every frame.
+  2. `scripts/art/comfy/restyle_sheet.py` redraws each row in its own window (img2img, strength 0.45,
+     seed 7, `pixel-art-xl`; `EXTRA_NEG=", faceless, blank face, closed mouth, feet, legs"`; prompt asks
+     for a greedy coin pouch monster with "(angry cartoon face with narrowed yellow eyes and a wide grin
+     full of gold teeth:1.4)"): `WIN=26,50,76` idle `8,0,0,0` prefix `hid`; `WIN=0,22,104` attack
+     `0,8,0,0` `hat`; `WIN=34,50,76` hurt `0,0,4,0` `hhu`; `WIN=28,52,76` death `0,0,0,8` `hde`.
+  3. `KEEP_EYES=1 PAINTED=3:3 scripts/art/comfy/lock_face.py src/assets/foes/grabsack.png <body.json>
+<comfy output> src/assets/foes/grabsack.png art/foe-wip/grabsack-face-ref.png 30,52,76
+66,102,17,16 hid:0:8:26,50,76:1 hat:1:8:0,22,104:1 hhu:2:4:34,50,76:0 hde:3:8:28,52,76:0`
+     pastes one face (the chosen frame, `art/foe-wip/grabsack-face-ref.png`, an earlier redraw that
+     still had feet) onto every idle and attack frame, copies the painter's yellow eyes back over it,
+     takes death frames 4–8 (smoke and spilled coins) from the painted sheet, and shrinks to 128px cells
+     on one palette with a separate accent palette for gold, yellow and teal.
+     Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
+     `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
 # UI art
 
@@ -185,3 +231,25 @@ canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See t
 - `rock-rhino` (replaces the minotaur in gen-031, 053, 124, 138, 146, 161) is a **brand-new AI-drafted creature**: a stone-plated rhinoceros in side profile. `gen_txt2img.py` (prompt asking for a strict side profile and four legs; `EXTRA_NEG` rules out front and top-down views), the chosen candidate mirrored to face left, `zoom_refine.py` (strength 0.42, seed 31), then `key_flat.py` (its grey body matches the grey background, so flat areas are keyed to magenta first) and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A first try, a stone golem, came out front-facing and was dropped. Needs human review.
 
 - `stone-golem` (not assigned to a fight yet) is a **brand-new AI-drafted creature**: a boulder golem in side profile, its raised arm recoloured from moss green to stone. SDXL only draws a standing humanoid front-on, so `golem_guide.py` draws a crude side-on silhouette that `zoom_refine.py` redraws (img2img, strength 0.7, seed 13), then `MIN_AREA=300 SHADOW_Y=820 key_flat.py`, `stone_arm.py` and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A version with two full arms (seed 21) looked worse and was dropped. Needs human review.
+
+- `hissling`, `wave` and `squall` were restyled in place with the same recipe as the viper (SDXL img2img, strength 0.5, seed 7, `pixel-art-xl`, `KEEP_EYES=1`; see above), so `src/assets/foes/*.png` for these three are now **AI-drafted** and no longer what `paint_foes.py` produces (the painter would overwrite them; the originals are in git history). Previews in `art/foe-previews/*-restyle.png`. A `gust` restyle was tried and dropped: its face changed from frame to frame. Needs human review.
+  The restyled wave and squall lost their eyes (the originals' are white or dark, not yellow, so
+  `KEEP_EYES` found none): `build_foe.py` with `EYE_BOX=x0,y0,x1,y1` (and `EYE_GROW=1` for tiny glints)
+  redraws the original's white/blue eye pixels in yellow, and its dark brow pixels, inside that box
+  (wave `50,84,70,96`; squall `50,81,68,88` with `EYE_GROW=1`).
+- `gust` was restyled in place too (img2img strength 0.38, seed 7, `EXTRA_NEG=", multiple faces, human face, realistic face, nose, mouth, teeth"`, prompt asks for a simple angry face), with `EYE_COLOR=110,190,255 EYE_BLUE=1 EYE_GROW=1 EYE_BOX=48,78,70,88 KEEP_EYES=1` (game sheet = the original gust from git history) to redraw its blue glint eyes (`EYE_COLOR` defaults to yellow). An earlier try at strength 0.5 gave a different face every frame. A night-bat redraw with `upscale_sheet.py` was tried and dropped (muddy dark-on-dark, tiny in its cell). AI-drafted; needs human review.
+
+- `fire-spirit` is the original third-party sheet again. A 2x-resolution restyle (`scripts/art/comfy/restyle_sheet.py`, SDXL img2img strength 0.45) was tried and put back because its face came out weaker; see the TODO in `art/foe-wip/README.md`.
+
+- `shade-wisp` was restyled in place: `scripts/art/comfy/restyle_sheet.py <sheet> <out> <comfy input> <comfy output> sw 8,4,4,6 8 0.4 "<prompt>"` (SDXL img2img, seed 7, `pixel-art-xl`; 256px cells), then `halve_sheet.py` reduced it to the game's 128px cells on one 32-colour palette. Its eyes are the restyle's own (soft, round and white); copying the original's eyes over them (filled in) was tried and undone. Side-by-side with the original: `art/foe-previews/compare-shade-wisp.png` (top row original). The original is in git history. AI-drafted; needs human review.
+
+- `flame-wisp` was restyled in place: `scripts/art/comfy/restyle_sheet.py <sheet> <out> <comfy input> <comfy output> fw 8,8,4,6 8 0.4 "<prompt>"` (SDXL img2img, seed 7, `pixel-art-xl`; 256px cells), then `halve_sheet.py` reduced it to the game's 128px cells on one 32-colour palette. It kept the original's angry face; richer flames and a brighter core. Side-by-side with the original: `art/foe-previews/compare-flame-wisp.png` (top row original). The original is in git history. AI-drafted; needs human review.
+
+- `leaf-wisp`, `storm-wisp`, `surf-wisp` and `wind-wisp` were restyled in place like the shade-wisp and flame-wisp: `scripts/art/comfy/restyle_sheet.py <sheet> <out> <comfy input> <comfy output> <prefix> <idle,attack,hurt,death counts> 8 0.4 "<prompt>"` (leaf 8,4,4,6; storm 8,8,4,8; surf 8,8,4,6; wind 8,8,4,8), then `halve_sheet.py` to the game's 128px cells. The changes are subtle (smoother shading, cleaner outlines); the storm wisp's eyes are softer than before. Side-by-side with the originals (top row): `art/foe-previews/compare-<name>.png` and `compare-wisps-all.png` (it still shows the removed tide wisp). The originals are in git history. AI-drafted; needs human review.
+
+## Foe voice clips (CC0)
+
+`src/assets/sfx/foes/` holds recorded slime sounds from the CC0 packs "80 CC0 creature SFX" and
+"80 CC0 creature SFX #2" by rubberduck (opengameart.org): `slime-burble` = burble_01, `slime-idle` =
+slime_01 (both idle), `slime-attack` = monster_11. Candidates for other foes are auditioned in
+`art/sfx-candidates/index.html`.

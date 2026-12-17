@@ -11,84 +11,58 @@ import { updateTestState } from '../../services/testHooks';
 import { TEST_HOOKS_ENABLED } from '../../config';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
-import { FONT_UI } from '../util';
+import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
+import { FONT_TITLE, FONT_UI } from '../util';
 import { center, menuFrame } from './menuFrame';
+import { heroNameLine } from '../hero/heroName';
 
 const SPEEDS: ReadingSpeed[] = ['slow', 'normal', 'fast'];
 
-interface Row {
+/** One checkbox: ticked when `on` is true; tapping it applies `next`. */
+interface Toggle {
   key: string;
   label: string;
   hint: string;
-  value: (s: Settings) => string;
+  on: (s: Settings) => boolean;
   next: (s: Settings) => Partial<Settings>;
 }
 
-const ROWS: Row[] = [
-  {
-    key: 'sound',
-    label: 'Sound effects',
-    hint: 'Hits, chimes and fanfares',
-    value: (s) => (s.sound ? 'On' : 'Off'),
-    next: (s) => ({ sound: !s.sound }),
-  },
-  {
-    key: 'narration',
-    label: 'Read verses aloud',
-    hint: 'The verse is still shown on screen',
-    value: (s) => (s.narration ? 'On' : 'Off'),
-    next: (s) => ({ narration: !s.narration }),
-  },
-  {
-    key: 'readQuestions',
-    label: 'Read questions aloud',
-    hint: 'Reads the question and each answer you tap; then tap Confirm',
-    value: (s) => (s.readQuestions ? 'On' : 'Off'),
-    next: (s) => ({ readQuestions: !s.readQuestions }),
-  },
-  {
-    key: 'readingSpeed',
-    label: 'Reading speed',
-    hint: 'How fast the verse is read and scrolls',
-    value: (s) => s.readingSpeed[0]!.toUpperCase() + s.readingSpeed.slice(1),
-    next: (s) => ({ readingSpeed: SPEEDS[(SPEEDS.indexOf(s.readingSpeed) + 1) % SPEEDS.length]! }),
-  },
-  {
-    key: 'autoCollect',
-    label: 'Auto-collect orbs',
-    hint: 'Orbs collect themselves (easier to play)',
-    value: (s) => (s.autoCollect ? 'On' : 'Off'),
-    next: (s) => ({ autoCollect: !s.autoCollect }),
-  },
-  {
-    key: 'timer',
-    label: 'Question timer',
-    hint: '20 seconds per question; running out counts as wrong',
-    value: (s) => (s.timer ? '20 s' : 'Off'),
-    next: (s) => ({ timer: !s.timer }),
-  },
+const flag = (key: keyof Settings & string, label: string, hint: string): Toggle => ({
+  key,
+  label,
+  hint,
+  on: (s) => s[key] === true,
+  next: (s) => ({ [key]: !s[key] }) as Partial<Settings>,
+});
+
+const SOUND: Toggle[] = [
+  flag('sound', 'Sound effects', 'Hits, chimes and fanfares'),
+  flag('music', 'Music', 'Background music while you play'),
+  flag('narration', 'Read verses aloud', 'The verse is still shown on screen'),
+  flag('readQuestions', 'Read questions aloud', 'Reads the question and each answer you tap'),
+];
+
+const PLAY: Toggle[] = [
+  flag('autoCollect', 'Auto-collect orbs', 'Orbs collect themselves (easier to play)'),
+  flag('timer', 'Question timer', '20 seconds per question; running out counts as wrong'),
+  flag('caveSlow', 'Cave Run: slow mode', 'No time limit on Cave Run questions'),
   ...(TEST_HOOKS_ENABLED
     ? [
-        {
-          key: 'quickTest',
-          label: 'Quick test mode',
-          hint: 'Test builds only: one hit defeats a foe; Skip on every reading',
-          value: (s: Settings) => (s.quickTest ? 'On' : 'Off'),
-          next: (s: Settings) => ({ quickTest: !s.quickTest }),
-        },
-        {
-          key: 'unlockAll',
-          label: 'Unlock all passages',
-          hint: 'Test builds only: every passage on the map is open',
-          value: (s: Settings) => (s.unlockAll ? 'On' : 'Off'),
-          next: (s: Settings) => ({ unlockAll: !s.unlockAll }),
-        },
+        flag('quickTest', 'Quick test mode', 'Test builds: one hit defeats a foe; Skip readings'),
+        flag('unlockAll', 'Unlock all passages', 'Test builds: every passage on the map is open'),
       ]
     : []),
 ];
 
-/** Settings (docs/DESIGN.md §5): saved with the player's progress. */
+/** Parchment frame width in design pixels (14 native pixels at the UI's 3x). */
+const FRAME = 40;
+const HINT_INK = '#7a5634';
+const BOX = 36;
+
+/**
+ * Settings (docs/DESIGN.md §5): saved with the player's progress. Two parchment panels of
+ * checkboxes over a painted backdrop; Reading speed is a three-way choice.
+ */
 export class SettingsScene extends Phaser.Scene {
   private confirmReset = false;
 
@@ -97,51 +71,116 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(): void {
-    const from = (this.registry.get('settingsBack') as string | undefined) ?? 'map';
-    const { insets, back } = menuFrame(this, 'Settings', from);
     const { width: W, height: H } = this.scale.gameSize;
+    const from = (this.registry.get('settingsBack') as string | undefined) ?? 'map';
+    const { insets, back } = menuFrame(this, 'Settings', from, undefined, 'fields');
     const s = progress.save.settings;
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
-    const rowW = Math.min(W - 80, 860);
-    const left = (W - rowW) / 2;
 
-    // Rows share the height between the title and the Reset button, so a short phone screen
-    // (or an extra test row) never runs them into it.
-    const top = insets.top + 100;
+    // Two panels share the space between the top buttons and the bottom row, so a short phone
+    // screen never runs them into either.
+    const gap = 28;
+    const totalW = Math.min(W - insets.left - insets.right - 48, 1160);
+    const panelW = (totalW - gap) / 2;
+    const top = insets.top + 94;
     const bottom = H - insets.bottom - 50 - 28 - 14;
-    const step = Math.min(92, (bottom - top) / ROWS.length);
-    const boxH = step - 4;
-    ROWS.forEach((row, i) => {
-      const y = top + i * step;
-      pixelBox(this, UI.button, left + rowW / 2, y + boxH / 2, rowW, boxH).setTint(0x3a3166);
-      this.add.text(left + 24, y + boxH * 0.12, row.label, {
-        fontFamily: FONT_UI,
-        fontSize: '25px',
+    const panelH = bottom - top;
+    const rows = Math.max(SOUND.length + 1, PLAY.length);
+    const headH = 46;
+    const step = Math.min(86, (panelH - 2 * FRAME + 12 - headH) / rows);
+    const leftX = (W - totalW) / 2;
+    const rightX = leftX + panelW + gap;
+
+    const panel = (x: number, title: string) => {
+      pixelBox(this, UI.panel, x + panelW / 2, top + panelH / 2, panelW, panelH);
+      const ty = top + FRAME - 8;
+      this.add.text(x + FRAME, ty, title, {
+        fontFamily: FONT_TITLE,
+        fontSize: '28px',
         fontStyle: 'bold',
-        color: '#fdf6e3',
+        color: PIXEL_INK,
       });
-      this.add.text(left + 24, y + boxH * 0.56, row.hint, {
+      this.add
+        .rectangle(x + FRAME, ty + 38, panelW - 2 * FRAME, 3, 0x4a2c12, 0.35)
+        .setOrigin(0, 0.5);
+      return ty + headH;
+    };
+
+    const toggle = (x: number, y: number, t: Toggle) => {
+      const checked = t.on(s);
+      const cy = y + step / 2 - 4;
+      const bx = x + FRAME + BOX / 2;
+      this.drawCheckbox(bx, cy, checked);
+      const textX = bx + BOX / 2 + 16;
+      this.add
+        .text(textX, cy - 2, t.label, {
+          fontFamily: FONT_UI,
+          fontSize: '22px',
+          fontStyle: 'bold',
+          color: PIXEL_INK,
+        })
+        .setOrigin(0, 1);
+      this.add.text(textX, cy + 2, t.hint, {
         fontFamily: FONT_UI,
-        fontSize: '17px',
-        color: '#b9a9d9',
+        fontSize: '15px',
+        color: HINT_INK,
+        wordWrap: { width: panelW - (textX - x) - FRAME },
       });
-      const b = new Button(this, left + rowW - 100, y + boxH / 2, {
-        width: 160,
-        height: Math.min(60, boxH - 14),
-        radius: 30,
-        label: row.value(s),
-        fontSize: 24,
-        fill: row.value(s) === 'Off' ? 0x4a4560 : COLOR.correct,
+      // The whole row is the tap target, not just the small box.
+      const hit = this.add
+        .rectangle(x + panelW / 2, cy + 6, panelW - 2 * FRAME + 16, step - 4, 0x4a2c12, 0)
+        .setInteractive({ useHandCursor: true });
+      hit.on('pointerover', () => hit.setFillStyle(0x4a2c12, 0.08));
+      hit.on('pointerout', () => hit.setFillStyle(0x4a2c12, 0));
+      hit.on('pointerdown', () => {
+        sfx.play('uiTap');
+        progress.update((save) => updateSettings(save, t.next(save.settings)));
+        this.scene.restart();
+      });
+      targets[`setting:${t.key}`] = center({ x: bx, y: cy });
+    };
+
+    // Left: sound and reading.
+    let y = panel(leftX, 'Sound & reading');
+    for (const t of SOUND) {
+      toggle(leftX, y, t);
+      y += step;
+    }
+    this.add
+      .text(leftX + FRAME, y + 6, 'Reading speed', {
+        fontFamily: FONT_UI,
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: PIXEL_INK,
+      })
+      .setOrigin(0, 0);
+    const segW = Math.min(120, (panelW - 2 * FRAME - 200 - 16) / 3);
+    SPEEDS.forEach((speed, i) => {
+      const chosen = s.readingSpeed === speed;
+      const b = new Button(this, leftX + panelW - FRAME - (2 - i) * (segW + 8) - segW / 2, y + 20, {
+        width: segW,
+        height: 44,
+        radius: 22,
+        label: speed[0]!.toUpperCase() + speed.slice(1),
+        fontSize: 18,
+        fill: chosen ? COLOR.correct : 0x9a7a52,
         onTap: () => {
-          progress.update((save) => updateSettings(save, row.next(save.settings)));
+          progress.update((save) => updateSettings(save, { readingSpeed: speed }));
           this.scene.restart();
         },
       });
-      targets[`setting:${row.key}`] = center(b);
+      targets[`speed:${speed}`] = center(b);
     });
 
+    // Right: how the game plays.
+    y = panel(rightX, 'Play');
+    for (const t of PLAY) {
+      toggle(rightX, y, t);
+      y += step;
+    }
+
     // Choose hero: opens the same screen new players see after the title.
-    const hero = progress.save.settings.hero ?? 'boy';
+    const hero = s.hero ?? 'boy';
     const heroBtn = new Button(this, W - insets.right - 24 - 120, insets.top + 50, {
       width: 240,
       height: 60,
@@ -156,13 +195,44 @@ export class SettingsScene extends Phaser.Scene {
     });
     targets['hero'] = center(heroBtn);
 
-    const reset = new Button(this, W / 2, H - insets.bottom - 50, {
-      width: 300,
+    // Watch the guardian angel's intro again.
+    const introBtn = new Button(this, heroBtn.x - 120 - 16 - 90, insets.top + 50, {
+      width: 180,
+      height: 60,
+      radius: 30,
+      label: '▶ Intro',
+      fontSize: 22,
+      fill: 0x8e6bd8,
+      onTap: () => {
+        this.registry.set('introNext', 'settings');
+        this.scene.start('intro');
+      },
+    });
+    targets['intro'] = center(introBtn);
+
+    // Bottom row: the hero's name and Reset, side by side.
+    const by = H - insets.bottom - 50;
+    const nameBtn = new Button(this, W / 2 - 20 - 140, by, {
+      width: 280,
+      height: 56,
+      radius: 28,
+      label: heroNameLine(this, 'settings', 'settings'),
+      fontSize: 21,
+      fill: 0x8e6bd8,
+      onTap: () => {
+        this.registry.set('heroNameNext', 'settings');
+        this.scene.start('heroName');
+      },
+    });
+    targets['name'] = center(nameBtn);
+
+    const reset = new Button(this, W / 2 + 20 + 140, by, {
+      width: 280,
       height: 56,
       radius: 28,
       label: this.confirmReset ? 'Tap again to erase' : 'Reset progress',
       fontSize: 21,
-      fill: this.confirmReset ? COLOR.wrong : 0x3a3150,
+      fill: this.confirmReset ? COLOR.wrong : 0x6b4a3a,
       onTap: () => {
         if (!this.confirmReset) {
           this.confirmReset = true;
@@ -177,5 +247,22 @@ export class SettingsScene extends Phaser.Scene {
     });
     targets['reset'] = center(reset);
     updateTestState({ ready: true, scene: 'settings', targets, gameWidth: W, gameHeight: H });
+  }
+
+  /** A chunky pixel-style checkbox: cream when off, green with a white tick when on. */
+  private drawCheckbox(x: number, y: number, checked: boolean): void {
+    const g = this.add.graphics();
+    const h = BOX / 2;
+    g.fillStyle(0x4a2c12, 0.25).fillRect(x - h + 3, y - h + 3, BOX, BOX);
+    g.fillStyle(checked ? COLOR.correct : 0xfffaf0, 1).fillRect(x - h, y - h, BOX, BOX);
+    g.lineStyle(4, checked ? 0x1e6b3a : 0x4a2c12, 1).strokeRect(x - h, y - h, BOX, BOX);
+    if (checked) {
+      g.lineStyle(6, 0xffffff, 1);
+      g.beginPath();
+      g.moveTo(x - 10, y + 1);
+      g.lineTo(x - 3, y + 8);
+      g.lineTo(x + 11, y - 8);
+      g.strokePath();
+    }
   }
 }

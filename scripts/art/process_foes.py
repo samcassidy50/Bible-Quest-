@@ -6,11 +6,9 @@ this repository, so pass the unzipped folder of each pack you want to rebuild:
     python3 scripts/art/process_foes.py \
         --slimes   <free-slime-mobs-pixel-art-top-down-sprite-pack> \
         --enemies  <free-fantasy-enemies-pixel-art-sprite-pack> \
-        --werewolf <free-werewolf-sprite-sheets-pixel-art> \
-        --minotaur <free-minotaur-sprite-sheet-pixel-art-pack> \
         --galore   <enemy_galore_i>
 
-The first four are CraftPix free packs (https://craftpix.net, licence:
+The first two are CraftPix free packs (https://craftpix.net, licence:
 https://craftpix.net/file-licenses/). `--galore` is Admurin's "Enemy Galore I"
 (https://opengameart.org/content/enemy-galore-i, CC-BY 4.0 — credit Admurin).
 
@@ -52,17 +50,14 @@ FOES: dict[str, Foe] = {
     'slime-lava': Foe('slimes', [f'PNG/Slime3/Without_shadow/Slime3_{s}_without_shadow.png' for s in ('Idle', 'Attack', 'Hurt', 'Death')], row=2),
     'thorn-plant': craftpix('enemies', 'Plent', ('Idle', 'Attack_1', 'Hurt', 'Dead'), mirror=True),
     'fire-spirit': craftpix('enemies', 'Fire_Spirit', ('Idle', 'Attack', 'Hurt', 'Dead'), mirror=True),
-    'shadow-wolf': craftpix('werewolf', 'Black_Werewolf', ('Idle', 'Attack_1', 'Hurt', 'Dead'), mirror=True),
-    'minotaur': craftpix('minotaur', 'Minotaur_1', ('Idle', 'Attack', 'Hurt', 'Dead'), mirror=True),
     # Enemy Galore I: already facing left, one file per state, strips wrapping over several rows.
-    'dusk-hound': Foe('galore', [f'Canines/Canine_Black_{s}.png' for s in ('Idle', 'Attack', 'Hit', 'Death')], wrap=True),
     'night-bat': Foe('galore', [f'Bat/Bat_{s}.png' for s in ('Fly', 'Attack', 'Hit', 'Death')], wrap=True),
     'spiked-slime': Foe('galore', [f'Slime/Slime_Spiked_{s}.png' for s in ('Idle', 'Ability', 'Hit', 'Death')], wrap=True),
 }
 
 # Cell size per pack; a few Enemy Galore characters are drawn on a smaller grid than the rest.
-CELL = {'slimes': 64, 'enemies': 128, 'werewolf': 128, 'minotaur': 128, 'galore': 64}
-CELL_OVERRIDE = {'dusk-hound': 32}
+CELL = {'slimes': 64, 'enemies': 128, 'galore': 64}
+CELL_OVERRIDE: dict[str, int] = {}
 STATES = ('idle', 'attack', 'hurt', 'death')
 
 

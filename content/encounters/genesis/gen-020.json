@@ -33,7 +33,7 @@
         "attack": 12,
         "color": "#26323d",
         "size": 1.35,
-        "sprite": "storm-cloud"
+        "sprite": "thunder-cloud"
       },
       "orbs": [
         {

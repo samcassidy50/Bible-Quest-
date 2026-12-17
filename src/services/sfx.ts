@@ -13,6 +13,7 @@ class SfxService {
   private ctx?: AudioContext;
   private master?: GainNode;
   private readonly cache = new Map<SfxName, AudioBuffer>();
+  private readonly samples = new Map<string, Promise<AudioBuffer | undefined>>();
   private readonly rng = createRng(0x5f3759df);
   private _muted = false;
   /** Cues played, newest last (exposed to tests). */
@@ -54,6 +55,43 @@ class SfxService {
     gain.gain.value = opts.volume ?? 1;
     src.connect(gain).connect(this.master);
     src.start();
+  }
+
+  /**
+   * Plays a recorded clip (decoded once, then cached). `name` is recorded in the history like
+   * any cue. Silent if audio is unavailable or the clip fails to load.
+   */
+  playSample(name: string, url: string, opts: { volume?: number; vary?: boolean } = {}): void {
+    this.history.push(name);
+    if (this.history.length > 40) this.history.shift();
+    updateTestState({ sounds: [...this.history] });
+
+    const ctx = this.ctx;
+    if (!ctx || !this.master || this._muted) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+
+    void this.sample(ctx, url).then((buf) => {
+      if (!buf || this._muted) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      if (opts.vary) src.playbackRate.value = 0.94 + this.rng.next() * 0.12;
+      const gain = ctx.createGain();
+      gain.gain.value = opts.volume ?? 1;
+      src.connect(gain).connect(this.master!);
+      src.start();
+    });
+  }
+
+  private sample(ctx: AudioContext, url: string): Promise<AudioBuffer | undefined> {
+    let p = this.samples.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => r.arrayBuffer())
+        .then((data) => ctx.decodeAudioData(data))
+        .catch(() => undefined);
+      this.samples.set(url, p);
+    }
+    return p;
   }
 
   private buffer(ctx: AudioContext, name: SfxName): AudioBuffer {

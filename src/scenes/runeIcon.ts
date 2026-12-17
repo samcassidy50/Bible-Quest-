@@ -81,8 +81,19 @@ export function runeIcon(
   size: number,
   item: ItemId,
   rune?: RuneId,
+  /** Draw the blessing's mark badge on the crystal (default); false shows the crystal alone. */
+  showMark = true,
+  /** 2 for a merged blessing: a golden glow behind the crystal and a star in the corner. */
+  tier: 1 | 2 = 1,
 ): Phaser.GameObjects.Container {
   const box = scene.add.container(x, y);
+  if (tier === 2 && rune) {
+    box.add(
+      scene.add
+        .circle(0, 0, size * 0.62, 0xfff1b0, 0.4)
+        .setStrokeStyle(Math.max(2, size / 22), 0xf4c95d, 0.9),
+    );
+  }
   const small = size < SMALL_BELOW;
   const frame = ORDER.indexOf(item) + (small ? ORDER.length : 0);
   const scale = size / (small ? CONTENT.small : CONTENT.large);
@@ -92,8 +103,20 @@ export function runeIcon(
     gem.setTintFill(0x000000).setAlpha(0.35);
     return box;
   }
+  if (tier === 2) {
+    box.add(
+      scene.add
+        .text(-size * 0.4, -size * 0.4, '★', {
+          fontSize: `${Math.max(14, Math.round(size * 0.36))}px`,
+          color: '#f4c95d',
+          stroke: '#4a2c12',
+          strokeThickness: Math.max(2, Math.round(size / 18)),
+        })
+        .setOrigin(0.5),
+    );
+  }
   // Too small for a legible mark: the crystal alone (callers name the blessing beside it).
-  if (size < MARK_FROM) return box;
+  if (size < MARK_FROM || !showMark) return box;
   // The mark sits on a round badge at the lower right, so it stays clear on any crystal.
   const r = Math.max(7, size * 0.24);
   const bx = size * 0.32;

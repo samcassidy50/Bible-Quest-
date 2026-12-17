@@ -6,11 +6,13 @@ import numpy as np
 from PIL import Image
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-CELL, COLS = 128, 8
-GROUND = 119          # last row of the sprite: feet at y=120, eight pixels above the cell bottom
-COLORS = 28
+import os
+CELL, COLS = int(os.environ.get("CELL", 128)), 8
+K = CELL / 128
+GROUND = CELL - 9      # last row of the sprite: eight pixels above the cell bottom (scaled with CELL)
+COLORS = int(os.environ.get("COLORS", 28))
 
-im = Image.open(SRC).convert("RGB").resize((128, 128), Image.BOX)
+im = Image.open(SRC).convert("RGB").resize((CELL, CELL), Image.BOX)
 from PIL import ImageEnhance
 im = ImageEnhance.Color(im).enhance(float(__import__("os").environ.get("SATURATION", "1.0")))
 a = np.array(im).astype(int)
@@ -24,7 +26,7 @@ if __import__("os").environ.get("KEY_DIST"):    # grey creatures (stone): key by
     corner = np.median(np.concatenate([a[:6, :6].reshape(-1, 3), a[:6, -6:].reshape(-1, 3)]), axis=0)
     bg_like = np.abs(a - corner).sum(2) < float(__import__("os").environ["KEY_DIST"])
 bg = np.zeros(bg_like.shape, bool); q = deque()
-for i in range(128):
+for i in range(CELL):
     for (y, x) in ((0, i), (127, i), (i, 0), (i, 127)):
         if bg_like[y, x] and not bg[y, x]:
             bg[y, x] = True; q.append((y, x))
@@ -32,15 +34,15 @@ while q:
     y, x = q.popleft()
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         ny, nx = y + dy, x + dx
-        if 0 <= ny < 128 and 0 <= nx < 128 and bg_like[ny, nx] and not bg[ny, nx]:
+        if 0 <= ny < CELL and 0 <= nx < CELL and bg_like[ny, nx] and not bg[ny, nx]:
             bg[ny, nx] = True; q.append((ny, nx))
 if __import__("os").environ.get("KEY_DIST"):    # enclosed keyed gaps (between legs, arm and body) are not reachable by the flood
     bg |= np.abs(a - np.array([255, 0, 255])).sum(2) < 150
 fg = ~bg
 # keep the largest blob
 lab = np.zeros(fg.shape, int); n = 0; sizes = {}
-for y0 in range(128):
-    for x0 in range(128):
+for y0 in range(CELL):
+    for x0 in range(CELL):
         if fg[y0, x0] and not lab[y0, x0]:
             n += 1; lab[y0, x0] = n; qq = deque([(y0, x0)]); c = 0
             while qq:
@@ -48,16 +50,19 @@ for y0 in range(128):
                 for dy in (-1, 0, 1):
                     for dx in (-1, 0, 1):
                         ny, nx = y + dy, x + dx
-                        if 0 <= ny < 128 and 0 <= nx < 128 and fg[ny, nx] and not lab[ny, nx]:
+                        if 0 <= ny < CELL and 0 <= nx < CELL and fg[ny, nx] and not lab[ny, nx]:
                             lab[ny, nx] = n; qq.append((ny, nx))
             sizes[n] = c
 fg = lab == max(sizes, key=sizes.get)
+if __import__("os").environ.get("KEEP_BITS") == "1":   # floating extras (flames, bubbles) stay if big enough
+    for k, c in sizes.items():
+        if c >= 60 * K * K: fg |= lab == k
 
 # one palette for the whole creature
 rgb = a.astype(np.uint8)
 q_img = Image.fromarray(np.where(fg[..., None], rgb, 0).astype(np.uint8)).quantize(
     colors=COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-out = np.zeros((128, 128, 4), np.uint8)
+out = np.zeros((CELL, CELL, 4), np.uint8)
 out[..., :3] = np.array(q_img)
 out[..., 3] = np.where(fg, 255, 0)
 # Remove stray dark holes on the upper body (the generator sometimes leaves a vent-like crater):
@@ -73,8 +78,8 @@ qlum = out[..., :3].astype(int).mean(2)
 cand = inner & (qlum < 55)
 cand[int(top + 0.30 * hgt):] = False
 seen = np.zeros_like(cand)
-for y0 in range(128):
-    for x0 in range(128):
+for y0 in range(CELL):
+    for x0 in range(CELL):
         if cand[y0, x0] and not seen[y0, x0]:
             blob = []; qq = deque([(y0, x0)]); seen[y0, x0] = True
             while qq:
@@ -82,11 +87,11 @@ for y0 in range(128):
                 for dy in (-1, 0, 1):
                     for dx in (-1, 0, 1):
                         ny, nx = y + dy, x + dx
-                        if 0 <= ny < 128 and 0 <= nx < 128 and cand[ny, nx] and not seen[ny, nx]:
+                        if 0 <= ny < CELL and 0 <= nx < CELL and cand[ny, nx] and not seen[ny, nx]:
                             seen[ny, nx] = True; qq.append((ny, nx))
-            if len(blob) >= 10 and __import__("os").environ.get("FILL_HOLES") == "1":
+            if len(blob) >= 10 * K * K and __import__("os").environ.get("FILL_HOLES") == "1":
                 print("filling dark blob of", len(blob), "pixels")
-                hole = np.zeros((128, 128), bool)
+                hole = np.zeros((CELL, CELL), bool)
                 for (y, x) in blob: hole[y, x] = True
                 ring = hole.copy()
                 for _ in range(2):                      # take the pale rim around the hole too
@@ -112,11 +117,12 @@ def stretch(arr, sx=1.0, sy=1.0):
 
 def place(arr, dx=0, dy=0):
     """Bottom-centre anchored on the ground line; dx<0 is toward the hero (left), dy<0 is up."""
+    dx, dy = round(dx * K), round(dy * K)
     h, w = arr.shape[:2]
     canvas = np.zeros((CELL, CELL, 4), np.uint8)
     x0 = (CELL - w) // 2 + dx
     x0 = min(max(x0, 1), CELL - w - 1)          # wide sprites: never clip at the cell edge
-    y0 = GROUND - h + 1 + dy
+    y0 = max(GROUND - h + 1 + dy, 0)        # a tall sprite never loses its top in the jump
     for j in range(h):
         ty = y0 + j
         if not 0 <= ty < CELL: continue

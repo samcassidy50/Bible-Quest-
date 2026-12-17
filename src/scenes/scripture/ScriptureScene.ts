@@ -4,13 +4,20 @@ import type { DebugParams } from '../../core/debugParams';
 import { TUNING } from '../../core/battle/tuning';
 import { OrbTracker, scheduleOrbs, type ScheduledOrb } from '../../core/scripture/orbs';
 import {
+  healOrbCount,
+  healOrbFraction,
+  orbEnergy,
+  type ReadingGear,
+} from '../../core/scripture/reading';
+import { readingGear } from '../../core/progress/runes';
+import {
   estimateNarrationMs,
   readingTimeline,
   tickerX,
   wordAnchorFraction,
   type ReadingKnot,
 } from '../../core/scripture/timing';
-import { getEncounter } from '../../content';
+import { ENCOUNTERS, getEncounter } from '../../content';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { progress } from '../../services/progress';
@@ -30,12 +37,13 @@ import { COLOR } from '../battle/actionInfo';
 import { Fighter } from '../battle/Fighter';
 import { Button } from '../ui/Button';
 import { FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
-import { EnergyCount } from '../icons';
-import { ENERGY_COLOR, Orb } from './Orb';
+import { EnergyBar } from '../EnergyBar';
+import { Orb } from './Orb';
 import { Backdrop } from '../backdrop/Backdrop';
 
 const BANNER_H = 118;
-const REF_BOX_W = 250;
+/** Width of the energy bar's segment track. */
+const ENERGY_W = 240;
 /** Characters per ticker chunk: about 1,500 px at the verse font size. */
 const TICKER_CHUNK_CHARS = 60;
 const TICKER_STYLE = { fontFamily: FONT_VERSE, fontSize: '44px', color: '#fdf6e3' };
@@ -60,6 +68,9 @@ export class ScriptureScene extends Phaser.Scene {
   private section = 0;
   /** Energy the hero brings from the fights before this reading (0 for the first). */
   private carried = 0;
+  /** What the Breastplate and Sandals do in this reading. */
+  private gear!: ReadingGear;
+  private healIds: string[] = [];
   private narration!: Narration;
   /** Recorded clip per verse (undefined where the device voice reads it). */
   private clips: (VerseClip | undefined)[] = [];
@@ -73,14 +84,13 @@ export class ScriptureScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private hero!: Fighter;
   private banner!: Phaser.GameObjects.Graphics;
-  private refLabel!: Phaser.GameObjects.Text;
   private ticker!: Phaser.GameObjects.Container;
   private tickerWidth = 0;
   private tickerMask!: Phaser.GameObjects.Graphics;
   private wordGlows = new Map<string, Phaser.GameObjects.Text>();
   private wordOffsets = new Map<string, number>();
   private loadout!: Phaser.GameObjects.Container;
-  private energyText!: EnergyCount;
+  private energyText!: EnergyBar;
   private skipBtn!: Button;
   private replayBtn!: Button;
   private fullTextBtn!: Button;
@@ -161,7 +171,14 @@ export class ScriptureScene extends Phaser.Scene {
     this.setupFullTextScroll();
     this.finishing = false;
     this.readings = 0;
-    this.tracker = new OrbTracker(this.encounter.orbs.map((_, i) => orbId(i)));
+    this.gear = readingGear(progress.save, ENCOUNTERS, this.debug.specials);
+    this.healIds = Array.from({ length: healOrbCount(this.gear, this.midBattle) }, (_, i) =>
+      healId(i),
+    );
+    this.tracker = new OrbTracker([
+      ...this.encounter.orbs.map((_, i) => orbId(i)),
+      ...this.healIds,
+    ]);
 
     this.buildScene();
     this.layout();
@@ -185,7 +202,17 @@ export class ScriptureScene extends Phaser.Scene {
 
   /** The energy the hero will have in the next fight: what they carry plus this reading's orbs. */
   private get shownEnergy(): number {
-    return Math.min(TUNING.energy.max, this.carried + this.tracker.collected.length);
+    return Math.min(TUNING.energy.max, this.carried + this.energyGained);
+  }
+
+  /** Energy from this reading's orbs (the Sandals make each worth more). */
+  private get energyGained(): number {
+    return orbEnergy(this.tracker.collected.filter((id) => !isHeal(id)).length, this.gear);
+  }
+
+  /** Share of max HP the hero heals when the fight resumes (0 unless a heal orb was collected). */
+  private get healGained(): number {
+    return this.tracker.collected.some(isHeal) ? healOrbFraction(this.gear) : 0;
   }
 
   private get lastSection(): boolean {
@@ -209,18 +236,8 @@ export class ScriptureScene extends Phaser.Scene {
     this.hero = new Fighter(this, 0, 0, 'hero');
     this.hero.run();
 
-    // Bottom banner: reference box on the left, ticker text scrolling behind a mask.
+    // Bottom banner: the ticker text scrolls across it behind a mask.
     this.banner = this.add.graphics().setDepth(20);
-    this.refLabel = this.add
-      .text(0, 0, `📖 ${this.encounter.reference}`, {
-        fontFamily: FONT_UI,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: '#f4c95d',
-        wordWrap: { width: REF_BOX_W - 30 },
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(22);
     this.ticker = this.buildTicker();
     this.ticker.setDepth(21);
     this.tickerMask = this.make.graphics({}, false);
@@ -260,21 +277,12 @@ export class ScriptureScene extends Phaser.Scene {
       this.verseMs,
     );
 
-    // Energy collected so far, top right.
+    // Energy collected so far, bottom right just above the banner (the container's origin is the
+    // bar's right end).
     this.loadout = this.add.container(0, 0).setDepth(30);
-    const label = this.add
-      .text(0, 0, 'Energy for this fight', {
-        fontFamily: FONT_UI,
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#fdf6e3',
-      })
-      .setOrigin(1, 0)
-      .setShadow(2, 2, '#000', 3);
-    const badge = this.add.circle(-40, 62, 34, 0x000000, 0.45).setStrokeStyle(3, ENERGY_COLOR, 0.9);
-    this.energyText = new EnergyCount(this, -40, 62, 26, FONT_UI);
+    this.energyText = new EnergyBar(this, -ENERGY_W / 2, 0, ENERGY_W, 28, 0, 1.4);
     this.energyText.setValue(this.shownEnergy);
-    this.loadout.add([label, badge, this.energyText]);
+    this.loadout.add(this.energyText);
 
     // Controls, top left.
     const pill = (label: string, onTap: () => void, w = 170) =>
@@ -310,18 +318,12 @@ export class ScriptureScene extends Phaser.Scene {
       .fillStyle(0x0d0a1c, 0.82)
       .fillRect(0, bannerY, W, BANNER_H)
       .lineStyle(3, COLOR.gold, 0.7)
-      .lineBetween(0, bannerY, W, bannerY)
-      .fillStyle(0x2a2350, 1)
-      .fillRect(0, bannerY + 2, ins.left + REF_BOX_W, BANNER_H - 2);
-    this.refLabel.setPosition(ins.left + 20, bannerY + BANNER_H / 2 - ins.bottom / 2);
-    this.tickerMask
-      .clear()
-      .fillStyle(0xffffff)
-      .fillRect(ins.left + REF_BOX_W, bannerY, W, BANNER_H);
+      .lineBetween(0, bannerY, W, bannerY);
+    this.tickerMask.clear().fillStyle(0xffffff).fillRect(ins.left, bannerY, W, BANNER_H);
     this.ticker.setY(bannerY + BANNER_H / 2 - ins.bottom / 2);
     for (const glow of this.wordGlows.values()) glow.setY(this.ticker.y);
 
-    this.loadout.setPosition(W - ins.right - 24, ins.top + 16);
+    this.loadout.setPosition(W - ins.right - 24, bannerY - 34);
     this.fullTextBtn.setPosition(ins.left + 24 + 85, ins.top + 48);
     this.replayBtn.setPosition(ins.left + 24 + 170 + 16 + 75, ins.top + 48);
     this.skipBtn.setPosition(ins.left + 24 + 170 + 16 + 150 + 16 + 65, ins.top + 48);
@@ -345,8 +347,7 @@ export class ScriptureScene extends Phaser.Scene {
     this.narrationDone = false;
 
     const { width: W } = this.scale.gameSize;
-    const plans = this.encounter.orbs
-      .map((_, i) => orbId(i))
+    const plans = [...this.encounter.orbs.map((_, i) => orbId(i)), ...this.healIds]
       .filter((id) => this.tracker.pending.includes(id))
       .map((id) => {
         const offset = this.wordOffsets.get(id);
@@ -444,7 +445,8 @@ export class ScriptureScene extends Phaser.Scene {
   private spawnOrb(id: string): void {
     if (!this.tracker.spawn(id)) return;
     const { width: W } = this.scale.gameSize;
-    const idx = Number(id.slice(4));
+    const heal = isHeal(id);
+    const idx = Number(id.replace(/\D/g, '')) + (heal ? this.encounter.orbs.length : 0);
     const x = W * (0.52 + 0.1 * (idx % 3));
     const orb = new Orb(
       this,
@@ -458,6 +460,7 @@ export class ScriptureScene extends Phaser.Scene {
         this.wordGlows.get(o.id)?.setVisible(false);
         this.sync();
       },
+      heal ? 'heal' : 'energy',
     );
     this.active.set(id, orb);
     orb.appear(ORB_RISE);
@@ -470,12 +473,26 @@ export class ScriptureScene extends Phaser.Scene {
   }
 
   private async collect(orb: Orb): Promise<void> {
+    const before = this.energyGained;
     if (!this.tracker.collect(orb.id)) return;
     this.active.delete(orb.id);
     this.wordGlows.get(orb.id)?.setVisible(false);
     void hapticTap();
     sfx.play('orbCollect');
-    this.floatText(orb.x, orb.y - 80, '+1 Energy');
+    if (orb.kind === 'heal') {
+      sfx.play('heal');
+      this.floatText(
+        orb.x,
+        orb.y - 80,
+        `+${Math.round(healOrbFraction(this.gear) * 100)}% health`,
+        '#5ee08a',
+      );
+      this.sync();
+      await orb.collectTo(this.hero.x, this.hero.y - 120);
+      this.tweens.add({ targets: this.hero, scale: 1.12, duration: 140, yoyo: true });
+      return;
+    }
+    this.floatText(orb.x, orb.y - 80, `+${this.energyGained - before} Energy`);
     this.sync();
     const m = this.energyText.getWorldTransformMatrix();
     await orb.collectTo(m.tx, m.ty);
@@ -625,12 +642,13 @@ export class ScriptureScene extends Phaser.Scene {
       tweenAsync(this, { targets: this.hero, x: W * 0.45, duration: 700, ease: 'Quad.inOut' }),
     ]);
     this.hero.stopRun();
-    const energy = this.tracker.collected.length;
+    const energy = this.energyGained;
+    const heal = this.healGained;
     this.cameras.main.fadeOut(300, 5, 3, 13);
     await new Promise<void>((r) => this.cameras.main.once('camerafadeoutcomplete', () => r()));
     if (this.midBattle) {
       // Back to the fight in progress, with this reading's energy.
-      this.scene.wake('battle', { energy });
+      this.scene.wake('battle', { energy, heal });
       this.scene.stop();
       return;
     }
@@ -638,13 +656,13 @@ export class ScriptureScene extends Phaser.Scene {
     this.scene.start('battle');
   }
 
-  private floatText(x: number, y: number, text: string): void {
+  private floatText(x: number, y: number, text: string, color = '#ffd34d'): void {
     const t = this.add
       .text(x, y, text, {
         fontFamily: FONT_UI,
         fontSize: '28px',
         fontStyle: 'bold',
-        color: '#ffd34d',
+        color,
         stroke: '#000000',
         strokeThickness: 6,
       })
@@ -700,7 +718,8 @@ export class ScriptureScene extends Phaser.Scene {
         tickerX: Math.round(this.ticker.x),
         tickerWidth: Math.round(this.tickerWidth),
         orbs: this.tracker.all.map((o) => ({ ...o, atMs: scheduled.get(o.id) ?? -1 })),
-        energy: this.tracker.collected.length,
+        energy: this.energyGained,
+        healed: this.healGained,
         carriedEnergy: this.carried,
         collected: this.tracker.collected,
         canSkip: this.canSkip,
@@ -716,4 +735,12 @@ export class ScriptureScene extends Phaser.Scene {
 /** Orb ids are their index in the passage's orb list. */
 function orbId(i: number): string {
   return `orb-${i}`;
+}
+
+function healId(i: number): string {
+  return `heal-${i}`;
+}
+
+function isHeal(id: string): boolean {
+  return id.startsWith('heal-');
 }

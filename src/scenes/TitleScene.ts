@@ -9,7 +9,8 @@ import type { DebugParams } from '../core/debugParams';
 import { getEncounter } from '../content';
 import { Backdrop } from './backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from './hero/HeroSprite';
-import { FONT_TITLE, FONT_UI, FONT_VERSE } from './util';
+import { heroNameLine, savedHeroName } from './hero/heroName';
+import { FONT_READ, FONT_VERSE } from './util';
 
 /**
  * Title screen: the hero setting out across the first morning, the game's name, the opening
@@ -36,12 +37,13 @@ export class TitleScene extends Phaser.Scene {
 
     this.backdrop = new Backdrop(this, 'light', undefined, this.frozen);
     this.shade = this.add.graphics().setDepth(-20);
+    // The hero the player picked (the boy until they choose).
     this.hero = new HeroSprite(this, 0, 0).setScale(HERO_SCALE).setDepth(2);
     this.hero.loop(this.frozen ? 'idle' : 'run');
 
     this.title = this.add
       .text(0, 0, 'Bible Quest', {
-        fontFamily: FONT_TITLE,
+        fontFamily: FONT_READ,
         fontSize: '124px',
         fontStyle: 'bold',
         color: '#ffd76a',
@@ -54,7 +56,7 @@ export class TitleScene extends Phaser.Scene {
     this.title.setTint(0xfff3c0, 0xfff3c0, 0xf0a030, 0xf0a030);
     this.tagline = this.add
       .text(0, 0, 'READ  ·  REMEMBER  ·  STAND FIRM', {
-        fontFamily: FONT_UI,
+        fontFamily: FONT_READ,
         fontSize: '22px',
         fontStyle: 'bold',
         color: '#fdf6e3',
@@ -80,16 +82,21 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
 
-    const pill = pixelBox(this, UI.button, 0, 0, 330, 72).setTint(0xe0503e);
+    // A returning player whose hero has a name is greeted by it.
+    const label =
+      savedHeroName(this) !== null ? heroNameLine(this, 'continue', 'title') : 'Tap to begin';
     const begin = this.add
-      .text(0, 0, 'Tap to begin', {
-        fontFamily: FONT_UI,
+      .text(0, 0, label, {
+        fontFamily: FONT_READ,
         fontSize: '30px',
         fontStyle: 'bold',
         color: '#ffffff',
       })
       .setOrigin(0.5)
       .setStroke('#5a120a', 6);
+    const pill = pixelBox(this, UI.button, 0, 0, Math.max(330, begin.width + 64), 72).setTint(
+      0xe0503e,
+    );
     this.prompt = this.add.container(0, 0, [pill, begin]).setDepth(6);
 
     if (!this.frozen) {
@@ -134,6 +141,11 @@ export class TitleScene extends Phaser.Scene {
         if (progress.save.settings.hero === null) {
           this.registry.set('heroSelectNext', 'map');
           this.scene.start('heroSelect');
+        } else if (!progress.save.introSeen) {
+          // The app was closed before the guardian angel's intro finished: name the hero (the
+          // field keeps any name already given), then the intro plays again.
+          this.registry.set('heroNameNext', 'map');
+          this.scene.start('heroName');
         } else this.scene.start('map');
       });
     };

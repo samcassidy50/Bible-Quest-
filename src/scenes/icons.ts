@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
-import type { ActionId } from '../core/battle/types';
+import type { ActionId, SpecialId } from '../core/battle/types';
 import iconsSheetUrl from '../assets/items/icons.png';
+import bigIconsUrl from '../assets/items/icons32.png';
 
 /**
  * Small pixel-art icons painted by scripts/art/paint_icons.py (keep ORDER and the cell size in
  * sync with that script): one per hero action, plus the energy bolt.
  */
-export type IconId = ActionId | 'energy';
+export type IconId = ActionId | SpecialId | 'energy';
 const ORDER: IconId[] = [
   'attack',
   'sword',
@@ -18,25 +19,51 @@ const ORDER: IconId[] = [
 ];
 const CELL = 20;
 export const ICONS_TEXTURE = 'icons';
+/**
+ * Attack, Sword, Shield, Breastplate, Sandals and the helmet use 32 px third-party art (CC0, see
+ * art/README.md, built by scripts/art/build_icons32.py) instead of the painted 20 px sheet. Keep
+ * BIG_ORDER in sync with that script.
+ */
+export const BIG_ICONS_TEXTURE = 'icons32';
+const BIG_ORDER: IconId[] = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate'];
+const BIG_CELL = 32;
 
 export function loadIconsSheet(load: Phaser.Loader.LoaderPlugin): void {
   load.spritesheet(ICONS_TEXTURE, iconsSheetUrl, { frameWidth: CELL, frameHeight: CELL });
+  load.spritesheet(BIG_ICONS_TEXTURE, bigIconsUrl, { frameWidth: BIG_CELL, frameHeight: BIG_CELL });
 }
 
 export function useNearestFilterForIcons(textures: Phaser.Textures.TextureManager): void {
-  if (textures.exists(ICONS_TEXTURE))
-    textures.get(ICONS_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  for (const key of [ICONS_TEXTURE, BIG_ICONS_TEXTURE])
+    if (textures.exists(key)) textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+}
+
+/** Texture and frame that draw an icon. */
+export function iconSource(id: IconId): { texture: string; frame: number } {
+  const big = BIG_ORDER.indexOf(id);
+  return big >= 0
+    ? { texture: BIG_ICONS_TEXTURE, frame: big }
+    : { texture: ICONS_TEXTURE, frame: iconFrame(id) };
+}
+
+/**
+ * Display scale for an icon given in steps of the 20 px sheet. A 32 px icon covers about the same
+ * area at 0.625 of that, rounded to a half step so its pixels stay as even as they can.
+ */
+export function iconScale(id: IconId, steps: number): number {
+  return BIG_ORDER.includes(id) ? Math.round(steps * 0.625 * 2) / 2 : steps;
 }
 
 export const iconFrame = (id: IconId): number => ORDER.indexOf(id);
 
-/** One icon, centred, at a whole-number `scale` (20 px per step). */
+/** One icon, centred, `scale` in 20 px steps (see iconScale). */
 export function iconSprite(
   scene: Phaser.Scene,
   id: IconId,
   scale: number,
 ): Phaser.GameObjects.Sprite {
-  return scene.add.sprite(0, 0, ICONS_TEXTURE, iconFrame(id)).setScale(scale);
+  const { texture, frame } = iconSource(id);
+  return scene.add.sprite(0, 0, texture, frame).setScale(iconScale(id, scale));
 }
 
 /** The energy bolt followed by a number, centred on the container's origin. */

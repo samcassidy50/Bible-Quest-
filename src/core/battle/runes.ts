@@ -59,47 +59,94 @@ export const RUNE_TUNING = {
   mending: { healPower: 0.4 },
   renewal: { healOnCorrect: 3 },
   haste: { bonusEnergy: 2 },
-  peace: { stunBonus: 1 },
+  peace: { firstOrbEnergy: 1 },
 } as const;
 
-export const RUNES: Record<RuneId, RuneInfo> = {
-  might: {
-    item: 'sword',
-    name: 'Blessing of Might',
-    effect: `+${RUNE_TUNING.might.attack} attack`,
-  },
-  zeal: {
-    item: 'sword',
-    name: 'Blessing of Zeal',
-    effect: `Right answers hit +${RUNE_TUNING.zeal.poweredBonus * 100}% harder`,
-  },
-  life: { item: 'shield', name: 'Blessing of Life', effect: `+${RUNE_TUNING.life.maxHp} max HP` },
-  guard: {
-    item: 'shield',
-    name: 'Blessing of Guarding',
-    effect: `Start each fight with ${RUNE_TUNING.guard.startingBlocks} block`,
-  },
-  mending: {
-    item: 'breastplate',
-    name: 'Blessing of Mending',
-    effect: `Breastplate heals +${RUNE_TUNING.mending.healPower * 100}%`,
-  },
-  renewal: {
-    item: 'breastplate',
-    name: 'Blessing of Renewal',
-    effect: `Heal ${RUNE_TUNING.renewal.healOnCorrect} HP on each right answer`,
-  },
-  haste: {
-    item: 'sandals',
-    name: 'Blessing of Haste',
-    effect: `Start each fight with +${RUNE_TUNING.haste.bonusEnergy} energy`,
-  },
-  peace: {
-    item: 'sandals',
-    name: 'Blessing of Peace',
-    effect: `Sandals stun ${RUNE_TUNING.peace.stunBonus} more turn`,
-  },
+/**
+ * Merging (docs/DESIGN.md §2.5): two blessings of the same kind (tier 1) merge into one tier-2
+ * blessing that takes one slot. A tier 2 is worth at least two stacked tier 1s and at most about 1.5× them, so merging mostly
+ * frees a slot (for a second kind of blessing) plus a small bonus, never a runaway gain. Mending, Haste and Peace change how a fight
+ * plays rather than how hard it hits, so they only stack. Draft numbers: balance.test.ts checks them.
+ */
+export const RUNE_TIER2 = {
+  might: { attack: 3 },
+  zeal: { poweredBonus: 0.6 },
+  life: { maxHp: 50 },
+  guard: { startingBlocks: 2 },
+  renewal: { healOnCorrect: 7 },
+} as const;
+
+/** The kinds of blessing that can merge. */
+export const MERGEABLE_RUNES = ['might', 'zeal', 'life', 'guard', 'renewal'] as const;
+export const canMergeKind = (kind: RuneId): boolean =>
+  (MERGEABLE_RUNES as readonly string[]).includes(kind);
+
+export type RuneTier = 1 | 2;
+/** A blessing as it is set in an item: its kind and tier. */
+export interface SetRune {
+  kind: RuneId;
+  tier: RuneTier;
+}
+
+/** The effect sizes of one blessing at a tier (tier 1 for kinds that cannot merge). */
+function tuningOf(kind: RuneId, tier: RuneTier): Record<string, number> {
+  return tier === 2 && canMergeKind(kind)
+    ? (RUNE_TIER2 as Record<string, Record<string, number>>)[kind]!
+    : (RUNE_TUNING[kind] as Record<string, number>);
+}
+
+const EFFECT_TEXT: Record<RuneId, (t: Record<string, number>) => string> = {
+  might: (t) => `+${t.attack} attack`,
+  zeal: (t) => `Right answers hit +${Math.round(t.poweredBonus! * 100)}% harder`,
+  life: (t) => `+${t.maxHp} max HP`,
+  guard: (t) =>
+    `Start each fight with ${t.startingBlocks} block${t.startingBlocks === 1 ? '' : 's'}`,
+  mending: (t) => `Heal orbs heal +${Math.round(t.healPower! * 100)}%`,
+  renewal: (t) => `Heal ${t.healOnCorrect} HP on each right answer`,
+  haste: (t) => `Start each fight with +${t.bonusEnergy} energy`,
+  peace: (t) => `First energy orb of each reading gives +${t.firstOrbEnergy} energy`,
 };
+
+const BLESSING_NAMES: Record<RuneId, string> = {
+  might: 'Might',
+  zeal: 'Zeal',
+  life: 'Life',
+  guard: 'Guarding',
+  mending: 'Mending',
+  renewal: 'Renewal',
+  haste: 'Haste',
+  peace: 'Peace',
+};
+
+const ITEM_OF: Record<RuneId, ItemId> = {
+  might: 'sword',
+  zeal: 'sword',
+  life: 'shield',
+  guard: 'shield',
+  mending: 'breastplate',
+  renewal: 'breastplate',
+  haste: 'sandals',
+  peace: 'sandals',
+};
+
+export const RUNES = Object.fromEntries(
+  RUNE_IDS.map((kind) => [
+    kind,
+    {
+      item: ITEM_OF[kind],
+      name: `Blessing of ${BLESSING_NAMES[kind]}`,
+      effect: EFFECT_TEXT[kind](tuningOf(kind, 1)),
+    },
+  ]),
+) as Record<RuneId, RuneInfo>;
+
+/** The name and effect of a blessing at a tier ("Blessing of Might II", "+3 attack"). */
+export function runeLabel(kind: RuneId, tier: RuneTier): { name: string; effect: string } {
+  return {
+    name: tier === 2 ? `${RUNES[kind].name} II` : RUNES[kind].name,
+    effect: EFFECT_TEXT[kind](tuningOf(kind, tier)),
+  };
+}
 
 /** Everything set blessings add to a fight; spread into BattleConfig. */
 export interface RuneLoadout {
@@ -108,29 +155,31 @@ export interface RuneLoadout {
   poweredBonus: number;
   /** Shield blocks the hero starts each fight with. */
   startingBlocks: number;
-  /** Multiplier on Breastplate healing (1 = normal). */
+  /** Multiplier on heal orb healing (1 = normal). */
   healPower: number;
   /** HP healed on each right answer. */
   healOnCorrect: number;
   /** Energy added at the start of each fight. */
   bonusEnergy: number;
-  /** Extra turns a Sandals stun lasts. */
-  stunBonus: number;
+  /** Extra energy from the first energy orb of each reading. */
+  firstOrbEnergy: number;
 }
 
-/** Adds up the effects of the blessings set in the hero's items. */
-export function runeLoadout(set: readonly RuneId[]): RuneLoadout {
-  const n = (id: RuneId) => set.filter((r) => r === id).length;
+/** Adds up the effects of the blessings set in the hero's items (a bare kind counts as tier 1). */
+export function runeLoadout(set: readonly (RuneId | SetRune)[]): RuneLoadout {
+  const runes: SetRune[] = set.map((r) => (typeof r === 'string' ? { kind: r, tier: 1 } : r));
+  const sum = (kind: RuneId, field: string) =>
+    runes.reduce((t, r) => (r.kind === kind ? t + (tuningOf(kind, r.tier)[field] ?? 0) : t), 0);
   return {
     hero: {
-      maxHp: HERO_BASE.maxHp + n('life') * RUNE_TUNING.life.maxHp,
-      attack: HERO_BASE.attack + n('might') * RUNE_TUNING.might.attack,
+      maxHp: HERO_BASE.maxHp + sum('life', 'maxHp'),
+      attack: HERO_BASE.attack + sum('might', 'attack'),
     },
-    poweredBonus: n('zeal') * RUNE_TUNING.zeal.poweredBonus,
-    startingBlocks: n('guard') * RUNE_TUNING.guard.startingBlocks,
-    healPower: 1 + n('mending') * RUNE_TUNING.mending.healPower,
-    healOnCorrect: n('renewal') * RUNE_TUNING.renewal.healOnCorrect,
-    bonusEnergy: n('haste') * RUNE_TUNING.haste.bonusEnergy,
-    stunBonus: n('peace') * RUNE_TUNING.peace.stunBonus,
+    poweredBonus: sum('zeal', 'poweredBonus'),
+    startingBlocks: sum('guard', 'startingBlocks'),
+    healPower: 1 + sum('mending', 'healPower'),
+    healOnCorrect: sum('renewal', 'healOnCorrect'),
+    bonusEnergy: sum('haste', 'bonusEnergy'),
+    firstOrbEnergy: sum('peace', 'firstOrbEnergy'),
   };
 }

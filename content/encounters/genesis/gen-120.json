@@ -13,7 +13,7 @@
         "attack": 11,
         "color": "#c8902a",
         "size": 0.9,
-        "sprite": "slime-lava"
+        "sprite": "grabsack"
       },
       "orbs": [
         {
@@ -50,7 +50,7 @@
         "attack": 12,
         "color": "#3a5a7a",
         "size": 1.35,
-        "sprite": "storm-cloud"
+        "sprite": "thunder-cloud"
       },
       "orbs": [
         {

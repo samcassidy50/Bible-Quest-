@@ -24,7 +24,6 @@ export interface BattleTestState {
   target: 'front' | 'back';
   faith: number;
   blocks: number;
-  foeStunned: boolean;
   available: string[];
   /** Owned specials the hero can afford right now. */
   unlocked: string[];
@@ -32,6 +31,10 @@ export interface BattleTestState {
   ultimateUnlocked: boolean;
   /** Armor the angel is presenting right now. */
   gift: string | null;
+  /** Blessing (rune id) on the new-blessing card shown after the victory card. */
+  blessing: string | null;
+  /** The win screen is done (after any blessing card): wait for this before tapping its buttons. */
+  winSettled: boolean;
   /** `selected`: read-aloud mode's answer tapped but not yet confirmed. */
   question: { id: string; answerIndex: number; choices: number; selected: number | null } | null;
   feedback: 'correct' | 'wrong' | null;
@@ -44,6 +47,12 @@ export interface BattleTestState {
   powerUps: number;
   /** Text the question voice read this fight (questions and tapped answers), oldest first. */
   spoken: string[];
+}
+
+/** One phrase of the revive prayer read aloud: its index and the recorded clip's URL, if played. */
+export interface RevivePhraseRead {
+  line: number;
+  clip: string | null;
 }
 
 export interface ScriptureTestState {
@@ -66,8 +75,10 @@ export interface ScriptureTestState {
   tickerX: number;
   tickerWidth: number;
   orbs: { id: string; status: string; atMs: number }[];
-  /** Energy orbs collected in this reading. */
+  /** Energy gained from the orbs collected in this reading (Sandals make each worth more). */
   energy: number;
+  /** Fraction of max HP the Breastplate's heal orb restores when the fight resumes (0 if not collected). */
+  healed: number;
   collected: string[];
   canSkip: boolean;
   fullTextOpen: boolean;
@@ -75,6 +86,35 @@ export interface ScriptureTestState {
   fullTextScrollable: boolean;
   finishing: boolean;
   readings: number;
+}
+
+/** The Cave Run (scenes/caveRun): the run as core/caveRun sees it. */
+export interface CaveRunTestState {
+  trial: string;
+  /** running (toward an obstacle), question (paused), clearing, missed, won or lost. */
+  phase: string;
+  correctCount: number;
+  toWin: number;
+  /** Question ids asked this run, in order. */
+  asked: string[];
+  /** The question showing (null while running and after it is answered). */
+  question: { id: string; prompt: string; answerIndex: number; choices: number } | null;
+  /** The obstacle coming or in front of the hero (pit, rock or spikes), or null. */
+  obstacle: string | null;
+  /** After a miss: the question, the answer picked (null = time ran out) and the right answer. */
+  missed: { id: string; chosen: number | null; answer: string } | null;
+  /** 0 = just appeared, 1 = stopped in front of the hero. */
+  obstacleProgress: number;
+  /** The time bar: 1 (full) to 0 while a question is up; null otherwise and in slow mode. */
+  timeLeft: number | null;
+  slowMode: boolean;
+  /** The cave's painted layers in use (sky, far, mid, ground, ceiling). */
+  painted: string[];
+  /** After a win: the reward id the chest gave (first win only), and whether it was the first. */
+  reward: string | null;
+  firstWin: boolean | null;
+  /** The end screen (treasure, or the wrong-answer screen) is showing. */
+  ended: boolean;
 }
 
 export interface TestState {
@@ -91,8 +131,13 @@ export interface TestState {
   targets: Record<string, { x: number; y: number }>;
   battle: BattleTestState | null;
   scripture: ScriptureTestState | null;
+  caveRun: CaveRunTestState | null;
+  /** Map: each side cave (Cave Run trial) and its state (hidden, open or done). */
+  mapTrials: { id: string; state: string }[] | null;
   /** Sound effect cues played, newest last. */
   sounds: string[];
+  /** The background music track playing (or waiting for the first tap), null if none. */
+  music: string | null;
   /** The player's save as currently held in memory. */
   save: SaveData | null;
   /** Passage select: each passage, whether it is open, and its best stars. */
@@ -124,13 +169,52 @@ export interface TestState {
    * the blessings waiting in the bag (only that item's when one is open).
    */
   runes: { item: string | null; selected: string | null; bag: string[] } | null;
+  /** Merge Stones screen: the kinds of blessing that can merge right now. */
+  merge: { ready: string[] } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;
+  /** The hero's sword is glowing (lit by a right answer, out after the strike lands). */
+  heroBladeGlow: boolean;
+  /** Sparks the glowing sword has thrown off so far. */
+  heroBladeSparks: number;
+  /** Explosions shown where powered blows have landed so far. */
+  hitExplosions: number;
   /**
    * After a defeat: phrases of the prayer prayed so far, whether a tap prays the next one, and
-   * whether the hero has risen at full life.
+   * whether the hero has risen at full life, and whether "Full of life again!" was shown (the
+   * intro leaves it out).
    */
-  revive: { prayed: number; phrases: number; ready: boolean; revived: boolean } | null;
+  revive: {
+    prayed: number;
+    phrases: number;
+    ready: boolean;
+    revived: boolean;
+    cheered: boolean;
+    /**
+     * Each phrase read aloud, oldest first (a tap on a prayed phrase reads it again): the URL of
+     * the recorded clip played, or null when narration is off or the phrase has no clip.
+     */
+    read: RevivePhraseRead[];
+  } | null;
+  /**
+   * The guardian angel's intro: the step playing (index into INTRO_STEPS), what it waits for
+   * (a tap on the angel's words, orbs, an answer, the prayer), the line shown, energy gathered,
+   * foes on screen, and whether it has finished (or was skipped).
+   */
+  /** Name your hero screen: what the field holds (cleaned) and whether Start is enabled. */
+  heroName: { value: string; valid: boolean } | null;
+  /** Text drawn with the hero's name, by place (`title`, `map`, `result`, `armor`…). */
+  nameShown: Record<string, string>;
+  intro: {
+    step: number;
+    steps: number;
+    kind: string;
+    waiting: 'tap' | 'orbs' | 'question' | 'prayer' | null;
+    line: string | null;
+    energy: number;
+    foes: number;
+    done: boolean;
+  } | null;
 }
 
 declare global {
@@ -151,7 +235,10 @@ let state: TestState = {
   targets: {},
   battle: null,
   scripture: null,
+  caveRun: null,
+  mapTrials: null,
   sounds: [],
+  music: null,
   save: null,
   map: null,
   mapId: null,
@@ -165,13 +252,25 @@ let state: TestState = {
   journalScrollable: false,
   foeGallery: null,
   heroSkin: null,
+  heroBladeGlow: false,
+  heroBladeSparks: 0,
+  hitExplosions: 0,
   character: null,
   runes: null,
   revive: null,
+  merge: null,
+  heroName: null,
+  nameShown: {},
+  intro: null,
 };
 
 export function updateTestState(patch: Partial<TestState>): void {
   if (!TEST_HOOKS_ENABLED) return;
   state = { ...state, ...patch };
   window.__TEST__ = Object.freeze({ ...state });
+}
+
+/** Records a piece of text drawn with the hero's name (tests check the name reaches each place). */
+export function recordNameShown(place: string, text: string): void {
+  updateTestState({ nameShown: { ...state.nameShown, [place]: text } });
 }

@@ -20,6 +20,19 @@ const choiceQuestion = z.object({
   highlight: z.string().min(2),
   /** Reading section (1-based) the question belongs to; see Question.section. */
   section: z.number().int().min(1),
+  /**
+   * A shorter form for the Cave Run (one line, 2–3 answers), used only where the question itself
+   * is too long for it. `draft: true` until a human has reviewed it.
+   */
+  short: z
+    .object({
+      prompt: z.string().min(5),
+      choices: z.array(z.string().min(1)).min(2).max(3),
+      answerIndex: z.number().int().min(0),
+      draft: z.boolean(),
+    })
+    .strict()
+    .optional(),
 });
 
 export const questionSchema = z.discriminatedUnion('type', [
@@ -39,29 +52,20 @@ export const FOE_SPRITES = [
   'slime-lava',
   'thorn-plant',
   'fire-spirit',
-  'shadow-wolf',
-  'minotaur',
   'hissling',
-  'serpent',
   'viper',
   'gust',
-  'storm-cloud',
   'thunder-cloud',
   'wave',
-  'flood-surge',
   'deluge',
   'squall',
-  'tempest',
   'whirlwind',
   'grain-scarab',
+  'grabsack',
   'rock-rhino',
   'stone-golem',
-  'dusk-hound',
-  'night-bat',
-  'spiked-slime',
   'wind-wisp',
   'flame-wisp',
-  'tide-wisp',
   'storm-wisp',
   'leaf-wisp',
   'shade-wisp',
@@ -104,6 +108,8 @@ export const SETTINGS = [
   'palace',
   'granary',
   'goshen',
+  // Not a passage's setting: the Cave Run trials (src/scenes/caveRun) run through it.
+  'cave',
 ] as const;
 export type Setting = (typeof SETTINGS)[number];
 

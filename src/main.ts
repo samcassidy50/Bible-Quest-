@@ -6,6 +6,7 @@ import { parseDebugParams, type DebugParams } from './core/debugParams';
 import { randomSeed } from './core/rng';
 import { initPlatform, onAppActiveChange, platformName } from './services/platform';
 import { updateTestState } from './services/testHooks';
+import { music } from './services/music';
 import { sfx } from './services/sfx';
 import { progress } from './services/progress';
 import { BootScene } from './scenes/BootScene';
@@ -14,15 +15,19 @@ import { BattleScene } from './scenes/battle/BattleScene';
 import { ReviveScene } from './scenes/battle/ReviveScene';
 import { ScriptureScene } from './scenes/scripture/ScriptureScene';
 import { MapScene } from './scenes/map/MapScene';
+import { MergeScene } from './scenes/menus/MergeScene';
 import { RunesScene } from './scenes/menus/RunesScene';
 import { JournalScene } from './scenes/menus/JournalScene';
 import { SettingsScene } from './scenes/menus/SettingsScene';
 import { HeroSelectScene } from './scenes/menus/HeroSelectScene';
 import { CharacterScene } from './scenes/menus/CharacterScene';
+import { HeroNameScene } from './scenes/menus/HeroNameScene';
+import { IntroScene } from './scenes/intro/IntroScene';
 import { AnimViewerScene } from './scenes/hero/AnimViewerScene';
 import { SoundBoardScene } from './scenes/debug/SoundBoardScene';
 import { BackdropViewerScene } from './scenes/debug/BackdropViewerScene';
 import { FoeGalleryScene } from './scenes/debug/FoeGalleryScene';
+import { CaveRunScene } from './scenes/caveRun/CaveRunScene';
 
 async function start(): Promise<void> {
   await initPlatform();
@@ -59,18 +64,24 @@ async function start(): Promise<void> {
     render: { antialias: true, roundPixels: false },
     fps: { target: 60 },
     input: { activePointers: 2 },
+    // HTML elements over the canvas (the hero name field needs a real <input> for the keyboard).
+    dom: { createContainer: true },
     scene: [
       BootScene,
       TitleScene,
       MapScene,
       RunesScene,
+      MergeScene,
       JournalScene,
       SettingsScene,
       HeroSelectScene,
+      HeroNameScene,
       CharacterScene,
+      IntroScene,
       ScriptureScene,
       BattleScene,
       ReviveScene,
+      CaveRunScene,
       AnimViewerScene,
       SoundBoardScene,
       BackdropViewerScene,
@@ -86,7 +97,10 @@ async function start(): Promise<void> {
   });
 
   // The sound manager exists once the game has booted.
-  game.events.once(Phaser.Core.Events.READY, () => sfx.attach(game));
+  game.events.once(Phaser.Core.Events.READY, () => {
+    sfx.attach(game);
+    music.attach(game);
+  });
   updateTestState({ platform: platformName(), seed });
 
   await onAppActiveChange((active) => {

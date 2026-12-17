@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SPECIAL_IDS, type SpecialId } from '../battle/types';
 import { ITEM_IDS, RUNE_SLOTS, type ItemId } from '../battle/runes';
+import { cleanHeroName } from './heroName';
 
 /**
  * Player progression (docs/DESIGN.md §2.5): stars per passage, unlocks in reading order,
@@ -62,6 +63,8 @@ export const saveSchema = z.object({
   asked: z.array(z.string()).catch([]),
   /** Map locations whose reveal animation has played. */
   seenOnMap: z.array(z.string()).catch([]),
+  /** The guardian angel's intro has played (docs/intro-script.md). */
+  introSeen: z.boolean().catch(false),
   /**
    * Blessings set in each item's slots. Saves from before blessings had `upgrades` instead; that field
    * is dropped on load (zod strips unknown keys) and the stars stay as the passage scores.
@@ -74,13 +77,24 @@ export const saveSchema = z.object({
       sandals: slotsSchema,
     })
     .catch(emptyRuneSlots),
+  /**
+   * Merged blessings: the passage id of the blessing that was kept (now tier 2) → the id of the
+   * one merged into it. The absorbed blessing is gone from the bag (core/progress/runes.ts).
+   */
+  merges: z.record(z.string()).catch({}),
+  /** Cave Run trials won (core/caveRun): wins per trial id. The first win opens its chest. */
+  trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
   settings: z
     .object({
       sound: z.boolean().catch(true),
+      /** Background music (separate from the sound effects). */
+      music: z.boolean().catch(true),
       narration: z.boolean().catch(true),
       readingSpeed: z.enum(['slow', 'normal', 'fast']).catch('normal'),
       autoCollect: z.boolean().catch(false),
       timer: z.boolean().catch(false),
+      /** Cave Run: obstacles stop and wait while a question is up (no time limit). */
+      caveSlow: z.boolean().catch(false),
       /**
        * Questions are read aloud, and so is each answer the player taps; a separate Confirm button
        * locks the answer in (for players still learning to read).
@@ -92,17 +106,29 @@ export const saveSchema = z.object({
       unlockAll: z.boolean().catch(false),
       /** The hero the player chose; null until they pick one (then the choose screen shows). */
       hero: z.enum(['boy', 'girl']).nullable().catch(null),
+      /**
+       * The name the player gave their hero (core/progress/heroName.ts); null until they name it
+       * or if they skipped (then "Pilgrim" is shown). Kept on the device only.
+       */
+      heroName: z
+        .string()
+        .nullable()
+        .catch(null)
+        .transform((n) => (n === null ? null : cleanHeroName(n))),
     })
     .catch({
       sound: true,
+      music: true,
       narration: true,
       readingSpeed: 'normal',
       autoCollect: false,
       timer: false,
+      caveSlow: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
       hero: null,
+      heroName: null,
     }),
 });
 
@@ -118,6 +144,8 @@ export function newSave(): SaveData {
     asked: [],
     seenOnMap: [],
     runes: {},
+    merges: {},
+    trials: {},
     settings: {},
   });
 }
@@ -214,6 +242,10 @@ export function markSeenOnMap(save: SaveData, ids: readonly string[]): SaveData 
   return add.length === 0 ? save : { ...save, seenOnMap: [...save.seenOnMap, ...add] };
 }
 
+export function markIntroSeen(save: SaveData): SaveData {
+  return save.introSeen ? save : { ...save, introSeen: true };
+}
+
 /**
  * Armor earned along the map: each passage can award a special (or the ultimate) the first time
  * it is won. The hero starts with only the basic attack.
@@ -226,4 +258,26 @@ export function ownedArmor(
     encounters.filter((e) => e.unlocks && e.id in save.completed).map((e) => e.unlocks),
   );
   return { specials: SPECIAL_IDS.filter((id) => earned.has(id)), ultimate: earned.has('ultimate') };
+}
+
+// ── Cave Run trials ────────────────────────────────────────────────────────
+
+/** Records a Cave Run win. `firstWin` is true the first time, when the chest holds its reward. */
+export function recordTrialWin(
+  save: SaveData,
+  trialId: string,
+): { save: SaveData; firstWin: boolean } {
+  const wins = save.trials[trialId]?.wins ?? 0;
+  return {
+    save: { ...save, trials: { ...save.trials, [trialId]: { wins: wins + 1 } } },
+    firstWin: wins === 0,
+  };
+}
+
+/** The rewards the player has found: each won trial's reward, in trial order. */
+export function ownedTrialRewards<R>(
+  save: SaveData,
+  trials: readonly { id: string; reward: R }[],
+): R[] {
+  return trials.filter((t) => (save.trials[t.id]?.wins ?? 0) > 0).map((t) => t.reward);
 }
