@@ -305,6 +305,23 @@ test('foe gallery shows every passage with sprite art for all of its foes', asyn
   expect(errors).toEqual([]);
 });
 
+test('foe gallery names and wave captions have a thick dark outline so they read on any backdrop', async ({
+  page,
+}) => {
+  await page.goto('/?scene=foes&encounter=gen-005&freeze=1&narration=off');
+  await waitFor(page, "s.scene === 'foes' && s.foeGallery && s.foeGallery.encounter === 'gen-005'");
+  const { labels, foes } = (await state(page)).foeGallery!;
+  expect(labels.map((l) => l.text)).toEqual(['Smudge', 'Wave 1', 'Blot', 'Wave 2']);
+  expect(labels).toHaveLength(foes.length * 2);
+  for (const l of labels) {
+    expect(l.stroke, l.text).toBe('#0b0816');
+    // Phaser centres the stroke on the glyph edge, so only half of it shows outside the letters.
+    expect(l.strokeThickness, l.text).toBeGreaterThanOrEqual(Math.max(6, l.size * 0.3));
+    expect(l.shadow, l.text).toBe(true);
+  }
+  await snap(page, test.info().outputPath('foes-gen-005-labels.png'));
+});
+
 test('?oneShot=1 wins each wave in one hit, and the health bar empties before the next foe', async ({
   page,
 }) => {
