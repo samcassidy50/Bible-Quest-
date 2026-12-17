@@ -92,7 +92,7 @@ side. Keep it in the same hand and on the same side as in frame 1, and change no
 ### thrust (poses.webp, frame 3 only)
 
 `thrust` is the 3rd frame of `poses.webp`; the other frames in that file are unused. It is the
-hit frame of the `punch` clip (wrong-answer attack). Crop or upload `poses.webp` and ask for just
+hit frame of the `jab` clip (wrong-answer attack). Crop or upload `poses.webp` and ask for just
 that frame, as a 1-frame strip named "thrust":
 
 > Strip "thrust": 1 frame, facing right, on a flat magenta (#FF00FF) background. The hero lunges

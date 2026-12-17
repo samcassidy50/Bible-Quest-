@@ -6,7 +6,7 @@ test.describe.configure({ timeout: 90_000 });
 const CLIPS = [
   'idle',
   'run',
-  'punch',
+  'jab',
   'slash',
   'slashPowered',
   'hurt',
@@ -33,9 +33,7 @@ test('animation viewer plays a clip when tapped', async ({ page }) => {
   expect((await state(page)).scene).toBe('rig');
 });
 
-test('right answer swings the sword, wrong answer punches, getting hit flinches', async ({
-  page,
-}) => {
+test('right answer swings the sword, wrong answer jabs, getting hit flinches', async ({ page }) => {
   await page.goto('/?scene=battle&encounter=gen-001&seed=3&specials=&fast=1');
   await heroTurn(page);
   // Wrong first: a right answer fells the first foe outright, so it never strikes back.
@@ -47,7 +45,7 @@ test('right answer swings the sword, wrong answer punches, getting hit flinches'
   await tap(page, 'continue');
   await heroTurn(page);
   let anims = (await battle(page)).heroAnims;
-  expect(anims).toContain('punch');
+  expect(anims).toContain('jab');
   expect(anims).not.toContain('slash');
   expect(anims).toContain('hurt');
 

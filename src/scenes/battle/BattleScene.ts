@@ -55,10 +55,10 @@ import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
 
 /** The sound of each swing landing. */
-type StrikeClip = Extract<HeroClipName, 'punch' | 'slash' | 'slashPowered'>;
+type StrikeClip = Extract<HeroClipName, 'jab' | 'slash' | 'slashPowered'>;
 
 const IMPACT_SOUND: Record<StrikeClip, SfxName> = {
-  punch: 'punch',
+  jab: 'jab',
   slash: 'swordHit',
   slashPowered: 'slam',
 };
@@ -66,7 +66,7 @@ const IMPACT_SOUND: Record<StrikeClip, SfxName> = {
 /** Which swing the hero uses for a damaging action. */
 function strikeClip(action: ActionId, powered: boolean): StrikeClip {
   if (action === 'ultimate' || (action === 'sword' && powered)) return 'slashPowered';
-  if (action === 'attack') return powered ? 'slash' : 'punch';
+  if (action === 'attack') return powered ? 'slash' : 'jab';
   return 'slash';
 }
 
@@ -919,7 +919,7 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * Hero runs up, swings, and the hit lands on the clip's "impact" frame, then runs back.
-   * Wrong-answer attacks are a punch; right answers swing the sword (docs/DESIGN.md §2.2).
+   * Wrong-answer attacks are a short sword jab; right answers swing the sword (docs/DESIGN.md §2.2).
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
     const ultimate = res.action === 'ultimate';
@@ -980,7 +980,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const clip = strikeClip(res.action, powered);
     await this.hero.act(clip, (e) => {
-      if (e === 'swing') sfx.play(clip === 'punch' ? 'swingLight' : 'swing', { vary: true });
+      if (e === 'swing') sfx.play(clip === 'jab' ? 'swingLight' : 'swing', { vary: true });
       if (e === 'impact') {
         sfx.play(IMPACT_SOUND[clip], { vary: true });
         land();

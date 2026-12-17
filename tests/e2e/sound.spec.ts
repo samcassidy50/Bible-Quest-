@@ -14,7 +14,7 @@ test('sound board plays every effect without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('a right answer chimes, swings and clangs; a wrong answer is soft and punches', async ({
+test('a right answer chimes, swings and clangs; a wrong answer is soft and jabs', async ({
   page,
 }) => {
   await page.goto('/?scene=battle&encounter=gen-001&seed=3&specials=&fast=1');
@@ -28,7 +28,7 @@ test('a right answer chimes, swings and clangs; a wrong answer is soft and punch
   await tap(page, 'continue');
   await heroTurn(page);
   let sounds = (await state(page)).sounds;
-  for (const cue of ['wave', 'uiTap', 'wrong', 'swingLight', 'punch', 'foeAttack', 'hurt']) {
+  for (const cue of ['wave', 'uiTap', 'wrong', 'swingLight', 'jab', 'foeAttack', 'hurt']) {
     expect(sounds, cue).toContain(cue);
   }
 
@@ -42,7 +42,7 @@ test('a right answer chimes, swings and clangs; a wrong answer is soft and punch
     expect(sounds, cue).toContain(cue);
   }
   expect(sounds.indexOf('swing')).toBeLessThan(sounds.indexOf('swordHit'));
-  // The sword blow, and only it, set off an explosion (the wrong-answer punch did not).
+  // The sword blow, and only it, set off an explosion (the wrong-answer jab did not).
   expect((await state(page)).hitExplosions).toBe(1);
 });
 

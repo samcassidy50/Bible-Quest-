@@ -52,7 +52,7 @@ const SHEETS: Record<
   },
 };
 /** Clips that swing the sword: the glow leaves a trail of sparks while they play. */
-const SWINGS = new Set<string>(['slash', 'slashPowered', 'punch']);
+const SWINGS = new Set<string>(['slash', 'slashPowered', 'jab']);
 const SPARK_COLORS = [0xfff1b8, 0xffd36b, 0xffc04a] as const;
 
 /** The hero to draw: `?hero=` (dev), else the player's choice, else the boy. */
