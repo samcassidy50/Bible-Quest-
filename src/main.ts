@@ -102,12 +102,39 @@ async function start(): Promise<void> {
     music.attach(game);
   });
   updateTestState({ platform: platformName(), seed });
+  if (import.meta.env.DEV) loadBugflow(game, seed);
 
   await onAppActiveChange((active) => {
     if (active) game.resume();
     else game.pause();
     updateTestState({ paused: !active });
   });
+}
+
+/**
+ * Dev only: the 🐞 bug-report button from bugflow (run `bugflow start` beside `npm run dev`).
+ * WebGL canvases can't be screenshotted from the DOM, so we hand it Phaser's own snapshot,
+ * plus the state an agent needs to reproduce the bug with the debug URL params.
+ */
+function loadBugflow(game: Phaser.Game, seed: number): void {
+  const w = window as Window & {
+    bugflowCapture?: () => Promise<string>;
+    bugflowContext?: () => unknown;
+  };
+  w.bugflowCapture = () =>
+    new Promise((resolve) =>
+      game.renderer.snapshot((img) => resolve((img as HTMLImageElement).src)),
+    );
+  w.bugflowContext = () => ({
+    activeScenes: game.scene.getScenes(true).map((s) => s.scene.key),
+    seed,
+    url: window.location.pathname + window.location.search,
+  });
+  const script = document.createElement('script');
+  script.src = 'http://localhost:7777/overlay.js';
+  // Missing server is fine: the game runs without the button.
+  script.onerror = () => script.remove();
+  document.head.appendChild(script);
 }
 
 void start();

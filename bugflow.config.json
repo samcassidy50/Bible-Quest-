@@ -1,0 +1,60 @@
+{
+  "port": 7777,
+  "baseBranch": "main",
+  "label": "bugflow",
+  "assetsBranch": "bugflow-assets",
+  "allowedOrigins": ["http://localhost:*", "http://127.0.0.1:*"],
+  "trustedAuthors": [],
+  "pollSeconds": 60,
+  "setupCommand": "npm ci",
+  "testCommand": "npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e",
+  "devCommand": "npm run dev -- --port 5180 --strictPort",
+  "appUrl": "http://localhost:5180",
+  "cleanupPorts": [5180, 4173],
+  "extraInstructions": "This is a Phaser game. The issue's 'App state' block lists the active scenes and seed when the bug was reported: reproduce it with the debug URL params from CLAUDE.md (for example ?scene=battle&encounter=gen-005&seed=123). For evidence screenshots, add &freeze=1 so the frame is still, and prefer a Playwright e2e test that asserts on window.__TEST__ over pixel checks. The dev server for evidence runs on port 5180 so it never clashes with the one you may have open on 5173. If the fix needs narration re-recorded (scripts/audio/narrate.py), do not attempt it: make the text change, and say clearly in the PR that narration must be re-recorded by a human. Any retold verse or question you write is a draft: say so in the PR.",
+  "cleanupWorktrees": true,
+  "agentTimeoutMinutes": 60,
+  "models": {
+    "normal": { "fix": "claude-sonnet-5-5", "review": "claude-opus-5-5" },
+    "hard": { "fix": "claude-opus-5-5", "review": "claude-opus-5-5" },
+    "quick": { "fix": "claude-haiku-5-5", "review": "claude-sonnet-5-5" }
+  },
+  "claude": {
+    "command": "claude",
+    "permissionMode": "acceptEdits",
+    "allowedTools": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh issue view:*)"
+    ]
+  },
+  "review": {
+    "enabled": true,
+    "allowedTools": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(npx:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh issue view:*)"
+    ]
+  }
+}
