@@ -93,11 +93,18 @@ export class FoeGalleryScene extends Phaser.Scene {
     this.shown.push(
       label(W / 2, 22, `${encounter.reference} · ${encounter.title}`, 34, FONT_TITLE),
     );
+    // Foe names and wave captions sit on the ground, which is often bright grass or sand: a thick
+    // dark outline and a drop shadow keep them readable on every backdrop.
+    const foeLabel = (x: number, y: number, text: string, size: number) =>
+      label(x, y, text, size)
+        .setStroke('#0b0816', Math.max(6, Math.round(size * 0.35)))
+        .setShadow(0, 2, '#0b0816', 4, true, true);
 
     // Left to right in wave order, leaving the right of the screen to the passage's landmark.
     const waves = encounter.waves as EncounterFoe[];
     const slots =
       waves.length === 3 ? [0.13, 0.35, 0.6] : waves.map((_, i) => (i + 1) / (waves.length + 1));
+    const foeLabels: Phaser.GameObjects.Text[] = [];
     waves.forEach((spec, i) => {
       const x = W * slots[i]!;
       const foe = new Fighter(this, x, groundY, 'foe', spec.color, spec.size, spec.sprite);
@@ -105,11 +112,10 @@ export class FoeGalleryScene extends Phaser.Scene {
         foe.idle();
         void this.cycle(foe);
       }
-      this.shown.push(
-        foe,
-        label(x, groundY + 24, spec.name, 26),
-        label(x, groundY + 58, `Wave ${i + 1}`, 18),
-      );
+      const name = foeLabel(x, groundY + 24, spec.name, 26);
+      const wave = foeLabel(x, groundY + 58, `Wave ${i + 1}`, 18);
+      foeLabels.push(name, wave);
+      this.shown.push(foe, name, wave);
     });
 
     updateTestState({
@@ -117,7 +123,17 @@ export class FoeGalleryScene extends Phaser.Scene {
       scene: 'foes',
       battle: null,
       scripture: null,
-      foeGallery: { encounter: encounter.id, foes: waves.map((w) => w.sprite ?? null) },
+      foeGallery: {
+        encounter: encounter.id,
+        foes: waves.map((w) => w.sprite ?? null),
+        labels: foeLabels.map((t) => ({
+          text: t.text,
+          size: parseFloat(String(t.style.fontSize)),
+          stroke: String(t.style.stroke),
+          strokeThickness: t.style.strokeThickness,
+          shadow: t.style.shadowFill || t.style.shadowStroke,
+        })),
+      },
     });
   }
 }

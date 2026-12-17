@@ -160,8 +160,21 @@ export interface TestState {
   journalPage: { page: number; pages: number } | null;
   /** Journal: the open passage is taller than its page and scrolls. */
   journalScrollable: boolean;
-  /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
-  foeGallery: { encounter: string; foes: (string | null)[] } | null;
+  /**
+   * Foe gallery: the passage on screen, the sprite each of its foes uses (null = placeholder), and
+   * each foe's name and wave labels with their font size and dark outline.
+   */
+  foeGallery: {
+    encounter: string;
+    foes: (string | null)[];
+    labels: {
+      text: string;
+      size: number;
+      stroke: string;
+      strokeThickness: number;
+      shadow: boolean;
+    }[];
+  } | null;
   /** Character sheet: the hero shown, each stat's value, and the armor shown. */
   character: { hero: string; stats: { id: string; value: string }[]; armor: string[] } | null;
   /**
