@@ -207,6 +207,57 @@ test('victory → Next passage goes to the next reading', async ({ page }) => {
   expect((await state(page)).scripture!.encounter).toBe('gen-002');
 });
 
+test('a first win leaves a glowing stone; tapping it shows the blessing, then the victory card', async ({
+  page,
+}) => {
+  // Real time, not ?fast=1: under autoAnswer the stone picks itself up 2.5 s after its hint, and
+  // the 10× clock would leave too short a window to tap it. Tap it as soon as it is down.
+  await logStates(page);
+  await page.goto(
+    '/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&oneShot=1&narration=off',
+  );
+  // The stone lies where the last foe fell; no victory card yet.
+  await waitFor(page, 's.battle && s.battle.stone && !!s.targets["blessing-stone"]', 60_000);
+  const b = await battle(page);
+  expect(b.stone!.rune).toBe('might');
+  expect(b.result).toBe('VICTORY');
+  expect((await state(page)).targets.primary).toBeUndefined();
+  await tap(page, 'blessing-stone');
+  await waitFor(page, "s.battle.stone === null && s.battle.blessing === 'might'");
+  await snap(page, test.info().outputPath('blessing-card-from-stone.png'));
+  // The card has no button: it closes by itself after 5 seconds, then the victory card shows.
+  expect((await state(page)).targets.primary).toBeUndefined();
+  await waitFor(page, 's.battle.winSettled && !!s.targets.primary');
+  expect((await state(page)).sounds).toEqual(expect.arrayContaining(['orbCollect', 'victory']));
+  // Tapped straight away, so no hint arrow was needed.
+  expect(
+    await loggedState(page, 's.battle && s.battle.stone && s.battle.stone.hint'),
+  ).toBeUndefined();
+});
+
+test('left untapped, the stone shows a hint arrow, then (autoplay) picks itself up', async ({
+  page,
+}) => {
+  await logStates(page);
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
+  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
+  expect(await loggedState(page, 's.battle && s.battle.stone && s.battle.stone.hint')).toBeTruthy();
+  // The blessing card came after the stone, and the victory card after both.
+  expect(await loggedState(page, "s.battle && s.battle.blessing === 'might'")).toBeTruthy();
+  expect(
+    await loggedState(page, 's.battle && s.battle.blessing && !!s.targets.primary'),
+  ).toBeUndefined();
+});
+
+test('a replayed passage drops no stone: the victory card comes straight up', async ({ page }) => {
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
+  await waitFor(page, 's.battle && s.battle.winSettled', 60_000);
+  await logStates(page);
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
+  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
+  expect(await loggedState(page, 's.battle && !!s.battle.stone')).toBeUndefined();
+});
+
 test('answer choices are shuffled, not always first', async ({ page }) => {
   const positions = new Set<number>();
   for (const seed of [1, 2, 3, 4, 5]) {

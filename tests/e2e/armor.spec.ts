@@ -50,6 +50,9 @@ test('tapping Receive takes the gift', async ({ page }) => {
     }
     await page.waitForTimeout(150);
   }
+  // The last foe leaves its blessing as a stone: tap it, and the angel comes after its card.
+  await waitFor(page, '!!s.targets["blessing-stone"]', 30_000);
+  await tap(page, 'blessing-stone');
   await waitFor(page, "s.battle.gift === 'sword' && !!s.targets['gift-continue']", 30_000);
   await tap(page, 'gift-continue');
   // The gift reaches the hero, then a page about the new armor waits for a tap.

@@ -31,8 +31,13 @@ export interface BattleTestState {
   ultimateUnlocked: boolean;
   /** Armor the angel is presenting right now. */
   gift: string | null;
-  /** Blessing (rune id) on the new-blessing card shown after the victory card. */
+  /** Blessing (rune id) on the new-blessing card, opened by tapping the stone. */
   blessing: string | null;
+  /**
+   * The blessing stone the last foe left on a first win, while it waits for a tap (target
+   * `blessing-stone`); `hint` once the arrow bounces over it. Null otherwise.
+   */
+  stone: { rune: string; hint: boolean } | null;
   /** The win screen is done (after any blessing card): wait for this before tapping its buttons. */
   winSettled: boolean;
   /** `selected`: read-aloud mode's answer tapped but not yet confirmed. */

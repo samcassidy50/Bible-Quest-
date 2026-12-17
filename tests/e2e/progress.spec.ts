@@ -86,15 +86,16 @@ test('winning earns stars and reveals the next location once', async ({ page }) 
   await page.goto('/?scene=map&fast=1');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-001']");
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.secondary", 60_000);
-  // The blessing pops up on its own card after the victory card, then goes away. With autoAnswer
-  // it dismisses itself after 1.5 s, so catch it before taking any slow screenshots.
+  // The last foe leaves the blessing as a glowing stone on the ground; under autoAnswer it is
+  // picked up by itself after the hint, then its card shows before the victory card.
+  await waitFor(page, "s.battle && s.battle.stone && s.battle.stone.rune === 'might'", 60_000);
+  expect((await state(page)).targets.secondary).toBeUndefined();
   await waitFor(page, "s.battle.blessing === 'might'", 10_000);
   expect((await state(page)).save!.completed['gen-001']!.stars).toBe(3);
   // The first win awards the passage's blessing, set straight into the sword.
   expect((await state(page)).save!.runes.sword).toEqual(['gen-001', null]);
   await snap(page, test.info().outputPath('blessing-card.png'));
-  await waitFor(page, 's.battle.blessing === null && !s.targets["blessing-ok"]', 10_000);
+  await waitFor(page, 's.battle.blessing === null', 10_000);
   await expect.poll(() => stored(page)).toMatchObject({ completed: { 'gen-001': { stars: 3 } } });
 
   await waitFor(page, 's.battle.winSettled && !!s.targets.secondary');

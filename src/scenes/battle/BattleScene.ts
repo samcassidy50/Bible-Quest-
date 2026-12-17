@@ -36,7 +36,8 @@ import { HpBar } from './HpBar';
 import { HeroHud, HUD_H } from './HeroHud';
 import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 import { QuestionCard, type CardVoice } from './QuestionCard';
-import { BlessingCard } from './BlessingCard';
+import { BLESSING_CARD_MS, BlessingCard } from './BlessingCard';
+import { BlessingStone, STONE_HINT_MS } from './BlessingStone';
 import { ResultPanel } from './ResultPanel';
 import type { ReviveData } from './ReviveScene';
 import { ArmorPage } from './ArmorPage';
@@ -105,8 +106,10 @@ export class BattleScene extends Phaser.Scene {
   /** Everything the question voice read this fight, oldest first. */
   private spoken: string[] = [];
   private result?: ResultPanel;
-  /** The new-blessing card shown over the victory card after a first win. */
+  /** The new-blessing card, opened by tapping the stone the last foe left on a first win. */
   private blessingCard?: BlessingCard;
+  /** The blessing stone lying where the last foe fell, waiting for a tap. */
+  private stone?: BlessingStone;
   private blessing: string | null = null;
   /** The win screen is done (after any blessing card), so its buttons take taps. */
   private winSettled = false;
@@ -137,6 +140,7 @@ export class BattleScene extends Phaser.Scene {
     this.card = undefined;
     this.result = undefined;
     this.blessingCard = undefined;
+    this.stone = undefined;
     this.blessing = null;
     this.winSettled = false;
     this.leaveConfirm = undefined;
@@ -401,6 +405,7 @@ export class BattleScene extends Phaser.Scene {
     this.card?.setPosition(W / 2, H / 2);
     this.result?.setPosition(W / 2, H / 2);
     this.blessingCard?.setPosition(W / 2, H / 2);
+    this.stone?.setPosition(this.frontX, this.groundY);
     this.drawWaves();
     this.sync();
   }
@@ -853,7 +858,9 @@ export class BattleScene extends Phaser.Scene {
     if (res.victory) {
       await Promise.all([this.foeDefeated(), this.backDefeated()]);
       this.drawWaves();
-      await this.hero.act('victory');
+      // A first win's blessing drops where the last foe fell, while the hero celebrates.
+      const rune = this.firstWinRune();
+      await Promise.all([this.hero.act('victory'), rune ? this.dropStone(rune) : undefined]);
       await this.showResult();
       return;
     }
@@ -1362,7 +1369,7 @@ export class BattleScene extends Phaser.Scene {
     this.scene.launch('revive', data);
   }
 
-  /** The win panel: stars, any new blessing, then on to the next passage or back to the map. */
+  /** The win: any blessing stone and armor first, then the panel with stars and the way on. */
   private async showResult(): Promise<void> {
     this.actionBar.refresh(this.engine, false);
     this.closeLeaveConfirm();
@@ -1384,6 +1391,8 @@ export class BattleScene extends Phaser.Scene {
       }
       this.scene.start('scripture');
     };
+    // The blessing stone the last foe left: the player taps it to see the blessing.
+    if (this.stone) await this.pickUpStone(this.stone);
     // First win of a passage that awards armor: the angel presents it.
     if (firstWin && this.encounter.unlocks) await this.presentArmor(this.encounter.unlocks);
     sfx.play('victory');
@@ -1402,37 +1411,52 @@ export class BattleScene extends Phaser.Scene {
       { label: 'Passages', onTap: () => this.scene.start('map') },
     );
     await this.result.appear();
-    this.sync();
-    if (firstWin && this.encounter.rune) await this.showBlessing(this.encounter.rune);
     this.winSettled = true;
     this.sync();
   }
 
+  /** The blessing a win of this passage awards, if it is the first win; else null. */
+  private firstWinRune(): RuneId | null {
+    if (this.encounter.id in progress.save.completed) return null;
+    return this.encounter.rune ?? null;
+  }
+
+  /** The stone falls where the last foe stood; the battle controls step aside. */
+  private async dropStone(rune: RuneId): Promise<void> {
+    this.actionBar.refresh(this.engine, false);
+    this.closeLeaveConfirm();
+    this.leaveButton.setVisible(false);
+    this.stone = new BlessingStone(this, this.frontX, this.groundY, rune, !this.debug.freeze);
+    this.sync();
+    await this.stone.drop();
+    sfx.play('orbSpawn');
+    this.sync();
+  }
+
   /**
-   * After the victory card: the blessing this first win awarded gets a card of its own. The victory
-   * card steps aside while it shows, then comes back with its buttons.
+   * Waits for the stone to be tapped (by itself 2.5 s after the hint under ?autoAnswer, so tests
+   * can still tap it), lifts the gem to the middle of the screen and opens the blessing card
+   * there; the card closes by itself after a few seconds.
    */
-  private async showBlessing(rune: RuneId): Promise<void> {
-    await wait(this, 900);
-    const victory = this.result;
-    await tweenAsync(this, { targets: victory, alpha: 0, duration: 200 });
-    victory?.setVisible(false);
+  private async pickUpStone(stone: BlessingStone): Promise<void> {
+    stone.once('hint', () => this.sync());
+    await stone.waitForTap(this.debug.autoAnswer ? STONE_HINT_MS + 2500 : undefined);
+    void hapticTap();
+    sfx.play('orbCollect');
+    this.stone = undefined;
+    this.sync();
+    await stone.pickUp();
     sfx.play('poweredUp');
-    this.blessing = rune;
-    await new Promise<void>((resolve) => {
-      this.blessingCard = new BlessingCard(this, rune, () => resolve());
-      void this.blessingCard.appear().then(() => this.sync());
-      this.sync();
-      if (this.debug.autoAnswer) this.time.delayedCall(1500, resolve);
-    });
+    this.blessing = stone.rune;
+    this.blessingCard = new BlessingCard(this, stone.rune);
+    this.sync();
+    await this.blessingCard.appear();
+    await wait(this, BLESSING_CARD_MS);
     const card = this.blessingCard;
     this.blessingCard = undefined;
     this.blessing = null;
     this.sync();
     await card?.disappear();
-    victory?.setVisible(true);
-    await tweenAsync(this, { targets: victory, alpha: 1, duration: 250 });
-    this.sync();
   }
 
   private async banner(text: string, color = '#ffffff', hold = 600): Promise<void> {
@@ -1511,9 +1535,10 @@ export class BattleScene extends Phaser.Scene {
       targets['leave-confirm'] = center(this.leaveConfirm.leave);
       targets['leave-stay'] = center(this.leaveConfirm.stay);
     }
-    if (this.blessingCard) targets['blessing-ok'] = center(this.blessingCard.okButton);
-    // Only while the victory card shows: it hides while a blessing card is up, and a hidden
-    // button takes no taps.
+    if (this.stone) {
+      const b = this.stone.hit.getBounds();
+      targets['blessing-stone'] = { x: Math.round(b.centerX), y: Math.round(b.centerY) };
+    }
     if (this.result?.visible) {
       targets['primary'] = center(this.result.primaryButton);
       targets['secondary'] = center(this.result.secondaryButton);
@@ -1548,6 +1573,7 @@ export class BattleScene extends Phaser.Scene {
         energy: e.energy,
         gift: this.gift,
         blessing: this.blessing,
+        stone: this.stone ? { rune: this.stone.rune, hint: this.stone.hintShown } : null,
         winSettled: this.winSettled,
         ultimateUnlocked: e.ultimateUnlocked,
         question: this.question
