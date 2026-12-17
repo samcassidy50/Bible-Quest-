@@ -43,6 +43,7 @@ import { ArmorPage } from './ArmorPage';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
+import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { Angel } from '../angel/Angel';
 import { ANGEL_LINES } from '../../core/angel/angelLines';
 import { heroNameLine } from '../hero/heroName';
@@ -706,15 +707,20 @@ export class BattleScene extends Phaser.Scene {
     // The beam sits behind the hero (fighters are at depth 0, the backdrop below -20).
     const hx = this.hero.x;
     const gy = this.groundY;
-    // Stacked strips, widening and brightening toward the ground (no gradient seams).
-    const beam = this.add.graphics().setDepth(-1).setAlpha(0);
-    const step = 8;
-    for (let y = 0; y < gy; y += step) {
-      const k = y / gy;
-      const half = 40 + 90 * k;
-      beam.fillStyle(0xfff6d0, 0.12 + 0.43 * k).fillRect(hx - half, y, half * 2, step);
-    }
-    const pool = this.add.ellipse(hx, gy, 300, 56, 0xfff1b0, 0.35).setDepth(-1).setAlpha(0);
+    // Soft-edged, widening and brightening toward the ground, with a warm pool at the hero's feet.
+    const beam = addBeam(this, hx, {
+      height: gy,
+      topHalf: 34,
+      footHalf: 100,
+      alphaTop: 0.14,
+      alphaBottom: 0.6,
+      fadeEnd: 0.04,
+    })
+      .setDepth(-1)
+      .setAlpha(0);
+    const pool = addGlow(this, hx, gy, 460, 0.8, { rgb: GOLD_RGB, height: 90 })
+      .setDepth(-1)
+      .setAlpha(0);
     void tweenAsync(this, { targets: [beam, pool], alpha: 1, duration: 300 });
 
     const text = this.add
@@ -1154,21 +1160,25 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(150)
       .setInteractive();
-    const beam = this.add.graphics().setDepth(151).setAlpha(0);
-    beam.fillGradientStyle(0xfff6d0, 0xfff6d0, 0xfff6d0, 0xfff6d0, 0.55, 0.55, 0, 0);
-    beam
-      .fillTriangle(W * 0.5 - 70, 0, W * 0.5 + 70, 0, W * 0.5 + 230, H)
-      .fillTriangle(W * 0.5 - 70, 0, W * 0.5 + 230, H, W * 0.5 - 230, H);
+    const beam = addBeam(this, W * 0.5, {
+      height: H,
+      topHalf: 54,
+      footHalf: 210,
+      alphaTop: 0.6,
+      alphaBottom: 0.1,
+    })
+      .setDepth(151)
+      .setAlpha(0);
     const angel = new Angel(this, W * 0.5, -260, !this.debug.freeze).setDepth(152);
     // The angel holds the real item (pixel art, smaller than life) with a soft glow behind it.
-    const glow = this.add.circle(0, 6, 46, 0xfff1b0, 0.45);
+    const glow = addGlow(this, 0, 6, 190, 0.75, { rgb: GOLD_RGB });
     const item = this.add.container(0, 4, [glow, itemSprite(this, unlock)]).setScale(0.55);
     angel.hands.add(item);
     if (!this.debug.freeze) {
       this.tweens.add({
         targets: glow,
-        scale: 1.25,
-        alpha: 0.15,
+        scale: glow.scale * 1.25,
+        alpha: 0.3,
         duration: 700,
         yoyo: true,
         repeat: -1,

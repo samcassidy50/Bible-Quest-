@@ -10,6 +10,7 @@ import type { HeroKind } from '../../core/progress/progress';
 import { createRng, type Rng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { updateTestState } from '../../services/testHooks';
+import { GOLD_RGB, glowTexture } from '../fx/light';
 import heroSheetUrl from '../../assets/hero/hero.png';
 import heroGirlSheetUrl from '../../assets/hero/hero-girl.png';
 import heroBladeUrl from '../../assets/hero/hero-blade.png';
@@ -62,24 +63,6 @@ export function currentHero(scene: Phaser.Scene): HeroKind {
 }
 /** Native pixels → design pixels. The standing hero is 64 px tall natively, 192 on screen. */
 export const HERO_SCALE = 3;
-
-const HALO_KEY = 'hero-power-halo';
-
-/** A soft radial glow, painted once on a canvas texture. */
-function haloTexture(textures: Phaser.Textures.TextureManager): string {
-  if (textures.exists(HALO_KEY)) return HALO_KEY;
-  const size = 160;
-  const tex = textures.createCanvas(HALO_KEY, size, size);
-  const ctx = tex!.getContext();
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,211,107,0.7)');
-  g.addColorStop(0.5, 'rgba(255,211,107,0.3)');
-  g.addColorStop(1, 'rgba(255,211,107,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  tex!.refresh();
-  return HALO_KEY;
-}
 
 /** Queues the hero sheet on a loader (call from a scene's preload). */
 export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin): void {
@@ -320,7 +303,7 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   private setPowerGlow(on: boolean): void {
     if (on && !this.halo) {
       const halo = this.scene.add
-        .image(0, 0, haloTexture(this.scene.textures))
+        .image(0, 0, glowTexture(this.scene.textures, GOLD_RGB))
         .setBlendMode(Phaser.BlendModes.ADD);
       // The sprite lives inside the fighter's containers; sit just behind it in the same one.
       const box = this.parentContainer;
@@ -336,7 +319,11 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   }
 
   private followHalo(): void {
-    this.halo?.setPosition(this.x, this.y - 32 * this.scaleY).setScale(this.scaleY / HERO_SCALE);
+    // The glow texture is 256 px; about 1.6 hero heights across, so it fades well clear of the hero.
+    this.halo
+      ?.setPosition(this.x, this.y - 32 * this.scaleY)
+      .setScale((this.scaleY / HERO_SCALE) * 1.15)
+      .setAlpha(0.85);
   }
 
   private onUpdate(_t: number, delta: number): void {

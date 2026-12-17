@@ -7,6 +7,7 @@ import { angelClip, createNarration, type Narration } from '../../services/narra
 import { progress } from '../../services/progress';
 import { updateTestState, type RevivePhraseRead } from '../../services/testHooks';
 import { sfx } from '../../services/sfx';
+import { paintBeam } from '../fx/light';
 import { FONT_TITLE, FONT_VERSE, tweenAsync, wait } from '../util';
 
 /** Where the fallen hero stands on screen once the battle camera has zoomed in. */
@@ -324,22 +325,26 @@ export class ReviveScene extends Phaser.Scene {
 
   /**
    * Paints the darkness with a soft beam cut out of it, and the warm glow drawn on top of the beam.
-   * Edges are softened by stacking faint layers (canvas blur filters don't work on iOS Safari).
+   * Edges fall off along painted gradients (canvas blur filters don't work on iOS Safari).
    */
   private paintLight(W: number, H: number): void {
     const { heroX, heroTop, heroFeet } = this.data_;
     const figure = heroFeet - heroTop;
     const topHalf = Math.max(24, W * 0.03);
     const footHalf = figure * 0.45;
-    const beam = (ctx: CanvasRenderingContext2D, k: number) => {
-      ctx.beginPath();
-      ctx.moveTo(heroX - topHalf * k, 0);
-      ctx.lineTo(heroX + topHalf * k, 0);
-      ctx.lineTo(heroX + footHalf * k, heroFeet + 8);
-      ctx.lineTo(heroX - footHalf * k, heroFeet + 8);
-      ctx.closePath();
-      ctx.fill();
-    };
+    const beam = (ctx: CanvasRenderingContext2D, rgb: string, alpha: number, spread: number) =>
+      paintBeam(ctx, {
+        cx: heroX,
+        top: 0,
+        bottom: heroFeet + 8,
+        topHalf,
+        footHalf,
+        alphaTop: alpha,
+        alphaBottom: alpha,
+        rgb,
+        spread,
+        fadeEnd: 0.03,
+      });
     const pool = (ctx: CanvasRenderingContext2D, rgb: string, a: number) => {
       const rx = footHalf * 1.6;
       const ry = Math.max(14, figure * 0.09);
@@ -353,8 +358,6 @@ export class ReviveScene extends Phaser.Scene {
       ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
       ctx.restore();
     };
-    const LAYERS = 14;
-
     for (const key of [DARK_KEY, GLOW_KEY]) {
       if (this.textures.exists(key)) this.textures.remove(key);
     }
@@ -363,15 +366,13 @@ export class ReviveScene extends Phaser.Scene {
     d.fillStyle = '#000';
     d.fillRect(0, 0, W, H);
     d.globalCompositeOperation = 'destination-out';
-    d.fillStyle = 'rgba(0,0,0,0.07)';
-    for (let i = 0; i < LAYERS; i++) beam(d, 1.6 - (i / LAYERS) * 1.0);
+    beam(d, '0,0,0', 0.7, 1.7);
     pool(d, '0,0,0', 0.55);
     dark.refresh();
 
     const glow = this.textures.createCanvas(GLOW_KEY, W, H)!;
     const g = glow.getContext();
-    g.fillStyle = 'rgba(255,230,160,0.035)';
-    for (let i = 0; i < LAYERS; i++) beam(g, 1.4 - (i / LAYERS) * 0.9);
+    beam(g, '255,230,160', 0.42, 1.3);
     pool(g, '255,230,160', 0.35);
     glow.refresh();
   }

@@ -22,6 +22,7 @@ import { FoeSprite } from '../battle/FoeSprite';
 import type { ReviveData } from '../battle/ReviveScene';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { heroNameLine } from '../hero/heroName';
+import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { EnergyCount } from '../icons';
 import { itemArtSprite } from '../itemArt';
 import { Orb } from '../scripture/Orb';
@@ -61,7 +62,7 @@ export class IntroScene extends Phaser.Scene {
 
   private hero!: HeroSprite;
   private angel!: Angel;
-  private beam!: Phaser.GameObjects.Graphics;
+  private beam!: Phaser.GameObjects.Image;
   private dark!: Phaser.GameObjects.Rectangle;
   private bubble!: Phaser.GameObjects.Container;
   private bubbleBg?: Phaser.GameObjects.Image;
@@ -125,8 +126,15 @@ export class IntroScene extends Phaser.Scene {
     // The whole intro plays against a black sky; the angel's beam is the only light.
     this.cameras.main.setBackgroundColor(0x000000);
     this.dark = this.add.rectangle(0, 0, W, H, 0x000000, 0).setOrigin(0).setDepth(1);
-    this.beam = this.add.graphics().setDepth(2).setAlpha(0);
-    this.drawBeam(this.angelX);
+    this.beam = addBeam(this, this.angelX, {
+      height: H,
+      topHalf: 46,
+      footHalf: 190,
+      alphaTop: 0.6,
+      alphaBottom: 0.1,
+    })
+      .setDepth(2)
+      .setAlpha(0);
 
     this.hero = new HeroSprite(this, this.heroX, this.groundY).setScale(HERO_SCALE).setDepth(10);
     this.hero.frozen = this.frozen;
@@ -304,7 +312,10 @@ export class IntroScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5);
-    const glow = this.add.ellipse(0, 10, width + 120, text.height + 110, 0xfff1b0, 0.18);
+    const glow = addGlow(this, 0, 10, width + 320, 0.3, {
+      rgb: GOLD_RGB,
+      height: text.height + 260,
+    });
     this.verse = this.add
       .container(cx, cy, [glow, text, ref])
       .setDepth(20)
@@ -431,7 +442,7 @@ export class IntroScene extends Phaser.Scene {
     const pieces: Phaser.GameObjects.Container[] = [];
     ARMOR.forEach((a, i) => {
       const x = Phaser.Math.Linear(left, right, (i + 0.5) / ARMOR.length);
-      const glow = this.add.circle(0, 0, 58, 0xfff1b0, 0.25);
+      const glow = addGlow(this, 0, 0, 200, 0.35, { rgb: GOLD_RGB });
       const art = itemArtSprite(this, a.id, 2).setAlpha(0.45).setTint(0xffe9a8);
       const name = this.add
         .text(0, 74, a.name.replace(' of ', '\nof '), {
@@ -456,13 +467,13 @@ export class IntroScene extends Phaser.Scene {
     sfx.play('poweredUp');
     for (const p of pieces) {
       const art = p.list[1] as Phaser.GameObjects.Sprite;
-      const glow = p.list[0] as Phaser.GameObjects.Arc;
+      const glow = p.list[0] as Phaser.GameObjects.Image;
       art.clearTint();
       void tweenAsync(this, { targets: art, alpha: 1, duration: 300 });
       void tweenAsync(this, {
         targets: glow,
-        scale: 1.3,
-        alpha: 0.45,
+        scale: glow.scale * 1.3,
+        alpha: 0.7,
         duration: 300,
         yoyo: true,
       });
@@ -786,15 +797,6 @@ export class IntroScene extends Phaser.Scene {
 
   private heroTop(): number {
     return this.groundY - HERO_SHEET.standingHeight * HERO_SCALE;
-  }
-
-  private drawBeam(x: number): void {
-    const { H } = this;
-    this.beam.clear();
-    this.beam.fillGradientStyle(0xfff6d0, 0xfff6d0, 0xfff6d0, 0xfff6d0, 0.55, 0.55, 0, 0);
-    this.beam
-      .fillTriangle(x - 60, 0, x + 60, 0, x + 200, H)
-      .fillTriangle(x - 60, 0, x + 200, H, x - 200, H);
   }
 
   private sync(): void {

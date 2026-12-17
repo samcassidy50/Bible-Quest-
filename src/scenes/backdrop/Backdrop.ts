@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Setting } from '../../core/content/schema';
 import { createRng, type Rng } from '../../core/rng';
+import { addGlow, GOLD_RGB, rayTexture } from '../fx/light';
 
 /** Width of the repeating parallax tiles. */
 const T = 1024;
@@ -1052,26 +1053,29 @@ export class Backdrop {
       }
       case 'light': {
         const sun = this.lightAt(W * 0.64, gy - 30);
+        // A soft bloom around the sun, and rays that fade with distance and have no hard sides.
+        const bloom = add(addGlow(this.scene, sun.x, sun.y, 520, 0.3, { rgb: GOLD_RGB }));
+        loop(bloom, { alpha: 0.2, duration: 4000, yoyo: true, ease: 'Sine.inOut' });
         const rays = add(this.scene.add.container(sun.x, sun.y));
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
+        const ray = rayTexture(this.scene.textures);
+        for (let i = 0; i < 14; i++) {
           const r = this.scene.add
-            .triangle(
-              0,
-              0,
-              0,
-              0,
-              Math.cos(a - 0.06) * 600,
-              Math.sin(a - 0.06) * 600,
-              Math.cos(a + 0.06) * 600,
-              Math.sin(a + 0.06) * 600,
-              0xfff1b0,
-              0.1,
-            )
-            .setOrigin(0, 0);
+            .image(0, 0, ray)
+            .setOrigin(0, 0.5)
+            .setRotation((i / 14) * Math.PI * 2 + rng.next() * 0.15)
+            .setScale(0.8 + rng.next() * 0.5, 0.6 + rng.next() * 0.6)
+            .setAlpha(0.1 + rng.next() * 0.08)
+            .setBlendMode(Phaser.BlendModes.ADD);
           rays.add(r);
+          loop(r, {
+            alpha: r.alpha * 0.4,
+            duration: 2500 + rng.next() * 3000,
+            yoyo: true,
+            ease: 'Sine.inOut',
+            delay: rng.next() * 2000,
+          });
         }
-        loop(rays, { angle: 360, duration: 60000 });
+        loop(rays, { angle: 360, duration: 90000 });
         for (let i = 0; i < 16; i++) {
           const s = add(
             this.scene.add.star(

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import angelSheetUrl from '../../assets/angel/angel.png';
+import { addGlow, GOLD_RGB } from '../fx/light';
 import { ANGEL_SHEET as SHEET } from './angelSheet';
 
 export const ANGEL_TEXTURE = 'angel';
@@ -31,8 +32,9 @@ export class Angel extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x: number, y: number, animate = true) {
     super(scene, x, y);
     const s = ANGEL_SCALE;
-    const aura = scene.add.circle(0, -50 * s, 52 * s, 0xfff4c8, 0.22);
-    const haloGlow = scene.add.ellipse(0, -80 * s, 34 * s, 12 * s, 0xfff1b0, 0.3);
+    // Soft light around her and her halo, fading out with no edge.
+    const aura = addGlow(scene, 0, -50 * s, 180 * s, 0.38);
+    const haloGlow = addGlow(scene, 0, -80 * s, 64 * s, 0.6, { rgb: GOLD_RGB, height: 26 * s });
     // The art faces right; the hero stands on the left, so the angel is mirrored to face them.
     const sprite = scene.add
       .sprite(0, 0, ANGEL_TEXTURE, 0)
@@ -67,11 +69,11 @@ export class Angel extends Phaser.GameObjects.Container {
         repeat: -1,
         ease: 'Sine.inOut',
       });
-      scene.tweens.add({ targets: haloGlow, alpha: 0.1, duration: 900, yoyo: true, repeat: -1 });
+      scene.tweens.add({ targets: haloGlow, alpha: 0.3, duration: 900, yoyo: true, repeat: -1 });
       scene.tweens.add({
         targets: aura,
-        scale: 1.12,
-        alpha: 0.1,
+        scale: aura.scale * 1.12,
+        alpha: 0.2,
         duration: 1200,
         yoyo: true,
         repeat: -1,
