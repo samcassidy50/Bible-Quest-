@@ -70,6 +70,8 @@ test('a wrong answer jabs softly and the hero flinches; a right one lights the s
 test('powered Sword special slams, the hero celebrates a win and falls on a loss, each with its cues', async ({
   page,
 }) => {
+  // Two whole battles and the revive prayer, each waited on for up to a minute.
+  test.setTimeout(180_000);
   await page.goto(
     '/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1&specials=sword&energy=10',
   );
