@@ -159,7 +159,8 @@ function playQueue(urls: readonly string[], button: HTMLButtonElement): void {
     const audio = new Audio(url);
     playing = { audio, button };
     audio.onended = next;
-    void audio.play().catch(stopAudio);
+    // A clip that fails after another button took over must not stop that one.
+    void audio.play().catch(() => playing?.audio === audio && stopAudio());
   };
   button.classList.add('playing');
   button.textContent = '■';
