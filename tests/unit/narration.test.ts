@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   RecordedNarration,
   setNarrationSuspended,
+  WebSpeechNarration,
   type Narration,
 } from '../../src/services/narration';
 
@@ -101,5 +102,46 @@ describe('recorded narration', () => {
     void n.speak('In the beginning.', clip).then(() => (finished = true));
     await vi.advanceTimersByTimeAsync(2000 * 1.6 + 4000 + 10);
     expect(finished).toBe(true);
+  });
+});
+
+/** The browser's speech engine: cancelling a line ends it with an error a moment later. */
+class FakeUtterance {
+  rate = 1;
+  lang = '';
+  voice: unknown = null;
+  onend: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  constructor(readonly text: string) {}
+}
+
+describe('device voice', () => {
+  let speaking: FakeUtterance[] = [];
+
+  beforeEach(() => {
+    speaking = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    vi.stubGlobal('window', {
+      speechSynthesis: {
+        getVoices: () => [],
+        speak: (u: FakeUtterance) => speaking.push(u),
+        cancel: () => {
+          for (const u of speaking.splice(0)) queueMicrotask(() => u.onerror?.());
+        },
+      },
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('stop() still ends a line that cut off an earlier one', async () => {
+    const voice = new WebSpeechNarration();
+    const first = voice.speak('One.');
+    let secondDone = false;
+    void voice.speak('Two.').then(() => (secondDone = true));
+    await first; // the cut-off line ends (with an error) after the new one has started
+    voice.stop();
+    await Promise.resolve();
+    expect(secondDone).toBe(true);
   });
 });

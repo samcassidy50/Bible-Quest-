@@ -92,7 +92,8 @@ export class WebSpeechNarration implements Narration {
       const timer = setTimeout(() => done(), narrationTimeoutMs(text, this.rate));
       const done = () => {
         clearTimeout(timer);
-        this.finish = undefined;
+        // A line cut off by a newer one ends late: leave the newer line's finish in place.
+        if (this.finish === done) this.finish = undefined;
         resolve();
       };
       this.finish = done;
@@ -118,7 +119,8 @@ export class NativeNarration implements Narration {
       const timer = setTimeout(() => done(), narrationTimeoutMs(text, this.rate));
       const done = () => {
         clearTimeout(timer);
-        this.finish = undefined;
+        // A line cut off by a newer one ends late: leave the newer line's finish in place.
+        if (this.finish === done) this.finish = undefined;
         resolve();
       };
       this.finish = done;
