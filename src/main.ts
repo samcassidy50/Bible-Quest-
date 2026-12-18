@@ -29,6 +29,7 @@ import { SoundBoardScene } from './scenes/debug/SoundBoardScene';
 import { BackdropViewerScene } from './scenes/debug/BackdropViewerScene';
 import { FoeGalleryScene } from './scenes/debug/FoeGalleryScene';
 import { CaveRunScene } from './scenes/caveRun/CaveRunScene';
+import { forgetStartData } from './scenes/sceneData';
 
 async function start(): Promise<void> {
   await initPlatform();
@@ -101,6 +102,7 @@ async function start(): Promise<void> {
   game.events.once(Phaser.Core.Events.READY, () => {
     sfx.attach(game);
     music.attach(game);
+    forgetStartData(game);
   });
   updateTestState({ platform: platformName(), seed });
   if (import.meta.env.DEV) loadBugflow(game, seed);

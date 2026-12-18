@@ -184,6 +184,37 @@ test('settings are saved; reset needs two taps and keeps settings', async ({ pag
   });
 });
 
+test('a reset that was not confirmed is forgotten after another tap or leaving Settings', async ({
+  page,
+}) => {
+  const save = returningSave();
+  save.completed = { 'gen-001': { stars: 3, bestAccuracy: 1 } };
+  await seedSave(page, save);
+  const kept = async () =>
+    expect(Object.keys((await state(page)).save!.completed)).toEqual(['gen-001']);
+  await page.goto('/?scene=settings');
+  await waitFor(page, "s.scene === 'settings' && !!s.targets.reset");
+
+  // Asked, then another setting changed: the next Reset tap asks again.
+  await tap(page, 'reset');
+  await page.waitForTimeout(300);
+  await tap(page, 'setting:timer');
+  await waitFor(page, 's.save.settings.timer === true');
+  await page.waitForTimeout(300);
+  await tap(page, 'reset');
+  await page.waitForTimeout(300);
+  await kept();
+
+  // Asked, then Settings left and opened again: the next Reset tap asks again.
+  await tap(page, 'back');
+  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.settings");
+  await tap(page, 'settings');
+  await waitFor(page, "s.scene === 'settings' && !!s.targets.reset");
+  await tap(page, 'reset');
+  await page.waitForTimeout(300);
+  await kept();
+});
+
 test('with the timer on, running out of time counts as wrong', async ({ page }) => {
   const save = returningSave();
   save.settings.timer = true;
@@ -275,9 +306,8 @@ test('winning the end of the Noah path opens Joseph in Egypt: a signpost, then a
   await waitFor(page, "s.scene === 'map' && s.mapId === 'genesis'");
 });
 
-test('the journal pages through many passages, and a long one scrolls on its page', async ({
-  page,
-}) => {
+/** A save with enough passages won that the journal's list takes more than one page. */
+function journalSave() {
   const save = returningSave();
   const ids = [
     ...Array.from({ length: 11 }, (_, i) => i + 1),
@@ -285,7 +315,13 @@ test('the journal pages through many passages, and a long one scrolls on its pag
     ...[118, 119, 120, 124, 125, 126, 127, 128, 129, 130, 154],
   ].map((n) => `gen-${String(n).padStart(3, '0')}`);
   for (const id of ids) save.completed[id] = { stars: 3, bestAccuracy: 1 };
-  await seedSave(page, save);
+  return save;
+}
+
+test('the journal pages through many passages, and a long one scrolls on its page', async ({
+  page,
+}) => {
+  await seedSave(page, journalSave());
   await page.goto('/?scene=journal&fast=1');
   await waitFor(page, "s.scene === 'journal' && !!s.journalPage");
   const first = (await state(page)).journalPage!;
@@ -301,6 +337,21 @@ test('the journal pages through many passages, and a long one scrolls on its pag
   await tap(page, 'entry:gen-154');
   await waitFor(page, "s.journalOpen === 'gen-154' && s.journalScrollable");
   await snap(page, test.info().outputPath('journal-last-page.png'));
+});
+
+test('the journal opens on its first page again after going back to the map', async ({ page }) => {
+  // Phaser hands a scene the data it was last started with; the journal must not reopen on the
+  // page it was turned to.
+  await seedSave(page, journalSave());
+  await page.goto('/?scene=journal&fast=1');
+  await waitFor(page, "s.scene === 'journal' && !!s.targets['journal:next']");
+  await tap(page, 'journal:next');
+  await waitFor(page, "s.scene === 'journal' && s.journalPage.page === 1");
+  await tap(page, 'back');
+  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.journal");
+  await tap(page, 'journal');
+  await waitFor(page, "s.scene === 'journal' && !!s.journalPage");
+  expect((await state(page)).journalPage!.page).toBe(0);
 });
 
 test('blessings of the same kind share one row with a count', async ({ page }) => {

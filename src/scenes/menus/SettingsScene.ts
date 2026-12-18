@@ -64,6 +64,7 @@ const BOX = 36;
  * checkboxes over a painted backdrop; Reading speed is a three-way choice.
  */
 export class SettingsScene extends Phaser.Scene {
+  /** Set by the first tap on Reset, for the restart that asks "Tap again to erase" only. */
   private confirmReset = false;
 
   constructor() {
@@ -71,6 +72,10 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(): void {
+    // The scene instance outlives each visit: any other restart, or leaving Settings, forgets a
+    // Reset that was asked for but not confirmed, so one tap later never erases progress.
+    const confirmReset = this.confirmReset;
+    this.confirmReset = false;
     const { width: W, height: H } = this.scale.gameSize;
     const from = (this.registry.get('settingsBack') as string | undefined) ?? 'map';
     const { insets, back } = menuFrame(this, 'Settings', from, undefined, 'fields');
@@ -230,16 +235,15 @@ export class SettingsScene extends Phaser.Scene {
       width: 280,
       height: 56,
       radius: 28,
-      label: this.confirmReset ? 'Tap again to erase' : 'Reset progress',
+      label: confirmReset ? 'Tap again to erase' : 'Reset progress',
       fontSize: 21,
-      fill: this.confirmReset ? COLOR.wrong : 0x6b4a3a,
+      fill: confirmReset ? COLOR.wrong : 0x6b4a3a,
       onTap: () => {
-        if (!this.confirmReset) {
+        if (!confirmReset) {
           this.confirmReset = true;
           this.scene.restart();
           return;
         }
-        this.confirmReset = false;
         progress.update(resetProgress);
         sfx.play('foeDefeat');
         this.scene.restart();
