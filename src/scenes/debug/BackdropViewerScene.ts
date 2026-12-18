@@ -53,6 +53,8 @@ export class BackdropViewerScene extends Phaser.Scene {
     const start = BACKDROP_VARIANTS.findIndex((v) => v.id === debug.env);
     this.index = start >= 0 ? start : 0;
     this.show();
+    this.scale.on('resize', this.layout, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
     this.input.on('pointerdown', () => this.next());
     this.input.keyboard?.on('keydown-RIGHT', () => this.next());
     this.input.keyboard?.on('keydown-LEFT', () => this.next(-1));
@@ -66,14 +68,12 @@ export class BackdropViewerScene extends Phaser.Scene {
   private show(): void {
     const debug = this.registry.get('debug') as DebugParams;
     const v = BACKDROP_VARIANTS[this.index]!;
-    const { width: W, height: H } = this.scale.gameSize;
-    const groundY = H * 0.78;
     this.backdrop?.destroy();
     this.hero?.destroy();
     this.backdrop = new Backdrop(this, v.setting, v.weather, debug.freeze);
-    this.backdrop.layout(W, H, groundY);
-    this.hero = new HeroSprite(this, W * 0.22, groundY).setScale(HERO_SCALE);
+    this.hero = new HeroSprite(this, 0, 0).setScale(HERO_SCALE);
     this.hero.loop(debug.freeze ? 'idle' : 'run');
+    this.layout();
     updateTestState({
       ready: true,
       scene: 'backdrops',
@@ -81,6 +81,19 @@ export class BackdropViewerScene extends Phaser.Scene {
       scripture: null,
       backdrop: v.id,
       backdropPainted: this.backdrop.paintedLayers,
+    });
+  }
+
+  /** Fits the environment and the hero to the screen (again after a resize). */
+  private layout(): void {
+    const { width: W, height: H } = this.scale.gameSize;
+    const groundY = H * 0.78;
+    this.backdrop?.layout(W, H, groundY);
+    this.hero?.setPosition(W * 0.22, groundY);
+    updateTestState({
+      gameWidth: W,
+      gameHeight: H,
+      backdropTweens: this.tweens.getTweens().filter((t) => !t.isDestroyed()).length,
     });
   }
 

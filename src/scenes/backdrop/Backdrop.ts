@@ -168,6 +168,8 @@ export class Backdrop {
   /** Design pixels per painted image pixel (see BACKDROP_PX). */
   private readonly px: number;
   private fxTimers: Phaser.Time.TimerEvent[] = [];
+  /** The effects' looping tweens: Phaser would keep them running after their objects are gone. */
+  private fxTweens: Phaser.Tweens.Tween[] = [];
   private W = 0;
   private H = 0;
   private groundY = 0;
@@ -270,7 +272,7 @@ export class Backdrop {
   }
 
   destroy(): void {
-    this.fxTimers.forEach((t) => t.remove());
+    this.stopFx();
     for (const o of [
       this.sky,
       this.skyImage,
@@ -991,10 +993,18 @@ export class Backdrop {
 
   // ── Living effects ─────────────────────────────────────────────────────────
 
-  private startFx(): void {
+  /** Ends the code effects: their timers, their looping tweens and their objects. */
+  private stopFx(): void {
     this.fxTimers.forEach((t) => t.remove());
     this.fxTimers = [];
+    this.fxTweens.forEach((t) => t.destroy());
+    this.fxTweens = [];
     this.fx.removeAll(true);
+  }
+
+  private startFx(): void {
+    // Every layout (a resize too) starts the effects afresh.
+    this.stopFx();
     const { W, groundY: gy } = this;
     const rng = createRng(21);
     const add = <O extends Phaser.GameObjects.GameObject>(o: O) => {
@@ -1003,11 +1013,13 @@ export class Backdrop {
     };
     const loop = (targets: object, props: Record<string, unknown>) => {
       if (!this.freeze) {
-        this.scene.tweens.add({
-          ...props,
-          targets,
-          repeat: -1,
-        } as Phaser.Types.Tweens.TweenBuilderConfig);
+        this.fxTweens.push(
+          this.scene.tweens.add({
+            ...props,
+            targets,
+            repeat: -1,
+          } as Phaser.Types.Tweens.TweenBuilderConfig),
+        );
       }
     };
 

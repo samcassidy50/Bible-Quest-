@@ -172,6 +172,8 @@ export interface TestState {
   backdrop: string | null;
   /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
   backdropPainted: string[];
+  /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
+  backdropTweens: number;
   /** Verse Journal: the passage currently shown. */
   journalOpen: string | null;
   /** Journal: the passage list's page (0-based) and page count, when there is a list. */
@@ -282,6 +284,7 @@ let state: TestState = {
   mapEquipmentGlow: false,
   backdrop: null,
   backdropPainted: [],
+  backdropTweens: 0,
   journalOpen: null,
   journalPage: null,
   journalScrollable: false,

@@ -90,3 +90,26 @@ test('backdrop viewer shows every environment with no text, tap for the next', a
   }
   await waitFor(page, "s.backdrop === 'deep'"); // wraps around
 });
+
+test('a resize or another environment replaces the effects instead of piling them up', async ({
+  page,
+}) => {
+  // Not frozen, so the storm's rain and mist loop.
+  await page.goto('/?scene=backdrops&env=flood-storm');
+  await waitFor(page, "s.scene === 'backdrops' && s.backdrop === 'flood-storm'");
+  const { backdropTweens: first, gameWidth } = await state(page);
+  expect(first).toBeGreaterThan(50);
+  // A narrower screen, then the first one again: each resize lays the backdrop out afresh.
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: Math.round(viewport.height * 1.6), height: viewport.height });
+  await waitFor(page, `s.gameWidth !== ${gameWidth}`);
+  await page.setViewportSize(viewport);
+  await waitFor(page, `s.gameWidth === ${gameWidth}`);
+  expect((await state(page)).backdropTweens).toBe(first);
+  // Away to the next environment and back.
+  await page.keyboard.press('ArrowRight');
+  await waitFor(page, "s.backdrop === 'flood-clearing'");
+  await page.keyboard.press('ArrowLeft');
+  await waitFor(page, "s.backdrop === 'flood-storm'");
+  expect((await state(page)).backdropTweens).toBe(first);
+});
