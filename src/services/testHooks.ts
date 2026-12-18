@@ -89,6 +89,8 @@ export interface ScriptureTestState {
   fullTextOpen: boolean;
   /** The Full text panel's verses are taller than the panel and scroll. */
   fullTextScrollable: boolean;
+  /** How far (px) the Full text panel's verses have been scrolled down. */
+  fullTextScrolled: number;
   finishing: boolean;
   readings: number;
 }
@@ -180,6 +182,8 @@ export interface TestState {
   journalPage: { page: number; pages: number } | null;
   /** Journal: the open passage is taller than its page and scrolls. */
   journalScrollable: boolean;
+  /** Journal: how far (px) the open passage has been scrolled down. */
+  journalScrolled: number;
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
   foeGallery: { encounter: string; foes: (string | null)[] } | null;
   /** Character sheet: the hero shown, each stat's value, and the armor shown. */
@@ -288,6 +292,7 @@ let state: TestState = {
   journalOpen: null,
   journalPage: null,
   journalScrollable: false,
+  journalScrolled: 0,
   foeGallery: null,
   heroSkin: null,
   heroBladeGlow: false,

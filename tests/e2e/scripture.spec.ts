@@ -181,6 +181,7 @@ test('a long section scrolls inside the Full text panel instead of running off t
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 8 });
   await page.mouse.up();
+  await waitFor(page, 's.scripture.fullTextScrolled > 0');
   await snap(page, test.info().outputPath('full-text-scrolled.png'));
 });
 

@@ -5,6 +5,7 @@ import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
+import { enableTextScroll, scrolled, scrolls, type ScrollingText } from '../ui/textScroll';
 import { FONT_TITLE, FONT_UI, FONT_VERSE } from '../util';
 import { BACK_FILL, center, menuFrame } from './menuFrame';
 
@@ -28,10 +29,8 @@ export class JournalScene extends Phaser.Scene {
   /** Which page of the passage list is shown (0-based), kept across restarts. */
   private listPage = 0;
   private open: string | null = null;
-  private body?: Phaser.GameObjects.Text;
-  private bodyTop = 0;
-  private bodyRoom = 0;
-  private drag: { y: number; start: number } | null = null;
+  /** The open passage's verses, clipped to its page and scrolled by drag or wheel. */
+  private scroll?: ScrollingText;
   /** Left edge of the passage page: just right of the list (which starts after the safe area). */
   private pageX = 340;
   private rightInset = 0;
@@ -53,7 +52,7 @@ export class JournalScene extends Phaser.Scene {
     const done = ENCOUNTERS.filter((e) => e.id in progress.save.completed);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
     this.page = undefined;
-    this.body = undefined;
+    this.scroll = undefined;
     this.entries.clear();
 
     if (done.length === 0) {
@@ -146,7 +145,11 @@ export class JournalScene extends Phaser.Scene {
       targets['journal:next'] = center(next);
     }
 
-    this.setupScroll();
+    enableTextScroll(
+      this,
+      () => this.scroll,
+      (s) => updateTestState({ journalScrolled: scrolled(s) }),
+    );
     const first = this.open && done.some((e) => e.id === this.open) ? this.open : shown[0]!.id;
     this.show(first);
     this.publish(targets, first, this.listPage, pages);
@@ -201,31 +204,12 @@ export class JournalScene extends Phaser.Scene {
     const maskShape = this.make.graphics({}, false).fillRect(x, top, w, room);
     body.setMask(maskShape.createGeometryMask());
     this.page.once(Phaser.GameObjects.Events.DESTROY, () => maskShape.destroy());
-    this.body = body;
-    this.bodyTop = bodyTop;
-    this.bodyRoom = room;
-    updateTestState({ journalOpen: id, journalScrollable: body.height > room });
-  }
-
-  /** Drag the page (or turn the mouse wheel) to scroll a passage that is taller than the page. */
-  private setupScroll(): void {
-    const scrollTo = (y: number) => {
-      if (!this.body) return;
-      const min = this.bodyTop - Math.max(0, this.body.height - this.bodyRoom);
-      this.body.y = Phaser.Math.Clamp(y, min, this.bodyTop);
-    };
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.body && p.x > this.pageX) this.drag = { y: p.y, start: this.body.y };
+    this.scroll = { text: body, top: bodyTop, room, area: new Phaser.Geom.Rectangle(x, TOP, w, h) };
+    updateTestState({
+      journalOpen: id,
+      journalScrollable: scrolls(this.scroll),
+      journalScrolled: 0,
     });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.drag && p.isDown) scrollTo(this.drag.start + (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => (this.drag = null));
-    this.input.on(
-      'wheel',
-      (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) =>
-        this.body && scrollTo(this.body.y - dy),
-    );
   }
 
   private publish(

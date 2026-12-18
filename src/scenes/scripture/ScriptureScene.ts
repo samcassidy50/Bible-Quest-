@@ -36,6 +36,7 @@ import { quickTestOn } from '../quickTest';
 import { COLOR } from '../battle/actionInfo';
 import { Fighter } from '../battle/Fighter';
 import { Button } from '../ui/Button';
+import { enableTextScroll, scrolled, scrolls, type ScrollingText } from '../ui/textScroll';
 import { FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
 import { EnergyBar } from '../EnergyBar';
 import { Orb } from './Orb';
@@ -96,13 +97,7 @@ export class ScriptureScene extends Phaser.Scene {
   private fullTextBtn!: Button;
   private fullText?: Phaser.GameObjects.Container;
   /** The Full text panel's verses, clipped to the panel and scrolled by drag or wheel. */
-  private fullBody?: {
-    text: Phaser.GameObjects.Text;
-    top: number;
-    room: number;
-    panel: Phaser.Geom.Rectangle;
-  };
-  private fullDrag: { y: number; start: number } | null = null;
+  private fullBody?: ScrollingText;
 
   private tracker!: OrbTracker;
   private schedule: ScheduledOrb[] = [];
@@ -167,8 +162,7 @@ export class ScriptureScene extends Phaser.Scene {
     this.wordOffsets = new Map();
     this.fullText = undefined;
     this.fullBody = undefined;
-    this.fullDrag = null;
-    this.setupFullTextScroll();
+    enableTextScroll(this, () => this.fullBody);
     this.finishing = false;
     this.readings = 0;
     this.gear = readingGear(progress.save, RUNE_SOURCES, this.debug.specials);
@@ -596,29 +590,9 @@ export class ScriptureScene extends Phaser.Scene {
       text,
       top: 66,
       room,
-      panel: new Phaser.Geom.Rectangle(W / 2 - pw / 2, top, pw, ph),
+      area: new Phaser.Geom.Rectangle(W / 2 - pw / 2, top, pw, ph),
     };
     this.sync();
-  }
-
-  /** Drag inside the Full text panel (or turn the mouse wheel) to scroll a long section. */
-  private setupFullTextScroll(): void {
-    const scrollTo = (y: number) => {
-      const b = this.fullBody;
-      if (!b) return;
-      b.text.y = Phaser.Math.Clamp(y, b.top - Math.max(0, b.text.height - b.room), b.top);
-    };
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.fullBody?.panel.contains(p.x, p.y))
-        this.fullDrag = { y: p.y, start: this.fullBody.text.y };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.fullDrag && p.isDown) scrollTo(this.fullDrag.start + (p.y - this.fullDrag.y));
-    });
-    this.input.on('pointerup', () => (this.fullDrag = null));
-    this.input.on('wheel', (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
-      if (this.fullBody) scrollTo(this.fullBody.text.y - dy);
-    });
   }
 
   // ── Finish ─────────────────────────────────────────────────────────────────
@@ -728,7 +702,8 @@ export class ScriptureScene extends Phaser.Scene {
         collected: this.tracker.collected,
         canSkip: this.canSkip,
         fullTextOpen: !!this.fullText,
-        fullTextScrollable: !!this.fullBody && this.fullBody.text.height > this.fullBody.room,
+        fullTextScrollable: !!this.fullBody && scrolls(this.fullBody),
+        fullTextScrolled: this.fullBody ? scrolled(this.fullBody) : 0,
         finishing: this.finishing,
         readings: this.readings,
       },

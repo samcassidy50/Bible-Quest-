@@ -336,6 +336,13 @@ test('the journal pages through many passages, and a long one scrolls on its pag
   await waitFor(page, "!!s.targets['entry:gen-154']");
   await tap(page, 'entry:gen-154');
   await waitFor(page, "s.journalOpen === 'gen-154' && s.journalScrollable");
+  // Dragging up on the page scrolls the passage down.
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.7);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 8 });
+  await page.mouse.up();
+  await waitFor(page, 's.journalScrolled > 0');
   await snap(page, test.info().outputPath('journal-last-page.png'));
 });
 
