@@ -164,6 +164,8 @@ export interface TestState {
   mapCardText: string[];
   /** True while the map shows the "Choose your path" sign at a fork. */
   mapChoosing: boolean;
+  /** Map: the Equipment button glows for a new Forge recipe. */
+  mapEquipmentGlow: boolean;
   /** Backdrop viewer: the environment on screen. */
   backdrop: string | null;
   /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
@@ -182,9 +184,23 @@ export interface TestState {
    * Equipment screen as last drawn: the item opened (null on the item buttons), the blessing picked and
    * the blessings waiting in the bag (only that item's when one is open).
    */
-  runes: { item: string | null; selected: string | null; bag: string[] } | null;
-  /** Merge Stones screen: the kinds of blessing that can merge right now. */
-  merge: { ready: string[] } | null;
+  runes: {
+    item: string | null;
+    selected: string | null;
+    bag: string[];
+    /** The Forge button is shown (a recipe has been found), and glowing (a new one). */
+    forge: { shown: boolean; glowing: boolean };
+  } | null;
+  /**
+   * The Forge screen: the recipes found, those the hero has the ingredients for, the one chosen,
+   * and the id of the blessing just forged (null until one is).
+   */
+  forge: {
+    known: string[];
+    ready: string[];
+    selected: string | null;
+    made: string | null;
+  } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;
   /** The hero's sword is glowing (lit by a right answer, out after the strike lands). */
@@ -260,6 +276,7 @@ let state: TestState = {
   mapCard: null,
   mapCardText: [],
   mapChoosing: false,
+  mapEquipmentGlow: false,
   backdrop: null,
   backdropPainted: [],
   journalOpen: null,
@@ -273,7 +290,7 @@ let state: TestState = {
   character: null,
   runes: null,
   revive: null,
-  merge: null,
+  forge: null,
   heroName: null,
   nameShown: {},
   intro: null,

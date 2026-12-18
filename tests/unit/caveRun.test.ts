@@ -293,12 +293,22 @@ describe('trials', () => {
     expect(t.blessings).toEqual(['zeal', 'guard']);
   });
 
-  it('the treasure chamber holds the treasure plus its blessings: TUNING.caveRun.stones stones', () => {
-    for (const t of TRIALS) expect(t.blessings.length + 1).toBe(TUNING.caveRun.stones);
-    expect(getTrial('cave-creation').blessings).toEqual(['zeal', 'guard']);
-    const bad = (blessings: unknown) => () => buildTrial({ ...FILE, blessings }, ENCOUNTERS);
-    expect(bad(['zeal'])).toThrow(/list 2 blessings/);
-    expect(bad(['zeal', 'guard', 'life'])).toThrow(/list 2 blessings/);
+  it('the treasure chamber holds the treasure, its blessings and any recipe: TUNING.caveRun.stones stones', () => {
+    for (const t of TRIALS)
+      expect(t.blessings.length + (t.recipe ? 1 : 0) + 1).toBe(TUNING.caveRun.stones);
+    expect(getTrial('cave-creation').blessings).toEqual(['zeal']);
+    expect(getTrial('cave-creation').recipe).toBe('valor');
+    expect(buildTrial({ ...FILE, blessings: ['zeal'], recipe: 'valor' }, ENCOUNTERS).recipe).toBe(
+      'valor',
+    );
+    const bad =
+      (blessings: unknown, more = {}) =>
+      () =>
+        buildTrial({ ...FILE, blessings, ...more }, ENCOUNTERS);
+    expect(bad(['zeal'])).toThrow(/list 2 blessings and recipes/);
+    expect(bad(['zeal', 'guard', 'life'])).toThrow(/list 2 blessings and recipes/);
+    expect(bad(['zeal', 'guard'], { recipe: 'valor' })).toThrow(/list 2 blessings and recipes/);
+    expect(bad(['zeal'], { recipe: 'nope' })).toThrow(/invalid/i);
     expect(bad(['zeal', 'zeal'])).toThrow(/listed twice/);
     expect(bad(['zeal', 'luck'])).toThrow(/invalid/);
     const noBlessings: Partial<TrialFile> = { ...FILE };

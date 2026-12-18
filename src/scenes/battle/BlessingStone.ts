@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ITEMS, RUNES, type RuneId } from '../../core/battle/runes';
-import { runeIcon } from '../runeIcon';
+import { RECIPES, type RecipeId } from '../../core/battle/recipes';
+import { recipeIcon, runeIcon } from '../runeIcon';
 import { addGlow } from '../fx/light';
 import { tweenAsync } from '../util';
 
@@ -13,9 +14,62 @@ const REST_Y = -GEM / 2 + 16;
 /** The warm gold a treasure stone glows with. */
 const TREASURE_GLOW = 0xf4c95d;
 
-/** What a stone holds: a blessing (shown as its gem) or a trial's treasure (shown as its icon). */
+/**
+ * What a stone holds: a blessing (shown as its gem), a Forge recipe (a sealed scroll), or a
+ * trial's treasure (shown as its icon).
+ */
 export type StoneContent =
-  { kind: 'blessing'; rune: RuneId } | { kind: 'treasure'; id: string; icon: string };
+  | { kind: 'blessing'; rune: RuneId }
+  | { kind: 'recipe'; recipe: RecipeId }
+  | { kind: 'treasure'; id: string; icon: string };
+
+/** The item a recipe's blessing fits (its scroll's seal and glow colour). */
+const recipeItem = (r: RecipeId) => RUNES[RECIPES[r].output.kind].item;
+
+/**
+ * The "tap me" arrow over an untapped stone, as pixel art: o ink outline, h highlight, g gold,
+ * s shade. Drawn pointing down, its tip on the last row.
+ */
+const ARROW_PIXELS = [
+  '....ooooo....',
+  '....ohggo....',
+  '....ohggo....',
+  '....ohgso....',
+  'ooooohgsooooo',
+  '.ohhhhggggso.',
+  '..ohhggggso..',
+  '...ohgggso...',
+  '....ohgso....',
+  '.....ogo.....',
+  '......o......',
+];
+const ARROW_PX = 4;
+const ARROW_COLORS: Record<string, number> = {
+  o: 0x4a2c12,
+  h: 0xfff2b8,
+  g: 0xf4c95d,
+  s: 0xc98a1c,
+};
+
+/** The hint arrow, with a soft gold glow and a drop shadow; its origin is the arrow's tip. */
+function hintArrow(scene: Phaser.Scene, x: number, tipY: number): Phaser.GameObjects.Container {
+  const w = ARROW_PIXELS[0]!.length * ARROW_PX;
+  const h = ARROW_PIXELS.length * ARROW_PX;
+  const paint = (g: Phaser.GameObjects.Graphics, color: (ch: string) => number | null) =>
+    ARROW_PIXELS.forEach((row, r) =>
+      [...row].forEach((ch, c) => {
+        const fill = ch === '.' ? null : color(ch);
+        if (fill === null) return;
+        g.fillStyle(fill, 1).fillRect(-w / 2 + c * ARROW_PX, -h + r * ARROW_PX, ARROW_PX, ARROW_PX);
+      }),
+    );
+  const shadow = scene.add.graphics({ x: ARROW_PX, y: ARROW_PX }).setAlpha(0.35);
+  paint(shadow, () => 0x000000);
+  const art = scene.add.graphics();
+  paint(art, (ch) => ARROW_COLORS[ch] ?? null);
+  const glow = addGlow(scene, 0, -h / 2, w * 1.9, 0.55, { rgb: rgbOf(TREASURE_GLOW) });
+  return scene.add.container(x, tipY, [glow, shadow, art]);
+}
 
 /** `0xrrggbb` as the `r,g,b` string the soft-light painter wants. */
 const rgbOf = (c: number) => `${(c >> 16) & 0xff},${(c >> 8) & 0xff},${c & 0xff}`;
@@ -35,7 +89,7 @@ export class BlessingStone extends Phaser.GameObjects.Container {
   readonly hit: Phaser.GameObjects.Zone;
   private readonly gem: Phaser.GameObjects.Container;
   private readonly glow: Phaser.GameObjects.Image;
-  private arrow?: Phaser.GameObjects.Triangle;
+  private arrow?: Phaser.GameObjects.Container;
   private sparkleTimer?: Phaser.Time.TimerEvent;
   private picked = false;
   /** The glow's resting brightness (softer for a treasure). */
@@ -56,19 +110,26 @@ export class BlessingStone extends Phaser.GameObjects.Container {
     this.content = typeof content === 'string' ? { kind: 'blessing', rune: content } : content;
     const c = this.content;
     this.rune = c.kind === 'blessing' ? c.rune : null;
-    this.key = c.kind === 'blessing' ? c.rune : c.id;
-    this.glowAlpha = c.kind === 'blessing' ? 1 : 0.7;
-    // A blessing glows in its item's colour; a treasure has a smaller, softer gold glow.
+    this.key = c.kind === 'blessing' ? c.rune : c.kind === 'recipe' ? `recipe:${c.recipe}` : c.id;
+    this.glowAlpha = c.kind === 'treasure' ? 0.7 : 1;
+    // A blessing glows in its item's colour, a recipe in the colour of the item its blessing
+    // fits; a treasure has a smaller, softer gold glow.
     this.glow =
       c.kind === 'blessing'
         ? addGlow(scene, 0, REST_Y, GEM * 3.2, 1, { rgb: rgbOf(ITEMS[RUNES[c.rune].item].color) })
-        : addGlow(scene, 0, REST_Y, GEM * 1.8, this.glowAlpha, { rgb: rgbOf(TREASURE_GLOW) });
+        : c.kind === 'recipe'
+          ? addGlow(scene, 0, REST_Y, GEM * 3.2, 1, {
+              rgb: rgbOf(ITEMS[recipeItem(c.recipe)].color),
+            })
+          : addGlow(scene, 0, REST_Y, GEM * 1.8, this.glowAlpha, { rgb: rgbOf(TREASURE_GLOW) });
     this.gem =
       c.kind === 'blessing'
         ? runeIcon(scene, 0, REST_Y, GEM, RUNES[c.rune].item, c.rune, false)
-        : scene.add.container(0, REST_Y, [
-            scene.add.text(0, 0, c.icon, { fontSize: `${GEM * 0.8}px` }).setOrigin(0.5),
-          ]);
+        : c.kind === 'recipe'
+          ? recipeIcon(scene, 0, REST_Y, GEM, recipeItem(c.recipe))
+          : scene.add.container(0, REST_Y, [
+              scene.add.text(0, 0, c.icon, { fontSize: `${GEM * 0.8}px` }).setOrigin(0.5),
+            ]);
     this.hit = scene.add.zone(0, REST_Y, GEM * 2.4, GEM * 2.4).setInteractive();
     // Taps count from the moment it appears, even while it is still falling.
     this.hit.once('pointerdown', () => this.take());
@@ -133,8 +194,12 @@ export class BlessingStone extends Phaser.GameObjects.Container {
   /** The gem rises to the middle of the screen and grows, where the blessing card takes over. */
   async pickUp(): Promise<void> {
     this.sparkleTimer?.remove();
-    this.scene.tweens.killTweensOf([this.glow, this.gem]);
+    // The arrow's bob (and the squash it starts on each repeat) must stop before it is destroyed.
+    this.scene.tweens.killTweensOf(
+      this.arrow ? [this.glow, this.gem, this.arrow] : [this.glow, this.gem],
+    );
     this.arrow?.destroy();
+    this.arrow = undefined;
     this.hit.disableInteractive();
     const { width: W, height: H } = this.scene.scale.gameSize;
     await tweenAsync(this.scene, {
@@ -156,19 +221,28 @@ export class BlessingStone extends Phaser.GameObjects.Container {
 
   private showArrow(): void {
     if (this.picked || this.arrow) return;
-    const top = REST_Y - GEM / 2 - 34;
-    this.arrow = this.scene.add
-      .triangle(0, top, 0, 0, 36, 0, 18, 26, 0xffe08a)
-      .setStrokeStyle(4, 0x4a2c12);
+    // The arrow's tip sits just above the gem; it bobs up from there and squashes as it lands.
+    const tipY = REST_Y - GEM / 2 - 10;
+    this.arrow = hintArrow(this.scene, 0, tipY);
     this.add(this.arrow);
     if (this.animate) {
+      const arrow = this.arrow;
       this.scene.tweens.add({
-        targets: this.arrow,
-        y: top - 16,
+        targets: arrow,
+        y: tipY - 18,
         duration: 380,
         yoyo: true,
         repeat: -1,
         ease: 'Sine.inOut',
+        onRepeat: () =>
+          arrow.scene?.tweens.add({
+            targets: arrow,
+            scaleX: 1.12,
+            scaleY: 0.84,
+            duration: 90,
+            yoyo: true,
+            ease: 'Quad.out',
+          }),
       });
     }
     this.emit('hint');

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SPECIAL_IDS, type SpecialId } from '../battle/types';
 import { ITEM_IDS, RUNE_SLOTS, type ItemId } from '../battle/runes';
+import { RECIPE_IDS } from '../battle/recipes';
 import { cleanHeroName } from './heroName';
 
 /**
@@ -78,10 +79,21 @@ export const saveSchema = z.object({
     })
     .catch(emptyRuneSlots),
   /**
-   * Merged blessings: the passage id of the blessing that was kept (now tier 2) → the id of the
-   * one merged into it. The absorbed blessing is gone from the bag (core/progress/runes.ts).
+   * Blessings forged at the Forge, in order (core/progress/runes.ts): each new blessing's id
+   * (`forge-<n>`), the recipe, and the two blessings it used up. Replayed against the rules on
+   * load, so a save can't forge what they don't allow.
    */
-  merges: z.record(z.string()).catch({}),
+  forged: z
+    .array(
+      z.object({
+        id: z.string(),
+        recipe: z.enum(RECIPE_IDS),
+        from: z.tuple([z.string(), z.string()]),
+      }),
+    )
+    .catch([]),
+  /** Recipes the player has seen at the Forge (newer ones make the Equipment and Forge buttons glow). */
+  recipesSeen: z.array(z.string()).catch([]),
   /** Cave Run trials won (core/caveRun): wins per trial id. The first win gives its stones. */
   trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
   settings: z
@@ -144,7 +156,8 @@ export function newSave(): SaveData {
     asked: [],
     seenOnMap: [],
     runes: {},
-    merges: {},
+    forged: [],
+    recipesSeen: [],
     trials: {},
     settings: {},
   });

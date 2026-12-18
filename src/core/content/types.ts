@@ -1,4 +1,5 @@
 import type { RuneId } from '../battle/runes';
+import type { RecipeId } from '../battle/recipes';
 import type { FoeSpec, SpecialId } from '../battle/types';
 import type { FoeSpriteId, Setting } from './schema';
 import type { Difficulty } from '../quiz/QuestionDeck';
@@ -98,6 +99,8 @@ export interface Encounter {
   unlocks?: SpecialId | 'ultimate';
   /** Blessing awarded the first time this passage is won. */
   rune?: RuneId;
+  /** The Forge recipe awarded instead of a blessing on the first win. */
+  recipe?: RecipeId;
   questions: readonly Question[];
 }
 

@@ -22,6 +22,9 @@ Layers per environment (any may be missing; the game then draws that layer in co
   <env>-ceiling.png   optional strip, tiles, hangs from the top of the screen (the cave's
                       stalactites; drawn by the Cave Run, not by battles)
 
+Scene pictures are one whole-screen image each (`SCENES`), scaled to cover the screen:
+  forge-hearth.png    the Forge screen: a close-up of the forge's fire (flames drawn in code)
+
 Strips are painted with wrap-around (shapes that cross an edge reappear on the other side, noise
 and ridge lines are periodic), and the script checks that the left and right edges match before
 saving. The game works out each layer's scale from its width. Needs Pillow.
@@ -3644,6 +3647,161 @@ def paint_cave() -> Layers:
 
 
 # name → (painter, landmark position as in Backdrop.ts LANDMARK_AT: x fraction, dy design px)
+# ── Scene pictures (one full screen, not layered) ────────────────────────────
+
+HEARTH_W, HEARTH_H = 448, 256
+HEARTH_FIRE = (270, 200)  # the heart of the coal bed (the Forge screen's flames rise from here)
+HEARTH_BED = 150  # half-width of the coal bed
+
+
+def paint_forge_hearth() -> Canvas:
+    """
+    The Forge screen (docs/DESIGN.md §2.5): a close-up of a smith's hearth. A stone arch frames a
+    glowing firebrick back wall and a heap of coals with cracks of fire between them; an iron bar
+    heats in the coals and tongs rest on the ledge. The flames themselves are drawn by the game.
+    """
+    W, H = HEARTH_W, HEARTH_H
+    cv = Canvas(W, H)
+    fx, fy = HEARTH_FIRE
+    bed = HEARTH_BED
+    ax, ay, arx, ary = fx, 128, 196, 112  # the arch's opening: centre, half-width, rise
+    ring = 26  # thickness of the arch stones
+    ledge = 230  # the top of the hearth's front ledge
+    brick_r = ramp('#0a0606', '#140a08', '#22100c', '#34160e', '#4c1e10', '#6a2812', '#8e3614', '#b44c18', '#d86a22', '#f09034', '#fcb850')
+    stone_r = ramp('#0a0605', '#140c09', '#1e130e', '#2a1a12', '#3a2416', '#4e301a', '#68401e', '#865424', '#a8682a', '#cc8234')
+    coal_r = ramp('#060404', '#0e0808', '#1a0c0a', '#2e100a', '#4a160c', '#701e0e', '#9a2c10')
+    ember_r = ramp('#7a1a0c', '#a82a10', '#d04614', '#ec6e1c', '#f8982c', '#fcc450', '#fff0a0', '#fffbe0')
+    iron_r = ramp('#08080a', '#121216', '#1e1e24', '#2c2a30', '#3e3a3e', '#56504e', '#76685e')
+    hot_r = ramp('#5a1408', '#8a220c', '#c03e10', '#ec6a1a', '#fca032', '#fcd062', '#fff4c0')
+
+    def light(u: float, v: float) -> float:
+        """How much firelight falls at (u, v): strongest at the coals, fading with distance."""
+        d = math.hypot((u - fx) / 1.3, (v - fy) * 1.1)
+        return max(0.0, 1 - d / 250) ** 1.5
+
+    def opening(u: float, v: float) -> float:
+        """Signed: < 1 inside the arch's opening, 1 on its edge, > 1 outside (above the springing line)."""
+        dx = (u - ax) / arx
+        if v >= ay:
+            return abs(dx)
+        return math.hypot(dx, (v - ay) / ary)
+
+    for py in range(cv.h):
+        v = native(py)
+        for px in range(cv.w):
+            u = native(px)
+            L = light(u, v)
+            o = opening(u, v)
+            if v >= ledge:
+                # The hearth's front ledge: big dressed stones, the top edge lit by the fire.
+                mortar, tone = brick(u + 7, v - ledge, 4401, bw=46, bh=40)
+                top = max(0.0, 1 - (v - ledge) / 5)
+                n = fbm(u, v, 4402, period=None, cells=(24, 12, 6, 3))
+                t = 0.12 + L * 0.55 + top * 0.35 + (tone - 0.5) * 0.1 + (n - 0.5) * 0.18 - (0.12 if mortar else 0)
+                cv.put(px, py, shade(stone_r, t, px, py))
+                continue
+            if o <= 1:
+                # Inside the hearth: the firebrick back wall, sooty above, glowing near the coals.
+                mortar, tone = brick(u, v, 4410, bw=18, bh=8)
+                n = fbm(u, v, 4411, period=None, cells=(32, 16, 8, 4))
+                soot = fbm(u * 3, v * 0.4, 4412, period=None, cells=(24, 12)) * max(0.0, 1 - (v - 30) / 150)
+                heat = max(0.0, 1 - math.hypot((u - fx) / 190, (v - fy) / 150)) ** 1.2
+                t = 0.06 + heat * 0.8 + (tone - 0.5) * 0.12 + (n - 0.5) * 0.12 - soot * 0.25
+                if mortar:
+                    t -= 0.16 - heat * 0.1
+                # Shadow under the arch's lip and at the jambs: the opening is deep.
+                t -= max(0.0, o - 0.86) * 1.2
+                cv.put(px, py, shade(brick_r, t, px, py))
+                continue
+            # The front wall: the arch's wedge stones, then coursed stone walling.
+            n = fbm(u, v, 4420, period=None, cells=(32, 16, 8, 4))
+            if o <= 1 + ring / arx * 1.1 and v < ay:
+                ang = math.atan2(v - ay, (u - ax) * ary / arx)
+                k = (ang + math.pi) / math.pi * 11  # eleven wedge stones across the arch
+                frac = k - math.floor(k)
+                joint = frac < 0.07 or o > 1 + ring / arx * 1.05
+                tone = _hash(int(k), 0, 4421)
+                rim = max(0.0, 1 - (o - 1) * arx / 6)  # the inner edge catches the fire
+                t = 0.2 + L * 0.7 + rim * 0.25 + (tone - 0.5) * 0.12 + (n - 0.5) * 0.14 - (0.2 if joint else 0)
+            elif abs(u - ax) <= arx + ring and v >= ay:
+                # The jambs: tall stones either side of the opening.
+                mortar, tone = brick(v, u, 4422, bw=26, bh=ring)
+                rim = max(0.0, 1 - (abs(u - ax) - arx) / 6)
+                t = 0.16 + L * 0.7 + rim * 0.2 + (tone - 0.5) * 0.12 + (n - 0.5) * 0.14 - (0.2 if mortar else 0)
+            else:
+                mortar, tone = brick(u, v, 4423, bw=34, bh=18)
+                t = 0.08 + L * 0.65 + (tone - 0.5) * 0.14 + (n - 0.5) * 0.16 - (0.14 if mortar else 0)
+            cv.put(px, py, shade(stone_r, t, px, py))
+
+    # The coal bed: a heap of coals with fire showing in the cracks between them.
+    def bed_top(u: float) -> float:
+        dx = (u - fx) / bed
+        if abs(dx) >= 1:
+            return 1e9
+        return ledge + 2 - 52 * (1 - dx * dx) ** 0.7 - (fbm(u, 0, 4430, period=None, cells=(24, 12, 6)) - 0.5) * 12
+
+    for py in range(cv.h):
+        v = native(py)
+        for px in range(cv.w):
+            u = native(px)
+            top = bed_top(u)
+            if v < top or v > ledge + 3:
+                continue
+            # Coals of mixed sizes: a coarse cell field, warped so the lumps aren't a grid.
+            wu = u + (fbm(u, v, 4433, period=None, cells=(12, 6)) - 0.5) * 9
+            wv = v + (fbm(u, v, 4434, period=None, cells=(12, 6)) - 0.5) * 9
+            f1, f2, ox, oy = worley(wu, wv, 12, 4431, period=1 << 16)
+            heat = max(0.0, 1 - abs(u - fx) / bed) ** 0.8 * (0.45 + 0.55 * min(1.0, (v - top) / 22))
+            crack = f2 - f1
+            n = fbm(u, v, 4435, period=None, cells=(8, 4, 2))
+            if crack < 0.6 + heat * 2.2 + (n - 0.5) * 1.5:
+                # Fire between the coals: brightest deep in the middle of the heap.
+                t = 0.15 + heat * 0.85 - crack * 0.06 + (n - 0.5) * 0.2
+                cv.put(px, py, shade(ember_r, t, px, py))
+                continue
+            lit = max(0.0, (oy + 3) / 12)  # each coal glows on its underside, where the fire is
+            spot = _hash(int(wu / 12), int(wv / 12), 4432)
+            if spot > 0.7 and heat > 0.35:  # some coals burn right through
+                cv.put(px, py, shade(ember_r, heat * 0.55 + lit * 0.25 + (n - 0.5) * 0.3, px, py))
+            elif heat < 0.25 and oy < -5 and n > 0.55:  # grey ash on the cooler coals at the edge
+                cv.put(px, py, shade(stone_r, 0.3 + n * 0.25, px, py))
+            else:
+                t = 0.1 + heat * 0.5 + lit * 0.35 + (spot - 0.5) * 0.25
+                cv.put(px, py, shade(coal_r, t, px, py))
+
+    # An iron bar heating in the coals, its end glowing, running out of the picture to the right.
+    x0, y0, x1, y1 = fx + 30, ledge - 26, W + 20, ledge + 20
+    length = math.hypot(x1 - x0, y1 - y0)
+    for py in span(min(y0, y1) - 6, max(y0, y1) + 6):
+        v = native(py)
+        for px in span(x0 - 4, x1):
+            u = native(px)
+            s = ((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / length / length
+            if not 0 <= s <= 1:
+                continue
+            d = abs((u - x0) * (y1 - y0) - (v - y0) * (x1 - x0)) / length
+            if d > 4:
+                continue
+            across = (d / 4) * (1 if (v - y0) * (x1 - x0) - (u - x0) * (y1 - y0) < 0 else -1)
+            hot = max(0.0, 1 - s * length / 46)
+            if hot > 0.05:
+                cv.put(px, py, shade(hot_r, hot * 0.9 + 0.1 - across * 0.1, px, py))
+            else:
+                cv.put(px, py, shade(iron_r, 0.35 + light(u, v) * 0.4 - across * 0.25, px, py))
+
+    # Tongs resting against the left jamb, lit along one edge.
+    for jaw in (0, 1):
+        pts = [(ax - arx + 2 + jaw * 8, ledge - 1), (ax - arx + 40 + jaw * 4, ledge - 80)]
+        stroke(cv, pts, 3.2, 2.6, iron_r)
+    stroke(cv, [(ax - arx + 38, ledge - 80), (ax - arx + 50, ledge - 94)], 2.8, 2.2, iron_r)
+    return cv
+
+
+SCENES: dict[str, Callable[[], Canvas]] = {
+    'forge-hearth': paint_forge_hearth,
+}
+
+
 ENVIRONMENTS: dict[str, tuple[Callable[[], Layers], tuple[float, int]]] = {
     'deep': (paint_deep, (0.75, 0)),
     'light': (paint_light, (0.75, 0)),
@@ -3720,10 +3878,23 @@ def main() -> int:
     args = ap.parse_args()
     K = SCALE / args.res
     SMOOTH = args.res == 1
-    names = args.envs or list(ENVIRONMENTS)
+    names = args.envs or [*ENVIRONMENTS, *SCENES]
     for name in names:
+        if name in SCENES:  # a whole-screen picture, not layers
+            cv = SCENES[name]()
+            p = save(cv, name, args.out)
+            line = f'{name}: {p.stat().st_size // 1024}KB'
+            if args.preview:
+                f = round(SCALE / K)
+                im = cv.image().resize((cv.w * f, cv.h * f), Image.NEAREST)
+                pv = ROOT / 'art' / 'backdrop-previews' / f'{name}.png'
+                pv.parent.mkdir(parents=True, exist_ok=True)
+                im.save(pv)
+                line += f' → {pv.relative_to(ROOT)}'
+            print(line)
+            continue
         if name not in ENVIRONMENTS:
-            print(f'unknown environment {name!r}; known: {", ".join(ENVIRONMENTS)}', file=sys.stderr)
+            print(f'unknown environment {name!r}; known: {", ".join([*ENVIRONMENTS, *SCENES])}', file=sys.stderr)
             return 1
         painter, landmark_at = ENVIRONMENTS[name]
         L = painter()

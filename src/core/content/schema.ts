@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RUNE_IDS } from '../battle/runes';
+import { RECIPE_IDS } from '../battle/recipes';
 import { SPECIAL_IDS } from '../battle/types';
 
 /** Shape of an encounter file in content/encounters/ (docs/DESIGN.md §3.2). */
@@ -144,8 +145,11 @@ export const encounterFileSchema = z
     unlocks: z.enum([...SPECIAL_IDS, 'ultimate']).optional(),
     /** Blessing awarded when this passage is first won (core/battle/runes.ts). */
     rune: z.enum(RUNE_IDS).optional(),
+    /** A Forge recipe awarded instead of a blessing on the first win (core/battle/recipes.ts). */
+    recipe: z.enum(RECIPE_IDS).optional(),
     questions: z.array(questionSchema).min(6),
   })
-  .strict();
+  .strict()
+  .refine((f) => !(f.rune && f.recipe), 'give a rune or a recipe, not both');
 
 export type EncounterFile = z.infer<typeof encounterFileSchema>;

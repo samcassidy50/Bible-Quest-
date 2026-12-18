@@ -1,6 +1,6 @@
 import { TUNING } from '../battle/tuning';
 import type { SpecialId } from '../battle/types';
-import type { RuneId } from '../battle/runes';
+import { isMix, MIXES, type BlessingKind, type RuneId } from '../battle/runes';
 import { ownedArmor, totalStars, type SaveData } from './progress';
 import { heroLoadout, setRuneKinds, type RuneSource } from './runes';
 
@@ -13,7 +13,7 @@ export interface StatLine {
   /** What it means in battle, in a child's words. */
   detail: string;
   /** The set blessings that change this stat, drawn beside it in their item's colour. */
-  runes: RuneId[];
+  runes: BlessingKind[];
 }
 
 export interface CharacterSheet {
@@ -31,7 +31,11 @@ export interface CharacterSheet {
 export function characterSheet(save: SaveData, encounters: readonly RuneSource[]): CharacterSheet {
   const build = heroLoadout(save, encounters);
   const set = setRuneKinds(save, encounters);
-  const runes = (...kinds: RuneId[]) => set.filter((k) => kinds.includes(k));
+  // A forged mix counts on the line of each blessing it was made from.
+  const runes = (...kinds: RuneId[]) =>
+    set.filter((k) =>
+      isMix(k) ? MIXES[k].parts.some((p) => kinds.includes(p)) : kinds.includes(k),
+    );
   const owned = ownedArmor(save, encounters);
   const attack = build.hero.attack;
   const zeal = 1 + build.poweredBonus;
@@ -42,8 +46,12 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
   const orbHeal = Math.round(TUNING.breastplate.orbHeal * build.healPower * 100);
 
   const defence: string[] = [];
-  if (build.startingBlocks > 0)
-    defence.push(`Starts each fight blocking ${blocks(build.startingBlocks)}.`);
+  if (build.startingBlockChance > 0)
+    defence.push(
+      build.startingBlockChance >= 1
+        ? `Starts each fight blocking ${blocks(Math.floor(build.startingBlockChance))}.`
+        : `A ${Math.round(build.startingBlockChance * 100)}% chance to start each fight with a block ready.`,
+    );
   defence.push(
     hasShield
       ? `The Shield of Faith blocks ${blocks(TUNING.shield.baseBlocks)}; ${blocks(TUNING.shield.poweredBlocks)} when you answer right.`

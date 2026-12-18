@@ -315,6 +315,26 @@ export function trialNode(id: string): TrialNode | undefined {
 }
 
 /**
+ * The passages always won before reaching a passage or a cave, whatever path the player took:
+ * everything up its trail, and for a later map, everything before the location that opens it.
+ * Side paths and caves are never counted. Null for an id not on any map.
+ */
+export function alwaysBefore(id: string): string[] | null {
+  const cave = trialNode(id);
+  const start = cave ? byId.get(cave.after) : byId.get(id);
+  if (!start) return null;
+  const out: string[] = cave ? [start.id] : [];
+  let node: MapNode | undefined = start;
+  while (node) {
+    const parent: MapNode | undefined = parentOf(node);
+    const opens: string | undefined = parent ? undefined : worldMap(node.map).opensAfter;
+    node = parent ?? (opens ? byId.get(opens) : undefined);
+    if (node) out.push(node.id);
+  }
+  return out;
+}
+
+/**
  * hidden until the passage it forks off is won (or `unlockAll`); open after that; done once the
  * cave has been won. A lost run changes nothing: the cave stays open to try again.
  */

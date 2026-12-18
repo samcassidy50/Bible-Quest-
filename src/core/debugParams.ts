@@ -13,7 +13,7 @@ export const SCENE_KEYS = [
   'scripture',
   'battle',
   'runes',
-  'merge',
+  'forge',
   'journal',
   'settings',
   'rig',

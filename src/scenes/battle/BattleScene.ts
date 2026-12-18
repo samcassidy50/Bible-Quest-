@@ -7,7 +7,6 @@ import {
   recordVictory,
 } from '../../core/progress/progress';
 import { createNarration, lineClip, type Narration, angelClip } from '../../services/narration';
-import type { RuneId } from '../../core/battle/runes';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
 import { pickAction } from '../../core/battle/simulate';
@@ -37,7 +36,7 @@ import { HeroHud, HUD_H } from './HeroHud';
 import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 import { QuestionCard, type CardVoice } from './QuestionCard';
 import { BLESSING_CARD_MS, BlessingCard } from './BlessingCard';
-import { BlessingStone, STONE_HINT_MS } from './BlessingStone';
+import { BlessingStone, STONE_HINT_MS, type StoneContent } from './BlessingStone';
 import { ResultPanel } from './ResultPanel';
 import type { ReviveData } from './ReviveScene';
 import { ArmorPage } from './ArmorPage';
@@ -800,8 +799,8 @@ export class BattleScene extends Phaser.Scene {
       await Promise.all([this.foeDefeated(), this.backDefeated()]);
       this.drawWaves();
       // A first win's blessing drops where the last foe fell, while the hero celebrates.
-      const rune = this.firstWinRune();
-      await Promise.all([this.hero.act('victory'), rune ? this.dropStone(rune) : undefined]);
+      const reward = this.firstWinReward();
+      await Promise.all([this.hero.act('victory'), reward ? this.dropStone(reward) : undefined]);
       await this.showResult();
       return;
     }
@@ -1356,18 +1355,20 @@ export class BattleScene extends Phaser.Scene {
     this.sync();
   }
 
-  /** The blessing a win of this passage awards, if it is the first win; else null. */
-  private firstWinRune(): RuneId | null {
+  /** The blessing or Forge recipe a win of this passage awards, if it is the first win; else null. */
+  private firstWinReward(): StoneContent | null {
     if (this.encounter.id in progress.save.completed) return null;
-    return this.encounter.rune ?? null;
+    if (this.encounter.rune) return { kind: 'blessing', rune: this.encounter.rune };
+    if (this.encounter.recipe) return { kind: 'recipe', recipe: this.encounter.recipe };
+    return null;
   }
 
   /** The stone falls where the last foe stood; the battle controls step aside. */
-  private async dropStone(rune: RuneId): Promise<void> {
+  private async dropStone(reward: StoneContent): Promise<void> {
     this.actionBar.refresh(this.engine, false);
     this.closeLeaveConfirm();
     this.leaveButton.setVisible(false);
-    this.stone = new BlessingStone(this, this.frontX, this.groundY, rune, !this.debug.freeze);
+    this.stone = new BlessingStone(this, this.frontX, this.groundY, reward, !this.debug.freeze);
     this.sync();
     await this.stone.drop();
     sfx.play('orbSpawn');
@@ -1388,8 +1389,12 @@ export class BattleScene extends Phaser.Scene {
     this.sync();
     await stone.pickUp();
     sfx.play('poweredUp');
-    this.blessing = stone.rune;
-    this.blessingCard = new BlessingCard(this, stone.rune!);
+    this.blessing = stone.key;
+    const c = stone.content;
+    this.blessingCard = new BlessingCard(
+      this,
+      c.kind === 'recipe' ? { recipe: c.recipe } : stone.rune!,
+    );
     this.sync();
     await this.blessingCard.appear();
     await wait(this, BLESSING_CARD_MS);

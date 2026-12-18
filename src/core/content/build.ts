@@ -60,6 +60,7 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
     orbs: sections.flatMap((s) => s.orbs),
     ...(f.unlocks ? { unlocks: f.unlocks } : {}),
     ...(f.rune ? { rune: f.rune } : {}),
+    ...(f.recipe ? { recipe: f.recipe } : {}),
     questions: f.questions,
   };
 

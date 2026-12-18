@@ -2,8 +2,8 @@ import { buildTrial, validateTrials, type Trial } from '../core/caveRun/trial';
 import { parseVpl } from '../core/content/bible';
 import { buildEncounter, canonicalOrder, validateCollection } from '../core/content/build';
 import type { Encounter } from '../core/content/types';
-import { nextOnMap } from '../core/map/worldMap';
-import { runeSources, type RuneSource } from '../core/progress/runes';
+import { alwaysBefore, nextOnMap } from '../core/map/worldMap';
+import { recipeErrors, runeSources, type RuneSource } from '../core/progress/runes';
 import genesisSource from '../../content/source/retelling/GEN.txt?raw';
 
 /**
@@ -65,7 +65,13 @@ export const TRIALS: readonly Trial[] = (() => {
  * Everything that awards a blessing: the encounters plus each trial's blessings. Pass this (not
  * ENCOUNTERS) to the blessing rules in core/progress/runes.ts.
  */
-export const RUNE_SOURCES: readonly RuneSource[] = runeSources(ENCOUNTERS, TRIALS);
+export const RUNE_SOURCES: readonly RuneSource[] = (() => {
+  const sources = runeSources(ENCOUNTERS, TRIALS);
+  // Recipes only where every way there has already given their ingredients.
+  const errors = recipeErrors(sources, alwaysBefore);
+  if (errors.length > 0) throw new Error(`Recipe errors:\n${errors.join('\n')}`);
+  return sources;
+})();
 
 export function getTrial(id: string | undefined): Trial {
   return TRIALS.find((t) => t.id === id) ?? (TRIALS[0] as Trial);

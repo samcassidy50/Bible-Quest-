@@ -7,13 +7,17 @@ import {
   RUNE_IDS,
   RUNE_SLOTS,
   RUNE_TIER2,
+  RUNE_TIER3,
   RUNE_TUNING,
   RUNES,
-  canMergeKind,
+  TIERED_RUNES,
+  hasTiers,
   runeLabel,
   runeLoadout,
 } from '../../src/core/battle/runes';
 import { simulateBattle } from '../../src/core/battle/simulate';
+import { plainNeeded, previousTier, RECIPE_IDS, RECIPES } from '../../src/core/battle/recipes';
+import { alwaysBefore } from '../../src/core/map/worldMap';
 import { TUNING } from '../../src/core/battle/tuning';
 import { createRng, type Rng } from '../../src/core/rng';
 import {
@@ -29,12 +33,19 @@ import {
   autoSetRune,
   earned,
   runeSources,
+  trialRecipeId,
   trialRuneId,
   clearSlot,
   heroLoadout,
   itemOpen,
-  mergePairs,
-  mergeRunes,
+  canForge,
+  forge,
+  forgeIngredients,
+  forgeableCount,
+  knownRecipes,
+  markRecipesSeen,
+  newRecipes,
+  recipeErrors,
   ownedRunes,
   runesToSet,
   setRune,
@@ -71,7 +82,7 @@ describe('rune catalog', () => {
     expect(none).toEqual({
       hero: HERO_BASE,
       poweredBonus: 0,
-      startingBlocks: 0,
+      startingBlockChance: 0,
       healPower: 1,
       healOnCorrect: 0,
       bonusEnergy: 0,
@@ -92,7 +103,7 @@ describe('rune catalog', () => {
       attack: HERO_BASE.attack + 2 * RUNE_TUNING.might.attack,
     });
     expect(l.poweredBonus).toBe(RUNE_TUNING.zeal.poweredBonus);
-    expect(l.startingBlocks).toBe(1);
+    expect(l.startingBlockChance).toBe(RUNE_TUNING.guard.blockChance);
     expect(l.healPower).toBeCloseTo(1 + RUNE_TUNING.mending.healPower);
     expect(l.healOnCorrect).toBe(RUNE_TUNING.renewal.healOnCorrect);
     expect(l.bonusEnergy).toBe(RUNE_TUNING.haste.bonusEnergy);
@@ -201,9 +212,27 @@ describe('runes in battle', () => {
     expect(e.answer(true).damage).toBe(55); // 11 × 4 × 1.25
   });
 
-  it('Guarding starts the fight with a block; Haste adds energy (capped)', () => {
+  it('Guarding is a chance to start with a block (sure at tier III); Haste adds energy (capped)', () => {
+    const roll = (v: number): Rng => ({ ...createRng(1), next: () => v });
+    const guard = (set: Parameters<typeof runeLoadout>[0], v: number) =>
+      new BattleEngine(oneWave({ ...big, ...runeLoadout(set) }), roll(v)).blocks;
+    expect(guard(['guard'], 0.2)).toBe(1); // 25%: a low roll blocks
+    expect(guard(['guard'], 0.3)).toBe(0);
+    expect(guard([{ kind: 'guard', tier: 2 }], 0.45)).toBe(1); // 50%
+    expect(guard(['guard', 'guard'], 0.45)).toBe(1); // two plain ones add up to 50%
+    expect(guard([{ kind: 'guard', tier: 3 }], 0.99)).toBe(1); // 100%: always
+    expect(
+      guard(
+        [
+          { kind: 'guard', tier: 3 },
+          { kind: 'guard', tier: 2 },
+        ],
+        0.99,
+      ),
+    ).toBe(1);
+    expect(guard([], 0)).toBe(0);
     const e = new BattleEngine(
-      oneWave({ ...big, ...runeLoadout(['guard', 'haste']), startingEnergy: 3 }),
+      oneWave({ ...big, ...runeLoadout([{ kind: 'guard', tier: 3 }, 'haste']), startingEnergy: 3 }),
       flat,
     );
     expect(e.blocks).toBe(1);
@@ -231,8 +260,8 @@ describe('runes in battle', () => {
 });
 
 describe('runes in the real content', () => {
-  it('every passage awards a rune, and each item gets at least its two slots worth', () => {
-    for (const e of REAL) expect(e.rune, e.id).toBeDefined();
+  it('every passage awards a rune or a recipe, and each item gets at least its two slots worth', () => {
+    for (const e of REAL) expect(e.rune ?? e.recipe, e.id).toBeDefined();
     for (const item of ITEM_IDS)
       expect(
         REAL.filter((e) => e.rune && RUNES[e.rune].item === item).length,
@@ -246,101 +275,215 @@ describe('runes in the real content', () => {
   });
 });
 
-describe('merging blessings', () => {
-  const MERGE_ENC = [
+describe('the Forge', () => {
+  const FORGE_ENC = [
     { id: 'm1', rune: 'might' as const },
     { id: 'm2', rune: 'might' as const },
     { id: 'm3', rune: 'might' as const },
+    { id: 'm4', rune: 'might' as const },
     { id: 'z1', rune: 'zeal' as const },
     { id: 'p1', rune: 'peace' as const, unlocks: 'sandals' as const },
-    { id: 'p2', rune: 'peace' as const },
+    { id: 'h1', rune: 'haste' as const },
+    { id: 'r2', recipe: 'might-2' as const },
+    { id: 'r3', recipe: 'might-3' as const },
+    { id: 'rv', recipe: 'valor' as const },
+    { id: 'rr', recipe: 'readiness' as const },
   ];
-  const earned = () => win(newSave(), 'm1', 'm2', 'm3', 'z1', 'p1', 'p2');
+  const ALL = ['m1', 'm2', 'm3', 'm4', 'z1', 'p1', 'h1'];
+  const earned = (...recipes: string[]) => win(newSave(), ...ALL, ...recipes);
 
-  it('merges two of a kind into one tier-2 blessing and uses the other up', () => {
-    const s = mergeRunes(earned(), MERGE_ENC, 'm1', 'm2');
-    expect(s).not.toBe(earned());
-    const owned = ownedRunes(s, MERGE_ENC);
-    expect(owned.find((r) => r.id === 'm2')).toBeUndefined();
-    expect(owned.find((r) => r.id === 'm1')).toMatchObject({ kind: 'might', tier: 2 });
-    expect(owned.find((r) => r.id === 'm3')!.tier).toBe(1);
+  it('knows a recipe once its passage is won, and remembers which are new', () => {
+    expect(knownRecipes(earned(), FORGE_ENC)).toEqual([]);
+    const s = earned('rv', 'r2');
+    expect(knownRecipes(s, FORGE_ENC)).toEqual(['might-2', 'valor']); // award order
+    expect(newRecipes(s, FORGE_ENC)).toEqual(['might-2', 'valor']);
+    const seen = markRecipesSeen(s, FORGE_ENC);
+    expect(newRecipes(seen, FORGE_ENC)).toEqual([]);
+    expect(markRecipesSeen(seen, FORGE_ENC)).toBe(seen);
+    // A passage with a recipe gives no blessing.
+    expect(ownedRunes(s, FORGE_ENC)).toHaveLength(ALL.length);
   });
 
-  it('refuses merges the rules do not allow', () => {
-    const s = earned();
-    expect(mergeRunes(s, MERGE_ENC, 'm1', 'm1')).toBe(s); // itself
-    expect(mergeRunes(s, MERGE_ENC, 'm1', 'z1')).toBe(s); // different kinds
-    expect(mergeRunes(s, MERGE_ENC, 'p1', 'p2')).toBe(s); // Peace only stacks
-    expect(mergeRunes(s, MERGE_ENC, 'm1', 'nope')).toBe(s); // not owned
-    const merged = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
-    expect(mergeRunes(merged, MERGE_ENC, 'm1', 'm3')).toBe(merged); // no tier 3
-    expect(mergeRunes(merged, MERGE_ENC, 'm2', 'm3')).toBe(merged); // m2 is already used up
+  it('forges two of a kind into one tier II and uses both up', () => {
+    const s = forge(earned('r2'), FORGE_ENC, 'might-2');
+    const owned = ownedRunes(s, FORGE_ENC);
+    expect(owned.filter((r) => r.kind === 'might').map((r) => [r.id, r.tier])).toEqual([
+      ['m3', 1],
+      ['m4', 1],
+      ['forge-1', 2],
+    ]);
+    expect(s.forged).toEqual([{ id: 'forge-1', recipe: 'might-2', from: ['m1', 'm2'] }]);
   });
 
-  it('takes the slot of whichever blessing was set, and frees the other slot', () => {
-    let s = setRune(setRune(earned(), MERGE_ENC, 'm1', 'sword', 0), MERGE_ENC, 'm2', 'sword', 1);
-    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
-    expect(s.runes.sword).toEqual(['m1', null]);
-    // Merging a set blessing into a bagged one keeps the slot.
-    s = setRune(earned(), MERGE_ENC, 'm2', 'sword', 1);
-    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
-    expect(s.runes.sword).toEqual([null, 'm1']);
-  });
-
-  it('a tier-2 blessing is worth more than two stacked, and sits in one slot', () => {
-    const stacked = runeLoadout(['might', 'might']).hero.attack - HERO_BASE.attack;
-    const merged = runeLoadout([{ kind: 'might', tier: 2 }]).hero.attack - HERO_BASE.attack;
-    expect(merged).toBeGreaterThan(stacked);
-    expect(merged).toBeLessThanOrEqual(stacked * 2);
-    expect(runeLoadout([{ kind: 'zeal', tier: 2 }]).poweredBonus).toBe(
-      RUNE_TIER2.zeal.poweredBonus,
+  it('forges two tier IIs into a tier III, the top tier', () => {
+    let s = earned('r2', 'r3');
+    expect(canForge(s, FORGE_ENC, 'might-3')).toBe(false); // no tier IIs yet
+    s = forge(forge(s, FORGE_ENC, 'might-2'), FORGE_ENC, 'might-2');
+    expect(canForge(s, FORGE_ENC, 'might-3')).toBe(true);
+    s = forge(s, FORGE_ENC, 'might-3');
+    const might = ownedRunes(s, FORGE_ENC).filter((r) => r.kind === 'might');
+    expect(might).toEqual([expect.objectContaining({ id: 'forge-3', tier: 3 })]);
+    expect(heroLoadout(setRune(s, FORGE_ENC, 'forge-3', 'sword', 0), FORGE_ENC).hero.attack).toBe(
+      HERO_BASE.attack + RUNE_TIER3.might.attack,
     );
-    // Kinds that cannot merge ignore a tier.
-    expect(runeLoadout([{ kind: 'peace', tier: 2 }]).firstOrbEnergy).toBe(
-      RUNE_TUNING.peace.firstOrbEnergy,
+  });
+
+  it('forges a mix that carries both blessings in one slot', () => {
+    let s = forge(earned('rv'), FORGE_ENC, 'valor');
+    const valor = ownedRunes(s, FORGE_ENC).find((r) => r.kind === 'valor')!;
+    expect(valor).toMatchObject({ item: 'sword', tier: 1 });
+    expect(ownedRunes(s, FORGE_ENC).some((r) => r.id === 'z1')).toBe(false);
+    s = setRune(s, FORGE_ENC, valor.id, 'sword', 0);
+    const l = heroLoadout(s, FORGE_ENC);
+    expect(l.hero.attack).toBe(HERO_BASE.attack + RUNE_TUNING.might.attack);
+    expect(l.poweredBonus).toBe(RUNE_TUNING.zeal.poweredBonus);
+    expect(setRuneKinds(s, FORGE_ENC)).toEqual(['valor']);
+    expect(RUNES.valor.name).toBe('Blessing of Valor');
+    expect(runeLabel('valor', 3).name).toBe('Blessing of Valor'); // mixes have no tiers
+    expect(runeLabel('readiness', 1).effect).toBe(`${RUNES.haste.effect} · ${RUNES.peace.effect}`);
+  });
+
+  it('refuses what the rules do not allow', () => {
+    const s = earned('r2');
+    expect(forge(s, FORGE_ENC, 'valor')).toBe(s); // recipe not found
+    expect(forge(s, FORGE_ENC, 'might-3')).toBe(s); // not found, and no tier IIs
+    const lone = win(newSave(), 'm1', 'r2');
+    expect(forge(lone, FORGE_ENC, 'might-2')).toBe(lone); // only one Might
+    expect(forgeIngredients(lone, FORGE_ENC, 'might-2')).toBeNull();
+    expect(canForge(lone, FORGE_ENC, 'might-2')).toBe(false);
+  });
+
+  it('uses blessings from the bag first, and the result takes a set one’s slot', () => {
+    let s = setRune(earned('r2'), FORGE_ENC, 'm1', 'sword', 0);
+    s = setRune(s, FORGE_ENC, 'z1', 'sword', 1);
+    const used = forgeIngredients(s, FORGE_ENC, 'might-2')!.map((r) => r.id);
+    expect(used).toEqual(['m2', 'm3']); // m1 stays set
+    s = forge(s, FORGE_ENC, 'might-2');
+    expect(s.runes.sword).toEqual(['m1', 'z1']);
+    // With no bagged pair left, set ones are used, and the result takes the first one's slot.
+    s = setRune(s, FORGE_ENC, 'm4', 'sword', 1);
+    s = forge(s, FORGE_ENC, 'might-2');
+    expect(validSlots(s, FORGE_ENC).sword).toEqual(['forge-2', null]);
+  });
+
+  it('counts the recipes ready to forge', () => {
+    let s = earned('r2', 'r3', 'rv', 'rr');
+    expect(forgeableCount(s, FORGE_ENC)).toBe(3); // might-2, valor, readiness (not might-3)
+    s = forge(s, FORGE_ENC, 'valor');
+    expect(forgeableCount(s, FORGE_ENC)).toBe(2); // might-2 (three Might left), readiness
+  });
+
+  it('ignores forgings in a save that the rules do not allow', () => {
+    const s = loadSave(
+      JSON.stringify({
+        ...earned('r2'),
+        forged: [
+          { id: 'forge-1', recipe: 'valor', from: ['m1', 'z1'] }, // recipe not found
+          { id: 'forge-2', recipe: 'might-2', from: ['m1', 'm1'] }, // the same one twice
+          { id: 'forge-3', recipe: 'might-2', from: ['m1', 'z1'] }, // wrong ingredient
+          { id: 'x', recipe: 'might-2', from: ['m1', 'm2'] }, // not a forge id
+          { id: 'forge-5', recipe: 'might-2', from: ['m1', 'ghost'] }, // not held
+        ],
+      }),
     );
-    const s = mergeRunes(setRune(earned(), MERGE_ENC, 'm1', 'sword', 0), MERGE_ENC, 'm1', 'm2');
-    expect(heroLoadout(s, MERGE_ENC).hero.attack).toBe(HERO_BASE.attack + RUNE_TIER2.might.attack);
+    expect(ownedRunes(s, FORGE_ENC).every((r) => r.tier === 1)).toBe(true);
+    expect(ownedRunes(s, FORGE_ENC)).toHaveLength(ALL.length);
+    // A broken list falls back to nothing forged.
+    expect(loadSave(JSON.stringify({ ...earned(), forged: 'nope' })).forged).toEqual([]);
   });
 
-  it('counts the pairs that could merge', () => {
-    let s = earned();
-    expect(mergePairs(s, MERGE_ENC)).toBe(1); // three Might make one pair; Peace never pairs
-    s = mergeRunes(s, MERGE_ENC, 'm1', 'm2');
-    expect(mergePairs(s, MERGE_ENC)).toBe(0);
-  });
-
-  it('every tier-2 value is at least two tier-1s and at most three', () => {
-    for (const [kind, t2] of Object.entries(RUNE_TIER2)) {
-      expect(canMergeKind(kind as keyof typeof RUNES)).toBe(true);
-      const t1 = RUNE_TUNING[kind as keyof typeof RUNE_TUNING] as Record<string, number>;
-      for (const [field, v] of Object.entries(t2 as Record<string, number>)) {
-        expect(v).toBeGreaterThanOrEqual(2 * t1[field]!);
-        expect(v).toBeLessThanOrEqual(3 * t1[field]!);
+  it('tier II is worth two plain ones or more; tier III a step up from tier II', () => {
+    for (const kind of TIERED_RUNES) {
+      const t1 = RUNE_TUNING[kind] as Record<string, number>;
+      const t2 = RUNE_TIER2[kind] as Record<string, number>;
+      const t3 = RUNE_TIER3[kind] as Record<string, number>;
+      for (const field of Object.keys(t1)) {
+        expect(t2[field]).toBeGreaterThanOrEqual(2 * t1[field]!);
+        expect(t2[field]).toBeLessThanOrEqual(3 * t1[field]!);
+        expect(t3[field]).toBeGreaterThan(t2[field]!);
+        expect(t3[field]).toBeLessThanOrEqual(2 * t2[field]!);
       }
     }
     expect(runeLabel('might', 2)).toEqual({ name: 'Blessing of Might II', effect: '+3 attack' });
+    expect(runeLabel('might', 3).name).toBe('Blessing of Might III');
     expect(runeLabel('might', 1).effect).toBe(RUNES.might.effect);
-  });
-
-  it('ignores merges in a save that the rules do not allow', () => {
-    const s = loadSave(
-      JSON.stringify({ ...earned(), merges: { m1: 'z1', p1: 'p2', m2: 'm2', m3: 'ghost' } }),
+    // Kinds without tiers ignore a tier.
+    expect(hasTiers('peace')).toBe(false);
+    expect(runeLoadout([{ kind: 'peace', tier: 2 }]).firstOrbEnergy).toBe(
+      RUNE_TUNING.peace.firstOrbEnergy,
     );
-    expect(ownedRunes(s, MERGE_ENC).every((r) => r.tier === 1)).toBe(true);
-    expect(ownedRunes(s, MERGE_ENC)).toHaveLength(6);
   });
 
-  it('the best merged loadout keeps fights a challenge (balance)', () => {
+  it('builds every recipe from its kind: tiers, and same-item mixes', () => {
+    expect(RECIPE_IDS).toHaveLength(14);
+    for (const id of RECIPE_IDS) {
+      const r = RECIPES[id];
+      const items = r.inputs.map((i) => RUNES[i.kind].item);
+      expect(items[0]).toBe(items[1]);
+      expect(RUNES[r.output.kind].item).toBe(items[0]);
+    }
+    expect(plainNeeded('might-3')).toEqual({ might: 4 });
+    expect(plainNeeded('valor')).toEqual({ might: 1, zeal: 1 });
+    expect(previousTier('might-3')).toBe('might-2');
+    expect(previousTier('might-2')).toBeNull();
+    expect(previousTier('valor')).toBeNull();
+  });
+
+  it('places recipes only where their ingredients always come first', () => {
+    const SRC = [
+      { id: 'a', rune: 'might' as const },
+      { id: 'b', rune: 'might' as const },
+      { id: 'c', recipe: 'might-2' as const },
+      { id: 'd', recipe: 'might-3' as const },
+      { id: 'e', recipe: 'valor' as const, rune: 'zeal' as const },
+      { id: 'f', recipe: 'might-2' as const },
+      { id: 'g', recipe: 'fortress' as const },
+    ];
+    const before = (id: string) =>
+      id === 'g'
+        ? null
+        : SRC.slice(
+            0,
+            SRC.findIndex((s) => s.id === id),
+          ).map((s) => s.id);
+    expect(recipeErrors(SRC, before)).toEqual([
+      'd: recipe "might-3" needs 4 might blessing(s) before it, only 2 always come first',
+      'e: give a rune or a recipe, not both',
+      'e: recipe "valor" needs 1 zeal blessing(s) before it, only 0 always come first',
+      'f: recipe "might-2" is awarded twice',
+      'g: recipe "fortress" is not on the map',
+    ]);
+    const noTwo = [
+      ...SRC.slice(0, 2),
+      { id: 'a2', rune: 'might' as const },
+      { id: 'a3', rune: 'might' as const },
+      { id: 'x', recipe: 'might-3' as const },
+    ];
+    const before2 = (id: string) =>
+      noTwo
+        .slice(
+          0,
+          noTwo.findIndex((s) => s.id === id),
+        )
+        .map((s) => s.id);
+    expect(recipeErrors(noTwo, before2)).toEqual([
+      'x: recipe "might-3" needs recipe "might-2" found before it',
+    ]);
+    // The real content: every recipe is placed where the map guarantees its ingredients.
+    expect(recipeErrors(RUNE_SOURCES, alwaysBefore)).toEqual([]);
+    expect(RUNE_SOURCES.filter((s) => s.recipe)).toHaveLength(14);
+  });
+
+  it('the best forged loadout keeps fights a challenge (balance)', () => {
     const best = runeLoadout([
-      { kind: 'might', tier: 2 },
-      { kind: 'zeal', tier: 2 },
-      { kind: 'life', tier: 2 },
-      { kind: 'guard', tier: 2 },
-      { kind: 'mending', tier: 1 },
-      { kind: 'renewal', tier: 2 },
+      { kind: 'might', tier: 3 },
+      { kind: 'zeal', tier: 3 },
+      { kind: 'life', tier: 3 },
+      { kind: 'guard', tier: 3 },
+      { kind: 'renewal', tier: 3 },
+      { kind: 'restoration', tier: 1 },
+      { kind: 'readiness', tier: 1 },
       { kind: 'haste', tier: 1 },
-      { kind: 'peace', tier: 1 },
     ]);
     const all = ['sword', 'shield', 'breastplate', 'sandals'] as const;
     // Only two slots per item: pick the best pair each (the full list above is the ceiling).
@@ -391,21 +534,39 @@ describe('Cave Run blessings', () => {
     expect(s.runes.shield).toEqual(['cave#guard', 'e']);
   });
 
-  it('merge with a passage blessing of the same kind', () => {
-    const s = caveWin(win(newSave(), 'b'));
-    expect(mergePairs(s, SRC)).toBe(1); // Zeal from b + Zeal from the cave
-    const merged = mergeRunes(s, SRC, 'b', 'cave#zeal');
-    expect(ownedRunes(merged, SRC).find((r) => r.id === 'b')!.tier).toBe(2);
-    expect(ownedRunes(merged, SRC).some((r) => r.id === 'cave#zeal')).toBe(false);
+  it('forge with a passage blessing of the same kind', () => {
+    const src = runeSources([...ENC, { id: 'r', recipe: 'zeal-2' as const }], [TRIAL]);
+    const s = forge(caveWin(win(newSave(), 'b', 'r')), src, 'zeal-2');
+    const zeal = ownedRunes(s, src).filter((r) => r.kind === 'zeal');
+    expect(zeal).toEqual([expect.objectContaining({ tier: 2 })]);
+    expect(s.forged[0]!.from).toEqual(['b', 'cave#zeal']);
   });
 
-  it('the real Cave of Creation gives Zeal and Guarding, a pair for each Creation blessing', () => {
+  it('a trial’s recipe sits after its blessings and is known once the trial is won', () => {
+    const src = runeSources(ENC, [{ ...TRIAL, blessings: ['zeal'], recipe: 'valor' }]);
+    expect(src.map((e) => e.id)).toEqual([
+      'a',
+      'b',
+      'cave#zeal',
+      'cave#recipe',
+      'c',
+      'd',
+      'e',
+      'f',
+    ]);
+    expect(trialRecipeId('cave')).toBe('cave#recipe');
+    expect(knownRecipes(newSave(), src)).toEqual([]);
+    expect(knownRecipes(caveWin(newSave()), src)).toEqual(['valor']);
+  });
+
+  it('the real Cave of Creation gives Zeal and the Valor recipe', () => {
     const t = TRIALS.find((x) => x.id === 'cave-creation')!;
     let s = newSave();
     for (const p of t.passages) s = win(s, p);
-    const before = mergePairs(s, RUNE_SOURCES);
+    expect(canForge(s, RUNE_SOURCES, 'valor')).toBe(false);
     s = recordTrialWin(s, t.id).save;
-    expect(mergePairs(s, RUNE_SOURCES)).toBe(before + 2);
+    expect(canForge(s, RUNE_SOURCES, 'valor')).toBe(true); // Might and Zeal from Creation
+    expect(ownedRunes(s, RUNE_SOURCES).filter((r) => r.id.startsWith('cave'))).toHaveLength(1);
     expect(RUNE_SOURCES.length).toBe(REAL.length + 2);
   });
 });

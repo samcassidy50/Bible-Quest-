@@ -64,7 +64,12 @@ export class BattleEngine {
       0,
       TUNING.energy.max,
     );
-    this._blocks = Math.max(0, config.startingBlocks ?? 0);
+    // Guarding: each whole 100% of chance is a sure block; the rest is a roll (only rolled when
+    // there is one, so fights without Guarding draw the same numbers as before).
+    const chance = Math.max(0, config.startingBlockChance ?? 0);
+    const sure = Math.floor(chance + 1e-9);
+    const rest = chance - sure;
+    this._blocks = sure + (rest > 1e-9 && this.rng.next() < rest ? 1 : 0);
   }
 
   // ── State ────────────────────────────────────────────────────────────────

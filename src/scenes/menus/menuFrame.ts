@@ -20,11 +20,13 @@ export function menuFrame(
   heading: string,
   backTo = 'map',
   backData?: object,
-  backdrop?: Setting,
+  /** A painted environment, or a function that draws the screen's own background. */
+  backdrop?: Setting | ((scene: Phaser.Scene) => void),
 ): { insets: Insets; back: Button } {
   const { width: W, height: H } = scene.scale.gameSize;
   const insets = toGameInsets(readSafeAreaInsets(), W, scene.scale.displaySize.width);
-  if (backdrop) menuBackdrop(scene, backdrop);
+  if (typeof backdrop === 'function') backdrop(scene);
+  else if (backdrop) menuBackdrop(scene, backdrop);
   else
     scene.add
       .graphics()

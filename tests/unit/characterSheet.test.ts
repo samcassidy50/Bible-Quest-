@@ -51,7 +51,9 @@ describe('characterSheet', () => {
       `${Math.round(build.hero.attack * TUNING.attack.powered * 1.25)} when you answer right`,
     );
     expect(stat(sheet, 'defence').value).toBe('Shield');
-    expect(stat(sheet, 'defence').detail).toContain('Starts each fight blocking 1 attack.');
+    expect(stat(sheet, 'defence').detail).toContain(
+      'A 25% chance to start each fight with a block ready.',
+    );
     expect(stat(sheet, 'healing').value).toBe('25%');
     expect(stat(sheet, 'healing').detail).toContain('Heals 3 HP on each right answer.');
     expect(stat(sheet, 'energy').value).toBe('+2 start');

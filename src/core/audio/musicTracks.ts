@@ -20,7 +20,7 @@ const BY_SCENE: Record<string, MusicTrack | null> = {
   journal: 'map',
   character: 'map',
   runes: 'map',
-  merge: 'map',
+  forge: 'map',
   // Reading and battle are silent so the narration and sound effects stand alone.
   scripture: null,
   battle: null,

@@ -45,8 +45,11 @@ export interface BattleConfig {
   oneShot?: boolean;
   /** Blessings (core/battle/runes.ts), all optional: extra multiplier on hits after a right answer. */
   poweredBonus?: number;
-  /** Runes: shield blocks the hero starts the fight with. */
-  startingBlocks?: number;
+  /**
+   * Blessing of Guarding: the chance the hero starts the fight with a block ready (0.25 = 25%).
+   * Chances add up; each whole 100% is one sure block.
+   */
+  startingBlockChance?: number;
   /** Runes: HP healed on each right answer. */
   healOnCorrect?: number;
   /** Runes: energy added on top of startingEnergy (still capped at the max). */

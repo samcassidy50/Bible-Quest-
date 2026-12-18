@@ -75,6 +75,31 @@ export const SFX = {
       },
     ],
   },
+  // The Forge: a hammer striking the anvil, a bright metal clang (inharmonic partials) that rings
+  // out under a short strike of noise.
+  anvil: {
+    layers: [
+      { wave: 'noise', dur: 0.05, attack: 0.001, release: 0.04, highpass: 2500, volume: 0.45 },
+      ...[1180, 2730, 4140].map((freq, i) => ({
+        wave: 'sine' as const,
+        freq,
+        dur: 0.7 - i * 0.15,
+        attack: 0.001,
+        decay: 0.65 - i * 0.15,
+        sustain: 0,
+        volume: 0.3 - i * 0.07,
+      })),
+      {
+        wave: 'sine',
+        freq: 180,
+        freqEnd: 120,
+        dur: 0.08,
+        attack: 0.001,
+        release: 0.06,
+        volume: 0.35,
+      },
+    ],
+  },
   // The blast where a powered blow lands: a low thump under a bright crackle.
   explosion: {
     layers: [

@@ -31,5 +31,6 @@
     "gen-008-q5"
   ],
   "reward": { "kind": "treasure", "id": "creation-gem", "name": "Creation Gem", "icon": "💎" },
-  "blessings": ["zeal", "guard"]
+  "blessings": ["zeal"],
+  "recipe": "valor"
 }

@@ -52,7 +52,7 @@
     }
   ],
   "unlocks": "ultimate",
-  "rune": "haste",
+  "recipe": "might-2",
   "questions": [
     {
       "id": "gen-011-q1",

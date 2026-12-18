@@ -356,7 +356,7 @@ export class CaveRunScene extends Phaser.Scene {
       'Treasure found!',
       `${heroNameLine(this, 'victory', 'caveRun')}\n` +
         (r.firstWin
-          ? `You found the ${name} and ${n} blessings!`
+          ? `You found the ${name}, ${n === 1 ? 'a blessing' : `${n} blessings`}${this.trial.recipe ? ' and a recipe' : ''}!`
           : `You already found the treasure here. Well run!`),
       [
         { key: 'map', label: 'Back to map', fill: COLOR.correct, onTap: () => this.toMap() },
@@ -375,6 +375,7 @@ export class CaveRunScene extends Phaser.Scene {
       kind: 'blessing',
       rune,
     }));
+    if (this.trial.recipe) contents.push({ kind: 'recipe', recipe: this.trial.recipe });
     contents.splice(Math.floor(contents.length / 2), 0, {
       kind: 'treasure',
       id: reward.id,
@@ -411,7 +412,14 @@ export class CaveRunScene extends Phaser.Scene {
       await tapped.pickUp();
       sfx.play('poweredUp');
       const c = tapped.content;
-      const card = new BlessingCard(this, c.kind === 'blessing' ? c.rune : this.trial.reward);
+      const card = new BlessingCard(
+        this,
+        c.kind === 'blessing'
+          ? c.rune
+          : c.kind === 'recipe'
+            ? { recipe: c.recipe }
+            : this.trial.reward,
+      );
       this.foundCard = { key: tapped.key, card, shown: false };
       this.sync();
       await card.appear();

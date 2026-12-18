@@ -23,14 +23,15 @@ test('a winning run reaches the treasure chamber; its three stones collect thems
     stones: [],
     card: null,
   });
-  expect([...c.collected].sort()).toEqual(['creation-gem', 'guard', 'zeal']);
+  expect([...c.collected].sort()).toEqual(['creation-gem', 'recipe:valor', 'zeal']);
   expect(new Set(c.asked).size).toBe(5);
   expect(c.painted).toEqual(['sky', 'far', 'mid', 'ground', 'ceiling']);
   const s = await state(page);
   expect(s.save!.trials['cave-creation']).toEqual({ wins: 1 });
-  // Zeal goes straight into the sword; Guarding waits in the bag until the Shield is earned.
+  // Zeal goes straight into the sword; the Valor recipe waits for the Forge.
   expect(s.save!.runes.sword).toEqual(['cave-creation#zeal', null]);
   expect(s.save!.runes.shield).toEqual([null, null]);
+  expect(s.save!.recipesSeen).toEqual([]); // new, so the Equipment button glows
   expect(s.sounds).toContain('victory');
   await snap(page, test.info().outputPath('cave-won.png'));
   await tap(page, 'map');
@@ -62,21 +63,26 @@ test('a first win by tapping the answers, then tapping each stone on the chamber
     "s.caveRun.stones.length === 3 && s.caveRun.stones.every((x) => x.hint) && !!s.targets['stone:zeal']",
     30_000,
   );
-  expect((await cave(page)).stones.map((x) => x.key)).toEqual(['zeal', 'creation-gem', 'guard']);
+  expect((await cave(page)).stones.map((x) => x.key)).toEqual([
+    'zeal',
+    'creation-gem',
+    'recipe:valor',
+  ]);
   await snap(page, test.info().outputPath('cave-stones.png'));
   // Any order: each tap opens that stone's card.
-  for (const key of ['creation-gem', 'guard', 'zeal']) {
+  for (const key of ['creation-gem', 'recipe:valor', 'zeal']) {
     await waitFor(page, `s.caveRun.card === null && !!s.targets['stone:${key}']`, 20_000);
     await tap(page, `stone:${key}`);
     await waitFor(page, `s.caveRun.card === '${key}'`);
-    if (key !== 'zeal') await snap(page, test.info().outputPath(`cave-card-${key}.png`));
+    if (key !== 'zeal')
+      await snap(page, test.info().outputPath(`cave-card-${key.replace(':', '-')}.png`));
     expect((await cave(page)).ended).toBe(false);
   }
   await waitFor(page, 's.caveRun.ended', 20_000);
   expect(await cave(page)).toMatchObject({
     firstWin: true,
     stones: [],
-    collected: ['creation-gem', 'guard', 'zeal'],
+    collected: ['creation-gem', 'recipe:valor', 'zeal'],
   });
 });
 

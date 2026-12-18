@@ -3,8 +3,10 @@ import { RUNE_SOURCES } from '../../content';
 import { ITEM_IDS, ITEMS, RUNE_SLOTS, runeLabel, type ItemId } from '../../core/battle/runes';
 import {
   clearSlot,
+  forgeableCount,
   itemOpen,
-  mergePairs,
+  knownRecipes,
+  newRecipes,
   ownedRunes,
   setRune,
   validSlots,
@@ -18,6 +20,7 @@ import { ITEM_ART_CELL, itemArtSprite } from '../itemArt';
 import { runeHex, runeIcon } from '../runeIcon';
 import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
+import { pulseGlow } from '../ui/pulseGlow';
 import { FONT_UI } from '../util';
 import { center, menuFrame } from './menuFrame';
 
@@ -43,6 +46,7 @@ export class RunesScene extends Phaser.Scene {
   /** The blessing picked (its passage id), waiting for a slot tap because both slots are full. */
   private selected: string | null = null;
   private info?: Phaser.GameObjects.Text;
+  private forgeState = { shown: false, glowing: false };
 
   constructor() {
     super('runes');
@@ -68,18 +72,25 @@ export class RunesScene extends Phaser.Scene {
     const byId = new Map(runes.map((r) => [r.id, r]));
     const targets: Targets = { back: center(back) };
 
-    // Two of a kind merge into a stronger blessing on a screen of their own.
-    const pairs = mergePairs(save, RUNE_SOURCES);
-    const mergeButton = new Button(this, W - insets.right - 24 - 130, insets.top + 50, {
-      width: 260,
-      height: 60,
-      radius: 30,
-      label: pairs > 0 ? `Merge stones (${pairs})` : 'Merge stones',
-      fontSize: 22,
-      fill: pairs > 0 ? 0x2f7a3a : 0x6b4a3a,
-      onTap: () => this.scene.start('merge'),
-    });
-    targets['merge'] = center(mergeButton);
+    // Blessings combine at the Forge, by recipe; its button shows once the first recipe is found
+    // and glows while a new one waits to be seen.
+    const recipes = knownRecipes(save, RUNE_SOURCES).length;
+    const glowing = newRecipes(save, RUNE_SOURCES).length > 0;
+    if (recipes > 0) {
+      const ready = forgeableCount(save, RUNE_SOURCES);
+      const forgeButton = new Button(this, W - insets.right - 24 - 120, insets.top + 50, {
+        width: 240,
+        height: 60,
+        radius: 30,
+        label: ready > 0 ? `🔨 Forge (${ready})` : '🔨 Forge',
+        fontSize: 22,
+        fill: ready > 0 ? 0xc0601e : 0x6b4a3a,
+        onTap: () => this.scene.start('forge'),
+      });
+      if (glowing) pulseGlow(this, forgeButton, 240, 60);
+      targets['forge'] = center(forgeButton);
+    }
+    this.forgeState = { shown: recipes > 0, glowing: recipes > 0 && glowing };
 
     // Use nearly the whole width: the Back button sits above the row, so no side margin is needed.
     const total = Math.min(W - insets.left - insets.right - 40, 1600);
@@ -351,7 +362,7 @@ export class RunesScene extends Phaser.Scene {
       ready: true,
       scene: 'runes',
       targets,
-      runes: { item: this.item, selected: this.selected, bag },
+      runes: { item: this.item, selected: this.selected, bag, forge: this.forgeState },
       gameWidth: W,
       gameHeight: H,
     });

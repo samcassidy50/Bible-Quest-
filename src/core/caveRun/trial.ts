@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RUNE_IDS, type RuneId } from '../battle/runes';
+import { RECIPE_IDS, type RecipeId } from '../battle/recipes';
 import { TUNING } from '../battle/tuning';
 import { formatReference, parsePassage } from '../content/bible';
 import type { Encounter, Question } from '../content/types';
@@ -40,14 +41,19 @@ export const trialFileSchema = z
     reward: trialRewardSchema,
     /**
      * The blessings lying beside the treasure (one stone each), real blessings set into items
-     * like a passage's. With the treasure they make TUNING.caveRun.stones stones.
+     * like a passage's. With the treasure and any recipe they make TUNING.caveRun.stones stones.
      */
     blessings: z
       .array(z.enum(RUNE_IDS))
-      .length(TUNING.caveRun.stones - 1, `list ${TUNING.caveRun.stones - 1} blessings`)
       .refine((b) => new Set(b).size === b.length, 'a blessing kind is listed twice'),
+    /** A Forge recipe lying beside them as a scroll stone (core/battle/recipes.ts). */
+    recipe: z.enum(RECIPE_IDS).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (f) => f.blessings.length + (f.recipe ? 1 : 0) === TUNING.caveRun.stones - 1,
+    `list ${TUNING.caveRun.stones - 1} blessings and recipes beside the treasure`,
+  );
 
 export type TrialFile = z.infer<typeof trialFileSchema>;
 
@@ -61,6 +67,8 @@ export interface Trial {
   reward: TrialReward;
   /** Blessing kinds found beside the treasure on the first win. */
   blessings: readonly RuneId[];
+  /** The Forge recipe found beside them, if any. */
+  recipe?: RecipeId;
 }
 
 /** How long a question may be and still fit one line with 2–3 big buttons. */
@@ -170,6 +178,7 @@ export function buildTrial(
     questions: f.questions.map((q) => all.get(q)!),
     reward: f.reward,
     blessings: f.blessings,
+    ...(f.recipe ? { recipe: f.recipe } : {}),
   };
 }
 

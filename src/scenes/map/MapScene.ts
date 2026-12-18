@@ -33,7 +33,8 @@ import {
   type WorldMap,
 } from '../../core/map/worldMap';
 import { markSeenOnMap, totalStars } from '../../core/progress/progress';
-import { runesToSet } from '../../core/progress/runes';
+import { newRecipes, runesToSet } from '../../core/progress/runes';
+import { pulseGlow } from '../ui/pulseGlow';
 import { createRng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
@@ -79,6 +80,8 @@ interface Marker {
  * (`mapId`), so coming back from a passage returns to its map.
  */
 export class MapScene extends Phaser.Scene {
+  /** The Equipment button glows: a Forge recipe was found and not yet seen at the Forge. */
+  private equipmentGlow = false;
   private debug!: DebugParams;
   private mapId: MapId = 'genesis';
   private world!: WorldMap;
@@ -689,6 +692,7 @@ export class MapScene extends Phaser.Scene {
     }
 
     const toSet = runesToSet(progress.save, RUNE_SOURCES);
+    this.equipmentGlow = newRecipes(progress.save, RUNE_SOURCES).length > 0;
     const items: [string, string, number][] = [
       ['runes', toSet > 0 ? `🛡️ Equipment (${toSet})` : '🛡️ Equipment', 0x8e44ad],
       ['journal', '📖 Journal', 0x2e86de],
@@ -708,6 +712,8 @@ export class MapScene extends Phaser.Scene {
         }),
       );
       this.menu.set(key, b);
+      // A new Forge recipe: Equipment glows until the player opens the Forge.
+      if (key === 'runes' && this.equipmentGlow) fixed(pulseGlow(this, b, 200, 56)).setDepth(49.5);
     });
   }
 
@@ -1015,6 +1021,7 @@ export class MapScene extends Phaser.Scene {
         o instanceof Phaser.GameObjects.Text ? [o.text] : [],
       ),
       mapChoosing: !!this.choiceSign,
+      mapEquipmentGlow: this.equipmentGlow,
       mapTrials: trialStates(progress.save, this.unlockAll()),
     });
   }
