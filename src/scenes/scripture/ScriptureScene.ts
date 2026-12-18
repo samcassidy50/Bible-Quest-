@@ -485,7 +485,7 @@ export class ScriptureScene extends Phaser.Scene {
         orb.x,
         orb.y - 80,
         `+${Math.round(healOrbFraction(this.gear) * 100)}% health`,
-        '#5ee08a',
+        '#ff7a70',
       );
       this.sync();
       await orb.collectTo(this.hero.x, this.hero.y - 120);

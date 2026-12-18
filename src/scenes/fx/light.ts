@@ -176,3 +176,40 @@ export function rayTexture(textures: Phaser.Textures.TextureManager, rgb = GOLD_
   tex.refresh();
   return key;
 }
+
+const ORB_SIZE = 128;
+
+/** Colours of an orb of light, each as `r,g,b`: its white-hot heart, its body and its rim. */
+export interface OrbColors {
+  heart: string;
+  body: string;
+  rim: string;
+}
+
+/**
+ * A ball of light 128 px across: a white-hot heart melting into its body colour, which glows out
+ * to a soft rim instead of ending at a hard edge. Painted once per colour set.
+ */
+export function orbTexture(textures: Phaser.Textures.TextureManager, colors: OrbColors): string {
+  const key = `fx-orb:${colors.heart}|${colors.body}|${colors.rim}`;
+  if (textures.exists(key)) return key;
+  const tex = textures.createCanvas(key, ORB_SIZE, ORB_SIZE)!;
+  const ctx = tex.getContext();
+  const r = ORB_SIZE / 2;
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  g.addColorStop(0, `rgba(${colors.heart},1)`);
+  g.addColorStop(0.18, `rgba(${colors.heart},1)`);
+  g.addColorStop(0.36, `rgba(${colors.body},1)`);
+  // From the body out to the rim the light thins along the same bell curve as every other glow.
+  const STOPS = 10;
+  for (let i = 0; i <= STOPS; i++) {
+    const u = i / STOPS;
+    const stop = 0.48 + u * 0.52;
+    const rgb = u < 0.35 ? colors.body : colors.rim;
+    g.addColorStop(stop, `rgba(${rgb},${(0.95 * falloff(u, 3)).toFixed(4)})`);
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, ORB_SIZE, ORB_SIZE);
+  tex.refresh();
+  return key;
+}
