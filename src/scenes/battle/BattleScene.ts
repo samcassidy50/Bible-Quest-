@@ -152,6 +152,7 @@ export class BattleScene extends Phaser.Scene {
     this.askedHere = [];
     this.correct = 0;
     this.powerUps = 0;
+    this.explosions = 0;
     this.spoken = [];
 
     this.debug = this.registry.get('debug') as DebugParams;
@@ -186,10 +187,14 @@ export class BattleScene extends Phaser.Scene {
     this.buildScene();
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
-    this.events.on('card-continue-ready', () => this.sync());
+    // Phaser keeps a scene's own listeners across restarts, so take every one off at shutdown.
+    this.events.on('card-continue-ready', this.sync, this);
     this.events.on('card-selected', this.sync, this);
-    this.events.once('shutdown', () => this.events.off('card-selected', this.sync, this));
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', this.layout, this);
+      this.events.off('card-continue-ready', this.sync, this);
+      this.events.off('card-selected', this.sync, this);
+    });
     this.voice = this.createVoice();
 
     this.engine.start();
@@ -198,10 +203,6 @@ export class BattleScene extends Phaser.Scene {
     void this.intro();
   }
 
-  /**
-   * Armor the hero owns: earned by winning passages along the map (each passage's `unlocks`).
-   * `?specials=` overrides it for testing and also unlocks the ultimate.
-   */
   /**
    * Questions for the current fight: those of the section just read first, then earlier sections'
    * as review. Never anything from a section not read yet.
@@ -212,6 +213,10 @@ export class BattleScene extends Phaser.Scene {
     this.deck = new QuestionDeck(pool, this.rng, undefined, seen, current);
   }
 
+  /**
+   * Armor the hero owns: earned by winning passages along the map (each passage's `unlocks`).
+   * `?specials=` overrides it for testing and also unlocks the ultimate.
+   */
   private armor(): { specials: SpecialId[]; ultimate: boolean } {
     if (this.debug.specials) return { specials: this.debug.specials, ultimate: true };
     return ownedArmor(progress.save, ENCOUNTERS);

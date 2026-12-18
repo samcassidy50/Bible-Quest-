@@ -187,6 +187,8 @@ export class ScriptureScene extends Phaser.Scene {
       this.scale.off('resize', this.layout, this);
       this.readingId++; // no further verses after leaving
       this.narration.stop();
+      // Made off the display list, so the scene's shutdown would not destroy it.
+      this.tickerMask.destroy();
     });
 
     updateTestState({ ready: true, scene: 'scripture', battle: null });

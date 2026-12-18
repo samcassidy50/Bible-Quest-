@@ -8,6 +8,8 @@ export class HpBar extends Phaser.GameObjects.Container {
   readonly nameText: Phaser.GameObjects.Text;
   private shown: number;
   private target: number;
+  /** The animation toward `target`; a new value, a reset or destroying the bar stops it. */
+  private tween?: Phaser.Tweens.Tween;
 
   constructor(
     scene: Phaser.Scene,
@@ -37,10 +39,12 @@ export class HpBar extends Phaser.GameObjects.Container {
     this.bar = scene.add.graphics();
     this.add([this.bar, this.nameText, this.valueText]);
     this.draw();
+    this.once(Phaser.GameObjects.Events.DESTROY, () => this.tween?.stop());
     scene.add.existing(this);
   }
 
   reset(name: string, max: number): void {
+    this.tween?.stop();
     this.max = max;
     this.shown = max;
     this.target = max;
@@ -55,12 +59,13 @@ export class HpBar extends Phaser.GameObjects.Container {
 
   setValue(value: number, animate = true): void {
     this.target = value;
+    this.tween?.stop();
     if (!animate) {
       this.shown = value;
       this.draw();
       return;
     }
-    this.scene.tweens.addCounter({
+    this.tween = this.scene.tweens.addCounter({
       from: this.shown,
       to: value,
       duration: 350,
