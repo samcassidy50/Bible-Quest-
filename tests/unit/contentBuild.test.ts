@@ -137,6 +137,31 @@ describe('buildEncounter', () => {
     }
   });
 
+  it('checks the short Cave Run form of a question like the question itself', () => {
+    const short = (extra: Record<string, unknown>) => ({
+      prompt: 'Which word?',
+      choices: ['Alpha', 'Beta'],
+      answerIndex: 0,
+      draft: true,
+      ...extra,
+    });
+    expect(() =>
+      buildEncounter(
+        file({ questions: [1, 2, 3, 4, 5, 6].map((n) => q(n, { short: short({}) })) }),
+        bible,
+      ),
+    ).not.toThrow();
+    const bad = file({
+      questions: [
+        q(1, { short: short({ answerIndex: 2 }) }),
+        q(2, { short: short({ choices: ['Alpha', 'Alpha'] }) }),
+        ...[3, 4, 5, 6].map((n) => q(n)),
+      ],
+    });
+    expect(() => buildEncounter(bad, bible)).toThrow(/short answerIndex 2 is out of range/);
+    expect(() => buildEncounter(bad, bible)).toThrow(/test-1-q2: duplicate short choices/);
+  });
+
   it('checks ids across encounters and sorts canonically', () => {
     const a = buildEncounter(file(), bible);
     const b = buildEncounter(
