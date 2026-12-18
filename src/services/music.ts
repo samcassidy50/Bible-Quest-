@@ -9,6 +9,8 @@ const URLS = import.meta.glob('../assets/music/*.mp3', {
 }) as Record<string, string>;
 
 const FADE_MS = 700;
+/** Volume steps in a fade. */
+const FADE_STEPS = 14;
 
 /**
  * Background music: one looping track at a time, chosen by the active scene. A track that is
@@ -30,7 +32,9 @@ class MusicService {
     for (const scene of game.scene.getScenes(false)) {
       scene.events.on('start', () => this.setTrack(trackForScene(scene.scene.key)));
     }
-    window.addEventListener('pointerdown', () => this.retry(), { passive: true });
+    // A tap allows audio when it ends (pointerup); a mouse button when it is pressed.
+    for (const type of ['pointerdown', 'pointerup'])
+      window.addEventListener(type, () => this.retry(), { passive: true });
   }
 
   setEnabled(on: boolean): void {
@@ -65,6 +69,7 @@ class MusicService {
     const want = this.enabled ? this.wanted : null;
     updateTestState({ music: want });
     if (want === this.playing) return;
+    clearInterval(this.fadeTimer); // a fade-in still running on the old track
     this.fadeOut(this.audio);
     this.audio = undefined;
     this.playing = null;
@@ -92,28 +97,40 @@ class MusicService {
     if (audio && this.playing && audio.paused) this.start(audio, MUSIC_VOLUME[this.playing]);
   }
 
+  /**
+   * Fades `audio` to a volume over FADE_MS, ending after a fixed number of steps: iOS ignores
+   * writes to `volume` (it always reads 1), so a fade must never wait for the volume to arrive.
+   */
   private fade(audio: HTMLAudioElement, to: number): void {
     clearInterval(this.fadeTimer);
-    const step = (to - audio.volume) / (FADE_MS / 50);
-    this.fadeTimer = setInterval(() => {
-      const v = audio.volume + step;
-      if ((step >= 0 && v >= to) || (step < 0 && v <= to)) {
-        audio.volume = to;
-        clearInterval(this.fadeTimer);
-      } else audio.volume = v;
-    }, 50);
+    const timer = fadeVolume(audio, to, () => clearInterval(timer));
+    this.fadeTimer = timer;
   }
 
+  /** Fades the old track out and stops it, even where the volume can't be changed (iOS). */
   private fadeOut(audio?: HTMLAudioElement): void {
     if (!audio) return;
-    const timer = setInterval(() => {
-      audio.volume = Math.max(0, audio.volume - 0.1);
-      if (audio.volume <= 0) {
-        clearInterval(timer);
-        audio.pause();
-      }
-    }, FADE_MS / 10);
+    const timer = fadeVolume(audio, 0, () => {
+      clearInterval(timer);
+      audio.pause();
+    });
   }
+}
+
+/** Steps `audio.volume` to `to` over FADE_MS, then calls `done` (whatever the volume reads then). */
+function fadeVolume(
+  audio: HTMLAudioElement,
+  to: number,
+  done: () => void,
+): ReturnType<typeof setInterval> {
+  const from = audio.volume;
+  let step = 0;
+  return setInterval(() => {
+    step++;
+    const v = step >= FADE_STEPS ? to : from + ((to - from) * step) / FADE_STEPS;
+    audio.volume = Math.min(1, Math.max(0, v));
+    if (step >= FADE_STEPS) done();
+  }, FADE_MS / FADE_STEPS);
 }
 
 export const music = new MusicService();
