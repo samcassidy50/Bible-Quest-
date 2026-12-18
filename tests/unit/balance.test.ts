@@ -58,23 +58,21 @@ describe('balance: 3-wave encounter', () => {
 });
 
 describe('balance: real encounters (no orbs)', () => {
-  it.each(ENCOUNTERS.map((e) => [e.id, e] as [string, typeof e]))(
-    '%s meets the 60%% / 90%% targets',
-    (_id, e) => {
-      const config = { hero: HERO_BASE, waves: e.waves, unlockedSpecials: [] };
-      const r60 = winRate(config, 0.6, RUNS);
-      const r90 = winRate(config, 0.9, RUNS);
-      console.info(`[balance] ${e.id} 60%: ${pct(r60)}  90%: ${pct(r90)}`);
-      expect(r60).toBeGreaterThanOrEqual(0.8);
-      expect(r90).toBeGreaterThanOrEqual(0.98);
-    },
-  );
+  // `$id` names each test by its encounter; `%s` would also append the whole object to the name.
+  it.each(ENCOUNTERS)('$id meets the 60% / 90% targets', (e) => {
+    const config = { hero: HERO_BASE, waves: e.waves, unlockedSpecials: [] };
+    const r60 = winRate(config, 0.6, RUNS);
+    const r90 = winRate(config, 0.9, RUNS);
+    console.info(`[balance] ${e.id} 60%: ${pct(r60)}  90%: ${pct(r90)}`);
+    expect(r60).toBeGreaterThanOrEqual(0.8);
+    expect(r90).toBeGreaterThanOrEqual(0.98);
+  });
 });
 
 describe('balance: foes take 2–3 hits', () => {
   // Answering every question right with a plain attack: minions fall to 2 hits, bosses to 3
   // (a pair of foes to 1 each), so a passage averages 2–3 hits per foe.
-  it.each(ENCOUNTERS.map((e) => [e.id, e] as [string, typeof e]))('%s', (_id, e) => {
+  it.each(ENCOUNTERS)('$id', (e) => {
     for (let seed = 1; seed <= 50; seed++) {
       const r = simulateBattle({ hero: HERO_BASE, waves: e.waves, unlockedSpecials: [] }, 1, seed);
       expect(r.victory).toBe(true);

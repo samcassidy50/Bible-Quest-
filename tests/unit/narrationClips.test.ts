@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,6 +18,11 @@ import { ENCOUNTERS } from '../../src/content';
 import { ANGEL_LINES } from '../../src/core/angel/angelLines';
 import { REVIVE_PRAYER } from '../../src/core/content/prayer';
 import { introSpokenLines } from '../../src/core/intro/introScript';
+
+const NARRATION = resolve(__dirname, '../../src/assets/narration');
+/** Every recorded file, listed once: thousands of existsSync calls made the line test time out. */
+const verseFiles = new Set(readdirSync(NARRATION));
+const lineFiles = new Set(readdirSync(resolve(NARRATION, 'lines')));
 
 describe('narration clips', () => {
   const m: ClipManifest = {
@@ -40,7 +45,7 @@ describe('narration clips', () => {
       for (const v of e.verses) {
         const clip = findClip(recorded, e.book, v.ref, v.text);
         expect(clip, `${e.id} ${v.ref}`).toBeDefined();
-        expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
+        expect(verseFiles.has(clip!.file), clip!.file).toBe(true);
         expect(clip!.ms).toBeGreaterThan(1000);
       }
   });
@@ -59,9 +64,7 @@ describe('narration clips', () => {
         for (const text of [spokenPrompt(q), ...q.choices, spokenFeedback(q)]) {
           const clip = findLineClip(recorded, text);
           expect(clip, `${q.id}: ${text}`).toBeDefined();
-          expect(
-            existsSync(resolve(__dirname, '../../src/assets/narration/lines', clip!.file)),
-          ).toBe(true);
+          expect(lineFiles.has(clip!.file), clip!.file).toBe(true);
         }
       }
   });
@@ -73,7 +76,7 @@ describe('intro narration clips', () => {
     for (const line of introSpokenLines()) {
       const clip = findIntroClip(recorded, line);
       expect(clip, line).toBeDefined();
-      expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
+      expect(verseFiles.has(clip!.file), clip!.file).toBe(true);
     }
   });
 });
@@ -84,7 +87,7 @@ describe('angel armor narration clips', () => {
     for (const line of [...Object.values(ANGEL_LINES), ...REVIVE_PRAYER.phrases]) {
       const clip = findAngelClip(recorded, line);
       expect(clip, line).toBeDefined();
-      expect(existsSync(resolve(__dirname, '../../src/assets/narration', clip!.file))).toBe(true);
+      expect(verseFiles.has(clip!.file), clip!.file).toBe(true);
     }
   });
 });
