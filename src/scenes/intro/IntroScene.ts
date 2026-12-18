@@ -425,8 +425,9 @@ export class IntroScene extends Phaser.Scene {
   }
 
   /**
-   * The sky darkens and the foes rise on the horizon; the angel floats up above the hero, out of
-   * the way of the foe that is about to strike.
+   * The sky darkens and the foes rise on the horizon. The angel floats over to hover just behind
+   * and above the hero, facing the foes: out of the way of the foe that is about to strike, the
+   * speech bubble and the answer buttons.
    */
   private async raiseFoes(): Promise<void> {
     void tweenAsync(this, { targets: this.dark, fillAlpha: 0.5, duration: 900 });
@@ -434,11 +435,12 @@ export class IntroScene extends Phaser.Scene {
     void tweenAsync(this, { targets: this.hero, x: this.heroX - 40, duration: 500 });
     await tweenAsync(this, {
       targets: this.angel,
-      x: this.heroX + 150,
-      y: this.angelY - 200,
+      x: this.heroX - 90,
+      y: this.heroTop() - 30,
       duration: 900,
       ease: 'Sine.inOut',
     });
+    this.angel.setScale(-1, 1);
     // Smaller than in battle, so all four fit on the horizon beyond the angel.
     const right = this.W - this.insets.right - 120;
     const left = Math.min(this.heroX + 430, right - 300);
@@ -634,6 +636,7 @@ export class IntroScene extends Phaser.Scene {
   /** The last foe is gone: the sky clears, and the hero and the angel return to their places. */
   private async clearSky(): Promise<void> {
     sfx.play('calm');
+    this.angel.setScale(1, 1);
     await Promise.all([
       tweenAsync(this, { targets: this.dark, fillAlpha: 0, duration: 900 }),
       tweenAsync(this, { targets: this.beam, alpha: 0.35, duration: 900 }),
