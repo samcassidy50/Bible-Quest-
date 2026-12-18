@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ORB_LIFETIME_MS } from '../../core/scripture/orbs';
 import { addGlow, orbTexture, type OrbColors } from '../fx/light';
+import { stopTweensOnDestroy } from '../util';
 
 /** A plain orb of light that floats up while the verse is read; tap it for +1 energy (docs/DESIGN.md §2.6). */
 export const ENERGY_COLOR = 0xf4b400;
@@ -43,6 +44,7 @@ export class Orb extends Phaser.GameObjects.Container {
     const hit = scene.add.circle(0, 0, 70, 0x000000, 0).setInteractive();
     hit.on('pointerdown', () => onTap(this));
     this.add([this.glow, body, ...this.glints, twinkle, hit]);
+    stopTweensOnDestroy(this, [this.glow, ...this.glints]);
     this.setDepth(40).setScale(0);
     scene.add.existing(this);
   }

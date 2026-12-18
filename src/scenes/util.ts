@@ -14,6 +14,17 @@ export function wait(scene: Phaser.Scene, ms: number): Promise<void> {
   return new Promise((resolve) => scene.time.delayedCall(ms, resolve));
 }
 
+/**
+ * Stops the tweens of `targets` when `owner` is destroyed. Phaser keeps a looping tween (a glow's
+ * breath, a marker's bob) running after its object is gone, until the scene shuts down.
+ */
+export function stopTweensOnDestroy(
+  owner: Phaser.GameObjects.GameObject,
+  targets: Phaser.GameObjects.GameObject | Phaser.GameObjects.GameObject[],
+): void {
+  owner.once(Phaser.GameObjects.Events.DESTROY, () => owner.scene.tweens.killTweensOf(targets));
+}
+
 /** Pixel font (Pixelify Sans, OFL, bundled via @fontsource and loaded in main.ts) for titles and map buttons. */
 export const FONT_PIXEL = '"Pixelify Sans", system-ui, sans-serif';
 export const FONT_TITLE = FONT_PIXEL;

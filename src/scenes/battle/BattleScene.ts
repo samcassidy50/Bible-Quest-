@@ -27,7 +27,7 @@ import { sectionQuestions } from '../../core/content/types';
 import { ownedArmor } from '../../core/progress/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { updateTestState } from '../../services/testHooks';
-import { FONT_TITLE, FONT_UI, tweenAsync, wait } from '../util';
+import { FONT_TITLE, FONT_UI, stopTweensOnDestroy, tweenAsync, wait } from '../util';
 import { ActionBar } from './ActionBar';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
@@ -341,6 +341,7 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(6)
       .setVisible(!this.busy);
+    stopTweensOnDestroy(this.targetMarker, this.targetMarker);
     if (!this.debug.freeze) {
       this.tweens.add({
         targets: this.targetMarker,
@@ -1121,6 +1122,7 @@ export class BattleScene extends Phaser.Scene {
     const glow = addGlow(this, 0, 6, 190, 0.75, { rgb: GOLD_RGB });
     const item = this.add.container(0, 4, [glow, itemSprite(this, unlock)]).setScale(0.55);
     angel.hands.add(item);
+    stopTweensOnDestroy(item, glow);
     if (!this.debug.freeze) {
       this.tweens.add({
         targets: glow,

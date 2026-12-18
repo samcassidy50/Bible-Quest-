@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import angelSheetUrl from '../../assets/angel/angel.png';
 import { addGlow, GOLD_RGB } from '../fx/light';
+import { stopTweensOnDestroy } from '../util';
 import { ANGEL_SHEET as SHEET } from './angelSheet';
 
 export const ANGEL_TEXTURE = 'angel';
@@ -78,6 +79,7 @@ export class Angel extends Phaser.GameObjects.Container {
         yoyo: true,
         repeat: -1,
       });
+      stopTweensOnDestroy(this, [inner, haloGlow, aura]);
     }
   }
 }

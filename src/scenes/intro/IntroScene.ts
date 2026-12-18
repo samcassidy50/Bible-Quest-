@@ -27,7 +27,15 @@ import { EnergyCount } from '../icons';
 import { Orb } from '../scripture/Orb';
 import { Button } from '../ui/Button';
 import { pixelBox, UI } from '../ui/pixelUi';
-import { FONT_READ, FONT_TITLE, FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
+import {
+  FONT_READ,
+  FONT_TITLE,
+  FONT_UI,
+  FONT_VERSE,
+  stopTweensOnDestroy,
+  tweenAsync,
+  wait,
+} from '../util';
 
 type Waiting = 'tap' | 'orbs' | 'question' | 'prayer' | null;
 
@@ -313,6 +321,7 @@ export class IntroScene extends Phaser.Scene {
       .setAlpha(0)
       .setScale(0.9);
     if (!this.frozen) {
+      const sparks: Phaser.GameObjects.Arc[] = [];
       for (let i = 0; i < 10; i++) {
         const s = this.add.circle(
           ((i * 97) % (width + 60)) - (width + 60) / 2,
@@ -322,6 +331,7 @@ export class IntroScene extends Phaser.Scene {
           0.9,
         );
         this.verse.add(s);
+        sparks.push(s);
         this.tweens.add({
           targets: s,
           y: s.y - 40,
@@ -331,6 +341,7 @@ export class IntroScene extends Phaser.Scene {
           repeat: -1,
         });
       }
+      stopTweensOnDestroy(this.verse, sparks);
     }
     sfx.play('orbSpawn');
     await tweenAsync(this, { targets: this.verse, alpha: 1, scale: 1, duration: 700 });

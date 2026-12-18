@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { HeroClipName } from '../../core/anim/heroClips';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
-import { FONT_UI } from '../util';
+import { FONT_UI, stopTweensOnDestroy } from '../util';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FoeSprite, type FoeAnim } from './FoeSprite';
 
@@ -17,6 +17,10 @@ export class Fighter extends Phaser.GameObjects.Container {
   readonly foeSprite?: FoeSprite;
   private shieldBubble?: Phaser.GameObjects.Arc;
   private stunText?: Phaser.GameObjects.Text;
+  /** The figure's own height scale: a placeholder's idle pulse always breathes from here. */
+  private baseScaleY = 1;
+  /** A placeholder foe's idle pulse, replaced (not stacked) each time it goes back to idle. */
+  private pulse?: Phaser.Tweens.Tween;
 
   constructor(
     scene: Phaser.Scene,
@@ -35,6 +39,7 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.rig = new HeroSprite(scene, 0, 0);
       this.figure.add(this.rig);
       this.figure.setScale(size);
+      this.baseScaleY = size;
     } else if (sprite) {
       // Sprite foes pick their own whole-number pixel scale from `size`.
       this.foeSprite = new FoeSprite(scene, sprite, size);
@@ -42,7 +47,9 @@ export class Fighter extends Phaser.GameObjects.Container {
     } else {
       this.drawFoe(color);
       this.figure.setScale(size);
+      this.baseScaleY = size;
     }
+    stopTweensOnDestroy(this, this.figure);
     scene.add.existing(this);
   }
 
@@ -50,7 +57,7 @@ export class Fighter extends Phaser.GameObjects.Container {
   get figureHeight(): number {
     if (this.foeSprite) return this.foeSprite.bodyHeight;
     const h = this.rig ? HERO_SHEET.standingHeight * HERO_SCALE : 190;
-    return h * this.figure.scaleY;
+    return h * this.baseScaleY;
   }
 
   private drawFoe(color: number): void {
@@ -80,9 +87,13 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.foeSprite.idle();
       return;
     }
-    this.scene.tweens.add({
+    // Moves and strikes cut the pulse off mid-breath, so restart it from the figure's own scale
+    // (from the current one, the foe would grow a little with every attack).
+    this.pulse?.stop();
+    this.figure.scaleY = this.baseScaleY;
+    this.pulse = this.scene.tweens.add({
       targets: this.figure,
-      scaleY: this.figure.scaleY * 1.04,
+      scaleY: this.baseScaleY * 1.04,
       duration: 1300,
       yoyo: true,
       repeat: -1,
