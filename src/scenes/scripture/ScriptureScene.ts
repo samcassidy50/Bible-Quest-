@@ -476,7 +476,8 @@ export class ScriptureScene extends Phaser.Scene {
 
   private async collect(orb: Orb): Promise<void> {
     const before = this.energyGained;
-    if (!this.tracker.collect(orb.id)) return;
+    // A late auto-collect can name an orb that a Replay already cleared (and maybe brought back).
+    if (this.active.get(orb.id) !== orb || !this.tracker.collect(orb.id)) return;
     this.active.delete(orb.id);
     this.wordGlows.get(orb.id)?.setVisible(false);
     void hapticTap();
@@ -633,6 +634,7 @@ export class ScriptureScene extends Phaser.Scene {
     for (const b of [this.skipBtn, this.replayBtn, this.fullTextBtn]) b.setVisible(false);
     this.fullText?.destroy();
     this.fullText = undefined;
+    this.fullBody = undefined;
     this.sync();
 
     // This section's foe appears ahead and the hero runs up to it, then cut to the fight.
