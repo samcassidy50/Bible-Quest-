@@ -22,6 +22,8 @@ class MusicService {
   private audio?: HTMLAudioElement;
   private playing: MusicTrack | null = null;
   private fadeTimer?: ReturnType<typeof setInterval>;
+  /** The app is in the background: the game is paused, so the music waits too. */
+  private suspended = false;
 
   attach(game: Phaser.Game): void {
     // Every scene emits 'start' each time it starts; pick the track from its key.
@@ -34,6 +36,22 @@ class MusicService {
   setEnabled(on: boolean): void {
     this.enabled = on;
     this.sync();
+  }
+
+  /**
+   * The app went to the background or came back (main.ts). The game pauses there, but the music
+   * plays outside Phaser, so it has to be paused and resumed here.
+   */
+  setSuspended(suspended: boolean): void {
+    if (suspended === this.suspended) return;
+    this.suspended = suspended;
+    updateTestState({ musicSuspended: suspended });
+    const audio = this.audio;
+    if (!audio || !this.playing) return;
+    if (suspended) {
+      clearInterval(this.fadeTimer);
+      audio.pause();
+    } else this.start(audio, MUSIC_VOLUME[this.playing]);
   }
 
   /** `undefined` keeps the current music. */
@@ -62,6 +80,7 @@ class MusicService {
   }
 
   private start(audio: HTMLAudioElement, volume: number): void {
+    if (this.suspended) return; // setSuspended(false) starts it
     audio.play().then(
       () => this.fade(audio, volume),
       () => undefined, // blocked until the first tap; retry() starts it

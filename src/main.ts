@@ -7,6 +7,7 @@ import { randomSeed } from './core/rng';
 import { initPlatform, onAppActiveChange, platformName } from './services/platform';
 import { updateTestState } from './services/testHooks';
 import { music } from './services/music';
+import { setNarrationSuspended } from './services/narration';
 import { sfx } from './services/sfx';
 import { progress } from './services/progress';
 import { BootScene } from './scenes/BootScene';
@@ -107,6 +108,8 @@ async function start(): Promise<void> {
   await onAppActiveChange((active) => {
     if (active) game.resume();
     else game.pause();
+    music.setSuspended(!active);
+    setNarrationSuspended(!active);
     updateTestState({ paused: !active });
   });
 }

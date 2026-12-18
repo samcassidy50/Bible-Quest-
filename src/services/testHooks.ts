@@ -150,6 +150,8 @@ export interface TestState {
   sounds: string[];
   /** The background music track playing (or waiting for the first tap), null if none. */
   music: string | null;
+  /** The music is paused because the app is in the background. */
+  musicSuspended: boolean;
   /** The player's save as currently held in memory. */
   save: SaveData | null;
   /** Passage select: each passage, whether it is open, and its best stars. */
@@ -269,6 +271,7 @@ let state: TestState = {
   mapTrials: null,
   sounds: [],
   music: null,
+  musicSuspended: false,
   save: null,
   map: null,
   mapId: null,

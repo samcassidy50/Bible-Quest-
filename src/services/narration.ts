@@ -172,10 +172,29 @@ export function angelClip(text: string): VerseClip | undefined {
   return entry && url ? { url, ms: entry.ms } : undefined;
 }
 
+/** Recorded narrations with a clip in hand, so the app going to the background can pause them. */
+const playing = new Set<RecordedNarration>();
+let suspended = false;
+
+/**
+ * The app went to the background or came back (main.ts). The game pauses there, but recorded
+ * clips play outside Phaser: they pause and resume here, and a clip asked for in the meantime
+ * waits for the app to come back. (Device voices without a clip are not paused.)
+ */
+export function setNarrationSuspended(on: boolean): void {
+  if (on === suspended) return;
+  suspended = on;
+  for (const n of playing) n.setSuspended(on);
+}
+
 /** Plays recorded clips; reads anything without one through `fallback`. */
 export class RecordedNarration implements Narration {
   private audio?: HTMLAudioElement;
   private finish?: () => void;
+  /** Ends a clip that never reports its end (engines can hang); not running while suspended. */
+  private guard?: { ms: number; timer?: ReturnType<typeof setTimeout>; fire: () => void };
+  /** What a clip that can't load or isn't allowed to play does instead. */
+  private onPlayError?: () => void;
 
   constructor(
     private readonly fallback: Narration,
@@ -194,32 +213,39 @@ export class RecordedNarration implements Narration {
 
   speak(text: string, clip?: VerseClip): Promise<void> {
     if (!clip) return this.fallback.speak(text);
+    // A new line cuts off the one before, which then counts as finished.
     this.stopAudio();
+    this.finish?.();
     return new Promise((resolve) => {
       const audio = new Audio(clip.url);
       audio.playbackRate = this.playbackRate;
       this.audio = audio;
-      const limit = this.clipMs(clip) * TIMEOUT_FACTOR + TIMEOUT_EXTRA_MS;
-      const timer = setTimeout(() => done(), limit);
-      const done = () => {
-        clearTimeout(timer);
+      playing.add(this);
+      const settle = () => {
+        clearTimeout(this.guard?.timer);
+        this.guard = undefined;
+        this.onPlayError = undefined;
         audio.onended = audio.onerror = null;
         if (this.audio === audio) this.audio = undefined;
-        this.finish = undefined;
+        if (this.finish === done) this.finish = undefined;
+        if (!this.audio) playing.delete(this);
+      };
+      const done = () => {
+        settle();
         resolve();
       };
-      this.finish = done;
-      audio.onended = done;
       // A clip that can't load or isn't allowed to play is read by the device voice instead.
       const viaFallback = () => {
         if (this.finish !== done) return;
-        clearTimeout(timer);
-        audio.onended = audio.onerror = null;
-        this.finish = undefined;
+        settle();
         void this.fallback.speak(text).then(resolve);
       };
+      this.finish = done;
+      this.guard = { ms: this.clipMs(clip) * TIMEOUT_FACTOR + TIMEOUT_EXTRA_MS, fire: done };
+      this.onPlayError = viaFallback;
+      audio.onended = done;
       audio.onerror = viaFallback;
-      audio.play().catch(viaFallback);
+      if (!suspended) this.play();
     });
   }
 
@@ -227,6 +253,28 @@ export class RecordedNarration implements Narration {
     this.stopAudio();
     this.fallback.stop();
     this.finish?.();
+  }
+
+  /** Pauses the clip in hand while the app is in the background, and plays on after. */
+  setSuspended(on: boolean): void {
+    if (!this.audio || !this.guard) return;
+    if (on) {
+      clearTimeout(this.guard.timer);
+      this.audio.pause();
+    } else this.play();
+  }
+
+  /** Plays (or resumes) the clip in hand and starts its guard timer. */
+  private play(): void {
+    const audio = this.audio;
+    const guard = this.guard;
+    if (!audio || !guard) return;
+    clearTimeout(guard.timer);
+    guard.timer = setTimeout(guard.fire, guard.ms);
+    audio.play().catch(() => {
+      // Pausing for the background interrupts play() too; resuming plays it again.
+      if (this.audio === audio && !suspended) this.onPlayError?.();
+    });
   }
 
   private stopAudio(): void {
