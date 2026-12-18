@@ -81,6 +81,17 @@ describe('intro narration clips', () => {
   });
 });
 
+describe('finding a recorded line', () => {
+  it('finds nothing for a line with no recording, or one recorded as something else', () => {
+    const recorded = manifest as ClipManifest;
+    const verse = recorded['GEN 1:1']!.text;
+    for (const find of [findIntroClip, findAngelClip]) {
+      expect(find(recorded, 'A line nobody recorded.')).toBeUndefined();
+      expect(find(recorded, verse)).toBeUndefined();
+    }
+  });
+});
+
 describe('angel armor narration clips', () => {
   it('has an up-to-date recording of every armor line (re-run scripts/audio/narrate.py)', () => {
     const recorded = manifest as ClipManifest;

@@ -47,6 +47,7 @@ import {
   newRecipes,
   recipeErrors,
   ownedRunes,
+  readingGear,
   runesToSet,
   setRune,
   setRuneKinds,
@@ -191,6 +192,48 @@ describe('owning and setting runes', () => {
     expect(autoSetOnFirstWin(s, ENC, 'f')).toBe(s);
     expect(autoSetRune(s, ENC, 'a')).toBe(s); // already set
     expect(autoSetRune(s, ENC, 'zzz')).toBe(s);
+  });
+});
+
+describe('reading gear', () => {
+  const GEAR = [
+    { id: 'p', rune: 'mending' as const, unlocks: 'breastplate' as const },
+    { id: 's', rune: 'peace' as const, unlocks: 'sandals' as const },
+  ];
+
+  it('starts with neither the Breastplate nor the Sandals, and no bonuses', () => {
+    expect(readingGear(newSave(), GEAR)).toEqual({
+      sandals: false,
+      breastplate: false,
+      firstOrbEnergy: 0,
+      healPower: 1,
+    });
+  });
+
+  it('wears the armor won on the map, with the blessings set on it', () => {
+    let s = win(newSave(), 'p', 's');
+    expect(readingGear(s, GEAR)).toEqual({
+      sandals: true,
+      breastplate: true,
+      firstOrbEnergy: 0,
+      healPower: 1,
+    });
+    s = setRune(setRune(s, GEAR, 'p', 'breastplate', 0), GEAR, 's', 'sandals', 0);
+    expect(readingGear(s, GEAR)).toEqual({
+      sandals: true,
+      breastplate: true,
+      firstOrbEnergy: RUNE_TUNING.peace.firstOrbEnergy,
+      healPower: 1 + RUNE_TUNING.mending.healPower,
+    });
+  });
+
+  it('?specials= decides the armor worn, whatever was won', () => {
+    const s = win(newSave(), 'p', 's');
+    expect(readingGear(s, GEAR, [])).toMatchObject({ sandals: false, breastplate: false });
+    expect(readingGear(newSave(), GEAR, ['sandals'])).toMatchObject({
+      sandals: true,
+      breastplate: false,
+    });
   });
 });
 
