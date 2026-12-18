@@ -27,8 +27,8 @@
     {
       "verses": "35-38",
       "foe": {
-        "id": "clinging-grief",
-        "name": "Clinging Grief",
+        "id": "clinging-fear",
+        "name": "Clinging Fear",
         "maxHp": 80,
         "attack": 13,
         "color": "#3a5a8a",

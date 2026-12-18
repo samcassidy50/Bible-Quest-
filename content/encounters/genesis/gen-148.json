@@ -7,8 +7,8 @@
     {
       "verses": "27-31",
       "foe": {
-        "id": "fathers-sorrow",
-        "name": "Father’s Sorrow",
+        "id": "dread-of-loss",
+        "name": "Dread of Loss",
         "maxHp": 50,
         "attack": 13,
         "color": "#3a5a8a",

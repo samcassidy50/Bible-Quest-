@@ -111,7 +111,7 @@ To keep combat age-appropriate and theologically careful, foes are **personified
 
 **Foe review (2026-11-26):** every fight's foe was checked against the verses read before it, and foes that clashed with the passage were swapped, using only the existing sprites for now: no thorns or wild beasts before the Fall (Eden has Lazy Oozes and a Whisper of Want; the animals' creation has formless waters), no storms after the rain stops (receding waters and a restless wind while waiting for the dove, puddles as the earth dries), the violence of Gen 6 as a Strife Spark and a Raging Shadow, and Babel as Kiln Sparks ("bake them hard in the fire"), a Babble Gust and a Pride Brute. Purpose-made art (brick golems, a babble imp, fog, mud, a slug and others) is a possible later step.
 
-**Tone (decided 2026-12-18):** personified obstacles, chaos and feelings are the right tone. Several foe sheets were restyled or replaced on 2026-12-10 (bats became shade wisps, slimes became stone golems), and the Joseph arc's feelings are still drawn with borrowed weather and slime sheets; `docs/new-foes-plan.md` plans 14 original foes for them (the grabsack, for greed, is built).
+**Tone (decided 2026-12-18):** personified obstacles, chaos and feelings are the right tone. Tears and grief are never the foe themselves (crying for joy or at a death is not wrong): the foe is the obstacle around them, such as despair, fear or bitterness. Several foe sheets were restyled or replaced on 2026-12-10 (bats became shade wisps, slimes became stone golems), and the Joseph arc's feelings are still drawn with borrowed weather and slime sheets; `docs/new-foes-plan.md` plans 14 original foes for them (the grabsack, for greed, is built).
 
 ### 2.5 Progression (Phase 5+)
 

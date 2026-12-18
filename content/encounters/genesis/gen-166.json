@@ -7,8 +7,8 @@
     {
       "verses": "1-3",
       "foe": {
-        "id": "deep-grief",
-        "name": "Deep Grief",
+        "id": "lonely-dark",
+        "name": "Lonely Dark",
         "maxHp": 50,
         "attack": 13,
         "color": "#3a5a8a",

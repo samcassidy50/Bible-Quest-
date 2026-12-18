@@ -7,8 +7,8 @@
     {
       "verses": "7-11",
       "foe": {
-        "id": "mourning-wind",
-        "name": "Mourning Wind",
+        "id": "weary-wind",
+        "name": "Weary Wind",
         "maxHp": 50,
         "attack": 13,
         "color": "#c0a080",

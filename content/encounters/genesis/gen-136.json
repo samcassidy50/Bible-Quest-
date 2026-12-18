@@ -27,8 +27,8 @@
     {
       "verses": "50-52",
       "foe": {
-        "id": "old-sorrow",
-        "name": "Old Sorrow",
+        "id": "bitter-memory",
+        "name": "Bitter Memory",
         "maxHp": 50,
         "attack": 12,
         "color": "#4a6a9a",

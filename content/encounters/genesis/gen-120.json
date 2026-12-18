@@ -44,8 +44,8 @@
     {
       "verses": "33-36",
       "foe": {
-        "id": "weeping-gloom",
-        "name": "Weeping Gloom",
+        "id": "hopeless-gloom",
+        "name": "Hopeless Gloom",
         "maxHp": 80,
         "attack": 12,
         "color": "#3a5a7a",

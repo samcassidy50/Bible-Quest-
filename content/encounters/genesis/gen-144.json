@@ -27,8 +27,8 @@
     {
       "verses": "30-34",
       "foe": {
-        "id": "hidden-tears",
-        "name": "Hidden Tears",
+        "id": "jealous-glance",
+        "name": "Jealous Glance",
         "maxHp": 80,
         "attack": 13,
         "color": "#3a6a9a",

@@ -7,8 +7,8 @@
     {
       "verses": "1-3",
       "foe": {
-        "id": "bursting-tears",
-        "name": "Bursting Tears",
+        "id": "frozen-fright",
+        "name": "Frozen Fright",
         "maxHp": 50,
         "attack": 13,
         "color": "#3a6a9a",
