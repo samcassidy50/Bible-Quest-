@@ -28,11 +28,12 @@ function reviewEdits(): Plugin {
           return;
         }
         if (req.method === 'PUT') {
-          let body = '';
-          req.on('data', (chunk: Buffer) => (body += chunk.toString('utf8')));
+          // Decode once at the end: a letter like “ or — can be split between two chunks.
+          const chunks: Buffer[] = [];
+          req.on('data', (chunk: Buffer) => chunks.push(chunk));
           req.on('end', () => {
             try {
-              const parsed: unknown = JSON.parse(body);
+              const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
               mkdirSync(dirname(REVIEW_EDITS), { recursive: true });
               writeFileSync(REVIEW_EDITS, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
               res.statusCode = 204;
