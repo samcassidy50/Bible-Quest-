@@ -254,6 +254,7 @@ const FILE: TrialFile = {
     'gen-008-q1',
   ],
   reward: { kind: 'treasure', id: 'gem', name: 'Gem', icon: '💎' },
+  blessings: ['zeal', 'guard'],
 };
 
 describe('trials', () => {
@@ -289,6 +290,20 @@ describe('trials', () => {
     const t = buildTrial(FILE, ENCOUNTERS);
     expect(t.questions.map((x) => x.id)).toEqual(FILE.questions);
     expect(t.reward).toEqual(FILE.reward);
+    expect(t.blessings).toEqual(['zeal', 'guard']);
+  });
+
+  it('the treasure chamber holds the treasure plus its blessings: TUNING.caveRun.stones stones', () => {
+    for (const t of TRIALS) expect(t.blessings.length + 1).toBe(TUNING.caveRun.stones);
+    expect(getTrial('cave-creation').blessings).toEqual(['zeal', 'guard']);
+    const bad = (blessings: unknown) => () => buildTrial({ ...FILE, blessings }, ENCOUNTERS);
+    expect(bad(['zeal'])).toThrow(/list 2 blessings/);
+    expect(bad(['zeal', 'guard', 'life'])).toThrow(/list 2 blessings/);
+    expect(bad(['zeal', 'zeal'])).toThrow(/listed twice/);
+    expect(bad(['zeal', 'luck'])).toThrow(/invalid/);
+    const noBlessings: Partial<TrialFile> = { ...FILE };
+    delete noBlessings.blessings;
+    expect(() => buildTrial(noBlessings, ENCOUNTERS)).toThrow(/blessings/);
   });
 
   it('rejects a bad shape', () => {
@@ -343,7 +358,7 @@ describe('trials', () => {
     expect(validateTrials([t])).toEqual([]);
     expect(validateTrials([t, t])).toEqual([
       'duplicate trial id "cave-creation"',
-      'reward "gem" is in more than one chest',
+      'reward "gem" is in more than one trial',
     ]);
   });
 

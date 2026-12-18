@@ -30,5 +30,6 @@
     "gen-008-q3",
     "gen-008-q5"
   ],
-  "reward": { "kind": "treasure", "id": "creation-gem", "name": "Creation Gem", "icon": "💎" }
+  "reward": { "kind": "treasure", "id": "creation-gem", "name": "Creation Gem", "icon": "💎" },
+  "blessings": ["zeal", "guard"]
 }

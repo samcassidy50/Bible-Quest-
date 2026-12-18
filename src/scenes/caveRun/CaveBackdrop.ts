@@ -4,14 +4,14 @@ import { BACKDROP_PX, Backdrop, backdropImageKey } from '../backdrop/Backdrop';
 /**
  * The Cave Run's cave: the painted `cave` environment (scripts/art/paint_backdrops.py) with its
  * drips and drifting crystal light, plus a ceiling of stalactites along the top of the screen,
- * all scrolling as the hero runs. The treasure chamber lights up warm at the end.
+ * all scrolling as the hero runs. The treasure chamber warms a little at the end; the light there
+ * comes mostly from the stones' own glows.
  */
 export class CaveBackdrop {
   private readonly backdrop: Backdrop;
   private readonly ceiling?: Phaser.GameObjects.TileSprite;
   /** Design px per ceiling image px. */
   private readonly ceilingScale: number = BACKDROP_PX;
-  private readonly glow: Phaser.GameObjects.Graphics;
   private readonly warmth: Phaser.GameObjects.Rectangle;
 
   constructor(
@@ -40,9 +40,6 @@ export class CaveBackdrop {
       .setOrigin(0)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setDepth(-21);
-    this.glow = scene.add.graphics().setDepth(-21).setAlpha(0);
-    this.glow.fillStyle(0xf4c95d, 0.08);
-    for (let r = 420; r > 60; r -= 60) this.glow.fillCircle(W * 0.64, floorY - 80, r);
   }
 
   /** Painted layers in use (exposed to tests). */
@@ -59,7 +56,6 @@ export class CaveBackdrop {
 
   /** Lights the treasure chamber. */
   lightChamber(): void {
-    this.scene.tweens.add({ targets: this.glow, alpha: 1, duration: 600 });
-    this.scene.tweens.add({ targets: this.warmth, fillAlpha: 0.12, duration: 600 });
+    this.scene.tweens.add({ targets: this.warmth, fillAlpha: 0.04, duration: 600 });
   }
 }

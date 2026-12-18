@@ -218,7 +218,7 @@ describe('cave run trials', () => {
     { id: 'cave-b', reward: 'crown' },
   ];
 
-  it('the first win opens the chest; later wins only count', () => {
+  it('the first win finds the treasure; later wins only count', () => {
     let r = recordTrialWin(newSave(), 'cave-a');
     expect(r.firstWin).toBe(true);
     expect(r.save.trials['cave-a']).toEqual({ wins: 1 });

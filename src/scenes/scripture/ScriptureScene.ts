@@ -17,7 +17,7 @@ import {
   wordAnchorFraction,
   type ReadingKnot,
 } from '../../core/scripture/timing';
-import { ENCOUNTERS, getEncounter } from '../../content';
+import { getEncounter, RUNE_SOURCES } from '../../content';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { progress } from '../../services/progress';
@@ -171,7 +171,7 @@ export class ScriptureScene extends Phaser.Scene {
     this.setupFullTextScroll();
     this.finishing = false;
     this.readings = 0;
-    this.gear = readingGear(progress.save, ENCOUNTERS, this.debug.specials);
+    this.gear = readingGear(progress.save, RUNE_SOURCES, this.debug.specials);
     this.healIds = Array.from({ length: healOrbCount(this.gear, this.midBattle) }, (_, i) =>
       healId(i),
     );

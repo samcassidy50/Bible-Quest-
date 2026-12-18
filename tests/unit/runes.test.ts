@@ -16,10 +16,20 @@ import {
 import { simulateBattle } from '../../src/core/battle/simulate';
 import { TUNING } from '../../src/core/battle/tuning';
 import { createRng, type Rng } from '../../src/core/rng';
-import { loadSave, newSave, recordVictory, type SaveData } from '../../src/core/progress/progress';
+import {
+  loadSave,
+  newSave,
+  recordTrialWin,
+  recordVictory,
+  type SaveData,
+} from '../../src/core/progress/progress';
 import {
   autoSetOnFirstWin,
+  autoSetOnTrialWin,
   autoSetRune,
+  earned,
+  runeSources,
+  trialRuneId,
   clearSlot,
   heroLoadout,
   itemOpen,
@@ -31,7 +41,7 @@ import {
   setRuneKinds,
   validSlots,
 } from '../../src/core/progress/runes';
-import { ENCOUNTERS as REAL } from '../../src/content';
+import { ENCOUNTERS as REAL, RUNE_SOURCES, TRIALS } from '../../src/content';
 import { avgHpLeft, oneWave, threeWaves } from './fixtures';
 
 const ENC = [
@@ -344,5 +354,58 @@ describe('merging blessings', () => {
     expect(turns[150]).toBeGreaterThanOrEqual(4);
     // Somewhat challenging: a player getting 30% right still takes real damage.
     expect(avgHpLeft(ceiling, 0.3)).toBeLessThan(ceiling.hero!.maxHp * 0.9);
+  });
+});
+
+describe('Cave Run blessings', () => {
+  const TRIAL = { id: 'cave', passages: ['a', 'b'], blessings: ['zeal', 'guard'] as const };
+  const SRC = runeSources(ENC, [TRIAL]);
+  const caveWin = (s: SaveData) => recordTrialWin(s, 'cave').save;
+
+  it('sit after the trial’s last passage, known by trial id and kind', () => {
+    expect(SRC.map((e) => e.id)).toEqual(['a', 'b', 'cave#zeal', 'cave#guard', 'c', 'd', 'e', 'f']);
+    expect(trialRuneId('cave', 'zeal')).toBe('cave#zeal');
+    expect(runeSources(ENC, [])).toEqual(ENC);
+  });
+
+  it('are earned by winning the trial, not by winning a passage of that id', () => {
+    const zeal = SRC.find((e) => e.id === 'cave#zeal')!;
+    expect(earned(newSave(), zeal)).toBe(false);
+    expect(earned(win(newSave(), 'cave#zeal'), zeal)).toBe(false);
+    expect(earned(caveWin(newSave()), zeal)).toBe(true);
+    expect(ownedRunes(caveWin(newSave()), SRC).map((r) => [r.id, r.kind, r.item])).toEqual([
+      ['cave#zeal', 'zeal', 'sword'],
+      ['cave#guard', 'guard', 'shield'],
+    ]);
+  });
+
+  it('a first trial win sets what fits; a blessing for locked armor waits in the bag', () => {
+    let s = autoSetOnTrialWin(caveWin(newSave()), SRC, 'cave');
+    expect(s.runes.sword).toEqual(['cave#zeal', null]);
+    expect(s.runes.shield).toEqual([null, null]);
+    expect(ownedRunes(s, SRC).find((r) => r.id === 'cave#guard')!.slot).toBeNull();
+    expect(autoSetOnTrialWin(s, SRC, 'cave')).toBe(s); // nothing more to set
+    expect(autoSetOnTrialWin(s, SRC, 'other')).toBe(s);
+    // Earning the shield later sets the waiting Guarding (with the passage's own Guarding).
+    s = autoSetOnFirstWin(win(s, 'e'), SRC, 'e');
+    expect(s.runes.shield).toEqual(['cave#guard', 'e']);
+  });
+
+  it('merge with a passage blessing of the same kind', () => {
+    const s = caveWin(win(newSave(), 'b'));
+    expect(mergePairs(s, SRC)).toBe(1); // Zeal from b + Zeal from the cave
+    const merged = mergeRunes(s, SRC, 'b', 'cave#zeal');
+    expect(ownedRunes(merged, SRC).find((r) => r.id === 'b')!.tier).toBe(2);
+    expect(ownedRunes(merged, SRC).some((r) => r.id === 'cave#zeal')).toBe(false);
+  });
+
+  it('the real Cave of Creation gives Zeal and Guarding, a pair for each Creation blessing', () => {
+    const t = TRIALS.find((x) => x.id === 'cave-creation')!;
+    let s = newSave();
+    for (const p of t.passages) s = win(s, p);
+    const before = mergePairs(s, RUNE_SOURCES);
+    s = recordTrialWin(s, t.id).save;
+    expect(mergePairs(s, RUNE_SOURCES)).toBe(before + 2);
+    expect(RUNE_SOURCES.length).toBe(REAL.length + 2);
   });
 });

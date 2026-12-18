@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ENCOUNTERS } from '../../content';
+import { RUNE_SOURCES } from '../../content';
 import { characterSheet } from '../../core/progress/characterSheet';
 import { RUNES } from '../../core/battle/runes';
 import { runeIcon } from '../runeIcon';
@@ -34,7 +34,7 @@ export class CharacterScene extends Phaser.Scene {
     const { width: W, height: H } = this.scale.gameSize;
     // A warm painted Goshen evening behind the parchment.
     const { insets, back } = menuFrame(this, heading, 'map', undefined, 'goshen');
-    const sheet = characterSheet(progress.save, ENCOUNTERS);
+    const sheet = characterSheet(progress.save, RUNE_SOURCES);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
 
     const top = insets.top + 96;

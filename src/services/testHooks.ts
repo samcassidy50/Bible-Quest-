@@ -115,9 +115,16 @@ export interface CaveRunTestState {
   slowMode: boolean;
   /** The cave's painted layers in use (sky, far, mid, ground, ceiling). */
   painted: string[];
-  /** After a win: the reward id the chest gave (first win only), and whether it was the first. */
+  /** After a win: the trial's treasure id (first win only), and whether it was the first. */
   reward: string | null;
   firstWin: boolean | null;
+  /**
+   * Stones on the treasure chamber floor still waiting for a tap (key: blessing kind or treasure
+   * id; hint: its arrow is bouncing), the keys tapped so far, and the one whose card is open.
+   */
+  stones: { key: string; hint: boolean }[];
+  collected: string[];
+  card: string | null;
   /** The end screen (treasure, or the wrong-answer screen) is showing. */
   ended: boolean;
 }

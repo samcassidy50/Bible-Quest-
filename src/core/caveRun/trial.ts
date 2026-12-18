@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RUNE_IDS, type RuneId } from '../battle/runes';
 import { TUNING } from '../battle/tuning';
 import { formatReference, parsePassage } from '../content/bible';
 import type { Encounter, Question } from '../content/types';
@@ -7,15 +8,16 @@ import { TRIAL_NODES } from '../map/worldMap';
 /**
  * Cave Run trials: an optional side cave after a group of passages (docs/DESIGN.md §2.7). A trial
  * file (content/trials/<id>.json) names the group's passages, the questions it draws from (by
- * id: their text stays in the encounter files) and the treasure in its chest.
+ * id: their text stays in the encounter files) and what the treasure chamber holds: its treasure
+ * and blessings, lying on the floor as stones for the player to tap on the first win.
  */
 
 const id = z.string().regex(/^[a-z0-9-]{1,40}$/, 'lowercase letters, digits and dashes');
 
-/** What the chest holds on the first win. Kinds are a union so others can be added later. */
+/** The trial's treasure, one of the stones on the first win. Kinds are a union so others can be added later. */
 const treasureReward = z
   .object({
-    /** A keepsake shown on the map and in the chest: no effect on battles. */
+    /** A keepsake shown on the map and in the treasure chamber: no effect on battles. */
     kind: z.literal('treasure'),
     id,
     name: z.string().min(1),
@@ -36,6 +38,14 @@ export const trialFileSchema = z
     /** Question ids from those passages (no copied text). */
     questions: z.array(z.string()).min(1),
     reward: trialRewardSchema,
+    /**
+     * The blessings lying beside the treasure (one stone each), real blessings set into items
+     * like a passage's. With the treasure they make TUNING.caveRun.stones stones.
+     */
+    blessings: z
+      .array(z.enum(RUNE_IDS))
+      .length(TUNING.caveRun.stones - 1, `list ${TUNING.caveRun.stones - 1} blessings`)
+      .refine((b) => new Set(b).size === b.length, 'a blessing kind is listed twice'),
   })
   .strict();
 
@@ -49,6 +59,8 @@ export interface Trial {
   reference: string;
   questions: readonly Question[];
   reward: TrialReward;
+  /** Blessing kinds found beside the treasure on the first win. */
+  blessings: readonly RuneId[];
 }
 
 /** How long a question may be and still fit one line with 2–3 big buttons. */
@@ -157,6 +169,7 @@ export function buildTrial(
     reference: groupReference(group.map((e) => e.passage)),
     questions: f.questions.map((q) => all.get(q)!),
     reward: f.reward,
+    blessings: f.blessings,
   };
 }
 
@@ -178,7 +191,7 @@ export function validateTrials(trials: readonly Trial[]): string[] {
   for (const t of trials) {
     if (ids.has(t.id)) errors.push(`duplicate trial id "${t.id}"`);
     ids.add(t.id);
-    if (rewards.has(t.reward.id)) errors.push(`reward "${t.reward.id}" is in more than one chest`);
+    if (rewards.has(t.reward.id)) errors.push(`reward "${t.reward.id}" is in more than one trial`);
     rewards.add(t.reward.id);
   }
   return errors;

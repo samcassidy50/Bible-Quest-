@@ -3,7 +3,7 @@ import { pixelBox, UI } from '../ui/pixelUi';
 
 /** Parchment tint for the pixel name plates. */
 const PLATE = 0xfff0c8;
-import { ENCOUNTERS, getTrial, isBuilt } from '../../content';
+import { ENCOUNTERS, getTrial, isBuilt, RUNE_SOURCES } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import { unlockAllOn } from '../quickTest';
 import {
@@ -688,7 +688,7 @@ export class MapScene extends Phaser.Scene {
       this.menu.set('mapSwitch', b);
     }
 
-    const toSet = runesToSet(progress.save, ENCOUNTERS);
+    const toSet = runesToSet(progress.save, RUNE_SOURCES);
     const items: [string, string, number][] = [
       ['runes', toSet > 0 ? `🛡️ Equipment (${toSet})` : '🛡️ Equipment', 0x8e44ad],
       ['journal', '📖 Journal', 0x2e86de],

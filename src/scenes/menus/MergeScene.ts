@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ENCOUNTERS } from '../../content';
+import { RUNE_SOURCES } from '../../content';
 import { ITEMS, MERGEABLE_RUNES, RUNES, runeLabel } from '../../core/battle/runes';
 import { mergeRunes, ownedRunes } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
@@ -34,7 +34,7 @@ export class MergeScene extends Phaser.Scene {
       'granary',
     );
     const { width: W, height: H } = this.scale.gameSize;
-    const owned = ownedRunes(progress.save, ENCOUNTERS);
+    const owned = ownedRunes(progress.save, RUNE_SOURCES);
     const targets: Record<string, { x: number; y: number }> = { back: center(back) };
     const ready: string[] = [];
 
@@ -150,7 +150,7 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private merge(keepId: string, absorbId: string): void {
-    progress.update((s) => mergeRunes(s, ENCOUNTERS, keepId, absorbId));
+    progress.update((s) => mergeRunes(s, RUNE_SOURCES, keepId, absorbId));
     sfx.play('ultimate');
     this.scene.restart();
   }

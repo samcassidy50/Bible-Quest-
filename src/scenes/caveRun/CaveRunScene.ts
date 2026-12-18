@@ -1,15 +1,19 @@
 import Phaser from 'phaser';
-import { getTrial } from '../../content';
+import { getTrial, RUNE_SOURCES } from '../../content';
 import { CaveRun, CLEAR_MOVE, type CaveQuestion, type RunEvent } from '../../core/caveRun/caveRun';
 import type { Trial } from '../../core/caveRun/trial';
 import type { DebugParams } from '../../core/debugParams';
 import { READING_SPEEDS, recordTrialWin } from '../../core/progress/progress';
+import { autoSetOnTrialWin } from '../../core/progress/runes';
+import { hapticTap } from '../../services/haptics';
 import { createNarration, type Narration } from '../../services/narration';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
+import { BLESSING_CARD_MS, BlessingCard } from '../battle/BlessingCard';
+import { BlessingStone, STONE_HINT_MS, type StoneContent } from '../battle/BlessingStone';
 import { HeroSprite } from '../hero/HeroSprite';
 import { heroNameLine } from '../hero/heroName';
 import { BACK_FILL } from '../menus/menuFrame';
@@ -33,7 +37,8 @@ const BUMP_AT: Record<CaveQuestion['obstacle'], number> = { rock: 70, pit: 0, sp
  * The Cave Run (docs/DESIGN.md §2.7). Renders the run that core/caveRun decides: the hero runs,
  * and each obstacle stops in front of them while its question is up (the run pauses; a time bar
  * under the answers counts down). A right answer clears it (slash or jump); a wrong one ends
- * the run on a screen with the right answer. Five right answers reach the treasure chamber. All
+ * the run on a screen with the right answer. Five right answers reach the treasure chamber, where
+ * on the first win the trial's treasure and blessings lie on the floor as stones to tap. All
  * rules live in CaveRun; this scene draws and forwards taps.
  */
 export class CaveRunScene extends Phaser.Scene {
@@ -51,7 +56,7 @@ export class CaveRunScene extends Phaser.Scene {
   /** The floor scrolls while this is true (the hero is running). */
   private scrolling = true;
   private card?: CaveCard;
-  /** Right answers so far out of those needed (not the chest's gem). */
+  /** Right answers so far out of those needed. */
   private progressBar!: CaveProgress;
   private quit?: Button;
   private endButtons = new Map<string, Button>();
@@ -61,6 +66,11 @@ export class CaveRunScene extends Phaser.Scene {
   /** After a win: the reward found (first win only), and whether it was the first. */
   private reward: string | null = null;
   private firstWin: boolean | null = null;
+  /** Stones on the treasure chamber floor still waiting for a tap. */
+  private stones: BlessingStone[] = [];
+  /** Stones tapped so far (their keys), and the one whose card is open. */
+  private collected: string[] = [];
+  private foundCard?: { key: string; card: BlessingCard; shown: boolean };
 
   constructor() {
     super('caverun');
@@ -82,6 +92,9 @@ export class CaveRunScene extends Phaser.Scene {
     this.endButtons = new Map();
     this.reward = null;
     this.firstWin = null;
+    this.stones = [];
+    this.collected = [];
+    this.foundCard = undefined;
 
     this.trial = getTrial(
       (this.registry.get('trialId') as string | undefined) ?? this.debug.encounter,
@@ -301,10 +314,16 @@ export class CaveRunScene extends Phaser.Scene {
 
   // ── Endings ────────────────────────────────────────────────────────────────
 
-  /** Five right answers: the hero runs into the treasure chamber and opens the chest. */
+  /**
+   * Five right answers: the hero runs into the treasure chamber. On the first win the trial's
+   * treasure and blessings lie on the floor as glowing stones; the player taps each one to see
+   * its card, and the end panel follows once all are collected.
+   */
   private async treasure(): Promise<void> {
     const r = recordTrialWin(progress.save, this.trial.id);
     progress.update(() => r.save);
+    // The blessings go straight into free slots, like a passage's, even if the player leaves now.
+    if (r.firstWin) progress.update((s) => autoSetOnTrialWin(s, RUNE_SOURCES, this.trial.id));
     this.firstWin = r.firstWin;
     this.reward = r.firstWin ? this.trial.reward.id : null;
     this.quit?.destroy();
@@ -313,37 +332,99 @@ export class CaveRunScene extends Phaser.Scene {
 
     const { width: W } = this.scale.gameSize;
     this.backdrop.lightChamber();
-    const chestX = Math.round(W * 0.64);
-    const chest = this.drawChest(chestX);
+    const stones = r.firstWin ? this.layStones(W) : [];
+    const dropped = Promise.all(
+      stones.map((st, i) => wait(this, 250 + i * 200).then(() => st.drop())),
+    );
     this.hero.loop('run');
     await tweenAsync(this, {
       targets: this.hero,
-      x: chestX - 110,
+      x: Math.round(Math.max(this.heroX + 60, W * 0.36)),
       duration: 900,
       ease: 'Sine.out',
     });
     this.hero.loop('idle');
     sfx.play('victory');
-    await tweenAsync(this, { targets: chest.lid, y: chest.lid.y - 26, angle: -18, duration: 300 });
-    const gem = this.add
-      .text(chestX, this.floorY - 60, this.trial.reward.icon, { fontSize: '56px' })
-      .setOrigin(0.5)
-      .setDepth(9);
-    await tweenAsync(this, { targets: gem, y: this.floorY - 170, duration: 500, ease: 'Back.out' });
     void this.hero.act('victory');
+    await dropped;
+    if (stones.length > 0) sfx.play('orbSpawn');
+    await this.collectStones(stones);
 
     const name = this.trial.reward.name;
+    const n = this.trial.blessings.length;
     this.endPanel(
       'Treasure found!',
       `${heroNameLine(this, 'victory', 'caveRun')}\n` +
         (r.firstWin
-          ? `You found the ${name}! It is yours to keep.`
-          : `You already have the ${name}. Well run!`),
+          ? `You found the ${name} and ${n} blessings!`
+          : `You already found the treasure here. Well run!`),
       [
         { key: 'map', label: 'Back to map', fill: COLOR.correct, onTap: () => this.toMap() },
         { key: 'retry', label: 'Run again', fill: 0x8e6bd8, onTap: () => this.again() },
       ],
     );
+  }
+
+  /**
+   * The first win's stones, spread over the chamber floor ahead of the hero: the blessings with
+   * the treasure in the middle. They fall from the ceiling (`drop`).
+   */
+  private layStones(W: number): BlessingStone[] {
+    const reward = this.trial.reward;
+    const contents: StoneContent[] = this.trial.blessings.map((rune) => ({
+      kind: 'blessing',
+      rune,
+    }));
+    contents.splice(Math.floor(contents.length / 2), 0, {
+      kind: 'treasure',
+      id: reward.id,
+      icon: reward.icon,
+    });
+    const from = W * 0.54;
+    const to = Math.min(W * 0.86, W - this.insets.right - 110);
+    return contents.map((c, i) => {
+      const x =
+        contents.length === 1 ? (from + to) / 2 : from + ((to - from) * i) / (contents.length - 1);
+      const stone = new BlessingStone(this, Math.round(x), this.floorY, c, !this.debug.freeze);
+      stone.on('hint', () => this.sync());
+      return stone;
+    });
+  }
+
+  /**
+   * Waits for the player to tap each stone, in any order (under ?autoAnswer each takes itself
+   * 2.5 s after its hint arrow). Each tap lifts the stone and opens its card for a few seconds.
+   */
+  private async collectStones(stones: BlessingStone[]): Promise<void> {
+    this.stones = [...stones];
+    this.sync();
+    const auto = this.debug.autoAnswer ? STONE_HINT_MS + 2500 : undefined;
+    while (this.stones.length > 0) {
+      const tapped = await Promise.race(
+        this.stones.map((st) => st.waitForTap(auto).then(() => st)),
+      );
+      void hapticTap();
+      sfx.play('orbCollect');
+      this.stones = this.stones.filter((st) => st !== tapped);
+      this.collected.push(tapped.key);
+      this.sync();
+      await tapped.pickUp();
+      sfx.play('poweredUp');
+      const c = tapped.content;
+      const card = new BlessingCard(this, c.kind === 'blessing' ? c.rune : this.trial.reward);
+      this.foundCard = { key: tapped.key, card, shown: false };
+      this.sync();
+      await card.appear();
+      this.foundCard.shown = true;
+      this.sync();
+      await wait(this, BLESSING_CARD_MS);
+      // The other stones take taps again only once the card has gone (it swallows taps).
+      this.foundCard.shown = false;
+      this.sync();
+      await card.disappear();
+      this.foundCard = undefined;
+      this.sync();
+    }
   }
 
   /**
@@ -367,23 +448,6 @@ export class CaveRunScene extends Phaser.Scene {
         { key: 'map', label: 'Back to map', fill: 0x8e6bd8, onTap: () => this.toMap() },
       ],
     );
-  }
-
-  /** A plain chest for now (a mimic comes later): a box, gold bands and a lid that opens. */
-  private drawChest(x: number): { lid: Phaser.GameObjects.Graphics } {
-    const y = this.floorY;
-    const box = this.add.graphics().setDepth(8);
-    box.fillStyle(0x000000, 0.3).fillEllipse(x, y + 2, 150, 18);
-    box.fillStyle(0x7a4a1e, 1).fillRect(x - 70, y - 70, 140, 70);
-    box
-      .fillStyle(0xe6b84a, 1)
-      .fillRect(x - 70, y - 70, 140, 8)
-      .fillRect(x - 8, y - 70, 16, 70);
-    box.fillStyle(0x3a2410, 1).fillRect(x - 6, y - 50, 12, 14);
-    const lid = this.add.graphics({ x: x - 70, y: y - 70 }).setDepth(10);
-    lid.fillStyle(0x8b5a24, 1).fillRoundedRect(0, -40, 140, 40, { tl: 20, tr: 20, bl: 0, br: 0 });
-    lid.fillStyle(0xe6b84a, 1).fillRect(62, -40, 16, 40);
-    return { lid };
   }
 
   private endPanel(
@@ -515,6 +579,11 @@ export class CaveRunScene extends Phaser.Scene {
         targets[`answer:${i}`] = { x: Math.round(card.x + b.x), y: Math.round(card.y + b.y) };
       });
     if (this.quit) targets['quit'] = { x: Math.round(this.quit.x), y: Math.round(this.quit.y) };
+    if (!this.foundCard)
+      for (const st of this.stones) {
+        const b = st.hit.getBounds();
+        targets[`stone:${st.key}`] = { x: Math.round(b.centerX), y: Math.round(b.centerY) };
+      }
     for (const [k, b] of this.endButtons) {
       const c = b.parentContainer;
       targets[k] = { x: Math.round((c?.x ?? 0) + b.x), y: Math.round((c?.y ?? 0) + b.y) };
@@ -548,6 +617,9 @@ export class CaveRunScene extends Phaser.Scene {
         painted: this.backdrop.paintedLayers,
         reward: this.reward,
         firstWin: this.firstWin,
+        stones: this.stones.map((st) => ({ key: st.key, hint: st.hintShown })),
+        collected: [...this.collected],
+        card: this.foundCard?.shown ? this.foundCard.key : null,
         ended: this.endButtons.size > 0,
       },
     });

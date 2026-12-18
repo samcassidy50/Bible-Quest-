@@ -16,19 +16,49 @@ import type { ReadingGear } from '../scripture/reading';
 
 /**
  * The hero's blessings (docs/DESIGN.md §2.5): each passage awards one blessing the first time it is won
- * (`rune` in its encounter file). The player sets blessings into their items' slots. A blessing is known
- * by the id of the passage that awarded it, so two blessings of the same kind stay distinct.
+ * (`rune` in its encounter file), and each Cave Run trial a few more (`blessings` in its trial file,
+ * §2.7). The player sets blessings into their items' slots. A blessing is known by the id of what
+ * awarded it (a passage id, or `<trial id>#<kind>`), so two blessings of the same kind stay distinct.
  */
 
-/** The part of an encounter the blessing rules read. */
+/** The part of an encounter (or a trial's blessing) the blessing rules read. */
 export interface RuneSource {
   id: string;
   rune?: RuneId;
   unlocks?: SpecialId | 'ultimate';
+  /** Set for a Cave Run blessing: earned once this trial is won (not by winning `id`). */
+  trial?: string;
+}
+
+/** True once the blessing (or armor) this source awards has been earned. */
+export function earned(save: SaveData, source: RuneSource): boolean {
+  return source.trial ? (save.trials[source.trial]?.wins ?? 0) > 0 : source.id in save.completed;
+}
+
+/** The id a trial's blessing of `kind` is known by in the save. */
+export const trialRuneId = (trialId: string, kind: RuneId): string => `${trialId}#${kind}`;
+
+/**
+ * The encounters plus every trial's blessings, each trial's placed after its last passage (the
+ * order blessings are awarded along the map). Pass this to the blessing rules.
+ */
+export function runeSources<E extends RuneSource>(
+  encounters: readonly E[],
+  trials: readonly { id: string; passages: readonly string[]; blessings: readonly RuneId[] }[],
+): (E | RuneSource)[] {
+  const after = new Map<string, RuneSource[]>();
+  for (const t of trials) {
+    const last = t.passages[t.passages.length - 1]!;
+    const list = after.get(last) ?? [];
+    for (const kind of t.blessings)
+      list.push({ id: trialRuneId(t.id, kind), rune: kind, trial: t.id });
+    after.set(last, list);
+  }
+  return encounters.flatMap((e) => [e, ...(after.get(e.id) ?? [])]);
 }
 
 export interface OwnedRune {
-  /** The passage that awarded it (its id in the save). */
+  /** What awarded it: a passage id, or `<trial id>#<kind>` (its id in the save). */
   id: string;
   kind: RuneId;
   item: ItemId;
@@ -47,7 +77,7 @@ export function activeMerges(
   encounters: readonly RuneSource[],
 ): Map<string, string> {
   const kindOf = new Map(
-    encounters.filter((e) => e.rune && e.id in save.completed).map((e) => [e.id, e.rune!]),
+    encounters.filter((e) => e.rune && earned(save, e)).map((e) => [e.id, e.rune!]),
   );
   const out = new Map<string, string>();
   const used = new Set<string>();
@@ -71,7 +101,7 @@ export function ownedRunes(save: SaveData, encounters: readonly RuneSource[]): O
       if (id) placed.set(id, { item, index });
     });
   return encounters
-    .filter((e) => e.rune && e.id in save.completed && !absorbed.has(e.id))
+    .filter((e) => e.rune && earned(save, e) && !absorbed.has(e.id))
     .map((e) => ({
       id: e.id,
       kind: e.rune!,
@@ -98,7 +128,7 @@ export function validSlots(
   const absorbed = new Set(activeMerges(save, encounters).values());
   const kindOf = new Map(
     encounters
-      .filter((e) => e.rune && e.id in save.completed && !absorbed.has(e.id))
+      .filter((e) => e.rune && earned(save, e) && !absorbed.has(e.id))
       .map((e) => [e.id, e.rune!]),
   );
   const seen = new Set<string>();
@@ -261,5 +291,18 @@ export function autoSetOnFirstWin(
   for (const r of ownedRunes(save, encounters))
     if (!r.slot && (r.id === encounterId || r.item === opened))
       next = autoSetRune(next, encounters, r.id);
+  return next;
+}
+
+/** After the first win of a Cave Run trial: sets each of its blessings into a free slot if it can. */
+export function autoSetOnTrialWin(
+  save: SaveData,
+  encounters: readonly RuneSource[],
+  trialId: string,
+): SaveData {
+  const mine = new Set(encounters.filter((e) => e.trial === trialId).map((e) => e.id));
+  let next = save;
+  for (const r of ownedRunes(save, encounters))
+    if (!r.slot && mine.has(r.id)) next = autoSetRune(next, encounters, r.id);
   return next;
 }

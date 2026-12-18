@@ -22,7 +22,7 @@ import type { DebugParams } from '../../core/debugParams';
 import { QuestionDeck } from '../../core/quiz/QuestionDeck';
 import { createRng, type Rng } from '../../core/rng';
 import { shuffleChoices } from '../../core/quiz/shuffleChoices';
-import { ENCOUNTERS, getEncounter, nextEncounter } from '../../content';
+import { ENCOUNTERS, getEncounter, nextEncounter, RUNE_SOURCES } from '../../content';
 import { childrenOf } from '../../core/map/worldMap';
 import { sectionQuestions } from '../../core/content/types';
 import { ownedArmor } from '../../core/progress/progress';
@@ -172,7 +172,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.engine = new BattleEngine(
       {
-        ...heroLoadout(progress.save, ENCOUNTERS),
+        ...heroLoadout(progress.save, RUNE_SOURCES),
         waves: this.encounter.waves,
         unlockedSpecials: this.armor().specials,
         ultimateUnlocked: this.armor().ultimate,
@@ -1324,7 +1324,7 @@ export class BattleScene extends Phaser.Scene {
       (s) => (result = recordVictory(s, this.encounter.id, this.correct, this.asked)).save,
     );
     // A first win awards the passage's blessing; it goes straight into a free slot of its item.
-    if (firstWin) progress.update((s) => autoSetOnFirstWin(s, ENCOUNTERS, this.encounter.id));
+    if (firstWin) progress.update((s) => autoSetOnFirstWin(s, RUNE_SOURCES, this.encounter.id));
     const goNext = () => {
       if (next) {
         this.registry.set('encounterId', next.id);
@@ -1389,7 +1389,7 @@ export class BattleScene extends Phaser.Scene {
     await stone.pickUp();
     sfx.play('poweredUp');
     this.blessing = stone.rune;
-    this.blessingCard = new BlessingCard(this, stone.rune);
+    this.blessingCard = new BlessingCard(this, stone.rune!);
     this.sync();
     await this.blessingCard.appear();
     await wait(this, BLESSING_CARD_MS);
@@ -1514,7 +1514,7 @@ export class BattleScene extends Phaser.Scene {
         energy: e.energy,
         gift: this.gift,
         blessing: this.blessing,
-        stone: this.stone ? { rune: this.stone.rune, hint: this.stone.hintShown } : null,
+        stone: this.stone ? { rune: this.stone.key, hint: this.stone.hintShown } : null,
         winSettled: this.winSettled,
         ultimateUnlocked: e.ultimateUnlocked,
         question: this.question

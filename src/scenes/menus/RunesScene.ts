@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ENCOUNTERS } from '../../content';
+import { RUNE_SOURCES } from '../../content';
 import { ITEM_IDS, ITEMS, RUNE_SLOTS, runeLabel, type ItemId } from '../../core/battle/runes';
 import {
   clearSlot,
@@ -63,13 +63,13 @@ export class RunesScene extends Phaser.Scene {
     const { insets, back } = menuFrame(this, 'Equipment', 'map', undefined, BACKDROP);
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
-    const runes = ownedRunes(save, ENCOUNTERS);
-    const slots = validSlots(save, ENCOUNTERS);
+    const runes = ownedRunes(save, RUNE_SOURCES);
+    const slots = validSlots(save, RUNE_SOURCES);
     const byId = new Map(runes.map((r) => [r.id, r]));
     const targets: Targets = { back: center(back) };
 
     // Two of a kind merge into a stronger blessing on a screen of their own.
-    const pairs = mergePairs(save, ENCOUNTERS);
+    const pairs = mergePairs(save, RUNE_SOURCES);
     const mergeButton = new Button(this, W - insets.right - 24 - 130, insets.top + 50, {
       width: 260,
       height: 60,
@@ -101,7 +101,7 @@ export class RunesScene extends Phaser.Scene {
 
     ITEM_IDS.forEach((item, i) => {
       const cx = x0 + i * (cardW + gap) + cardW / 2;
-      const open = itemOpen(save, ENCOUNTERS, item);
+      const open = itemOpen(save, RUNE_SOURCES, item);
       const waiting = runes.filter((r) => r.item === item && !r.slot).length;
       const y0 = cy - cardH / 2;
       // One parchment card per item: the picture on a soft glow, then its name, slots and news
@@ -187,9 +187,9 @@ export class RunesScene extends Phaser.Scene {
     );
     const { width: W, height: H } = this.scale.gameSize;
     const save = progress.save;
-    const open = itemOpen(save, ENCOUNTERS, item);
-    const runes = ownedRunes(save, ENCOUNTERS).filter((r) => r.item === item);
-    const slots = validSlots(save, ENCOUNTERS)[item];
+    const open = itemOpen(save, RUNE_SOURCES, item);
+    const runes = ownedRunes(save, RUNE_SOURCES).filter((r) => r.item === item);
+    const slots = validSlots(save, RUNE_SOURCES)[item];
     const byId = new Map(runes.map((r) => [r.id, r]));
     const selected = this.selected ? byId.get(this.selected) : undefined;
     const targets: Targets = { back: center(back) };
@@ -360,10 +360,10 @@ export class RunesScene extends Phaser.Scene {
   /** A blessing goes straight into the first free slot; with both full it waits for a slot tap. */
   private tapBag(item: ItemId, id: string): void {
     const save = progress.save;
-    if (!itemOpen(save, ENCOUNTERS, item)) return;
-    const free = validSlots(save, ENCOUNTERS)[item].findIndex((s) => s === null);
+    if (!itemOpen(save, RUNE_SOURCES, item)) return;
+    const free = validSlots(save, RUNE_SOURCES)[item].findIndex((s) => s === null);
     if (free >= 0) {
-      progress.update((s) => setRune(s, ENCOUNTERS, id, item, free));
+      progress.update((s) => setRune(s, RUNE_SOURCES, id, item, free));
       sfx.play('poweredUp');
       this.scene.restart({ item, selected: null });
       return;
@@ -374,16 +374,16 @@ export class RunesScene extends Phaser.Scene {
 
   private tapSlot(item: ItemId, index: number): void {
     const save = progress.save;
-    if (!itemOpen(save, ENCOUNTERS, item)) return;
+    if (!itemOpen(save, RUNE_SOURCES, item)) return;
     if (this.selected) {
       const id = this.selected;
-      progress.update((s) => setRune(s, ENCOUNTERS, id, item, index));
+      progress.update((s) => setRune(s, RUNE_SOURCES, id, item, index));
       sfx.play('poweredUp');
       this.scene.restart({ item, selected: null });
       return;
     }
-    if (!validSlots(save, ENCOUNTERS)[item][index]) return;
-    progress.update((s) => clearSlot(s, ENCOUNTERS, item, index));
+    if (!validSlots(save, RUNE_SOURCES)[item][index]) return;
+    progress.update((s) => clearSlot(s, RUNE_SOURCES, item, index));
     sfx.play('uiTap');
     this.scene.restart({ item, selected: null });
   }

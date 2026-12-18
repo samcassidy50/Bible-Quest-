@@ -3,6 +3,7 @@ import { parseVpl } from '../core/content/bible';
 import { buildEncounter, canonicalOrder, validateCollection } from '../core/content/build';
 import type { Encounter } from '../core/content/types';
 import { nextOnMap } from '../core/map/worldMap';
+import { runeSources, type RuneSource } from '../core/progress/runes';
 import genesisSource from '../../content/source/retelling/GEN.txt?raw';
 
 /**
@@ -59,6 +60,12 @@ export const TRIALS: readonly Trial[] = (() => {
   if (errors.length > 0) throw new Error(`Trial errors:\n${errors.join('\n')}`);
   return built;
 })();
+
+/**
+ * Everything that awards a blessing: the encounters plus each trial's blessings. Pass this (not
+ * ENCOUNTERS) to the blessing rules in core/progress/runes.ts.
+ */
+export const RUNE_SOURCES: readonly RuneSource[] = runeSources(ENCOUNTERS, TRIALS);
 
 export function getTrial(id: string | undefined): Trial {
   return TRIALS.find((t) => t.id === id) ?? (TRIALS[0] as Trial);

@@ -8,7 +8,9 @@ const cave = async (page: Page) => (await state(page)).caveRun as CaveRunTestSta
 
 const CREATION = ['001', '002', '003', '004', '005', '006', '007', '008'].map((n) => `gen-${n}`);
 
-test('a winning run reaches the treasure chamber and opens the chest', async ({ page }) => {
+test('a winning run reaches the treasure chamber; its three stones collect themselves under autoplay', async ({
+  page,
+}) => {
   await page.goto('/?scene=caverun&seed=7&autoAnswer=correct&fast=1&narration=off');
   await waitFor(page, "s.scene === 'caverun' && s.caveRun && s.caveRun.ended", 60_000);
   const c = await cave(page);
@@ -18,20 +20,28 @@ test('a winning run reaches the treasure chamber and opens the chest', async ({ 
     correctCount: 5,
     reward: 'creation-gem',
     firstWin: true,
+    stones: [],
+    card: null,
   });
+  expect([...c.collected].sort()).toEqual(['creation-gem', 'guard', 'zeal']);
   expect(new Set(c.asked).size).toBe(5);
   expect(c.painted).toEqual(['sky', 'far', 'mid', 'ground', 'ceiling']);
-  expect((await state(page)).save!.trials['cave-creation']).toEqual({ wins: 1 });
-  expect((await state(page)).sounds).toContain('victory');
+  const s = await state(page);
+  expect(s.save!.trials['cave-creation']).toEqual({ wins: 1 });
+  // Zeal goes straight into the sword; Guarding waits in the bag until the Shield is earned.
+  expect(s.save!.runes.sword).toEqual(['cave-creation#zeal', null]);
+  expect(s.save!.runes.shield).toEqual([null, null]);
+  expect(s.sounds).toContain('victory');
   await snap(page, test.info().outputPath('cave-won.png'));
   await tap(page, 'map');
   await waitFor(page, "s.scene === 'map'");
 });
 
-test('a winning run by tapping the answers, and a second win finds the chest already opened', async ({
+test('a first win by tapping the answers, then tapping each stone on the chamber floor', async ({
   page,
 }) => {
-  await seedSave(page, returningSave({ trials: { 'cave-creation': { wins: 1 } } }));
+  // Five questions at normal speed, then three blessing cards of 5 s each.
+  test.setTimeout(180_000);
   await page.goto('/?scene=caverun&seed=3&narration=off');
   const kinds = new Set<string>();
   for (let i = 0; i < 5; i++) {
@@ -45,11 +55,39 @@ test('a winning run by tapping the answers, and a second win finds the chest alr
     await tap(page, `answer:${c.question!.answerIndex}`);
     await waitFor(page, `s.caveRun.correctCount === ${i + 1}`);
   }
-  await waitFor(page, 's.caveRun.ended', 30_000);
-  const c = await cave(page);
-  expect(c).toMatchObject({ phase: 'won', missed: null, firstWin: false, reward: null });
   expect(kinds.size).toBeGreaterThan(1);
+  // Three stones lie on the floor, the treasure in the middle; an arrow hints at untapped ones.
+  await waitFor(
+    page,
+    "s.caveRun.stones.length === 3 && s.caveRun.stones.every((x) => x.hint) && !!s.targets['stone:zeal']",
+    30_000,
+  );
+  expect((await cave(page)).stones.map((x) => x.key)).toEqual(['zeal', 'creation-gem', 'guard']);
+  await snap(page, test.info().outputPath('cave-stones.png'));
+  // Any order: each tap opens that stone's card.
+  for (const key of ['creation-gem', 'guard', 'zeal']) {
+    await waitFor(page, `s.caveRun.card === null && !!s.targets['stone:${key}']`, 20_000);
+    await tap(page, `stone:${key}`);
+    await waitFor(page, `s.caveRun.card === '${key}'`);
+    if (key !== 'zeal') await snap(page, test.info().outputPath(`cave-card-${key}.png`));
+    expect((await cave(page)).ended).toBe(false);
+  }
+  await waitFor(page, 's.caveRun.ended', 20_000);
+  expect(await cave(page)).toMatchObject({
+    firstWin: true,
+    stones: [],
+    collected: ['creation-gem', 'guard', 'zeal'],
+  });
+});
+
+test('a later win finds the chamber empty', async ({ page }) => {
+  await seedSave(page, returningSave({ trials: { 'cave-creation': { wins: 1 } } }));
+  await page.goto('/?scene=caverun&seed=3&autoAnswer=correct&fast=1&narration=off');
+  await waitFor(page, 's.caveRun && s.caveRun.ended', 60_000);
+  const c = await cave(page);
+  expect(c).toMatchObject({ phase: 'won', firstWin: false, reward: null, collected: [] });
   expect((await state(page)).save!.trials['cave-creation']).toEqual({ wins: 2 });
+  expect((await state(page)).save!.runes.sword).not.toContain('cave-creation#zeal');
 });
 
 test('a wrong answer ends the run on a screen with the right answer; Try again starts over', async ({

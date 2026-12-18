@@ -82,7 +82,7 @@ export const saveSchema = z.object({
    * one merged into it. The absorbed blessing is gone from the bag (core/progress/runes.ts).
    */
   merges: z.record(z.string()).catch({}),
-  /** Cave Run trials won (core/caveRun): wins per trial id. The first win opens its chest. */
+  /** Cave Run trials won (core/caveRun): wins per trial id. The first win gives its stones. */
   trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
   settings: z
     .object({
@@ -262,7 +262,7 @@ export function ownedArmor(
 
 // ── Cave Run trials ────────────────────────────────────────────────────────
 
-/** Records a Cave Run win. `firstWin` is true the first time, when the chest holds its reward. */
+/** Records a Cave Run win. `firstWin` is true the first time, when its treasure and blessings are found. */
 export function recordTrialWin(
   save: SaveData,
   trialId: string,

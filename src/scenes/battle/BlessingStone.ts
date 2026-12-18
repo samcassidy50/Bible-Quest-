@@ -10,16 +10,27 @@ const GEM = 72;
 /** Where the gem's centre rests: a little below the ground line, so it sits in the ground. */
 const REST_Y = -GEM / 2 + 16;
 
+/** The warm gold a treasure stone glows with. */
+const TREASURE_GLOW = 0xf4c95d;
+
+/** What a stone holds: a blessing (shown as its gem) or a trial's treasure (shown as its icon). */
+export type StoneContent =
+  { kind: 'blessing'; rune: RuneId } | { kind: 'treasure'; id: string; icon: string };
+
 /** `0xrrggbb` as the `r,g,b` string the soft-light painter wants. */
 const rgbOf = (c: number) => `${(c >> 16) & 0xff},${(c >> 8) & 0xff},${c & 0xff}`;
 
 /**
- * The blessing a first win awards, left on the ground where the last foe fell: a small glowing
- * stone that pulses until the player taps it. Tapping it lifts the gem to the middle of the
- * screen, where the blessing card opens.
+ * The blessing a first win awards, left on the ground where the last foe fell (or lying on the
+ * treasure chamber's floor after a Cave Run): a small glowing stone that pulses until the player
+ * taps it. Tapping it lifts the gem to the middle of the screen, where its card opens.
  */
 export class BlessingStone extends Phaser.GameObjects.Container {
-  readonly rune: RuneId;
+  readonly content: StoneContent;
+  /** The blessing it holds, or null for a treasure. */
+  readonly rune: RuneId | null;
+  /** The blessing kind or treasure id (test hooks and tap targets). */
+  readonly key: string;
   /** The tappable area, larger than the gem so small fingers find it. */
   readonly hit: Phaser.GameObjects.Zone;
   private readonly gem: Phaser.GameObjects.Container;
@@ -27,6 +38,8 @@ export class BlessingStone extends Phaser.GameObjects.Container {
   private arrow?: Phaser.GameObjects.Triangle;
   private sparkleTimer?: Phaser.Time.TimerEvent;
   private picked = false;
+  /** The glow's resting brightness (softer for a treasure). */
+  private readonly glowAlpha: number;
   private sparkles = 0;
   private hintTimer?: Phaser.Time.TimerEvent;
   private resolveWait?: () => void;
@@ -35,16 +48,27 @@ export class BlessingStone extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     x: number,
     groundY: number,
-    rune: RuneId,
+    content: RuneId | StoneContent,
     /** False under ?freeze: no looping pulse, sparkles or arrow bounce. */
     private readonly animate: boolean,
   ) {
     super(scene, x, groundY);
-    this.rune = rune;
-    const item = RUNES[rune].item;
-    const rgb = rgbOf(ITEMS[item].color);
-    this.glow = addGlow(scene, 0, REST_Y, GEM * 3.2, 1, { rgb });
-    this.gem = runeIcon(scene, 0, REST_Y, GEM, item, rune, false);
+    this.content = typeof content === 'string' ? { kind: 'blessing', rune: content } : content;
+    const c = this.content;
+    this.rune = c.kind === 'blessing' ? c.rune : null;
+    this.key = c.kind === 'blessing' ? c.rune : c.id;
+    this.glowAlpha = c.kind === 'blessing' ? 1 : 0.7;
+    // A blessing glows in its item's colour; a treasure has a smaller, softer gold glow.
+    this.glow =
+      c.kind === 'blessing'
+        ? addGlow(scene, 0, REST_Y, GEM * 3.2, 1, { rgb: rgbOf(ITEMS[RUNES[c.rune].item].color) })
+        : addGlow(scene, 0, REST_Y, GEM * 1.8, this.glowAlpha, { rgb: rgbOf(TREASURE_GLOW) });
+    this.gem =
+      c.kind === 'blessing'
+        ? runeIcon(scene, 0, REST_Y, GEM, RUNES[c.rune].item, c.rune, false)
+        : scene.add.container(0, REST_Y, [
+            scene.add.text(0, 0, c.icon, { fontSize: `${GEM * 0.8}px` }).setOrigin(0.5),
+          ]);
     this.hit = scene.add.zone(0, REST_Y, GEM * 2.4, GEM * 2.4).setInteractive();
     // Taps count from the moment it appears, even while it is still falling.
     this.hit.once('pointerdown', () => this.take());
@@ -63,12 +87,12 @@ export class BlessingStone extends Phaser.GameObjects.Container {
       duration: 650,
       ease: 'Bounce.out',
     });
-    this.glow.setAlpha(1);
+    this.glow.setAlpha(this.glowAlpha);
     if (!this.animate) return;
     this.scene.tweens.add({
       targets: this.glow,
       scale: this.glow.scale * 1.3,
-      alpha: 0.45,
+      alpha: this.glowAlpha * 0.45,
       duration: 650,
       yoyo: true,
       repeat: -1,
@@ -89,6 +113,7 @@ export class BlessingStone extends Phaser.GameObjects.Container {
     if (this.picked) return Promise.resolve();
     return new Promise((resolve) => {
       this.resolveWait = resolve;
+      this.hintTimer?.remove();
       this.hintTimer = this.scene.time.delayedCall(STONE_HINT_MS, () => this.showArrow());
       if (autoMs !== undefined) this.scene.time.delayedCall(autoMs, () => this.take());
     });

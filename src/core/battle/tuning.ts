@@ -27,10 +27,12 @@ export const TUNING = {
   /**
    * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each
    * question may take (the time bar); how long the hero runs up to each obstacle; and how long a
-   * clear or a miss plays. One miss ends the run (a free retry follows).
+   * clear or a miss plays. One miss ends the run (a free retry follows). `stones`: what the
+   * treasure chamber holds on the first win (the trial's treasure plus its blessings).
    */
   caveRun: {
     correctToWin: 5,
+    stones: 3,
     questionMs: 11_000,
     approachMs: 2_000,
     clearMs: 1_400,
