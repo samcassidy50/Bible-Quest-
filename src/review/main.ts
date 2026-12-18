@@ -90,15 +90,29 @@ let saveTimer: number | undefined;
 function scheduleSave(): void {
   saveStatus.textContent = 'Saving…';
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => void save(), 500);
+  saveTimer = window.setTimeout(() => {
+    saveTimer = undefined;
+    void save();
+  }, 500);
 }
 
-async function save(): Promise<void> {
+// Closing or reloading the tab during the half-second wait must not lose the last keystrokes:
+// save at once, with a request that outlives the page.
+window.addEventListener('pagehide', () => {
+  if (saveTimer === undefined) return;
+  window.clearTimeout(saveTimer);
+  saveTimer = undefined;
+  void save(true);
+});
+
+async function save(leaving = false): Promise<void> {
   state.updatedAt = new Date().toISOString();
   const body = JSON.stringify(state, null, 2);
   localStorage.setItem(STORAGE_KEY, body);
   try {
-    const res = await fetch('/__review/edits', { method: 'PUT', body });
+    // Browsers refuse a keepalive request over 64 KB; a bigger file goes as a plain one.
+    const keepalive = leaving && new Blob([body]).size < 60_000;
+    const res = await fetch('/__review/edits', { method: 'PUT', body, keepalive });
     if (!res.ok) throw new Error(String(res.status));
     saveStatus.textContent = `Saved ${new Date().toLocaleTimeString()} to content/review/edits.json`;
   } catch {
