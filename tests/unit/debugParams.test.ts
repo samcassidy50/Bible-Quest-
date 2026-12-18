@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { parseDebugParams } from '../../src/core/debugParams';
 
+/** What an empty or junk query parses to. */
+const DEFAULTS = {
+  fast: false,
+  freeze: false,
+  fps: false,
+  narrationOff: false,
+  autoCollect: false,
+  unlockAll: false,
+  oneShot: false,
+};
+
 describe('parseDebugParams', () => {
   it('returns safe defaults for an empty query', () => {
-    expect(parseDebugParams('')).toEqual({
-      fast: false,
-      freeze: false,
-      fps: false,
-      narrationOff: false,
-      autoCollect: false,
-      unlockAll: false,
-      oneShot: false,
-    });
+    expect(parseDebugParams('')).toEqual(DEFAULTS);
   });
 
   it('parses all supported params', () => {
@@ -20,6 +23,7 @@ describe('parseDebugParams', () => {
         '?scene=battle&encounter=gen-001&seed=42&autoAnswer=correct&fast=1&freeze=true&fps=1&narration=off&autoCollect=1',
       ),
     ).toEqual({
+      ...DEFAULTS,
       scene: 'battle',
       encounter: 'gen-001',
       seed: 42,
@@ -29,8 +33,6 @@ describe('parseDebugParams', () => {
       fps: true,
       narrationOff: true,
       autoCollect: true,
-      unlockAll: false,
-      oneShot: false,
     });
   });
 
@@ -39,15 +41,7 @@ describe('parseDebugParams', () => {
       parseDebugParams(
         '?scene=hacker&encounter=<script>&seed=-5&autoAnswer=maybe&fast=yes&narration=loud',
       ),
-    ).toEqual({
-      fast: false,
-      freeze: false,
-      fps: false,
-      narrationOff: false,
-      autoCollect: false,
-      unlockAll: false,
-      oneShot: false,
-    });
+    ).toEqual(DEFAULTS);
   });
 });
 

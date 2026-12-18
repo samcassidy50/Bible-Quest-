@@ -1,3 +1,4 @@
+import { simulateBattle } from '../../src/core/battle/simulate';
 import type { BattleConfig, FoeSpec } from '../../src/core/battle/types';
 
 export const SHADE: FoeSpec = { id: 'shade', name: 'Shade of the Deep', maxHp: 60, attack: 12 };
@@ -22,3 +23,10 @@ export const threeWaves = (overrides: Partial<BattleConfig> = {}): BattleConfig 
   startingEnergy: 10,
   ...overrides,
 });
+
+/** The hero's HP left at the end of a fight, averaged over `runs` seeded simulations. */
+export function avgHpLeft(config: BattleConfig, accuracy: number, runs = 1000): number {
+  let sum = 0;
+  for (let i = 0; i < runs; i++) sum += simulateBattle(config, accuracy, i + 1).heroHpLeft;
+  return sum / runs;
+}

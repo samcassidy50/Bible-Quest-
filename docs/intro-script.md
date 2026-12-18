@@ -33,43 +33,39 @@ Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`
 >
 > _(after the last orb)_ **Angel:** "Well done! Your energy is growing."
 
-## Scene 4: The Armor of God
+## Scene 4: The enemies ahead
 
-**On screen:** Faint gold outlines of the Sword, Shield, Breastplate and Sandals appear around the hero one by one, each with its name, and glow brighter as the energy bar pulses into them. Then they fade.
-
-> **Angel:** "This power strengthens the armor of the Lord: the Sword of the Spirit, the Shield of Faith, the Breastplate of Righteousness, and the Sandals of Peace."
->
-> **Angel:** "You don't have them yet. I will bring you each piece as you grow. And the power you gather from His Word lets you use them in battle."
-
-## Scene 5: The enemies ahead
-
-**On screen:** The sky darkens. Silhouettes of the game's foes rise one after another across the horizon (the Serpent, a Storm Cloud, a Flood Surge, a Pride Brute), hissing and rumbling. The hero steps back; the angel moves in front of the hero, glowing brighter.
+**On screen:** The sky darkens. Foes rise one after another across the horizon (the Serpent, a Storm Cloud, a Flood Surge, a Pride Brute). The hero steps back; the angel floats up above the hero.
 
 > **Angel:** "On your way you will face many enemies. Darkness takes many forms: temptation, chaos, fear and pride."
->
-> **Angel:** "But don't worry. I'll be watching. I will ask you questions about what you've read. Answer them rightly, and the Lord's strength will fill you!"
 
-> **Angel:** "Let's try one together."
+## Scene 5: The hero falls, and the Lord's Prayer
 
-**On screen:** The question _"God's word is sharper than any…"_ with three answers (Feather, Sword, Pillow). A wrong tap shakes the button and the angel reminds the player of the verse. The right answer: the hero raises their hands, a bolt of light hits the nearest foe and it falls.
+**On screen:** The nearest foe (the Serpent) glides up and strikes. The screen shakes, the hero is hurt and falls, the light dims and the foe slides back to the others.
 
-> **Angel:** "That's it! Every right answer makes you stronger." _(the other foes vanish and the sky clears)_
-
-## Scene 6: If you fall, the Lord's Prayer
-
-**On screen:** The light dims gently and the hero kneels. Same staging as the real revive (`ReviveScene`): black except for one beam of light on the hero.
-
-> **Angel:** "And if you ever fall along the way, don't be afraid. The Lord your God is watching over you too, and He has the power to lift you up again."
+> **Angel:** "Oh no, you fell! Don't be afraid. The Lord your God is watching over you, and He has the power to lift you up again."
 >
 > **Angel:** "Just pray the prayer Jesus taught us. Let's pray it together now."
 
-**On screen:** The phrases from `src/core/content/prayer.ts` (Matthew 6:9-10) appear one at a time; the player taps for each and the beam brightens with every tap:
+**On screen:** Same staging as the real revive (`ReviveScene`): black except for one beam of light on the hero. The phrases from `src/core/content/prayer.ts` (Matthew 6:9-10) appear one at a time; the player taps each and the angel reads it:
 
 > _Our Father in heaven, / may Your name be kept holy. / May Your kingdom come. / May Your will be done / on earth as it is in heaven._
 
-**On screen:** On the last phrase the screen floods with warm light and the hero rises, glowing. The angel smiles.
+**On screen:** On the last phrase the hero rises and the light returns. Three of the foes fade away; only the Serpent that struck is left.
 
-> **Angel:** "Amen! Remember, you never walk alone. Now come, your journey begins _in the beginning_…"
+> **Angel:** "Amen! The Lord lifted you up, and the darkness is fading. Only one enemy is left."
+>
+> **Angel:** "I will ask you questions about what you have read. Answer them rightly, and the Lord's strength will fill you!"
+>
+> **Angel:** "Let's try one together."
+
+## Scene 6: One question, one blow
+
+**On screen:** The question _"God's word is sharper than any…"_ with three answers (Feather, Sword, Pillow). A wrong tap shakes the button and the angel reminds the player of the verse. The right answer lights the hero's sword: a golden flash, the ultimate sound, and the hero runs in and lands one powered slash (the battle's ultimate, with its screen shake and burst). The Serpent is defeated in one blow.
+
+> **Angel:** "That's it! Every right answer makes you stronger." _(the sky clears; the hero and the angel return to their places)_
+>
+> **Angel:** "Remember, you never walk alone. Now come, your journey begins _in the beginning_…"
 
 **On screen:** The camera pans up into the sky and fades to the world map, where the first passage (Gen 1:1-2) pulses.
 
@@ -81,4 +77,4 @@ Status: **built (2026-12-11)** as `IntroScene` (`src/scenes/intro/IntroScene.ts`
 - **Source of power:** the angel says "the Lord's strength will fill you", not "I will empower you", so the power is God's and the angel is His messenger.
 - **Prayer:** the same five phrases as the revive scene, so the intro doubles as practice. Using the full prayer (Matthew 6:9-13) would need a new retelling (draft for review).
 - **Narration:** record the angel with `scripts/audio/narrate.py` using a different Kokoro voice from Bella, so the angel doesn't sound like the narrator.
-- **Armor** is only previewed here; the hero still earns each piece along the map (DESIGN.md §2.6).
+- **Armor** is not shown in the intro (removed 2026-12-18); the hero first meets each piece when the angel brings it along the map (DESIGN.md §2.6).

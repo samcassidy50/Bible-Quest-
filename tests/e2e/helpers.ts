@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { newSave, type SaveData } from '../../src/core/progress/progress';
 import type { BattleTestState, TestState } from '../../src/services/testHooks';
 
 export const state = (page: Page) => page.evaluate(() => window.__TEST__ as TestState);
@@ -116,4 +117,41 @@ export async function tapIfPresent(page: Page, key: string): Promise<boolean> {
     box.y + (t.y * box.height) / s.gameHeight,
   );
   return true;
+}
+
+/** Where the game keeps its save (services/progress.ts). */
+export const SAVE_KEY = 'bible-quest-save';
+
+/**
+ * A returning player's save: a fresh save with the boy hero chosen and the intro seen, plus any
+ * changes. Settings are merged, so a test only names the ones it cares about.
+ */
+export function returningSave(
+  patch: Partial<SaveData> = {},
+  settings: Partial<SaveData['settings']> = {},
+): SaveData {
+  const s = newSave();
+  return {
+    ...s,
+    introSeen: true,
+    ...patch,
+    settings: { ...s.settings, hero: 'boy', ...settings },
+  };
+}
+
+/** The ids of won passages as a save's `completed` field, each with 3 stars. */
+export const wonAll = (ids: readonly string[]): SaveData['completed'] =>
+  Object.fromEntries(ids.map((id) => [id, { stars: 3, bestAccuracy: 1 }]));
+
+/**
+ * Puts a save in localStorage before the game first loads. Only when empty, so later page loads
+ * keep what the game itself saved. Call before page.goto.
+ */
+export async function seedSave(page: Page, save: SaveData): Promise<void> {
+  await page.addInitScript(
+    ([k, v]) => {
+      if (window.localStorage.getItem(k!) === null) window.localStorage.setItem(k!, v!);
+    },
+    [SAVE_KEY, JSON.stringify(save)],
+  );
 }

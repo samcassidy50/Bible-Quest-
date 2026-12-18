@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIBLE, ENCOUNTERS, getEncounter, nextEncounter } from '../../src/content';
 import { parseVpl } from '../../src/core/content/bible';
-import { encounterText, textUpToSection } from '../../src/core/content/types';
 
 /**
  * `npm run validate:content` (docs/DESIGN.md §3.2). Loading src/content already validates every
@@ -144,50 +143,22 @@ describe('content: Genesis', () => {
     ]);
   });
 
-  it.each(ENCOUNTERS.map((e) => [e.id, e] as [string, typeof e]))(
-    '%s: verses come word for word from the retelling source',
-    (_id, e) => {
-      const gen = BIBLE.get('GEN')!;
-      expect(e.verses.length).toBeGreaterThan(0);
-      for (const v of e.verses) expect(v.text).toBe(gen.get(v.ref));
-    },
-  );
+  // The loader (src/content) already rejects bad verses, highlights, section ranges and question
+  // counts (tests/unit/contentBuild.test.ts). These are rules it does not check.
+  it('gives every reading at least one orb', () => {
+    for (const e of ENCOUNTERS)
+      e.sections.forEach((s, i) =>
+        expect(s.orbs.length, `${e.id} section ${i + 1} orbs`).toBeGreaterThanOrEqual(1),
+      );
+  });
 
-  it.each(ENCOUNTERS.map((e) => [e.id, e] as [string, typeof e]))(
-    '%s: every highlight and orb word is in the verses',
-    (_id, e) => {
-      const text = encounterText(e);
-      for (const q of e.questions) expect(text, q.id).toContain(q.highlight);
-      for (const o of e.orbs) if (o.word) expect(text, 'orb word').toContain(o.word);
-    },
-  );
-
-  it('splits every passage into 1–4 readings, each with its own fight, orbs and questions', () => {
-    for (const e of ENCOUNTERS) {
-      expect(e.sections.length, e.id).toBeGreaterThanOrEqual(1);
-      expect(e.sections.length, e.id).toBeLessThanOrEqual(4);
-      expect(e.waves).toHaveLength(e.sections.length);
-      expect(e.sections.flatMap((s) => s.verses)).toEqual(e.verses);
-      e.sections.forEach((s, i) => {
-        expect(s.orbs.length, `${e.id} section ${i + 1} orbs`).toBeGreaterThanOrEqual(1);
-        expect(e.questions.filter((q) => q.section === i + 1).length).toBeGreaterThanOrEqual(2);
-      });
-    }
-    // The last fight of each passage is its boss: the biggest foe.
+  it('ends every passage with its boss: the biggest foe', () => {
     for (const e of ENCOUNTERS)
       if (e.waves.length > 1)
         expect(e.waves.at(-1)!.maxHp, e.id).toBeGreaterThan(
           Math.max(...e.waves.slice(0, -1).map((w) => w.maxHp)),
         );
   });
-
-  it.each(ENCOUNTERS.map((e) => [e.id, e] as [string, typeof e]))(
-    '%s: each question is about verses read by its section',
-    (_id, e) => {
-      for (const q of e.questions)
-        expect(textUpToSection(e, q.section), q.id).toContain(q.highlight);
-    },
-  );
 
   it('awards all the armor in Beginnings, so either path starts fully armed', () => {
     expect(ENCOUNTERS.filter((e) => e.unlocks).map((e) => [e.id, e.unlocks])).toEqual([
@@ -291,23 +262,14 @@ describe('content: Genesis', () => {
     expect(getEncounter('gen-027').waves.at(-1)?.sprite).toBe('whirlwind');
   });
 
-  it('nextEncounter follows the map trail, stopping at the fork and at the end of a path', () => {
+  // nextEncounter wraps nextOnMap (tests/unit/worldMap.test.ts covers Beginnings, Noah, Babel and
+  // Sodom); here, the Joseph trail's gaps where chapters are left out.
+  it('nextEncounter follows the Joseph trail over the chapters left out', () => {
     expect(getEncounter('gen-009').title).toBe('The Tricky Serpent');
     expect(getEncounter('nope').id).toBe('gen-001');
     expect(nextEncounter('gen-001')?.id).toBe('gen-002');
-    expect(nextEncounter('gen-011')).toBeNull(); // the player chooses Noah, Babel or Sodom
-    expect(nextEncounter('gen-019')?.id).toBe('gen-020');
-    expect(nextEncounter('gen-027')).toBeNull();
-    expect(nextEncounter('gen-031')).toBeNull();
-    expect(nextEncounter('gen-052')?.id).toBe('gen-053');
-    expect(nextEncounter('gen-054')).toBeNull();
     expect(nextEncounter('gen-120')?.id).toBe('gen-124'); // Genesis 38 is left out
     expect(nextEncounter('gen-126')?.id).toBe('gen-127');
-    expect(nextEncounter('gen-132')?.id).toBe('gen-133');
-    expect(nextEncounter('gen-138')?.id).toBe('gen-139');
-    expect(nextEncounter('gen-144')?.id).toBe('gen-145');
-    expect(nextEncounter('gen-150')?.id).toBe('gen-151');
-    expect(nextEncounter('gen-156')?.id).toBe('gen-157');
     expect(nextEncounter('gen-161')?.id).toBe('gen-166'); // Genesis 49 is left out
     expect(nextEncounter('gen-168')).toBeNull(); // the end of the Joseph trail
     expect(nextEncounter('nope')).toBeNull();

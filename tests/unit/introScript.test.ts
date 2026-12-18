@@ -21,14 +21,19 @@ describe('Intro script', () => {
     expect(cues).toEqual([...INTRO_CUES]);
   });
 
-  it('has the player gather energy, answer a question, then pray, in that order', () => {
+  it('has the player gather energy, fall and pray, then answer a question, in that order', () => {
     const kinds = INTRO_STEPS.map((s) => s.kind).filter((k) => k !== 'say');
-    expect(kinds).toEqual(['orbs', 'question', 'pray']);
-    // The fall comes right before the prayer is introduced.
-    const fall = INTRO_STEPS.findIndex((s) => s.kind === 'say' && s.cue === 'fall');
+    expect(kinds).toEqual(['orbs', 'pray', 'question']);
+    const at = (cue: string) => INTRO_STEPS.findIndex((s) => s.kind === 'say' && s.cue === cue);
     const pray = INTRO_STEPS.findIndex((s) => s.kind === 'pray');
-    expect(fall).toBeGreaterThan(0);
-    expect(pray).toBeGreaterThan(fall);
+    const question = INTRO_STEPS.findIndex((s) => s.kind === 'question');
+    // A foe knocks the hero down before the prayer; only one foe is left when they rise.
+    expect(at('foes')).toBeLessThan(at('attack'));
+    expect(at('attack')).toBeLessThan(pray);
+    expect(at('thin')).toBe(pray + 1);
+    // The answer powers the strike on the last foe, and then the sky clears.
+    expect(question).toBeGreaterThan(at('thin'));
+    expect(at('clear')).toBe(question + 1);
   });
 
   it('asks a question the verse in the sky answers', () => {

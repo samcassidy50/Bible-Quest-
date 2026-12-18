@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
-import type { ItemId } from '../../core/battle/runes';
 import type { DebugParams } from '../../core/debugParams';
 import {
   INTRO_FOES,
@@ -22,9 +21,9 @@ import { FoeSprite } from '../battle/FoeSprite';
 import type { ReviveData } from '../battle/ReviveScene';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { heroNameLine } from '../hero/heroName';
+import { hitExplosion } from '../fx/hitExplosion';
 import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { EnergyCount } from '../icons';
-import { itemArtSprite } from '../itemArt';
 import { Orb } from '../scripture/Orb';
 import { Button } from '../ui/Button';
 import { pixelBox, UI } from '../ui/pixelUi';
@@ -32,20 +31,14 @@ import { FONT_READ, FONT_TITLE, FONT_UI, FONT_VERSE, tweenAsync, wait } from '..
 
 type Waiting = 'tap' | 'orbs' | 'question' | 'prayer' | null;
 
-const ARMOR: { id: ItemId; name: string }[] = [
-  { id: 'sword', name: 'Sword of the Spirit' },
-  { id: 'shield', name: 'Shield of Faith' },
-  { id: 'breastplate', name: 'Breastplate of Righteousness' },
-  { id: 'sandals', name: 'Sandals of Peace' },
-];
-
 /** Seconds an intro orb floats before it fades (and the angel sends it back). */
 const ORB_LIFETIME_MS = 6000;
 
 /**
  * The guardian angel's intro (docs/intro-script.md), played once after a new player chooses their
  * hero and again from Settings. Plays `INTRO_STEPS` in order: the angel's lines advance on a tap,
- * and the player gathers orbs, answers one question and prays the revive prayer (ReviveScene).
+ * and the player gathers orbs, falls to a foe and prays the revive prayer (ReviveScene), then
+ * answers one question that powers the hero's ultimate strike.
  * Registry `introNext` names the scene to go to afterwards (default: the map).
  */
 export class IntroScene extends Phaser.Scene {
@@ -69,7 +62,6 @@ export class IntroScene extends Phaser.Scene {
   private bubbleText!: Phaser.GameObjects.Text;
   private bubbleHint!: Phaser.GameObjects.Text;
   private verse?: Phaser.GameObjects.Container;
-  private armor?: Phaser.GameObjects.Container;
   private energyCount?: EnergyCount;
   private foes: FoeSprite[] = [];
   private orb?: Orb;
@@ -108,7 +100,6 @@ export class IntroScene extends Phaser.Scene {
     this.orb = undefined;
     this.choose = undefined;
     this.verse = undefined;
-    this.armor = undefined;
     this.energyCount = undefined;
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
@@ -256,17 +247,17 @@ export class IntroScene extends Phaser.Scene {
       case 'energy':
         await this.showEnergy();
         return;
-      case 'armor':
-        await this.showArmor();
-        return;
       case 'foes':
         await this.raiseFoes();
         return;
+      case 'attack':
+        await this.foeAttack();
+        return;
+      case 'thin':
+        await this.thinFoes();
+        return;
       case 'clear':
         await this.clearSky();
-        return;
-      case 'fall':
-        await this.fall();
         return;
     }
   }
@@ -433,69 +424,18 @@ export class IntroScene extends Phaser.Scene {
     });
   }
 
-  /** Faint pictures of the armor appear in a row, then glow as the energy flows into them. */
-  private async showArmor(): Promise<void> {
-    const left = this.heroX + 60;
-    const right = this.angelX - 90;
-    const y = this.H * 0.46;
-    this.armor = this.add.container(0, 0).setDepth(25);
-    const pieces: Phaser.GameObjects.Container[] = [];
-    ARMOR.forEach((a, i) => {
-      const x = Phaser.Math.Linear(left, right, (i + 0.5) / ARMOR.length);
-      const glow = addGlow(this, 0, 0, 200, 0.35, { rgb: GOLD_RGB });
-      const art = itemArtSprite(this, a.id, 2).setAlpha(0.45).setTint(0xffe9a8);
-      const name = this.add
-        .text(0, 74, a.name.replace(' of ', '\nof '), {
-          fontFamily: FONT_UI,
-          fontSize: '18px',
-          fontStyle: 'bold',
-          color: '#fff3c4',
-          align: 'center',
-          stroke: '#3a1d08',
-          strokeThickness: 5,
-        })
-        .setOrigin(0.5, 0);
-      const piece = this.add.container(x, y, [glow, art, name]).setAlpha(0).setScale(0.6);
-      this.armor!.add(piece);
-      pieces.push(piece);
-    });
-    for (const p of pieces) {
-      sfx.play('uiTap');
-      await tweenAsync(this, { targets: p, alpha: 1, scale: 1, duration: 300, ease: 'Back.out' });
-    }
-    // The energy flows into each piece, and it shines in full colour.
-    sfx.play('poweredUp');
-    for (const p of pieces) {
-      const art = p.list[1] as Phaser.GameObjects.Sprite;
-      const glow = p.list[0] as Phaser.GameObjects.Image;
-      art.clearTint();
-      void tweenAsync(this, { targets: art, alpha: 1, duration: 300 });
-      void tweenAsync(this, {
-        targets: glow,
-        scale: glow.scale * 1.3,
-        alpha: 0.7,
-        duration: 300,
-        yoyo: true,
-      });
-      await wait(this, 180);
-    }
-  }
-
-  /** The sky darkens and the foes rise on the horizon; the angel stands before the hero. */
+  /**
+   * The sky darkens and the foes rise on the horizon; the angel floats up above the hero, out of
+   * the way of the foe that is about to strike.
+   */
   private async raiseFoes(): Promise<void> {
-    if (this.armor) {
-      const a = this.armor;
-      this.armor = undefined;
-      void tweenAsync(this, { targets: a, alpha: 0, duration: 500 }).then(() => a.destroy());
-    }
     void tweenAsync(this, { targets: this.dark, fillAlpha: 0.5, duration: 900 });
     void tweenAsync(this, { targets: this.beam, alpha: 0, duration: 600 });
-    // The hero steps back; the angel moves in front of them.
     void tweenAsync(this, { targets: this.hero, x: this.heroX - 40, duration: 500 });
     await tweenAsync(this, {
       targets: this.angel,
-      x: this.heroX + 190,
-      y: this.angelY - 30,
+      x: this.heroX + 150,
+      y: this.angelY - 200,
       duration: 900,
       ease: 'Sine.inOut',
     });
@@ -524,7 +464,7 @@ export class IntroScene extends Phaser.Scene {
     this.sync();
   }
 
-  /** The angel asks a question; a right answer sends a bolt of light at the nearest foe. */
+  /** The angel asks a question; a right answer powers the hero's ultimate strike. */
   private async ask(step: Extract<IntroStep, { kind: 'question' }>): Promise<void> {
     this.waiting = 'question';
     this.showLine(step.question);
@@ -573,44 +513,128 @@ export class IntroScene extends Phaser.Scene {
     for (const b of this.answers) b.destroy();
     this.answers = [];
     this.sync();
-    await this.strike();
+    await this.ultimate();
   }
 
-  private async strike(): Promise<void> {
+  /** The nearest foe glides up and strikes; the hero is hurt and falls, and the foe goes back. */
+  private async foeAttack(): Promise<void> {
     const foe = this.foes[0];
-    sfx.play('poweredUp');
-    void hapticTap(true);
-    await this.hero.act('cast');
     if (!foe) return;
-    const bolt = this.add
-      .circle(this.hero.x + 30, this.heroTop() + 40, 18, 0xfff1b0, 1)
-      .setDepth(40);
-    const halo = this.add.circle(bolt.x, bolt.y, 34, COLOR.gold, 0.4).setDepth(39);
+    const home = foe.x;
+    foe.move(-1);
     await tweenAsync(this, {
-      targets: [bolt, halo],
-      x: foe.x,
-      y: this.groundY - foe.bodyHeight / 2,
-      duration: 450,
-      ease: 'Cubic.in',
+      targets: foe,
+      x: this.hero.x + this.strikeDistance(foe),
+      duration: 700,
+      ease: 'Sine.inOut',
     });
-    bolt.destroy();
-    halo.destroy();
-    sfx.play('swordHit');
-    await foe.play('hurt');
+    foe.stop();
+    let landed = false;
+    const land = (): void => {
+      if (landed) return;
+      landed = true;
+      sfx.play('hurt');
+      void hapticTap(true);
+      this.cameras.main.shake(220, 0.01);
+      this.hero.setAlpha(0.4);
+      this.time.delayedCall(90, () => this.hero.setAlpha(1));
+    };
+    sfx.play('foeAttack');
+    await foe.play('attack', undefined, (k) => {
+      if (k >= foe.impactFrame) land();
+    });
+    land();
+    void tweenAsync(this, { targets: this.dark, fillAlpha: 0.7, duration: 900 });
+    if (this.energyCount)
+      void tweenAsync(this, { targets: this.energyCount, alpha: 0, duration: 400 });
+    await this.hero.act('hurt');
+    await this.hero.act('die');
+    foe.move(1);
+    await tweenAsync(this, { targets: foe, x: home, duration: 700, ease: 'Sine.inOut' });
+    foe.stop();
+  }
+
+  /** The hero has risen: every foe but the one that struck vanishes into the light. */
+  private async thinFoes(): Promise<void> {
+    sfx.play('calm');
+    const [first, ...rest] = this.foes;
+    await Promise.all(
+      rest.map(async (f) => {
+        await f.play('death');
+        await tweenAsync(this, { targets: f, alpha: 0, duration: 300 });
+        f.destroy();
+      }),
+    );
+    this.foes = first ? [first] : [];
+    this.sync();
+  }
+
+  /**
+   * The right answer lights the sword: the hero calls down the ultimate, runs at the last foe and
+   * defeats it with one powered slash.
+   */
+  private async ultimate(): Promise<void> {
+    const foe = this.foes[0];
+    this.hero.setBladeGlow(true);
+    sfx.play('poweredUp');
+    this.cameras.main.flash(400, 244, 201, 93);
+    sfx.play('ultimate');
+    await this.hero.act('cast');
+    if (!foe) {
+      this.hero.setBladeGlow(false);
+      return;
+    }
+    const startX = this.hero.x;
+    this.hero.loop('run');
+    await tweenAsync(this, {
+      targets: this.hero,
+      x: foe.x - this.strikeDistance(foe),
+      duration: 260,
+      ease: 'Quad.in',
+    });
+    let landed = false;
+    const land = (): void => {
+      if (landed) return;
+      landed = true;
+      this.cameras.main.shake(400, 0.02);
+      void hapticTap(true);
+      hitExplosion(this, foe.x, this.groundY - foe.bodyHeight / 2, 1.8);
+      void tweenAsync(this, { targets: foe, x: foe.x + 24, duration: 70, yoyo: true });
+      this.hero.setBladeGlow(false);
+    };
+    await this.hero.act('slashPowered', (e) => {
+      if (e === 'swing') sfx.play('swing', { vary: true });
+      if (e === 'impact') {
+        sfx.play('slam', { vary: true });
+        land();
+      }
+    });
+    land();
+    this.hero.face(-1);
+    this.hero.loop('run');
+    const back = tweenAsync(this, {
+      targets: this.hero,
+      x: startX,
+      duration: 300,
+      ease: 'Quad.out',
+    });
     sfx.play('foeDefeat');
     await foe.play('death');
     await tweenAsync(this, { targets: foe, alpha: 0, duration: 300 });
+    await back;
+    this.hero.face(1);
+    this.hero.loop('idle');
   }
 
-  /** The other foes vanish, the sky clears, and the angel returns to their place. */
+  /** How far from a foe the hero and that foe stand when one strikes the other (as in battle). */
+  private strikeDistance(foe: FoeSprite): number {
+    return Math.max(150, foe.frontReach + 90);
+  }
+
+  /** The last foe is gone: the sky clears, and the hero and the angel return to their places. */
   private async clearSky(): Promise<void> {
     sfx.play('calm');
-    const rest = this.foes.slice(1);
     await Promise.all([
-      ...rest.map(async (f) => {
-        await f.play('death');
-        await tweenAsync(this, { targets: f, alpha: 0, duration: 300 });
-      }),
       tweenAsync(this, { targets: this.dark, fillAlpha: 0, duration: 900 }),
       tweenAsync(this, { targets: this.beam, alpha: 0.35, duration: 900 }),
       tweenAsync(this, { targets: this.hero, x: this.heroX, duration: 600 }),
@@ -624,15 +648,6 @@ export class IntroScene extends Phaser.Scene {
     ]);
     for (const f of this.foes) f.destroy();
     this.foes = [];
-  }
-
-  /** The light dims and the hero falls. */
-  private async fall(): Promise<void> {
-    void tweenAsync(this, { targets: this.dark, fillAlpha: 0.4, duration: 900 });
-    if (this.energyCount)
-      void tweenAsync(this, { targets: this.energyCount, alpha: 0, duration: 400 });
-    sfx.play('hurt');
-    await this.hero.act('die');
   }
 
   /** The revive prayer runs over the intro, then the hero rises and the sky brightens. */

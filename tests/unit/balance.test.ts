@@ -3,7 +3,7 @@ import { pickAction, simulateBattle, winRate } from '../../src/core/battle/simul
 import { BattleEngine } from '../../src/core/battle/BattleEngine';
 import type { SpecialId } from '../../src/core/battle/types';
 import { createRng } from '../../src/core/rng';
-import { oneWave, threeWaves } from './fixtures';
+import { avgHpLeft, oneWave, threeWaves } from './fixtures';
 import { ENCOUNTERS } from '../../src/content';
 import { HERO_BASE } from '../../src/core/battle/hero';
 
@@ -39,8 +39,8 @@ describe('balance: 3-wave encounter', () => {
   it('collecting orbs makes the fight easier at every accuracy', () => {
     // Win rates are near 100% either way now fights are short, so compare HP left at the end.
     for (const acc of [0.3, 0.6]) {
-      const without = avgHpLeft(threeWaves(), acc);
-      const withAll = avgHpLeft(threeWaves({ unlockedSpecials: ALL }), acc);
+      const without = avgHpLeft(threeWaves(), acc, RUNS);
+      const withAll = avgHpLeft(threeWaves({ unlockedSpecials: ALL }), acc, RUNS);
       expect(withAll).toBeGreaterThan(without);
     }
   });
@@ -110,11 +110,5 @@ describe('auto-play policy', () => {
     expect(simulateBattle(threeWaves(), 0.6, 42)).toEqual(simulateBattle(threeWaves(), 0.6, 42));
   });
 });
-
-function avgHpLeft(config: Parameters<typeof simulateBattle>[0], accuracy: number): number {
-  let sum = 0;
-  for (let i = 0; i < RUNS; i++) sum += simulateBattle(config, accuracy, i + 1).heroHpLeft;
-  return sum / RUNS;
-}
 
 const pct = (n: number) => `${Math.round(n * 100)}%`.padStart(4);

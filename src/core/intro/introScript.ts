@@ -1,7 +1,8 @@
 /**
  * The first-launch intro (docs/intro-script.md): the hero's guardian angel explains the power of
- * God's Word, lets the player gather energy, shows the armor, warns of the foes ahead, tries one
- * question, and prays the start of the Lord's Prayer with the player.
+ * God's Word and lets the player gather energy. Foes rise and one knocks the hero down; the player
+ * prays the Lord's Prayer and rises, then answers one question, and the hero's ultimate strike
+ * defeats the last foe.
  *
  * Pure data: IntroScene plays the steps in order. Every line is an AI DRAFT until a human reviews it.
  */
@@ -14,14 +15,14 @@ export const INTRO_CUES = [
   'verse',
   /** The verse fades and the hero's energy counter appears. */
   'energy',
-  /** Outlines of the four armor pieces appear around the hero. */
-  'armor',
   /** The sky darkens and foes rise on the horizon. */
   'foes',
-  /** The sky clears and the foes are gone. */
+  /** The nearest foe strikes the hero, who falls. */
+  'attack',
+  /** The hero has risen: every foe but the one that struck vanishes. */
+  'thin',
+  /** The last foe is gone and the sky clears. */
   'clear',
-  /** The light dims and the hero falls. */
-  'fall',
 ] as const;
 export type IntroCue = (typeof INTRO_CUES)[number];
 
@@ -29,7 +30,10 @@ export type IntroStep =
   | { kind: 'say'; text: string; cue?: IntroCue }
   /** Orbs float up one at a time until this many are gathered (a missed orb comes back). */
   | { kind: 'orbs'; count: number }
-  /** A sample question; a wrong tap shows the hint and lets the player try again. */
+  /**
+   * A sample question; a wrong tap shows the hint and lets the player try again. The right answer
+   * powers the hero's ultimate strike, which defeats the last foe in one blow.
+   */
   | { kind: 'question'; question: string; choices: string[]; answerIndex: number; hint: string }
   /** The revive prayer (core/content/prayer.ts), tapped one phrase at a time. */
   | { kind: 'pray' };
@@ -43,7 +47,10 @@ export const INTRO_VERSE = {
   text: 'God’s word is alive and powerful, sharper than any sword with two edges.',
 } as const;
 
-/** The foe sheets that rise on the horizon (FOE_SPRITES ids), nearest the hero first. */
+/**
+ * The foe sheets that rise on the horizon (FOE_SPRITES ids), nearest the hero first. The nearest
+ * one strikes the hero and is the one left for the ultimate strike.
+ */
 export const INTRO_FOES = ['viper', 'thunder-cloud', 'deluge', 'stone-golem'] as const;
 
 export const INTRO_STEPS: readonly IntroStep[] = [
@@ -74,21 +81,27 @@ export const INTRO_STEPS: readonly IntroStep[] = [
   { kind: 'say', text: 'Well done! Your energy is growing.' },
   {
     kind: 'say',
-    cue: 'armor',
-    text: 'This power strengthens the armor of the Lord: the Sword of the Spirit, the Shield of Faith, the Breastplate of Righteousness, and the Sandals of Peace.',
-  },
-  {
-    kind: 'say',
-    text: 'You don’t have them yet. I will bring you each piece as you grow. The power you gather from His Word lets you use them in battle.',
-  },
-  {
-    kind: 'say',
     cue: 'foes',
     text: 'On your way you will face many enemies. Darkness takes many forms: temptation, chaos, fear and pride.',
   },
   {
     kind: 'say',
-    text: 'But don’t worry. I’ll be watching. I will ask you questions about what you have read. Answer them rightly, and the Lord’s strength will fill you!',
+    cue: 'attack',
+    text: 'Oh no, you fell! Don’t be afraid. The Lord your God is watching over you, and He has the power to lift you up again.',
+  },
+  {
+    kind: 'say',
+    text: 'Just pray the prayer Jesus taught us. Let’s pray it together now.',
+  },
+  { kind: 'pray' },
+  {
+    kind: 'say',
+    cue: 'thin',
+    text: 'Amen! The Lord lifted you up, and the darkness is fading. Only one enemy is left.',
+  },
+  {
+    kind: 'say',
+    text: 'I will ask you questions about what you have read. Answer them rightly, and the Lord’s strength will fill you!',
   },
   { kind: 'say', text: 'Let’s try one together.' },
   {
@@ -105,17 +118,7 @@ export const INTRO_STEPS: readonly IntroStep[] = [
   },
   {
     kind: 'say',
-    cue: 'fall',
-    text: 'And if you ever fall along the way, don’t be afraid. The Lord your God is watching over you too, and He has the power to lift you up again.',
-  },
-  {
-    kind: 'say',
-    text: 'Just pray the prayer Jesus taught us. Let’s pray it together now.',
-  },
-  { kind: 'pray' },
-  {
-    kind: 'say',
-    text: 'Amen! Remember, you never walk alone. Now come, your journey begins in the beginning…',
+    text: 'Remember, you never walk alone. Now come, your journey begins in the beginning…',
   },
 ];
 

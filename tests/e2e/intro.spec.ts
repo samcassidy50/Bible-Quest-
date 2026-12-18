@@ -1,11 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loggedState, logStates, snap, state, tap, tapIfPresent, waitFor } from './helpers';
+import {
+  heroTurn,
+  loggedState,
+  logStates,
+  snap,
+  state,
+  tap,
+  tapIfPresent,
+  waitFor,
+} from './helpers';
 
 test.describe.configure({ timeout: 120_000 });
 
 /**
  * Plays the guardian angel's intro by tapping, as a player would: the angel's lines, the orbs,
- * one wrong then the right answer, and each phrase of the prayer. Screenshots each line.
+ * each phrase of the prayer, and one wrong then the right answer. Screenshots each line.
  */
 async function playIntro(page: Page, shots: boolean): Promise<Set<string>> {
   // The page only keeps its last 40 cues, and the intro plays more than that: gather them as we go.
@@ -56,7 +65,7 @@ async function playIntro(page: Page, shots: boolean): Promise<Set<string>> {
   throw new Error('intro did not finish');
 }
 
-test('the angel intro plays through: orbs, a question and the prayer, then the map', async ({
+test('the angel intro plays through: orbs, a fall and the prayer, a question, then the map', async ({
   page,
 }) => {
   // Log every state: the hero rises and the prayer ends in moments.
@@ -67,21 +76,34 @@ test('the angel intro plays through: orbs, a question and the prayer, then the m
   await waitFor(page, "s.scene === 'map'");
   const s = await state(page);
   expect(s.save?.introSeen).toBe(true);
-  for (const cue of ['orbCollect', 'wrong', 'foeDefeat']) expect(heard, cue).toContain(cue);
+  // A foe knocks the hero down; the right answer's ultimate slash defeats the last foe.
+  for (const cue of ['orbCollect', 'hurt', 'wrong', 'ultimate', 'slam', 'foeDefeat'])
+    expect(heard, cue).toContain(cue);
+  // Four foes rise, the hero falls before praying, and only one foe is left for the question.
+  expect(await loggedState(page, 's.intro && s.intro.foes === 4')).toBeDefined();
+  expect(
+    await loggedState(page, "s.intro && s.intro.kind === 'question' && s.intro.foes === 1"),
+  ).toBeDefined();
+  expect(
+    await loggedState(page, "s.intro && s.intro.kind === 'question' && s.intro.foes > 1"),
+  ).toBeUndefined();
   // The hero rises without the battle's "Full of life again!" words.
   expect(await loggedState(page, 's.revive && s.revive.revived')).toBeDefined();
   expect(await loggedState(page, 's.revive && s.revive.cheered')).toBeUndefined();
 });
 
-test('a new player meets the angel after choosing and naming a hero, and plays on to the map', async ({
+test('a new player chooses a hero, names them, meets the angel and plays on; the hero is saved', async ({
   page,
 }) => {
+  test.setTimeout(150_000);
   await page.goto('/?narration=off&fast=1');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?narration=off&fast=1');
   await waitFor(page, "s.scene === 'title'");
   await page.locator('#game canvas').tap();
   await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:girl']");
+  expect((await state(page)).targets['back']).toBeUndefined(); // a new player must pick
+  await snap(page, test.info().outputPath('hero-select.png'));
   await tap(page, 'hero:girl');
   // Then names her (tests/e2e/heroName.spec.ts covers typing); Skip goes straight on.
   await waitFor(page, "s.scene === 'heroName' && !!s.targets.skip");
@@ -89,13 +111,24 @@ test('a new player meets the angel after choosing and naming a hero, and plays o
   await waitFor(page, "s.scene === 'intro' && !!s.intro");
   await playIntro(page, false);
   await waitFor(page, "s.scene === 'map'");
-  expect((await state(page)).save?.introSeen).toBe(true);
+  expect((await state(page)).save).toMatchObject({ introSeen: true, settings: { hero: 'girl' } });
 
   // Next time the title goes straight to the map.
   await page.goto('/?narration=off&fast=1');
   await waitFor(page, "s.scene === 'title'");
   await page.locator('#game canvas').tap();
   await waitFor(page, "s.scene === 'map'");
+
+  // Later screens draw her, and Settings can change it back.
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&fast=1');
+  await heroTurn(page);
+  expect((await state(page)).heroSkin).toBe('girl');
+  await page.goto('/?scene=settings');
+  await waitFor(page, "s.scene === 'settings' && !!s.targets.hero");
+  await tap(page, 'hero');
+  await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:boy'] && !!s.targets.back");
+  await tap(page, 'hero:boy');
+  await waitFor(page, "s.scene === 'settings' && s.save.settings.hero === 'boy'", 30_000);
 });
 
 test('Settings plays the intro again and returns to Settings', async ({ page }) => {

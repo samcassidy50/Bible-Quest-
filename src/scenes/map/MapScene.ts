@@ -1011,6 +1011,9 @@ export class MapScene extends Phaser.Scene {
       })),
       mapRevealing: this.revealing,
       mapCard: this.cardId,
+      mapCardText: (this.card?.list ?? []).flatMap((o) =>
+        o instanceof Phaser.GameObjects.Text ? [o.text] : [],
+      ),
       mapChoosing: !!this.choiceSign,
       mapTrials: trialStates(progress.save, this.unlockAll()),
     });

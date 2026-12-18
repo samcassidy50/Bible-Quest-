@@ -1,68 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { SaveData } from '../../src/core/progress/progress';
-import { battle, heroTurn, snap, state, tap, waitFor, answer } from './helpers';
+import {
+  answer,
+  battle,
+  heroTurn,
+  returningSave,
+  SAVE_KEY,
+  seedSave,
+  snap,
+  state,
+  tap,
+  waitFor,
+} from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
-const KEY = 'bible-quest-save';
-const base = (): SaveData => ({
-  version: 2,
-  completed: {},
-  heard: [],
-  asked: [],
-  seenOnMap: [],
-  introSeen: true,
-  merges: {},
-  trials: {},
-  runes: {
-    sword: [null, null],
-    shield: [null, null],
-    breastplate: [null, null],
-    sandals: [null, null],
-  },
-  settings: {
-    sound: true,
-    music: true,
-    narration: true,
-    readingSpeed: 'normal',
-    autoCollect: false,
-    timer: false,
-    caveSlow: false,
-    readQuestions: true,
-    quickTest: false,
-    unlockAll: false,
-    hero: 'boy',
-    heroName: null,
-  },
-});
-
-/** Puts a save in localStorage before the game first loads. */
-async function seed(page: Page, save: SaveData): Promise<void> {
-  // Only when empty, so later page loads keep what the game itself saved.
-  await page.addInitScript(
-    ([k, v]) => {
-      if (window.localStorage.getItem(k!) === null) window.localStorage.setItem(k!, v!);
-    },
-    [KEY, JSON.stringify(save)],
-  );
-}
-
 const stored = (page: Page) =>
-  page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? 'null'), KEY);
+  page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? 'null'), SAVE_KEY);
 
-test('new players see only the first location on the map', async ({ page }) => {
-  await page.goto('/?scene=map&fast=1');
-  await waitFor(page, "s.scene === 'map' && !!s.map && !s.mapRevealing");
-  const map = (await state(page)).map!;
-  expect(map.filter((m) => m.open).map((m) => m.id)).toEqual(['gen-001']);
-  const targets = Object.keys((await state(page)).targets);
-  expect(targets).toContain('stage:gen-001');
-  expect(targets).not.toContain('stage:gen-002');
-});
-
-test('tapping a location opens its card; Begin starts the reading', async ({ page }) => {
+test('a new player sees only the first location; tapping it opens its card, Begin starts it', async ({
+  page,
+}) => {
   await page.goto('/?scene=map&fast=1');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-001']");
+  const map = (await state(page)).map!;
+  expect(map.filter((m) => m.open).map((m) => m.id)).toEqual(['gen-001']);
+  expect((await state(page)).targets['stage:gen-002']).toBeUndefined();
   await snap(page, test.info().outputPath('map.png'));
   await tap(page, 'stage:gen-001');
   await waitFor(page, "s.mapCard === 'gen-001' && !!s.targets.begin");
@@ -120,10 +82,10 @@ test('winning earns stars and reveals the next location once', async ({ page }) 
 test('runes: tap an item, then a rune to set it; swap when full; tap a set rune to take it out', async ({
   page,
 }) => {
-  const save = base();
+  const save = returningSave();
   for (const id of ['gen-001', 'gen-002', 'gen-003', 'gen-004', 'gen-005'])
     save.completed[id] = { stars: 3, bestAccuracy: 1 };
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=map&fast=1');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.runes");
   await tap(page, 'runes');
@@ -179,12 +141,12 @@ test('runes: tap an item, then a rune to set it; swap when full; tap a set rune 
 });
 
 test('the Verse Journal shows completed passages', async ({ page }) => {
-  const save = base();
+  const save = returningSave();
   save.completed = {
     'gen-001': { stars: 3, bestAccuracy: 1 },
     'gen-003': { stars: 1, bestAccuracy: 0.4 },
   };
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=journal');
   await waitFor(page, "s.scene === 'journal' && s.journalOpen === 'gen-001'");
   expect(Object.keys((await state(page)).targets)).toEqual([
@@ -197,9 +159,9 @@ test('the Verse Journal shows completed passages', async ({ page }) => {
 });
 
 test('settings are saved; reset needs two taps and keeps settings', async ({ page }) => {
-  const save = base();
+  const save = returningSave();
   save.completed = { 'gen-001': { stars: 3, bestAccuracy: 1 } };
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=settings');
   await waitFor(page, "s.scene === 'settings' && !!s.targets['setting:sound']");
   await tap(page, 'setting:sound');
@@ -223,9 +185,9 @@ test('settings are saved; reset needs two taps and keeps settings', async ({ pag
 });
 
 test('with the timer on, running out of time counts as wrong', async ({ page }) => {
-  const save = base();
+  const save = returningSave();
   save.settings.timer = true;
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=battle&encounter=gen-001&seed=2&fast=1');
   await heroTurn(page);
   await tap(page, 'action:attack');
@@ -235,7 +197,7 @@ test('with the timer on, running out of time counts as wrong', async ({ page }) 
 });
 
 test('quick test mode: Skip on a first reading, and one hit defeats a foe', async ({ page }) => {
-  await seed(page, base());
+  await seedSave(page, returningSave());
   await page.goto('/?scene=settings');
   await waitFor(page, "s.scene === 'settings' && !!s.targets['setting:quickTest']");
   await snap(page, test.info().outputPath('settings-quick.png'));
@@ -257,38 +219,8 @@ test('quick test mode: Skip on a first reading, and one hit defeats a foe', asyn
   expect((await state(page)).sounds.filter((x) => x === 'foeDefeat')).toHaveLength(1);
 });
 
-test('a new player chooses a hero after the title; the choice is saved and used', async ({
-  page,
-}) => {
-  test.setTimeout(150_000);
-  await page.goto('/?seed=1&fast=1&autoAnswer=correct&autoCollect=1&narration=off');
-  await waitFor(page, "s.scene === 'title'");
-  const box = (await page.locator('#game canvas').boundingBox())!;
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:girl']", 30_000);
-  expect((await state(page)).targets['back']).toBeUndefined(); // a new player must pick
-  await snap(page, test.info().outputPath('hero-select.png'));
-  await tap(page, 'hero:girl');
-  // Naming the hero and the guardian angel's intro come next (heroName.spec.ts and intro.spec.ts
-  // play them by tapping); autoAnswer and autoCollect let both play themselves through to the map.
-  await waitFor(page, "s.scene === 'heroName'", 30_000);
-  await waitFor(page, "s.scene === 'intro'", 30_000);
-  await waitFor(page, "s.scene === 'map' && s.save.settings.hero === 'girl'", 90_000);
-
-  // Later screens draw her, and Settings can change it back.
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&fast=1');
-  await heroTurn(page);
-  expect((await state(page)).heroSkin).toBe('girl');
-  await page.goto('/?scene=settings');
-  await waitFor(page, "s.scene === 'settings' && !!s.targets.hero");
-  await tap(page, 'hero');
-  await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:boy'] && !!s.targets.back");
-  await tap(page, 'hero:boy');
-  await waitFor(page, "s.scene === 'settings' && s.save.settings.hero === 'boy'", 30_000);
-});
-
 test('the character sheet shows the hero, armor and stats', async ({ page }) => {
-  const save = base();
+  const save = returningSave();
   save.completed = {
     'gen-001': { stars: 3, bestAccuracy: 1 },
     'gen-002': { stars: 2, bestAccuracy: 0.8 },
@@ -296,7 +228,7 @@ test('the character sheet shows the hero, armor and stats', async ({ page }) => 
   save.completed['gen-004'] = { stars: 3, bestAccuracy: 1 };
   save.completed['gen-005'] = { stars: 3, bestAccuracy: 1 };
   save.runes.shield = ['gen-004', null]; // Blessing of Life
-  await seed(page, save);
+  await seedSave(page, save);
   // No map button opens it at the moment; the debug link does.
   await page.goto('/?scene=character&fast=1');
   await waitFor(page, "s.scene === 'character' && !!s.character");
@@ -323,10 +255,10 @@ test('winning the end of the Noah path opens Joseph in Egypt: a signpost, then a
     ...Array.from({ length: 11 }, (_, i) => i + 1),
     ...Array.from({ length: 9 }, (_, i) => i + 19),
   ].map((n) => `gen-${String(n).padStart(3, '0')}`);
-  const save = base();
+  const save = returningSave();
   for (const id of ids) save.completed[id] = { stars: 3, bestAccuracy: 1 };
   save.seenOnMap = [...ids, 'gen-031', 'gen-052'];
-  await seed(page, save);
+  await seedSave(page, save);
   // (A fresh load opens the newest map with something to play; this test starts on Genesis.)
   await page.goto('/?scene=map&map=genesis&fast=1');
   await waitFor(page, "s.scene === 'map' && s.mapId === 'genesis' && !s.mapRevealing");
@@ -346,14 +278,14 @@ test('winning the end of the Noah path opens Joseph in Egypt: a signpost, then a
 test('the journal pages through many passages, and a long one scrolls on its page', async ({
   page,
 }) => {
-  const save = base();
+  const save = returningSave();
   const ids = [
     ...Array.from({ length: 11 }, (_, i) => i + 1),
     ...Array.from({ length: 9 }, (_, i) => i + 19),
     ...[118, 119, 120, 124, 125, 126, 127, 128, 129, 130, 154],
   ].map((n) => `gen-${String(n).padStart(3, '0')}`);
   for (const id of ids) save.completed[id] = { stars: 3, bestAccuracy: 1 };
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=journal&fast=1');
   await waitFor(page, "s.scene === 'journal' && !!s.journalPage");
   const first = (await state(page)).journalPage!;
@@ -372,14 +304,14 @@ test('the journal pages through many passages, and a long one scrolls on its pag
 });
 
 test('blessings of the same kind share one row with a count', async ({ page }) => {
-  const save = base();
+  const save = returningSave();
   // Beginnings and Noah award several Might and Zeal blessings, all for the sword.
   const ids = [
     ...Array.from({ length: 11 }, (_, i) => i + 1),
     ...Array.from({ length: 9 }, (_, i) => i + 19),
   ].map((n) => `gen-${String(n).padStart(3, '0')}`);
   for (const id of ids) save.completed[id] = { stars: 3, bestAccuracy: 1 };
-  await seed(page, save);
+  await seedSave(page, save);
   await page.goto('/?scene=runes&fast=1');
   await waitFor(page, "s.scene === 'runes' && !!s.targets['item:sword']");
   await tap(page, 'item:sword');

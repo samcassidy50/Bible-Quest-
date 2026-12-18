@@ -1,26 +1,48 @@
 import { expect, test } from '@playwright/test';
+import { ENCOUNTERS } from './content';
 import { snap, state, waitFor } from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
-/** Every environment and a passage set in it (flood twice: storm and clearing), in viewer order. */
-const ENVIRONMENTS: [string, string][] = [
-  ['deep', 'gen-001'],
-  ['light', 'gen-003'],
-  ['shore', 'gen-002'],
-  ['wilds', 'gen-004'],
-  ['garden', 'gen-007'],
-  ['grove', 'gen-009'],
-  ['wilderness', 'gen-011'],
-  ['fields', 'gen-026'],
-  ['shipyard', 'gen-019'],
-  ['flood-storm', 'gen-022'],
-  ['flood-clearing', 'gen-024'],
-  ['babel', 'gen-031'],
-  ['sodom', 'gen-052'],
-  ['plain', 'gen-053'],
-  ['brimstone', 'gen-054'],
+/** Each environment variant (flood twice: storm and clearing) with the first passage set in it. */
+const ENVIRONMENTS = new Map<string, string>();
+for (const e of ENCOUNTERS) {
+  const name = e.setting === 'flood' ? `flood-${e.weather}` : e.setting;
+  if (!ENVIRONMENTS.has(name)) ENVIRONMENTS.set(name, e.id);
+}
+
+/** The backdrop viewer's order (BACKDROP_VARIANTS in src/scenes/debug/BackdropViewerScene.ts). */
+const VIEWER_ORDER = [
+  'deep',
+  'light',
+  'shore',
+  'wilds',
+  'garden',
+  'grove',
+  'wilderness',
+  'fields',
+  'shipyard',
+  'flood-storm',
+  'flood-clearing',
+  'babel',
+  'sodom',
+  'plain',
+  'brimstone',
+  'canaan',
+  'dothan',
+  'caravan',
+  'estate',
+  'prison',
+  'nile',
+  'palace',
+  'granary',
+  'goshen',
+  'cave', // the Cave Run's, with no passage
 ];
+
+test('every environment but the cave has a passage set in it', () => {
+  expect([...ENVIRONMENTS.keys()].sort()).toEqual(VIEWER_ORDER.filter((n) => n !== 'cave').sort());
+});
 
 for (const [name, id] of ENVIRONMENTS) {
   test(`${name}: renders in the reading and the battle without errors`, async ({ page }) => {
@@ -56,20 +78,7 @@ const PAINTED: Record<string, string[]> = {
 
 test('backdrop viewer shows every environment with no text, tap for the next', async ({ page }) => {
   await page.goto('/?scene=backdrops&freeze=1');
-  // Environments with no passage yet (Joseph in Egypt) come last in the viewer.
-  for (const name of [
-    ...ENVIRONMENTS.map(([n]) => n),
-    'canaan',
-    'dothan',
-    'caravan',
-    'estate',
-    'prison',
-    'nile',
-    'palace',
-    'granary',
-    'goshen',
-    'cave', // the Cave Run's, with no passage
-  ]) {
+  for (const name of VIEWER_ORDER) {
     await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${name}'`);
     const painted = (await state(page)).backdropPainted;
     expect(painted, `${name} painted layers`).toEqual(

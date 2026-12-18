@@ -1,59 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { CaveRunTestState } from '../../src/services/testHooks';
-import type { SaveData } from '../../src/core/progress/progress';
-import { snap, state, tap, waitFor } from './helpers';
+import { returningSave, seedSave, snap, state, tap, waitFor, wonAll } from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
 const cave = async (page: Page) => (await state(page)).caveRun as CaveRunTestState;
 
-const KEY = 'bible-quest-save';
 const CREATION = ['001', '002', '003', '004', '005', '006', '007', '008'].map((n) => `gen-${n}`);
-
-function save(patch: Partial<SaveData> = {}, settings: Partial<SaveData['settings']> = {}) {
-  return {
-    version: 2,
-    completed: {},
-    heard: [],
-    asked: [],
-    seenOnMap: [],
-    introSeen: true,
-    merges: {},
-    trials: {},
-    runes: {
-      sword: [null, null],
-      shield: [null, null],
-      breastplate: [null, null],
-      sandals: [null, null],
-    },
-    settings: {
-      sound: true,
-      music: true,
-      narration: true,
-      readingSpeed: 'normal',
-      autoCollect: false,
-      timer: false,
-      caveSlow: false,
-      readQuestions: true,
-      quickTest: false,
-      unlockAll: false,
-      hero: 'boy',
-      heroName: null,
-      ...settings,
-    },
-    ...patch,
-  } satisfies SaveData;
-}
-
-/** Puts a save in localStorage before the game first loads. */
-async function seed(page: Page, data: SaveData): Promise<void> {
-  await page.addInitScript(
-    ([k, v]) => {
-      if (window.localStorage.getItem(k!) === null) window.localStorage.setItem(k!, v!);
-    },
-    [KEY, JSON.stringify(data)],
-  );
-}
 
 test('a winning run reaches the treasure chamber and opens the chest', async ({ page }) => {
   await page.goto('/?scene=caverun&seed=7&autoAnswer=correct&fast=1&narration=off');
@@ -78,7 +31,7 @@ test('a winning run reaches the treasure chamber and opens the chest', async ({ 
 test('a winning run by tapping the answers, and a second win finds the chest already opened', async ({
   page,
 }) => {
-  await seed(page, save({ trials: { 'cave-creation': { wins: 1 } } }));
+  await seedSave(page, returningSave({ trials: { 'cave-creation': { wins: 1 } } }));
   await page.goto('/?scene=caverun&seed=3&narration=off');
   const kinds = new Set<string>();
   for (let i = 0; i < 5; i++) {
@@ -137,7 +90,7 @@ test('the run pauses while a question is up; time running out ends it; slow mode
   expect((await cave(page)).missed).toMatchObject({ chosen: null });
 
   const slow = await page.context().newPage();
-  await seed(slow, save({}, { caveSlow: true }));
+  await seedSave(slow, returningSave({}, { caveSlow: true }));
   await slow.goto('/?scene=caverun&seed=5&fast=1&narration=off');
   await waitFor(slow, "s.caveRun && s.caveRun.phase === 'question'");
   await slow.waitForTimeout(2000); // 20 s of play at ?fast=1: longer than the time limit
@@ -147,10 +100,10 @@ test('the run pauses while a question is up; time running out ends it; slow mode
 test('the cave forks off the last Creation passage and does not block the main path', async ({
   page,
 }) => {
-  const completed = Object.fromEntries(
-    CREATION.map((id) => [id, { stars: 3 as const, bestAccuracy: 1 }]),
+  await seedSave(
+    page,
+    returningSave({ completed: wonAll(CREATION), seenOnMap: [...CREATION, 'gen-009'] }),
   );
-  await seed(page, save({ completed, seenOnMap: [...CREATION, 'gen-009'] }));
   await page.goto('/?scene=map&fast=1');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:cave-creation']");
   const s = await state(page);

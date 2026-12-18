@@ -1,20 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { snap, state, tap, waitFor } from './helpers';
+import { returningSave, seedSave, snap, state, tap, waitFor } from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
-const KEY = 'bible-quest-save';
 const field = (page: Page) => page.locator('#game input');
 
 /** A save past the first run (hero chosen, intro seen), optionally with a name. */
-async function seedReturning(page: Page, heroName: string | null): Promise<void> {
-  await page.addInitScript(
-    ([k, v]) => {
-      if (window.localStorage.getItem(k!) === null) window.localStorage.setItem(k!, v!);
-    },
-    [KEY, JSON.stringify({ version: 2, introSeen: true, settings: { hero: 'boy', heroName } })],
-  );
-}
+const seedReturning = (page: Page, heroName: string | null) =>
+  seedSave(page, returningSave({}, { heroName }));
 
 test('a new player names their hero after choosing one, then meets the angel', async ({ page }) => {
   await page.goto('/?narration=off&fast=1');
@@ -109,7 +102,7 @@ test('the name shows on the title, map, character sheet and result panel', async
   await waitFor(page, "s.scene === 'character' && s.nameShown.character === 'Sam'");
   await snap(page, test.info().outputPath('character.png'));
 
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1&oneShot=1');
   await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
   expect((await state(page)).nameShown['result']).toBe('Well done, Sam!');
   await snap(page, test.info().outputPath('result.png'));

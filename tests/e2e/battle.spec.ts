@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { ENCOUNTERS } from './content';
 import {
   battle,
@@ -6,6 +6,8 @@ import {
   loggedState,
   logStates,
   playTurn,
+  returningSave,
+  seedSave,
   snap,
   state,
   tap,
@@ -15,10 +17,20 @@ import {
 
 const ALL = 'sword,shield,breastplate,sandals';
 
+/** On the hero's turn: Attack, answered right. */
+async function hitRight(page: Page): Promise<void> {
+  await heroTurn(page);
+  await tap(page, 'action:attack');
+  await waitFor(page, '!!s.targets["answer:0"]');
+  await answer(page, (await battle(page)).question!.answerIndex);
+}
+
 // Whole fights take a while, even with ?fast=1.
 test.describe.configure({ timeout: 90_000 });
 
-test('auto-play with correct answers wins every wave', async ({ page }) => {
+test('auto-play with correct answers wins every wave, and asked questions are saved', async ({
+  page,
+}) => {
   await page.goto('/?scene=battle&seed=1&autoAnswer=correct&fast=1');
   await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
   const b = await battle(page);
@@ -27,21 +39,13 @@ test('auto-play with correct answers wins every wave', async ({ page }) => {
   expect(b.wave).toBe(b.waveCount - 1);
   expect(b.foeHp).toBe(0);
   expect(b.correct).toBe(b.asked);
-  await snap(page, test.info().outputPath('victory.png'));
-});
-
-test('a fight is over within one passage’s questions, and asked questions are saved', async ({
-  page,
-}) => {
-  await page.goto('/?scene=battle&seed=2&autoAnswer=correct&fast=1');
-  await waitFor(page, "s.battle && s.battle.result === 'VICTORY'", 60_000);
-  const b = await battle(page);
-  const asked = (await state(page)).save!.asked;
   // gen-001 has 6 questions; a perfect fight needs fewer, so none repeats.
+  const asked = (await state(page)).save!.asked;
   expect(b.asked).toBeLessThanOrEqual(5);
   expect(asked).toHaveLength(b.asked);
   expect(new Set(asked).size).toBe(asked.length);
   expect(asked.every((id) => id.startsWith('gen-001-'))).toBe(true);
+  await snap(page, test.info().outputPath('victory.png'));
 });
 
 test('a fallen hero prays in the light, rises at full life and returns to the map', async ({
@@ -155,34 +159,32 @@ test('one tap on a special opens exactly one question and nothing else happens',
   expect(b.faith).toBe(before.faith);
 });
 
-test('specials not yet earned are hidden from the action bar', async ({ page }) => {
+test('a new player has only Attack; specials not yet earned are hidden from the action bar', async ({
+  page,
+}) => {
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&energy=10&freeze=1');
+  await heroTurn(page);
+  let b = await battle(page);
+  expect(b.available).toEqual(['attack']);
+  expect(b.ultimateUnlocked).toBe(false);
+
   await page.goto('/?scene=battle&seed=2&specials=sword&energy=10&freeze=1');
   await heroTurn(page);
-  expect((await battle(page)).available).toEqual(['attack', 'sword']);
+  b = await battle(page);
+  expect(b.available).toEqual(['attack', 'sword']);
   const targets = Object.keys((await state(page)).targets);
   expect(targets).toContain('action:sword');
   for (const hidden of ['shield', 'breastplate', 'sandals']) {
     expect(targets).not.toContain(`action:${hidden}`);
   }
-  const b = await battle(page);
   expect(b.question).toBeNull();
   expect(b.phase).toBe('HERO_CHOOSE');
 });
 
-test('title → choose hero → passage select → chosen passage', async ({ page }) => {
-  // autoAnswer and autoCollect play the angel's intro through by themselves (orbs need the
-  // second); tests/e2e/intro.spec.ts taps through it.
-  await page.goto('/?seed=1&narration=off&unlockAll=1&autoAnswer=correct&autoCollect=1');
-  await waitFor(page, "s.ready && s.scene === 'title'");
-  const box = (await page.locator('#game canvas').boundingBox())!;
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  // A new player picks a hero first.
-  await waitFor(page, "s.scene === 'heroSelect' && !!s.targets['hero:boy']");
-  await tap(page, 'hero:boy');
-  // Then names the hero (Skip here; tests/e2e/heroName.spec.ts covers typing a name).
-  await waitFor(page, "s.scene === 'heroName' && !!s.targets.skip");
-  await tap(page, 'skip');
-  await waitFor(page, "s.scene === 'intro'");
+test('passage select → chosen passage', async ({ page }) => {
+  // The new player's way here (title, hero, name, intro) is played in tests/e2e/intro.spec.ts.
+  await seedSave(page, returningSave());
+  await page.goto('/?scene=map&seed=1&narration=off&unlockAll=1');
   await waitFor(
     page,
     "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-027']",
@@ -198,13 +200,55 @@ test('title → choose hero → passage select → chosen passage', async ({ pag
   expect((await state(page)).scripture!.orbs).toHaveLength(first.orbs.length);
 });
 
-test('victory → Next passage goes to the next reading', async ({ page }) => {
+test('a first win: foes fight and fall; stone, blessing and Sword precede the victory card; a replay has none', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  // In fast mode most of this passes in moments: log every state and check afterwards.
+  await logStates(page);
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  // A first win shows its blessing card over the victory card: tap once that is done.
+  // The angel presents the Sword; auto-play continues on its own.
+  await waitFor(
+    page,
+    "s.battle && s.battle.gift === 'sword' && !!s.targets['gift-continue']",
+    60_000,
+  );
+  await snap(page, test.info().outputPath('angel.png'));
   await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
+
+  // Foes walk up to the hero, attack there, walk back to their spot, and play hurt and death.
+  const foeDid = (anim: string) =>
+    loggedState(page, `s.battle && s.battle.foeAnims.join(' ').includes('${anim}')`);
+  expect(await foeDid('move attack move')).toBeTruthy();
+  expect(await foeDid('hurt')).toBeTruthy();
+  expect(await foeDid('death')).toBeTruthy();
+  expect(await loggedState(page, "s.battle && s.battle.foeSprite === 'shade-wisp'")).toBeTruthy();
+  // Left untapped, the stone showed a hint arrow, then picked itself up; its blessing card came
+  // next. Neither card shared the screen with the victory card.
+  expect(await loggedState(page, 's.battle && s.battle.stone && s.battle.stone.hint')).toBeTruthy();
+  expect(await loggedState(page, "s.battle && s.battle.blessing === 'might'")).toBeTruthy();
+  expect(
+    await loggedState(
+      page,
+      's.battle && (s.battle.blessing || s.battle.gift) && !!s.targets.primary',
+    ),
+  ).toBeUndefined();
+
+  // Next passage goes to the next reading.
   await tap(page, 'primary');
   await waitFor(page, "s.scene === 'scripture' && !!s.scripture");
   expect((await state(page)).scripture!.encounter).toBe('gen-002');
+
+  // The Sword is now owned in later fights (with enough energy).
+  await page.goto('/?scene=battle&encounter=gen-002&seed=1&energy=10&freeze=1');
+  await heroTurn(page);
+  expect((await battle(page)).available).toEqual(['attack', 'sword']);
+
+  // A replay drops no stone and the angel does not come back: the victory card comes straight up.
+  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
+  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
+  expect(await loggedState(page, 's.battle && !!s.battle.stone')).toBeUndefined();
+  expect(await loggedState(page, 's.battle && !!s.battle.gift')).toBeUndefined();
 });
 
 test('a first win leaves a glowing stone; tapping it shows the blessing, then the victory card', async ({
@@ -235,29 +279,6 @@ test('a first win leaves a glowing stone; tapping it shows the blessing, then th
   ).toBeUndefined();
 });
 
-test('left untapped, the stone shows a hint arrow, then (autoplay) picks itself up', async ({
-  page,
-}) => {
-  await logStates(page);
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
-  expect(await loggedState(page, 's.battle && s.battle.stone && s.battle.stone.hint')).toBeTruthy();
-  // The blessing card came after the stone, and the victory card after both.
-  expect(await loggedState(page, "s.battle && s.battle.blessing === 'might'")).toBeTruthy();
-  expect(
-    await loggedState(page, 's.battle && s.battle.blessing && !!s.targets.primary'),
-  ).toBeUndefined();
-});
-
-test('a replayed passage drops no stone: the victory card comes straight up', async ({ page }) => {
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, 's.battle && s.battle.winSettled', 60_000);
-  await logStates(page);
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.primary', 60_000);
-  expect(await loggedState(page, 's.battle && !!s.battle.stone')).toBeUndefined();
-});
-
 test('answer choices are shuffled, not always first', async ({ page }) => {
   const positions = new Set<number>();
   for (const seed of [1, 2, 3, 4, 5]) {
@@ -269,70 +290,6 @@ test('answer choices are shuffled, not always first', async ({ page }) => {
     if (q.choices === 4) positions.add(q.answerIndex);
   }
   expect(positions.size).toBeGreaterThan(1);
-});
-
-test('sprite foes play their attack, hurt and death frames', async ({ page }) => {
-  test.setTimeout(120_000); // two auto-played fights, with foes walking up to attack
-  const foes = [
-    ['gen-006', 'flame-wisp'],
-    ['gen-011', 'leaf-wisp'],
-    ['gen-031', 'fire-spirit'],
-  ] as const;
-  for (const [encounter, sprite] of foes) {
-    await page.goto(`/?scene=battle&encounter=${encounter}&seed=1&specials=&freeze=1`);
-    await heroTurn(page);
-    expect((await battle(page)).foeSprite).toBe(sprite);
-    await snap(page, test.info().outputPath(`${sprite}.png`));
-  }
-
-  await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1');
-  await waitFor(page, "s.battle && s.battle.foeSprite === 'shade-wisp'");
-  // Between fights the next section is read and there is no battle state.
-  await waitFor(
-    page,
-    "s.battle && s.battle.foeAnims.includes('hurt') && s.battle.foeAnims.includes('attack')",
-  );
-  // Foes walk up to the hero, attack there, then walk back to their spot.
-  await waitFor(page, "s.battle && s.battle.foeAnims.join(' ').includes('move attack move')");
-  await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
-  expect((await battle(page)).foeAnims).toContain('death');
-});
-
-test('painted foes open the serpent, storm and flood passages', async ({ page }) => {
-  const foes = [
-    ['gen-009', 'hissling'],
-    ['gen-019', 'fire-spirit'],
-    ['gen-024', 'squall'],
-    ['gen-021', 'squall'],
-    ['gen-022', 'wave'],
-    ['gen-027', 'squall'],
-  ] as const;
-  for (const [encounter, sprite] of foes) {
-    await page.goto(`/?scene=battle&encounter=${encounter}&seed=1&specials=&freeze=1`);
-    await heroTurn(page);
-    expect((await battle(page)).foeSprite).toBe(sprite);
-    await snap(page, test.info().outputPath(`${sprite}.png`));
-  }
-});
-
-test('painted bosses arrive on the last wave and play their defeat frames', async ({ page }) => {
-  test.setTimeout(240_000);
-  const bosses = [
-    ['gen-021', 'storm-wisp'],
-    ['gen-007', 'hissling'],
-  ] as const;
-  for (const [encounter, boss] of bosses) {
-    await page.goto(
-      `/?scene=battle&encounter=${encounter}&seed=1&autoAnswer=correct&fast=1&oneShot=1`,
-    );
-    await waitFor(
-      page,
-      `s.battle && s.battle.wave === s.battle.waveCount - 1 && s.battle.foeSprite === '${boss}'`,
-      60_000,
-    );
-    await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
-    expect((await battle(page)).foeAnims).toContain('death');
-  }
 });
 
 test('foe gallery shows every passage with sprite art for all of its foes', async ({ page }) => {
@@ -371,12 +328,7 @@ test('a pair wave: two foes on the field, and the back one steps up when the fro
   page,
 }) => {
   await page.goto('/?scene=battle&encounter=gen-022&seed=1&oneShot=1&fast=1');
-  const hit = async () => {
-    await heroTurn(page);
-    await tap(page, 'action:attack');
-    await waitFor(page, '!!s.targets["answer:0"]');
-    await answer(page, (await battle(page)).question!.answerIndex);
-  };
+  const hit = () => hitRight(page);
   await hit(); // wave 1 falls in one hit
   await waitFor(
     page,
@@ -400,12 +352,7 @@ test('a pair wave: two foes on the field, and the back one steps up when the fro
 
 test('tapping the back foe of a pair targets it, and the hit lands there', async ({ page }) => {
   await page.goto('/?scene=battle&encounter=gen-022&seed=1&oneShot=1&fast=1');
-  const hit = async () => {
-    await heroTurn(page);
-    await tap(page, 'action:attack');
-    await waitFor(page, '!!s.targets["answer:0"]');
-    await answer(page, (await battle(page)).question!.answerIndex);
-  };
+  const hit = () => hitRight(page);
   await hit(); // wave 1
   await waitFor(
     page,

@@ -109,15 +109,10 @@ describe('save data', () => {
     expect(s.runes.sword).toEqual([null, null]);
   });
 
-  it('remembers the chosen hero', () => {
-    const s = updateSettings(newSave(), { hero: 'girl' });
-    expect(loadSave(JSON.stringify(s)).settings.hero).toBe('girl');
-  });
-
   it('round-trips through JSON', () => {
     let s = recordVictory(newSave(), 'gen-001', 3, 4).save;
     s = markHeard(s, 'gen-001');
-    s = updateSettings(s, { timer: true, readingSpeed: 'slow' });
+    s = updateSettings(s, { timer: true, readingSpeed: 'slow', hero: 'girl' });
     expect(loadSave(JSON.stringify(s))).toEqual(s);
   });
 

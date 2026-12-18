@@ -3,7 +3,18 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ScriptureTestState } from '../../src/services/testHooks';
 import { ENCOUNTERS } from './content';
-import { battle, heroTurn, playTurn, snap, state, tap, tapIfPresent, waitFor } from './helpers';
+import {
+  battle,
+  heroTurn,
+  playTurn,
+  returningSave,
+  seedSave,
+  snap,
+  state,
+  tap,
+  tapIfPresent,
+  waitFor,
+} from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -113,9 +124,14 @@ test('missing every orb means no energy in the fight', async ({ page }) => {
   expect((await battle(page)).energy).toBe(0);
 });
 
-test('auto-collect setting collects every orb without a tap', async ({ page }) => {
+test('auto-collect setting collects every orb without a tap; orbs sparkle and chime', async ({
+  page,
+}) => {
   await page.goto('/?scene=scripture&seed=1&fast=1&autoCollect=1');
   await waitFor(page, "s.scene === 'battle' && !!s.battle");
+  const sounds = (await state(page)).sounds;
+  expect(sounds).toContain('orbSpawn');
+  expect(sounds).toContain('orbCollect');
   await heroTurn(page);
   // Every orb of gen-001's first reading.
   const orbs = ENCOUNTERS.find((e) => e.id === 'gen-001')!.sections[0]!.orbs.length;
@@ -168,26 +184,17 @@ test('a long section scrolls inside the Full text panel instead of running off t
   await snap(page, test.info().outputPath('full-text-scrolled.png'));
 });
 
-test('Skip appears after the verse has been heard once, and forfeits orbs', async ({ page }) => {
-  // First reading (fast, auto-win) marks the verse as heard; go back to it via Passages.
-  await page.goto('/?scene=scripture&seed=1&fast=1&autoAnswer=correct');
-  // A first win shows its blessing card over the victory card: tap once that is done.
-  await waitFor(page, 's.battle && s.battle.winSettled && !!s.targets.secondary', 60_000);
-  await tap(page, 'secondary');
-  await waitFor(
-    page,
-    "s.scene === 'map' && !s.mapRevealing && !!s.targets['stage:gen-001']",
-    30_000,
-  );
-  await tap(page, 'stage:gen-001');
-  await waitFor(page, '!!s.targets.begin');
-  await tap(page, 'begin');
+test('Skip appears once the passage has been heard, and forfeits orbs', async ({ page }) => {
+  // The first full reading marks a passage as heard (scripture.spec's other tests read it).
+  await seedSave(page, returningSave({ heard: ['gen-001'] }));
+  await page.goto('/?scene=scripture&encounter=gen-001&seed=1&fast=1');
   await waitFor(
     page,
     "s.scene === 'scripture' && s.scripture && s.scripture.canSkip && !!s.targets.skip",
   );
   await tap(page, 'skip');
   await waitFor(page, "s.scene === 'battle' && !!s.battle");
+  await heroTurn(page);
   expect((await battle(page)).energy).toBe(0); // skipped orbs are forfeited
 });
 

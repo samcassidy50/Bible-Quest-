@@ -153,6 +153,8 @@ export interface TestState {
   mapRevealing: boolean;
   /** Map: the location whose card is open. */
   mapCard: string | null;
+  /** Map: the text lines on that card (title, reference, stars…), empty when none is open. */
+  mapCardText: string[];
   /** True while the map shows the "Choose your path" sign at a fork. */
   mapChoosing: boolean;
   /** Backdrop viewer: the environment on screen. */
@@ -249,6 +251,7 @@ let state: TestState = {
   mapId: null,
   mapRevealing: false,
   mapCard: null,
+  mapCardText: [],
   mapChoosing: false,
   backdrop: null,
   backdropPainted: [],

@@ -32,7 +32,7 @@ import {
   validSlots,
 } from '../../src/core/progress/runes';
 import { ENCOUNTERS as REAL } from '../../src/content';
-import { oneWave, threeWaves } from './fixtures';
+import { avgHpLeft, oneWave, threeWaves } from './fixtures';
 
 const ENC = [
   { id: 'a', rune: 'might' as const },
@@ -234,36 +234,7 @@ describe('runes in the real content', () => {
     for (const e of REAL) s = autoSetOnFirstWin(win(s, e.id), REAL, e.id);
     for (const item of ITEM_IDS) expect(validSlots(s, REAL)[item]).not.toContain(null);
   });
-
-  it('a full rune loadout helps without making fights trivial (balance)', () => {
-    const full = runeLoadout([
-      'might',
-      'zeal',
-      'life',
-      'guard',
-      'mending',
-      'renewal',
-      'haste',
-      'peace',
-    ]);
-    const all = ['sword', 'shield', 'breastplate', 'sandals'] as const;
-    const base = threeWaves({ unlockedSpecials: [...all] });
-    const runed = threeWaves({ ...full, unlockedSpecials: [...all] });
-    expect(avgHpLeft(runed, 0.3)).toBeGreaterThan(avgHpLeft(base, 0.3));
-    // Still a fight: at 60% accuracy the median win takes a few hero turns.
-    const turns = Array.from(
-      { length: 301 },
-      (_, i) => simulateBattle(runed, 0.6, i + 1).turns,
-    ).sort((a, b) => a - b);
-    expect(turns[150]).toBeGreaterThanOrEqual(3);
-  });
 });
-
-function avgHpLeft(config: Parameters<typeof simulateBattle>[0], accuracy: number): number {
-  let sum = 0;
-  for (let i = 0; i < 1000; i++) sum += simulateBattle(config, accuracy, i + 1).heroHpLeft;
-  return sum / 1000;
-}
 
 describe('merging blessings', () => {
   const MERGE_ENC = [

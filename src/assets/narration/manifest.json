@@ -2886,58 +2886,53 @@
   },
   "INTRO 6": {
     "file": "intro-6.mp3",
-    "text": "This power strengthens the armor of the Lord: the Sword of the Spirit, the Shield of Faith, the Breastplate of Righteousness, and the Sandals of Peace.",
-    "ms": 10475
-  },
-  "INTRO 7": {
-    "file": "intro-7.mp3",
-    "text": "You don’t have them yet. I will bring you each piece as you grow. The power you gather from His Word lets you use them in battle.",
-    "ms": 8525
-  },
-  "INTRO 8": {
-    "file": "intro-8.mp3",
     "text": "On your way you will face many enemies. Darkness takes many forms: temptation, chaos, fear and pride.",
     "ms": 8100
   },
-  "INTRO 9": {
-    "file": "intro-9.mp3",
-    "text": "But don’t worry. I’ll be watching. I will ask you questions about what you have read. Answer them rightly, and the Lord’s strength will fill you!",
-    "ms": 9350
+  "INTRO 7": {
+    "file": "intro-7.mp3",
+    "text": "Oh no, you fell! Don’t be afraid. The Lord your God is watching over you, and He has the power to lift you up again.",
+    "ms": 8500
   },
-  "INTRO 10": {
-    "file": "intro-10.mp3",
-    "text": "Let’s try one together.",
-    "ms": 2325
-  },
-  "INTRO 11": {
-    "file": "intro-11.mp3",
-    "text": "God’s word is sharper than any…",
-    "ms": 2850
-  },
-  "INTRO 12": {
-    "file": "intro-12.mp3",
-    "text": "Remember the verse: God’s word is alive and powerful, sharper than any… Try again!",
-    "ms": 6550
-  },
-  "INTRO 13": {
-    "file": "intro-13.mp3",
-    "text": "That’s it! Every right answer makes you stronger.",
-    "ms": 3850
-  },
-  "INTRO 14": {
-    "file": "intro-14.mp3",
-    "text": "And if you ever fall along the way, don’t be afraid. The Lord your God is watching over you too, and He has the power to lift you up again.",
-    "ms": 9875
-  },
-  "INTRO 15": {
-    "file": "intro-15.mp3",
+  "INTRO 8": {
+    "file": "intro-8.mp3",
     "text": "Just pray the prayer Jesus taught us. Let’s pray it together now.",
     "ms": 4650
   },
-  "INTRO 16": {
-    "file": "intro-16.mp3",
-    "text": "Amen! Remember, you never walk alone. Now come, your journey begins in the beginning…",
-    "ms": 6875
+  "INTRO 9": {
+    "file": "intro-9.mp3",
+    "text": "Amen! The Lord lifted you up, and the darkness is fading. Only one enemy is left.",
+    "ms": 6750
+  },
+  "INTRO 10": {
+    "file": "intro-10.mp3",
+    "text": "I will ask you questions about what you have read. Answer them rightly, and the Lord’s strength will fill you!",
+    "ms": 7150
+  },
+  "INTRO 11": {
+    "file": "intro-11.mp3",
+    "text": "Let’s try one together.",
+    "ms": 2325
+  },
+  "INTRO 12": {
+    "file": "intro-12.mp3",
+    "text": "God’s word is sharper than any…",
+    "ms": 2850
+  },
+  "INTRO 13": {
+    "file": "intro-13.mp3",
+    "text": "Remember the verse: God’s word is alive and powerful, sharper than any… Try again!",
+    "ms": 6550
+  },
+  "INTRO 14": {
+    "file": "intro-14.mp3",
+    "text": "That’s it! Every right answer makes you stronger.",
+    "ms": 3850
+  },
+  "INTRO 15": {
+    "file": "intro-15.mp3",
+    "text": "Remember, you never walk alone. Now come, your journey begins in the beginning…",
+    "ms": 6150
   },
   "ANGEL sword": {
     "file": "angel-sword.mp3",
