@@ -323,7 +323,10 @@ def sized(im: Image.Image, px: int) -> Image.Image:
 def install(square: Image.Image) -> None:
     from PIL import ImageDraw
 
-    square.convert('RGB').save(IOS_ICON)  # App Store icon: 1024, no alpha
+    # App Store icon: exactly 1024x1024 (actool drops any other size and the build fails), no alpha.
+    ios = square.convert('RGB').resize((N * SCALE, N * SCALE), Image.NEAREST)
+    assert ios.size == (1024, 1024), ios.size
+    ios.save(IOS_ICON)
     bg, fg = word_layers(ADAPTIVE_PAD)
     for name, k in DENSITIES.items():
         d = ANDROID_RES / f'mipmap-{name}'
