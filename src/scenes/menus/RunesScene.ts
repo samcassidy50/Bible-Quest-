@@ -26,6 +26,8 @@ import { center, menuFrame } from './menuFrame';
 
 const SOFT_INK = '#7a5a3a';
 const SLOT = 120;
+/** Scale of the item picture on an item's own page (32 px icon, about the old 168 px). */
+const DETAIL_SCALE = 5;
 /** Parchment frame width in design pixels (14 native pixels at the UI's 3x). */
 const FRAME = 40;
 /** Warm painted setting behind both views. */
@@ -219,9 +221,12 @@ export class RunesScene extends Phaser.Scene {
     const card = pixelBox(this, UI.panel, lx, top + panelH / 2, leftW, panelH);
     if (!open) card.setTint(0x9a9080);
     // The item picture big and centred, its name under it, then its two slots.
-    itemArtSprite(this, item, 3).setPosition(lx, top + 26 + (ITEM_ART_CELL * 3) / 2);
+    itemArtSprite(this, item, DETAIL_SCALE).setPosition(
+      lx,
+      top + 26 + (ITEM_ART_CELL * DETAIL_SCALE) / 2,
+    );
     this.add
-      .text(lx, top + 34 + ITEM_ART_CELL * 3, ITEMS[item].name, {
+      .text(lx, top + 34 + ITEM_ART_CELL * DETAIL_SCALE, ITEMS[item].name, {
         fontFamily: FONT_UI,
         fontSize: '30px',
         fontStyle: 'bold',
@@ -229,7 +234,7 @@ export class RunesScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
 
-    const slotY = top + 110 + ITEM_ART_CELL * 3 + SLOT / 2;
+    const slotY = top + 110 + ITEM_ART_CELL * DETAIL_SCALE + SLOT / 2;
     for (let s = 0; s < RUNE_SLOTS; s++) {
       const sx = lx + (s - (RUNE_SLOTS - 1) / 2) * (SLOT + 30);
       const id = slots[s] ?? null;

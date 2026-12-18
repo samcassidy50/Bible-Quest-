@@ -7,10 +7,8 @@ import { ENCOUNTERS, getTrial, isBuilt, RUNE_SOURCES } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import { unlockAllOn } from '../quickTest';
 import {
-  bezier,
   childrenOf,
   choosingPath,
-  dashedCurve,
   focusNode,
   mapNode,
   mapUnlocked,
@@ -20,7 +18,8 @@ import {
   parentOf,
   signpostsOn,
   startMap,
-  trailControl,
+  trailPath,
+  trialPath,
   trialStates,
   TRIAL_NODES,
   unlockedMaps,
@@ -35,7 +34,6 @@ import {
 import { markSeenOnMap, totalStars } from '../../core/progress/progress';
 import { newRecipes, runesToSet } from '../../core/progress/runes';
 import { pulseGlow } from '../ui/pulseGlow';
-import { createRng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
@@ -44,13 +42,20 @@ import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { currentHeroName } from '../hero/heroName';
 import { Button } from '../ui/Button';
 import { FONT_PIXEL, FONT_READ, tweenAsync, wait } from '../util';
+import { CAVE_TEXTURE, MAP_ART_SCALE, mapTexture } from './mapArt';
+import { dashedPath, pointAlong } from '../../core/map/roads';
 
 const INK = 0x3a2410;
 const INK_TEXT = '#4a2e14';
-const PAPER = 0xe3c98f;
+/** Trails: dark brown ink dashes, like the rest of the parchment map. */
 const TRAIL = 0x5a3a1a;
+/** Below the painted map, on screens taller than it (the art is painted 1000px tall). */
+const MAP_EDGE = 0x2c2118;
+/** A location's medallion radius, and where its name plate sits below it. */
+const MEDALLION = 17;
+const PLATE_Y = 35;
 /** The hero stands this far left of a location so its medallion stays visible. */
-const HERO_OFFSET_X = 78;
+const HERO_OFFSET_X = 52;
 
 /**
  * Pins an object and everything inside it to the screen. Phaser hit-tests each child with its
@@ -60,6 +65,16 @@ const HERO_OFFSET_X = 78;
 function pinToScreen(o: Phaser.GameObjects.GameObject): void {
   (o as Partial<Phaser.GameObjects.Components.ScrollFactor>).setScrollFactor?.(0);
   if (o instanceof Phaser.GameObjects.Container) o.list.forEach(pinToScreen);
+}
+
+/** Draws trail dashes in ink. */
+function drawPath(
+  g: Phaser.GameObjects.Graphics,
+  dashes: [number, number, number, number][],
+  width: number,
+): void {
+  g.lineStyle(width, TRAIL, 0.9);
+  for (const [x1, y1, x2, y2] of dashes) g.lineBetween(x1, y1, x2, y2);
 }
 
 interface Marker {
@@ -146,9 +161,7 @@ export class MapScene extends Phaser.Scene {
         : [];
     if (animate.length === 0 && fresh.length > 0) progress.update((s) => markSeenOnMap(s, fresh));
 
-    this.drawParchment(mapH);
-    if (this.mapId === 'egypt') this.drawEgypt();
-    else this.drawGenesis();
+    this.drawMapArt(mapH);
     this.drawRegions();
 
     for (const node of nodes) {
@@ -178,8 +191,8 @@ export class MapScene extends Phaser.Scene {
       (firstNew && parentOf(firstNew)) ??
       (newPost && !unlockAll ? mapNode(newPost.opensAfter!) : undefined) ??
       focus;
-    this.hero = new HeroSprite(this, start.x - HERO_OFFSET_X, start.y + 18)
-      .setScale(HERO_SCALE * 0.75)
+    this.hero = new HeroSprite(this, start.x - HERO_OFFSET_X, start.y + 12)
+      .setScale(HERO_SCALE * 0.55)
       .setDepth(20);
     this.hero.loop('idle');
     this.centerOn(start.x);
@@ -203,276 +216,30 @@ export class MapScene extends Phaser.Scene {
 
   // ── Drawing ────────────────────────────────────────────────────────────────
 
-  private drawParchment(mapH: number): void {
-    const w = this.world.width;
-    const rng = createRng(7);
-    const g = this.add.graphics();
-    g.fillStyle(PAPER, 1).fillRect(0, 0, w, mapH);
-    // Stains and uneven tone.
-    const tones = [0xd6b574, 0xeed9a8, 0xc7a263, 0xdcc089];
-    for (let i = 0; i < 220; i++) {
-      g.fillStyle(tones[i % tones.length]!, 0.07 + rng.next() * 0.12);
-      g.fillCircle(rng.next() * w, rng.next() * mapH, 30 + rng.next() * 170);
-    }
-    // Fold creases.
-    for (let x = 600; x < w; x += 600) {
-      g.lineStyle(3, 0xffffff, 0.12).lineBetween(x, 0, x, mapH);
-      g.lineStyle(2, 0x8a6a3a, 0.12).lineBetween(x + 3, 0, x + 3, mapH);
-    }
-    g.lineStyle(3, 0xffffff, 0.12).lineBetween(0, mapH / 2, w, mapH / 2);
-    // Burnt, darkened edges.
-    const burnt = 0x4a2a0c;
-    const band = 110;
-    g.fillGradientStyle(burnt, burnt, burnt, burnt, 0.75, 0, 0.75, 0).fillRect(0, 0, band, mapH);
-    g.fillGradientStyle(burnt, burnt, burnt, burnt, 0, 0.75, 0, 0.75).fillRect(
-      w - band,
-      0,
-      band,
-      mapH,
-    );
-    g.fillGradientStyle(burnt, burnt, burnt, burnt, 0.7, 0.7, 0, 0).fillRect(0, 0, w, band);
-    g.fillGradientStyle(burnt, burnt, burnt, burnt, 0, 0, 0.7, 0.7).fillRect(
-      0,
-      mapH - band,
-      w,
-      band,
-    );
-    for (let i = 0; i < 40; i++) {
-      const edge = rng.int(0, 3);
-      const t = rng.next();
-      const x = edge === 0 ? 0 : edge === 1 ? w : t * w;
-      const y = edge === 2 ? 0 : edge === 3 ? mapH : t * mapH;
-      g.fillStyle(0x2e1806, 0.25 + rng.next() * 0.25).fillCircle(x, y, 20 + rng.next() * 50);
-    }
-  }
-
-  /** Genesis 1–11: the Deep, Eden, the flood waters, Ararat and Shinar. */
-  private drawGenesis(): void {
-    const rng = createRng(11);
-    const g = this.add.graphics();
-
-    // The Deep: dark waters on the west, where creation begins.
-    g.fillStyle(0x7f9a98, 0.3).fillEllipse(300, 330, 600, 560);
-    g.fillStyle(0x5f7c7c, 0.2).fillEllipse(240, 300, 400, 380);
-    g.lineStyle(2, 0x3f5a5a, 0.35);
-    for (let i = 0; i < 30; i++)
-      this.wave(g, 60 + rng.next() * 520, 120 + rng.next() * 440, 26 + rng.next() * 18);
-
-    // Rivers through Eden.
-    g.lineStyle(9, 0x7f9aa0, 0.45);
-    this.river(g, [1400, 0], [1370, 160], [1450, 300], [1400, 450], [1480, 720]);
-    g.lineStyle(3, 0xd8e2dc, 0.45);
-    this.river(g, [1400, 0], [1370, 160], [1450, 300], [1400, 450], [1480, 720]);
-    g.lineStyle(6, 0x7f9aa0, 0.35);
-    this.river(g, [1450, 300], [1560, 260], [1700, 280], [1760, 200]);
-
-    // Garden of Eden: tree clusters.
-    for (let i = 0; i < 80; i++)
-      this.tree(g, 1150 + rng.next() * 700, 200 + rng.next() * 420, 0.7 + rng.next() * 0.5);
-
-    // The wilderness outside Eden: thorny scrub.
-    g.lineStyle(2, 0x5a4022, 0.45);
-    for (let i = 0; i < 60; i++) this.thorn(g, 1980 + rng.next() * 320, 380 + rng.next() * 260);
-
-    // Flood waters along Noah's path.
-    g.fillStyle(0x7f9a98, 0.25).fillEllipse(3000, 250, 560, 300);
-    g.lineStyle(2, 0x3f5a5a, 0.3);
-    for (let i = 0; i < 24; i++) this.wave(g, 2760 + rng.next() * 480, 130 + rng.next() * 240, 22);
-
-    // Mountains of Ararat, where the ark comes to rest.
-    const peaks: [number, number, number][] = [];
-    for (let i = 0; i < 20; i++)
-      peaks.push([3150 + rng.next() * 760, 480 + rng.next() * 90, 40 + rng.next() * 36]);
-    peaks.sort((a, b) => a[1] - b[1]).forEach(([x, y, s]) => this.mountain(g, x, y, s));
-
-    // The plain of Shinar, with brick kilns' smoke and a half-built tower.
-    this.tower(g, 2760, 590);
-
-    this.hills(g, rng, 70, 400, this.world.width - 650);
-    this.compass(g, 560, 630);
-  }
-
-  /**
-   * Joseph in Egypt: the hills of Canaan in the north-west, the caravan road south, the Nile with
-   * its pyramids, the storehouses, and the green fields of Goshen along the bottom.
-   */
-  private drawEgypt(): void {
-    const rng = createRng(37);
-    const g = this.add.graphics();
-
-    // Canaan: olive trees on the hills in the north-west.
-    for (let i = 0; i < 26; i++)
-      this.tree(g, 140 + rng.next() * 420, 90 + rng.next() * 230, 0.6 + rng.next() * 0.4);
-
-    // The desert road: dunes between Canaan and Egypt.
-    g.lineStyle(2, 0x9a7440, 0.45);
-    for (let i = 0; i < 34; i++) this.dune(g, 560 + rng.next() * 460, 90 + rng.next() * 240);
-
-    // The Nile runs from top to bottom, with marsh reeds along its banks.
-    const nile: [number, number][] = [
-      [2240, 0],
-      [2320, 160],
-      [2260, 330],
-      [2360, 520],
-      [2300, 720],
-    ];
-    g.lineStyle(26, 0x7f9aa0, 0.4);
-    this.river(g, ...nile);
-    g.lineStyle(8, 0xd8e2dc, 0.4);
-    this.river(g, ...nile);
-    g.lineStyle(2, 0x5f7a3a, 0.5);
-    for (let i = 0; i < 40; i++) this.reed(g, 2180 + rng.next() * 260, 40 + rng.next() * 640);
-
-    // Pyramids on the far bank.
-    for (const [x, y, s] of [
-      [2640, 420, 40],
-      [2720, 432, 30],
-      [2580, 436, 22],
-    ] as const)
-      this.pyramid(g, x, y, s);
-
-    // The storehouses: domed granaries in rows.
-    for (let i = 0; i < 9; i++) this.granary(g, 3500 + (i % 5) * 60, 424 - Math.floor(i / 5) * 36);
-
-    // Goshen: green fields and canals along the bottom, toward the delta.
-    g.fillStyle(0x7f9a4a, 0.22).fillEllipse(1100, 560, 2000, 300);
-    g.lineStyle(4, 0x7f9aa0, 0.35);
-    this.river(g, [2300, 640], [1700, 660], [1100, 630], [400, 670]);
-    for (let i = 0; i < 30; i++)
-      this.tree(g, 160 + rng.next() * 1900, 480 + rng.next() * 190, 0.5 + rng.next() * 0.3);
-
-    this.hills(g, rng, 50, 300, this.world.width - 500);
-    this.compass(g, 4560, 630);
-  }
-
-  /** Low ink hills scattered across the open land. */
-  private hills(
-    g: Phaser.GameObjects.Graphics,
-    rng: ReturnType<typeof createRng>,
-    n: number,
-    x0: number,
-    span: number,
-  ): void {
-    g.lineStyle(2, 0x8a6a3a, 0.35);
-    for (let i = 0; i < n; i++) {
-      const x = x0 + rng.next() * span;
-      const y = 140 + rng.next() * 520;
-      g.beginPath()
-        .arc(x, y, 18, Math.PI * 1.1, Math.PI * 1.9)
-        .strokePath();
-    }
+  /** The parchment map (scripts/art/paint_map.py), scaled up from its pixel art. */
+  private drawMapArt(mapH: number): void {
+    this.add.rectangle(0, 0, this.world.width, mapH, MAP_EDGE).setOrigin(0);
+    this.add.image(0, 0, mapTexture(this.mapId)).setOrigin(0).setScale(MAP_ART_SCALE);
   }
 
   private drawRegions(): void {
     for (const r of this.world.regions) {
       this.add
-        .text(r.x, r.y, r.name, { fontFamily: FONT_READ, fontSize: '34px', color: '#6b4a22' })
+        .text(r.x, r.y, r.name, {
+          fontFamily: FONT_READ,
+          fontSize: '32px',
+          fontStyle: 'bold',
+          color: INK_TEXT,
+        })
         .setOrigin(0.5)
-        .setAlpha(0.55)
+        .setAlpha(0.6)
         .setLetterSpacing(8);
     }
   }
 
-  private dune(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-    g.beginPath()
-      .arc(x, y + 14, 22, Math.PI * 1.15, Math.PI * 1.85)
-      .strokePath();
-  }
-
-  private reed(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-    g.lineBetween(x, y, x - 3, y - 12).lineBetween(x + 3, y, x + 5, y - 10);
-  }
-
-  private pyramid(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number): void {
-    g.fillStyle(0xd9b878, 0.9).fillTriangle(x - s, y, x, y - s * 0.9, x + s, y);
-    g.fillStyle(0xa98448, 0.75).fillTriangle(x, y - s * 0.9, x + s, y, x + s * 0.15, y);
-    g.lineStyle(2, INK, 0.5).strokeTriangle(x - s, y, x, y - s * 0.9, x + s, y);
-  }
-
-  /** A domed mud-brick grain store. */
-  private granary(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-    g.fillStyle(0xc9a46a, 0.85).fillRect(x - 18, y - 20, 36, 20);
-    g.fillStyle(0xd6b574, 0.9)
-      .slice(x, y - 20, 18, Math.PI, 0, false)
-      .fillPath();
-    g.lineStyle(2, INK, 0.45).strokeRect(x - 18, y - 20, 36, 20);
-    g.beginPath()
-      .arc(x, y - 20, 18, Math.PI, 0, false)
-      .strokePath();
-  }
-
-  /** A stepped, unfinished tower in ink, for the plain of Shinar. */
-  private tower(g: Phaser.GameObjects.Graphics, x: number, base: number): void {
-    const tiers = [120, 92, 66, 42];
-    let y = base;
-    tiers.forEach((w, i) => {
-      const h = 26;
-      g.fillStyle(i % 2 ? 0xb8925a : 0xc9a46a, 0.85).fillRect(x - w / 2, y - h, w, h);
-      g.lineStyle(2, INK, 0.5).strokeRect(x - w / 2, y - h, w, h);
-      y -= h;
-    });
-    // Ragged top: the building stopped.
-    g.lineStyle(2, INK, 0.5)
-      .lineBetween(x - 21, y, x - 8, y - 10)
-      .lineBetween(x - 8, y - 10, x + 6, y);
-  }
-
-  private wave(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number): void {
-    g.beginPath();
-    g.arc(x, y, w / 4, Math.PI, 0, false);
-    g.arc(x + w / 2, y, w / 4, Math.PI, 0, true);
-    g.strokePath();
-  }
-
-  private river(g: Phaser.GameObjects.Graphics, ...pts: [number, number][]): void {
-    const curve = new Phaser.Curves.Spline(pts.flat());
-    curve.draw(g, 64);
-  }
-
-  private tree(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number): void {
-    g.fillStyle(0x5a3a1a, 0.6).fillRect(x - 2 * s, y, 4 * s, 10 * s);
-    g.fillStyle(0x6f8a4a, 0.55).fillCircle(x, y - 6 * s, 11 * s);
-    g.lineStyle(2, INK, 0.35).strokeCircle(x, y - 6 * s, 11 * s);
-  }
-
-  private thorn(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-    g.lineBetween(x - 7, y, x + 7, y - 4);
-    g.lineBetween(x - 3, y + 4, x + 2, y - 8);
-    g.lineBetween(x + 4, y + 3, x - 1, y - 6);
-  }
-
-  private mountain(g: Phaser.GameObjects.Graphics, x: number, y: number, s: number): void {
-    g.fillStyle(0xcbb07a, 0.9).fillTriangle(x - s, y + s, x, y - s * 0.4, x + s, y + s);
-    g.fillStyle(0x9a7c48, 0.7).fillTriangle(x, y - s * 0.4, x + s, y + s, x + s * 0.2, y + s);
-    g.fillStyle(0xf3ead2, 0.8).fillTriangle(
-      x - s * 0.22,
-      y - s * 0.12,
-      x,
-      y - s * 0.4,
-      x + s * 0.22,
-      y - s * 0.12,
-    );
-    g.lineStyle(2, INK, 0.5).strokeTriangle(x - s, y + s, x, y - s * 0.4, x + s, y + s);
-  }
-
-  private compass(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-    g.lineStyle(2, INK, 0.6).strokeCircle(x, y, 46).strokeCircle(x, y, 40);
-    g.fillStyle(0x6b4a22, 0.75);
-    g.fillTriangle(x, y - 58, x - 9, y, x + 9, y);
-    g.fillStyle(0xd6b574, 0.9).fillTriangle(x, y + 58, x - 9, y, x + 9, y);
-    g.fillStyle(0x6b4a22, 0.5)
-      .fillTriangle(x - 58, y, x, y - 7, x, y + 7)
-      .fillTriangle(x + 58, y, x, y - 7, x, y + 7);
-    this.add
-      .text(x, y - 74, 'N', { fontFamily: FONT_READ, fontSize: '22px', color: INK_TEXT })
-      .setOrigin(0.5);
-  }
-
   private drawTrail(g: Phaser.GameObjects.Graphics, node: MapNode, progressK: number): void {
-    const a = parentOf(node) ?? node;
-    g.clear().lineStyle(4, TRAIL, 0.85);
-    for (const [x1, y1, x2, y2] of dashedCurve(a, trailControl(node), node, progressK))
-      g.lineBetween(x1, y1, x2, y2);
+    g.clear();
+    drawPath(g, dashedPath(trailPath(node), progressK), 5);
   }
 
   /** A signpost at the fork while the player has not started either path yet. */
@@ -552,37 +319,38 @@ export class MapScene extends Phaser.Scene {
     if (state === 'soon') return this.makeSoonMarker(node);
     const enc = ENCOUNTERS.find((e) => e.id === node.id)!;
     const c = this.add.container(node.x, node.y).setDepth(10);
-    const glow = this.add.circle(0, 0, 40, 0xf4c95d, state === 'open' ? 0.45 : 0);
-    const shadow = this.add.ellipse(3, 30, 56, 14, 0x000000, 0.25);
-    const ring = this.add.circle(0, 0, 28, 0x7a5a2e).setStrokeStyle(3, INK);
-    const inner = this.add.circle(0, 0, 22, 0xf1dfb0).setStrokeStyle(2, 0xb08a4a);
-    const icon = this.add.text(0, 1, node.icon, { fontSize: '24px' }).setOrigin(0.5);
+    const glow = this.add.circle(0, 0, 27, 0xf4c95d, state === 'open' ? 0.5 : 0);
+    const shadow = this.add.ellipse(2, 19, 36, 9, 0x000000, 0.25);
+    const ring = this.add.circle(0, 0, MEDALLION, 0x7a5a2e).setStrokeStyle(3, INK);
+    const inner = this.add.circle(0, 0, MEDALLION - 5, 0xf1dfb0).setStrokeStyle(2, 0xb08a4a);
+    // TODO: revisit art inside the stops (the emoji glyphs were removed with the painted map).
     const label = this.add
-      .text(0, 50, enc.title, {
+      .text(0, PLATE_Y - 1, enc.title, {
         fontFamily: FONT_READ,
-        fontSize: '18px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, 51, label.width + 30, 33).setTint(PLATE);
+    const plate = pixelBox(this, UI.button, 0, PLATE_Y, label.width + 22, 26).setTint(PLATE);
     const stars = progress.save.completed[node.id]?.stars ?? 0;
     const starText = this.add
-      .text(0, 76, state === 'done' ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '', {
+      .text(0, PLATE_Y + 21, state === 'done' ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '', {
         fontFamily: FONT_READ,
-        fontSize: '20px',
+        fontSize: '15px',
         color: '#b07d00',
         stroke: '#f3e3bb',
         strokeThickness: 4,
       })
       .setOrigin(0.5);
-    const hit = this.add.circle(0, 10, 46, 0x000000, 0).setInteractive();
+    // Bigger than the medallion, so it stays easy to tap.
+    const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
       if (this.drag.moved || this.revealing) return;
       sfx.play('uiTap');
       this.openCard(node.id);
     });
-    c.add([glow, shadow, ring, inner, icon, plate, label, starText, hit]);
+    c.add([glow, shadow, ring, inner, plate, label, starText, hit]);
     if (state === 'open' && !this.debug.freeze) {
       this.tweens.add({
         targets: glow,
@@ -599,19 +367,18 @@ export class MapScene extends Phaser.Scene {
   /** A location whose passage isn't written yet: a faded medallion that can't be opened. */
   private makeSoonMarker(node: MapNode): Marker {
     const c = this.add.container(node.x, node.y).setDepth(10).setAlpha(0.6);
-    const shadow = this.add.ellipse(3, 30, 56, 14, 0x000000, 0.15);
-    const ring = this.add.circle(0, 0, 28, 0xb89a68).setStrokeStyle(3, INK, 0.6);
-    const inner = this.add.circle(0, 0, 22, 0xe8d6a8).setStrokeStyle(2, 0xb08a4a, 0.6);
-    const icon = this.add.text(0, 1, node.icon, { fontSize: '24px' }).setOrigin(0.5).setAlpha(0.5);
+    const shadow = this.add.ellipse(2, 19, 36, 9, 0x000000, 0.15);
+    const ring = this.add.circle(0, 0, MEDALLION, 0xb89a68).setStrokeStyle(3, INK, 0.6);
+    const inner = this.add.circle(0, 0, MEDALLION - 5, 0xe8d6a8).setStrokeStyle(2, 0xb08a4a, 0.6);
     const label = this.add
-      .text(0, 50, 'Coming soon', {
+      .text(0, PLATE_Y - 1, 'Coming soon', {
         fontFamily: FONT_READ,
-        fontSize: '16px',
+        fontSize: '13px',
         fontStyle: 'italic',
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    c.add([shadow, ring, inner, icon, label]);
+    c.add([shadow, ring, inner, label]);
     return { node, state: 'soon', c };
   }
 
@@ -807,12 +574,8 @@ export class MapScene extends Phaser.Scene {
     for (const node of TRIAL_NODES) {
       const state = states.get(node.id);
       if (node.map !== this.mapId || !state || state === 'hidden') continue;
-      const from = mapNode(node.after)!;
       const g = this.add.graphics();
-      g.lineStyle(3, TRAIL, 0.6);
-      const ctrl = { x: (from.x + node.x) / 2 - 40, y: (from.y + node.y) / 2 };
-      for (const [x1, y1, x2, y2] of dashedCurve(from, ctrl, node, 1, 6, 10))
-        g.lineBetween(x1, y1, x2, y2);
+      drawPath(g, dashedPath(trialPath(node), 1, 6, 10), 3);
       this.caves.set(node.id, this.makeCaveMarker(node, state === 'done'));
     }
   }
@@ -820,27 +583,34 @@ export class MapScene extends Phaser.Scene {
   private makeCaveMarker(node: TrialNode, done: boolean): Phaser.GameObjects.Container {
     const trial = getTrial(node.id);
     const c = this.add.container(node.x, node.y).setDepth(10);
-    const rock = this.add.ellipse(0, 6, 92, 70, 0x7a6a58).setStrokeStyle(3, INK);
-    const mouth = this.add.ellipse(0, 14, 52, 44, 0x1a1020);
-    const icon = this.add
-      .text(0, 12, done ? trial.reward.icon : '✨', { fontSize: '22px' })
-      .setOrigin(0.5);
+    const glow = this.add.circle(0, 8, 26, 0xf4c95d, done ? 0 : 0.4);
+    const cave = this.add.image(0, 2, CAVE_TEXTURE).setScale(MAP_ART_SCALE * 0.75);
     const label = this.add
-      .text(0, 56, trial.title, {
+      .text(0, PLATE_Y + 5, trial.title, {
         fontFamily: FONT_READ,
-        fontSize: '17px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, 57, label.width + 30, 31).setTint(PLATE);
-    const hit = this.add.circle(0, 10, 46, 0x000000, 0).setInteractive();
+    const plate = pixelBox(this, UI.button, 0, PLATE_Y + 6, label.width + 22, 26).setTint(PLATE);
+    const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
       if (this.drag.moved || this.revealing) return;
       sfx.play('uiTap');
       this.openCaveCard(node.id);
     });
-    c.add([rock, mouth, icon, plate, label, hit]);
+    c.add([glow, cave, plate, label, hit]);
+    if (!done && !this.debug.freeze) {
+      this.tweens.add({
+        targets: glow,
+        scale: 1.3,
+        alpha: 0.1,
+        duration: 900,
+        yoyo: true,
+        repeat: -1,
+      });
+    }
     return c;
   }
 
@@ -948,8 +718,8 @@ export class MapScene extends Phaser.Scene {
             const k = t.getValue() ?? 0;
             for (const n of withTrail) this.drawTrail(this.trails.get(n.id)!, n, k);
             if (walker) {
-              const p = bezier(parentOf(walker)!, trailControl(walker), walker, k);
-              this.hero.setPosition(p.x - HERO_OFFSET_X * k, p.y + 18);
+              const p = pointAlong(trailPath(walker), k);
+              this.hero.setPosition(p.x - HERO_OFFSET_X * k, p.y + 12);
             }
           },
           onComplete: () => resolve(),

@@ -185,7 +185,14 @@ export interface TestState {
   /** Journal: how far (px) the open passage has been scrolled down. */
   journalScrolled: number;
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
-  foeGallery: { encounter: string; foes: (string | null)[] } | null;
+  foeGallery: {
+    encounter: string;
+    foes: (string | null)[];
+    /** Rig foes on screen whose art is still an AI draft (tagged DRAFT). */
+    drafts: string[];
+    /** Bake-off mode: each foe shown as `<id>@<finisher>`. */
+    bakeoff: string[] | null;
+  } | null;
   /** Character sheet: the hero shown, each stat's value, and the armor shown. */
   character: { hero: string; stats: { id: string; value: string }[]; armor: string[] } | null;
   /**

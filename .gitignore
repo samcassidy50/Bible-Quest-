@@ -18,6 +18,7 @@ android/local.properties
 android/app/src/main/assets/public
 art/hero-preview.png
 backdrop-previews/
+map-previews/
 __pycache__/
 
 # Local APK copies for side-loading

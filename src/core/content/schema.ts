@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RUNE_IDS } from '../battle/runes';
 import { RECIPE_IDS } from '../battle/recipes';
 import { SPECIAL_IDS } from '../battle/types';
+import { RIG_FOE_IDS } from './rigFoes.generated';
 
 /** Shape of an encounter file in content/encounters/ (docs/DESIGN.md §3.2). */
 
@@ -71,6 +72,8 @@ export const FOE_SPRITES = [
   'leaf-wisp',
   'shade-wisp',
   'surf-wisp',
+  // Built by the body-plan rig (scripts/art/foe_rig/), listed in a generated file.
+  ...RIG_FOE_IDS,
 ] as const;
 export type FoeSpriteId = (typeof FOE_SPRITES)[number];
 

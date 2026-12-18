@@ -65,6 +65,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - A foe shows sprite art by naming a sheet in `"sprite"` in its encounter JSON (ids in `FOE_SPRITES`, `src/core/content/schema.ts`; layouts in `src/scenes/battle/FoeSprite.ts`). Every sheet has one row per state: idle, attack, hurt, death, facing left.
 - Original foes (hissling, serpent, gust, storm-cloud, wave, flood-surge, squall, tempest) are pixel art painted by `python3 scripts/art/paint_foes.py [name…] [--preview]` (engine in `scripts/art/foe_engine.py`, needs Pillow) into `src/assets/foes/<name>.png`; never edit those PNGs by hand. They share one layout (`PAINTED` in `FoeSprite.ts`: 128px cells, 8 columns).
 - The other sheets are third-party packs cut by `scripts/art/process_foes.py` (credits in `art/README.md`).
+- **New foes use the body-plan rig, nothing else:** follow the `/new-foe` skill (`.claude/skills/new-foe/`). A spec in `art/foe-specs/<id>.json` (plan `beast`, `flyer` or `object`) drives `scripts/art/foe_rig/` (rig + local SDXL finisher, run with ComfyUI's Python); it writes the sheet and the generated `src/core/content/rigFoes.generated.ts`, so `schema.ts` and `FoeSprite.ts` need no edits. Specs stay `status: "draft"` (gallery tag DRAFT) until a human approves the art. `?scene=foes&bakeoff=1` compares the two finishers.
 
 ## Armor, energy and the angel
 
@@ -77,6 +78,11 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). The Forge screen's close-up fire is one whole-screen picture, `forge-hearth.png`, painted by the same script (`SCENES`), with its flames drawn in code (`src/scenes/menus/forgeFire.ts`). Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
 - Their layers are pixel art painted by `python3 scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
+
+## Map art
+
+- Each passage map is one pixel-art image in an old parchment-map style, painted by `python3 scripts/art/paint_map.py [map…] [--preview]` (needs Pillow; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>.png`, plus `cave.png` for Cave Run entrances. Never edit those PNGs by hand; re-run the painter after moving stops in `worldMap.ts`. `--style painted` paints a full-colour version to try out (not used by the game).
+- Stops have no art inside them for now (the emojis were removed); revisit later.
 
 ## Sound
 

@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS, isBuilt, TRIALS } from '../../src/content';
 import {
-  bezier,
   childrenOf,
   choosingPath,
-  dashedCurve,
   focusNode,
   mapNode,
   MAP_NODES,
@@ -17,7 +15,8 @@ import {
   parentOf,
   signpostsOn,
   startMap,
-  trailControl,
+  trailPath,
+  trialPath,
   trialNode,
   trialStates,
   TRIAL_NODES,
@@ -151,8 +150,8 @@ describe('Joseph in Egypt map', () => {
   });
 
   it('keeps every location clear of the menu buttons along the bottom of a 720px screen', () => {
-    // Medallion, name plate and stars reach 76px below a location; the buttons start at 652.
-    for (const n of MAP_NODES) expect(n.y + 76, n.id).toBeLessThan(652);
+    // Medallion, name plate and stars reach 64px below a location; the buttons start at 652.
+    for (const n of MAP_NODES) expect(n.y + 64, n.id).toBeLessThan(652);
   });
 
   it('every map has a title, a short name and regions', () => {
@@ -223,37 +222,54 @@ describe('reveal rules', () => {
 });
 
 describe('trails', () => {
-  const a = { x: 0, y: 0 };
-  const b = { x: 200, y: 0 };
-  const c = { x: 100, y: 0 };
+  const near = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+    Math.hypot(p.x - q.x, p.y - q.y);
+  /** How far a road strays from the straight line between its ends, at most. */
+  const bow = (path: { x: number; y: number }[]) => {
+    const a = path[0]!;
+    const b = path.at(-1)!;
+    const len = near(a, b) || 1;
+    return Math.max(
+      ...path.map((p) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / len),
+    );
+  };
 
-  it('bezier passes through its end points', () => {
-    expect(bezier(a, { x: 100, y: 80 }, b, 0)).toEqual(a);
-    expect(bezier(a, { x: 100, y: 80 }, b, 1)).toEqual(b);
-    expect(bezier(a, c, b, 0.5)).toEqual({ x: 100, y: 0 });
+  it('runs from the location before to the location, and a first location has none', () => {
+    expect(trailPath(mapNode('gen-001')!)).toEqual([]);
+    for (const n of MAP_NODES.filter((m) => m.after)) {
+      const path = trailPath(n);
+      expect(near(path[0]!, parentOf(n)!), n.id).toBeLessThan(1);
+      expect(near(path.at(-1)!, n), n.id).toBeLessThan(1);
+    }
   });
 
-  it('dashes cover the curve with gaps, and stop at the given progress', () => {
-    const full = dashedCurve(a, c, b, 1, 14, 10);
-    expect(full.length).toBe(Math.ceil(200 / 24));
-    expect(full[0]![0]).toBeCloseTo(0);
-    expect(full[0]![2]).toBeCloseTo(14);
-    expect(full[1]![0]).toBeCloseTo(24);
-    const half = dashedCurve(a, c, b, 0.5, 14, 10);
-    expect(Math.max(...half.map((d) => d[2]))).toBeLessThanOrEqual(100.001);
-    expect(dashedCurve(a, c, b, 0)).toEqual([]);
-    expect(dashedCurve(a, c, b, 2).length).toBe(full.length);
+  it('roads wind: most of them bow well off the straight line', () => {
+    const roads = MAP_NODES.filter((m) => m.after).map(trailPath);
+    const curvy = roads.filter((r) => bow(r) > 12);
+    expect(curvy.length / roads.length).toBeGreaterThan(0.6);
   });
 
-  it('trails bend alternately between consecutive locations', () => {
-    const side = (id: string) => {
-      const e = mapNode(id)!;
-      const s = parentOf(e)!;
-      const p = trailControl(e);
-      return Math.sign((e.x - s.x) * (p.y - s.y) - (e.y - s.y) * (p.x - s.x));
-    };
-    expect(side('gen-002')).not.toBe(side('gen-003'));
-    expect(side('gen-020')).not.toBe(side('gen-021'));
+  it('roads curve on through a location without a sharp corner', () => {
+    const heading = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+      Math.atan2(q.y - p.y, q.x - p.x);
+    for (const n of MAP_NODES) {
+      const kids = MAP_NODES.filter((m) => m.after === n.id);
+      if (kids.length !== 1 || !n.after) continue;
+      const into = trailPath(n);
+      const out = trailPath(kids[0]!);
+      const a = heading(into.at(-4)!, into.at(-1)!);
+      const b = heading(out[0]!, out[3]!);
+      const turn = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+      expect(turn, n.id).toBeLessThan(Math.PI / 4);
+    }
+  });
+
+  it('a cave road runs from its passage to the cave', () => {
+    for (const cave of TRIAL_NODES) {
+      const path = trialPath(cave);
+      expect(near(path[0]!, mapNode(cave.after)!)).toBeLessThan(1);
+      expect(near(path.at(-1)!, cave)).toBeLessThan(1);
+    }
   });
 });
 

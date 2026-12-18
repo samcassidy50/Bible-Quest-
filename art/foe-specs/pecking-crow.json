@@ -1,0 +1,37 @@
+{
+  "id": "pecking-crow",
+  "name": "Pecking Flock",
+  "concept": "The hungry birds of the baker's dream that peck the bread from the basket, as one ragged crow that swoops in beak-first.",
+  "encounters": ["gen-129"],
+  "plan": "flyer",
+  "status": "draft",
+  "finisher": "parts",
+  "voice": "flyer",
+  "shape": {
+    "bodySize": 1.0,
+    "wingSpan": 1.0,
+    "headSize": 1.0,
+    "hover": 1.0
+  },
+  "palette": {
+    "body": "#3c3a52",
+    "belly": "#5b5874",
+    "dark": "#24223a",
+    "wing": "#2f2d46",
+    "accent": "#e0a23a",
+    "eye": "#f2e6a0",
+    "pupil": "#1a1020",
+    "outline": "#120e1c",
+    "dust": "#4a4762"
+  },
+  "prompt": "pixel art sprite of a ragged black crow monster flying, side view facing left, wings spread, sharp orange beak, scruffy feathers, glaring pale yellow eye, game enemy, clean outline, flat colors, plain grey background",
+  "negative": ", front view, top-down, multiple birds, perched, tree",
+  "seed": 5,
+  "game": {
+    "bodyHeight": 80,
+    "shadow": 56,
+    "front": 49,
+    "gait": "glide",
+    "impact": 4
+  }
+}

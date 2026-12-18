@@ -45,6 +45,7 @@ async function start(): Promise<void> {
     : {
         fast: false,
         freeze: false,
+        bakeoff: false,
         fps: false,
         narrationOff: false,
         autoCollect: false,

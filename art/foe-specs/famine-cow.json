@@ -1,0 +1,40 @@
+{
+  "id": "famine-cow",
+  "name": "Coming Famine",
+  "concept": "The seven hungry years Pharaoh dreamed of, as a gaunt, bony cow-beast with dull eyes and crooked horns. It charges head-down to trample the good harvest.",
+  "encounters": ["gen-133"],
+  "plan": "beast",
+  "status": "draft",
+  "finisher": "parts",
+  "voice": "beast",
+  "shape": {
+    "bodyLength": 1.0,
+    "bodyHeight": 0.85,
+    "legLength": 1.15,
+    "legThick": 0.85,
+    "headSize": 1.0,
+    "horns": true,
+    "ribs": true
+  },
+  "palette": {
+    "body": "#9a7b5a",
+    "belly": "#c9ad84",
+    "dark": "#5e4632",
+    "hoof": "#3a2c22",
+    "horn": "#d9cfb4",
+    "eye": "#e8d27a",
+    "pupil": "#2a1c14",
+    "outline": "#22170f",
+    "dust": "#b59a6e"
+  },
+  "prompt": "pixel art sprite of a gaunt skinny starving cow monster, side view facing left, visible ribs, bony hips, crooked pale horns, dusty brown hide, dull yellow eyes, game enemy, clean outline, flat colors, plain grey background",
+  "negative": ", fat, healthy, cute, front view, top-down, multiple cows",
+  "seed": 11,
+  "game": {
+    "bodyHeight": 53,
+    "shadow": 60,
+    "front": 53,
+    "gait": "hop",
+    "impact": 4
+  }
+}

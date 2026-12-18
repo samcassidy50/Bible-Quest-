@@ -1,4 +1,5 @@
 import type { SaveData } from '../progress/progress';
+import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads';
 
 /**
  * The passage maps (original parchment maps). Pure layout data and reveal rules;
@@ -18,17 +19,12 @@ export const WORLD_H = 720;
 export const MAP_IDS = ['genesis', 'egypt'] as const;
 export type MapId = (typeof MAP_IDS)[number];
 
-export interface Point {
-  x: number;
-  y: number;
-}
+export type { Point };
 
 export interface MapNode extends Point {
   id: string;
   /** The map this location is on. */
   map: MapId;
-  /** Small emoji glyph shown in the medallion. */
-  icon: string;
   /** The location this one follows (on the same map); a map's first location has none. */
   after?: string;
 }
@@ -105,10 +101,10 @@ export const WORLD_MAPS: readonly WorldMap[] = [
     short: 'Beginnings',
     width: 4200,
     regions: [
-      { name: 'THE DEEP', x: 330, y: 170 },
-      { name: 'EDEN', x: 1450, y: 180 },
-      { name: 'ARARAT', x: 3360, y: 640 },
-      { name: 'SHINAR', x: 2780, y: 660 },
+      { name: 'THE DEEP', x: 190, y: 140 },
+      { name: 'EDEN', x: 1380, y: 120 },
+      { name: 'ARARAT', x: 3530, y: 645 },
+      { name: 'SHINAR', x: 2640, y: 665 },
     ],
     paths: MAP_PATHS,
   },
@@ -118,117 +114,150 @@ export const WORLD_MAPS: readonly WorldMap[] = [
     short: 'Joseph in Egypt',
     width: 4700,
     regions: [
-      // In the gap between the two bands: the top band's places and the bottom band's.
-      { name: 'CANAAN', x: 330, y: 370 },
-      { name: 'GOSHEN', x: 960, y: 370 },
-      { name: 'THE PRISON', x: 1560, y: 370 },
-      { name: 'THE NILE', x: 2400, y: 370 },
-      { name: 'STOREHOUSES', x: 3300, y: 370 },
-      { name: "JOSEPH'S HOUSE", x: 4180, y: 370 },
+      // Between the road out (along the top) and the road back (along the bottom).
+      { name: 'CANAAN', x: 330, y: 380 },
+      { name: 'GOSHEN', x: 960, y: 380 },
+      { name: 'THE PRISON', x: 1560, y: 380 },
+      { name: 'THE NILE', x: 2400, y: 380 },
+      { name: 'STOREHOUSES', x: 3300, y: 380 },
+      { name: "JOSEPH'S HOUSE", x: 4180, y: 380 },
     ],
     paths: [],
     opensAfter: 'gen-027',
-    signpost: { x: 4040, y: 470 },
+    signpost: { x: 4030, y: 330 },
   },
 ];
 
-const GENESIS_PLACES: Record<string, [number, number, string]> = {
-  // Beginnings: winding left to right through the Deep and Eden.
-  'gen-001': [230, 470, '🌑'],
-  'gen-002': [420, 300, '🌊'],
-  'gen-003': [610, 480, '☀️'],
-  'gen-004': [800, 320, '🐟'],
-  'gen-005': [990, 500, '🧑'],
-  'gen-006': [1180, 310, '🌅'],
-  'gen-007': [1370, 490, '🌳'],
-  'gen-008': [1560, 300, '🤝'],
-  'gen-009': [1750, 480, '🐍'],
-  'gen-010': [1940, 300, '🍃'],
-  'gen-011': [2140, 450, '🌿'],
-  // Noah: north-east, up toward Ararat.
-  'gen-019': [2360, 320, '🔨'],
-  'gen-020': [2550, 160, '🦒'],
-  'gen-021': [2740, 330, '🛶'],
-  'gen-022': [2930, 160, '🌧️'],
-  'gen-023': [3120, 330, '🌊'],
-  'gen-024': [3310, 160, '🕊️'],
-  'gen-025': [3500, 330, '⛰️'],
-  'gen-026': [3690, 160, '🌾'],
-  'gen-027': [3880, 320, '🌈'],
-  // Babel: south-east, down onto the plain of Shinar.
-  'gen-031': [2420, 570, '🗼'],
-  // Sodom: east along the bottom, across the plain toward Zoar.
-  'gen-052': [2580, 470, '👼'],
-  'gen-053': [2940, 480, '🏃'],
-  'gen-054': [3110, 565, '🔥'],
+/**
+ * Genesis 1–11, placed by hand along the land: Beginnings starts out in the Deep, comes ashore,
+ * winds through Eden and leaves it to the east, where three paths part: Noah north-east past the
+ * flood waters toward Ararat, Babel south onto the plain of Shinar, and Sodom east across the
+ * plain.
+ */
+const GENESIS_PLACES: Record<string, [number, number]> = {
+  'gen-001': [230, 430],
+  'gen-002': [330, 250],
+  'gen-003': [540, 180],
+  'gen-004': [700, 330],
+  'gen-005': [720, 530],
+  'gen-006': [950, 560],
+  'gen-007': [1130, 430],
+  'gen-008': [1250, 250],
+  'gen-009': [1500, 190],
+  'gen-010': [1640, 370],
+  'gen-011': [1850, 470],
+  'gen-019': [2040, 320],
+  'gen-020': [2190, 170],
+  'gen-021': [2410, 140],
+  'gen-022': [2620, 230],
+  'gen-023': [2830, 150],
+  'gen-024': [3050, 250],
+  'gen-025': [3320, 360],
+  'gen-026': [3580, 300],
+  'gen-027': [3800, 180],
+  'gen-031': [2420, 560],
+  'gen-052': [2300, 400],
+  'gen-053': [2700, 440],
+  'gen-054': [3080, 560],
 };
 
-/** Medallion glyphs for the Joseph trail, in reading order. */
-const JOSEPH_ICONS = [
-  '🌾',
-  '🕳️',
-  '🐪',
-  '🏛️',
-  '🏃',
-  '⛓️',
-  '🌙',
-  '🍇',
-  '🧺',
-  '🐄',
-  '💭',
-  '🌊',
-  '✨',
-  '📜',
-  '💍',
-  '🌾',
-  '🎒',
-  '🕵️',
-  '🔗',
-  '💧',
-  '🤝',
-  '🍯',
-  '🕊️',
-  '🍞',
-  '🏆',
-  '🎒',
-  '🗣️',
-  '❤️',
-  '😭',
-  '🏡',
-  '🛒',
-  '🎉',
-  '⭐',
-  '👨‍👩‍👧‍👦',
-  '🤗',
-  '👑',
-  '🥣',
-  '🌱',
-  '🙏',
-  '👦',
-  '✋',
-  '🕯️',
-  '🐎',
-  '🌅',
-];
+/** Bends in the road into a Genesis location, in order from the location before it. */
+const GENESIS_BENDS: Record<string, Point[]> = {
+  'gen-002': [{ x: 200, y: 330 }],
+  'gen-004': [{ x: 660, y: 230 }],
+  'gen-005': [{ x: 790, y: 430 }],
+  'gen-006': [{ x: 830, y: 600 }],
+  'gen-007': [{ x: 1090, y: 540 }],
+  'gen-009': [{ x: 1380, y: 260 }],
+  'gen-010': [{ x: 1620, y: 270 }],
+  'gen-011': [{ x: 1720, y: 480 }],
+  'gen-019': [{ x: 1980, y: 420 }],
+  'gen-021': [{ x: 2290, y: 120 }],
+  'gen-022': [{ x: 2540, y: 230 }],
+  'gen-024': [{ x: 2960, y: 160 }],
+  'gen-025': [{ x: 3220, y: 260 }],
+  'gen-027': [{ x: 3730, y: 300 }],
+  'gen-031': [
+    { x: 2050, y: 590 },
+    { x: 2260, y: 520 },
+  ],
+  'gen-052': [{ x: 2060, y: 450 }],
+  'gen-053': [{ x: 2500, y: 360 }],
+  'gen-054': [{ x: 2900, y: 560 }],
+};
 
 /**
- * Joseph winds in two bands: east along the top (Canaan, down the road to Egypt, the prison, the
- * Nile, the storehouses), then back west along the bottom (Joseph's house, Goshen).
+ * Joseph's road, as waypoints a smooth road passes through: east across the top of the map from
+ * Canaan (down the caravan road, past the prison, over the Nile, to the storehouses), round
+ * Joseph's house at the east end, then back west along the bottom to Goshen. The bends differ in
+ * size and length so the road doesn't zigzag evenly. The passages are spread evenly along it.
  */
-function josephPlaces(): Record<string, [number, number, string]> {
-  const out: Record<string, [number, number, string]> = {};
-  const perBand = JOSEPH.length / 2;
+const JOSEPH_ROAD: Point[] = [
+  { x: 200, y: 190 },
+  { x: 390, y: 270 },
+  { x: 600, y: 210 },
+  { x: 740, y: 130 },
+  { x: 980, y: 170 },
+  { x: 1120, y: 280 },
+  { x: 1330, y: 270 },
+  { x: 1480, y: 170 },
+  { x: 1700, y: 140 },
+  { x: 1900, y: 260 },
+  { x: 2150, y: 230 },
+  { x: 2330, y: 120 },
+  { x: 2560, y: 160 },
+  { x: 2760, y: 280 },
+  { x: 3000, y: 250 },
+  { x: 3160, y: 140 },
+  { x: 3420, y: 150 },
+  { x: 3640, y: 270 },
+  { x: 3900, y: 230 },
+  { x: 4140, y: 130 },
+  { x: 4420, y: 160 },
+  { x: 4560, y: 300 },
+  { x: 4500, y: 470 },
+  { x: 4290, y: 560 },
+  { x: 4040, y: 510 },
+  { x: 3820, y: 570 },
+  { x: 3560, y: 500 },
+  { x: 3260, y: 560 },
+  { x: 3000, y: 490 },
+  { x: 2760, y: 560 },
+  { x: 2520, y: 580 },
+  { x: 2330, y: 500 },
+  { x: 2080, y: 490 },
+  { x: 1850, y: 570 },
+  { x: 1560, y: 560 },
+  { x: 1360, y: 490 },
+  { x: 1120, y: 530 },
+  { x: 880, y: 580 },
+  { x: 640, y: 500 },
+  { x: 400, y: 560 },
+  { x: 200, y: 480 },
+];
+
+/** The point mirrored through `p` from `q`: a phantom end that keeps a road straight there. */
+const mirror = (p: Point, q: Point): Point => ({ x: 2 * p.x - q.x, y: 2 * p.y - q.y });
+
+const josephRoad = (() => {
+  const pts = JOSEPH_ROAD;
+  const path = smoothPath([mirror(pts[0]!, pts[1]!), ...pts, mirror(pts.at(-1)!, pts.at(-2)!)], 24);
+  return { path, cum: cumulative(path) };
+})();
+/** Distance along Joseph's road of each of his passages. */
+const josephAt = JOSEPH.map((_, i) => (josephRoad.cum.at(-1)! * i) / (JOSEPH.length - 1));
+
+function josephPlaces(): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {};
+  const { path, cum } = josephRoad;
   JOSEPH.forEach((id, i) => {
-    const top = i < perBand;
-    const k = top ? i : JOSEPH.length - 1 - i;
-    const x = 230 + k * 200;
-    const y = top ? (k % 2 === 0 ? 155 : 280) : k % 2 === 0 ? 560 : 455;
-    out[id] = [x, y, JOSEPH_ICONS[i]!];
+    const p = pointAt(path, cum, josephAt[i]!);
+    out[id] = [Math.round(p.x), Math.round(p.y)];
   });
   return out;
 }
 
-const PLACES: Record<string, [number, number, string]> = { ...GENESIS_PLACES, ...josephPlaces() };
+const PLACES: Record<string, [number, number]> = { ...GENESIS_PLACES, ...josephPlaces() };
 
 /** Each location follows the one before it on its trail; a path's first follows `from`. */
 function trail(ids: readonly string[], from?: string): [string, string | undefined][] {
@@ -251,9 +280,9 @@ const ON_MAP: [MapId, readonly string[]][] = [
 /** Locations in reading order (each map in turn: Beginnings, then each path, then Joseph). */
 export const MAP_NODES: readonly MapNode[] = ON_MAP.flatMap(([map, ids]) =>
   ids.map((id) => {
-    const [x, y, icon] = PLACES[id]!;
+    const [x, y] = PLACES[id]!;
     const after = AFTER.get(id);
-    return after ? { id, map, x, y, icon, after } : { id, map, x, y, icon };
+    return after ? { id, map, x, y, after } : { id, map, x, y };
   }),
 );
 
@@ -306,8 +335,8 @@ export interface TrialNode extends MapNode {
 }
 
 export const TRIAL_NODES: readonly TrialNode[] = [
-  // The Creation stories (Genesis 1–2): a cave in the hills above Eden, off "A Helper for Adam".
-  { id: 'cave-creation', map: 'genesis', x: 1690, y: 150, icon: '🕳️', after: 'gen-008' },
+  // The Creation stories (Genesis 1–2): a cave in the hills west of Eden, off "A Helper for Adam".
+  { id: 'cave-creation', map: 'genesis', x: 1090, y: 130, after: 'gen-008' },
 ];
 
 export function trialNode(id: string): TrialNode | undefined {
@@ -448,62 +477,42 @@ export function signpostsOn(save: SaveData, map: MapId, unlockAll = false): Worl
   );
 }
 
-/** Curve control point for the trail into `node` from the location it follows (bends alternately). */
-export function trailControl(node: MapNode): Point {
-  const a = parentOf(node) ?? node;
-  const b = node;
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const bend = (depth(node) % 2 === 0 ? 1 : -1) * 70;
-  return { x: mx + (-dy / len) * bend, y: my + (dx / len) * bend };
-}
-
-export function bezier(p0: Point, c: Point, p1: Point, t: number): Point {
-  const u = 1 - t;
-  return {
-    x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x,
-    y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y,
-  };
-}
-
 /**
- * Dashes along a quadratic curve, drawn only up to `progress` (0..1) of its length, so a trail
- * can "draw itself" when a new location is revealed. Returns [x1, y1, x2, y2] segments.
+ * The road into `node` from the location it follows, as a polyline from that location to `node`
+ * (empty for a map's first location). Roads bend through their bends (Genesis) or follow
+ * Joseph's road, and curve smoothly on through each location into the road after it.
  */
-export function dashedCurve(
-  p0: Point,
-  c: Point,
-  p1: Point,
-  progress = 1,
-  dash = 14,
-  gap = 10,
-  samples = 120,
-): [number, number, number, number][] {
-  const pts: Point[] = [];
-  for (let i = 0; i <= samples; i++) pts.push(bezier(p0, c, p1, i / samples));
-  const cum = [0];
-  for (let i = 1; i < pts.length; i++)
-    cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
-  const total = cum[cum.length - 1]!;
-  const limit = total * Math.min(1, Math.max(0, progress));
-  const at = (d: number): Point => {
-    let i = 1;
-    while (i < cum.length - 1 && cum[i]! < d) i++;
-    const span = cum[i]! - cum[i - 1]! || 1;
-    const k = (d - cum[i - 1]!) / span;
-    return {
-      x: pts[i - 1]!.x + (pts[i]!.x - pts[i - 1]!.x) * k,
-      y: pts[i - 1]!.y + (pts[i]!.y - pts[i - 1]!.y) * k,
-    };
-  };
-  const out: [number, number, number, number][] = [];
-  for (let d = 0; d < limit; d += dash + gap) {
-    const a = at(d);
-    const b = at(Math.min(d + dash, limit));
-    out.push([a.x, a.y, b.x, b.y]);
+export function trailPath(node: MapNode): Point[] {
+  let path = roadCache.get(node.id);
+  if (!path) {
+    path = buildRoad(node);
+    roadCache.set(node.id, path);
   }
-  return out;
+  return path;
+}
+
+const roadCache = new Map<string, Point[]>();
+
+function buildRoad(node: MapNode): Point[] {
+  const a = parentOf(node);
+  if (!a) return [];
+  const j = JOSEPH.indexOf(node.id);
+  if (j > 0) return slicePath(josephRoad.path, josephRoad.cum, josephAt[j - 1]!, josephAt[j]!);
+  const bends = GENESIS_BENDS[node.id] ?? [];
+  // The points either side steer the curve: where the road before `a` comes from, and where the
+  // road after `node` goes (its first bend, or the location itself).
+  const before = parentOf(a);
+  const prev = before
+    ? ((GENESIS_BENDS[a.id] ?? []).at(-1) ?? before)
+    : mirror(a, bends[0] ?? node);
+  const kid = childrenOf(node.id)[0];
+  const next = kid ? ((GENESIS_BENDS[kid.id] ?? [])[0] ?? kid) : mirror(node, bends.at(-1) ?? a);
+  return smoothPath([prev, a, ...bends, node, next]);
+}
+
+/** The short road from a passage to the side cave that forks off it, bowing to one side. */
+export function trialPath(node: TrialNode): Point[] {
+  const from = mapNode(node.after)!;
+  const bend = { x: (from.x + node.x) / 2 - 40, y: (from.y + node.y) / 2 + 20 };
+  return smoothPath([mirror(from, bend), from, bend, node, mirror(node, bend)]);
 }

@@ -4,7 +4,7 @@ import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
 import { FONT_UI, stopTweensOnDestroy } from '../util';
 import type { FoeSpriteId } from '../../core/content/schema';
-import { FoeSprite, type FoeAnim } from './FoeSprite';
+import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
 
 /**
  * A combatant on the field. The hero is the pixel-art sprite (scenes/hero/HeroSprite.ts);
@@ -30,6 +30,7 @@ export class Fighter extends Phaser.GameObjects.Container {
     color = 0x3b6fd8,
     size = 1,
     readonly spriteId?: FoeSpriteId,
+    variant?: FoeVariant,
   ) {
     super(scene, x, y);
     const sprite = spriteId;
@@ -42,7 +43,7 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.baseScaleY = size;
     } else if (sprite) {
       // Sprite foes pick their own whole-number pixel scale from `size`.
-      this.foeSprite = new FoeSprite(scene, sprite, size);
+      this.foeSprite = new FoeSprite(scene, sprite, size, variant);
       this.figure.add(this.foeSprite);
     } else {
       this.drawFoe(color);

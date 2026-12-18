@@ -1,0 +1,37 @@
+{
+  "id": "empty-basket",
+  "name": "Empty Basket",
+  "concept": "The famine's empty grain basket come alive: a woven basket with a grumpy face that hops about and snaps its lid, hungry and never full.",
+  "encounters": ["gen-137"],
+  "plan": "object",
+  "status": "draft",
+  "finisher": "parts",
+  "voice": "object",
+  "shape": {
+    "width": 1.0,
+    "height": 1.0,
+    "taper": 0.14,
+    "arms": true
+  },
+  "palette": {
+    "body": "#b88a4e",
+    "rim": "#8a5f30",
+    "lid": "#c99b5c",
+    "dark": "#6e4a26",
+    "mouth": "#2a1810",
+    "eye": "#f4ecd6",
+    "pupil": "#1e1410",
+    "outline": "#24160c",
+    "spill": "#e4c46a"
+  },
+  "prompt": "pixel art sprite of a living woven wicker basket monster with a lid, grumpy cartoon face with big eyes and a toothy mouth, little woven arms, side view facing left, game enemy, clean outline, flat colors, plain grey background",
+  "negative": ", bread, fruit, flowers, picnic, front view, multiple baskets, legs",
+  "seed": 7,
+  "game": {
+    "bodyHeight": 45,
+    "shadow": 54,
+    "front": 50,
+    "gait": "hop",
+    "impact": 4
+  }
+}

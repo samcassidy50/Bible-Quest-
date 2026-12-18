@@ -9,6 +9,7 @@ import { loadRunesSheet, useNearestFilterForRunes } from './runeIcon';
 import { loadItemArt, useNearestFilterForItemArt } from './itemArt';
 import { loadFoeSheets, useNearestFilterForFoes } from './battle/FoeSprite';
 import { loadPixelUi, useNearestFilterForUi } from './ui/pixelUi';
+import { loadMapArt, useNearestFilterForMapArt } from './map/mapArt';
 
 /** Loads assets (the hero sprite sheet, painted backdrop layers) and routes to the first scene, honouring `?scene=`. */
 export class BootScene extends Phaser.Scene {
@@ -26,6 +27,7 @@ export class BootScene extends Phaser.Scene {
     loadItemArt(this.load);
     loadFoeSheets(this.load);
     loadPixelUi(this.load);
+    loadMapArt(this.load);
   }
 
   create(): void {
@@ -38,6 +40,7 @@ export class BootScene extends Phaser.Scene {
     useNearestFilterForItemArt(this.textures);
     useNearestFilterForFoes(this.textures);
     useNearestFilterForUi(this.textures);
+    useNearestFilterForMapArt(this.textures);
     const debug = this.registry.get('debug') as DebugParams;
     const target = debug.scene && debug.scene !== 'boot' ? debug.scene : 'title';
     // Scenes not built yet (battle, scripture) fall back to the title placeholder.

@@ -75,10 +75,16 @@ re-run it.
   | Attack          | `sword2`, Idylwilds Arsenal (https://opengameart.org/content/idylwilds-arsenal)          |
   | Sword of Spirit | `sword3`, Idylwilds Arsenal, recoloured by the script (blue blade, gold hilt)            |
   | Shield          | `wood_kite_shield`, Idylwild's Armory (https://opengameart.org/content/idylwilds-armory) |
-  | Breastplate     | `breastplate`, Idylwild's Armory                                                         |
-  | Sandals         | `cloth_shoes`, Idylwild's Armory                                                         |
+  | Breastplate     | `breastplate`, Idylwild's Armory (cell no longer shown, see below)                       |
+  | Sandals         | `cloth_shoes`, Idylwild's Armory (cell no longer shown, see below)                       |
   | Full Armor      | `platemail_helmet`, Idylwild's Armory                                                    |
 
+- The Breastplate (steel, gold trim, red heart) and Sandals (winged, gold buckle) are **original**
+  32 px art in the same look, painted by `python3 scripts/art/paint_armor32.py [--preview]` into
+  `src/assets/items/armor32.png` (preview beside the Idylwild icons in `art/armor32-preview.png`).
+  Never edit the PNG by hand.
+- These six 32 px icons are the armor everywhere: the action buttons, the gift the angel presents,
+  the armor page after it, the Character sheet and the Equipment screen.
 - Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
   other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
   steps to the 32 px icons' equivalent size.
@@ -190,6 +196,29 @@ re-run it.
      Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
      `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
+## Rig foes (the standard route for every new foe)
+
+New foes are built by the body-plan rig, following the `/new-foe` skill
+(`.claude/skills/new-foe/SKILL.md`): a spec in `art/foe-specs/<id>.json` picks a plan (`beast`,
+`flyer`, `object`), its proportions, palette, prompt and seed. `scripts/art/foe_rig/` draws the
+rig (`rig.py`, `plans.py`: parts, idle/attack/hurt/death motion per plan), then a finisher paints
+it with local SDXL (`pixel-art-xl` LoRA, canny ControlNet on the rig):
+
+- `parts` (default): the AI redraws the rest pose once; the finished pixels are cut into the
+  rig's parts and moved exactly as the rig moves them, so every frame matches.
+- `frames`: every rig frame is redrawn (same seed), kept to its silhouette and one palette.
+
+Eyes, pupils and outlines always come from the rig. Rebuild with
+`C:/ComfyUI/ComfyUI_windows_portable/python_embeded/python.exe scripts/art/foe_rig/build.py <id>`
+(`--rig` for the grey-box only, `--bakeoff` for both finishers). Never edit the PNGs or
+`src/core/content/rigFoes.generated.ts` by hand. Previews: `art/foe-rig/`.
+
+| Sheet          | Plan   | Passage / foe         | Status                   |
+| -------------- | ------ | --------------------- | ------------------------ |
+| `famine-cow`   | beast  | gen-133 Coming Famine | AI-drafted, needs review |
+| `pecking-crow` | flyer  | gen-129 Pecking Flock | AI-drafted, needs review |
+| `empty-basket` | object | gen-137 Empty Basket  | AI-drafted, needs review |
+
 # UI art
 
 - `src/assets/ui/` (parchment panel, blank green buttons, stars) is **third-party art** from the
@@ -202,13 +231,12 @@ re-run it.
 
 # Item art
 
-- `src/assets/items/item-art.png` (large sword, shield, breastplate and sandals pictures, used on
-  the Equipment screen) is **original** art drafted in ChatGPT as one sheet,
+- `src/assets/items/item-art.png` (large sword, shield, breastplate and sandals pictures, once used
+  on the Equipment screen, which now shows the 32 px icons; still loaded but not drawn) is **original** art drafted in ChatGPT as one sheet,
   `art/items-raw/armor-of-god.webp` (flat magenta background, about 12 screen px per art pixel).
   `python3 scripts/art/process_item_art.py --preview` measures the pixel grid, reads one colour
   per art pixel, keys out the magenta and snaps colours to one palette (preview in
-  `art/item-art-preview.png`). Never edit the PNG by hand; redraw the source and re-run it. Small
-  UI (action buttons) keeps the painted 20 px icons from `paint_icons.py`.
+  `art/item-art-preview.png`). Never edit the PNG by hand; redraw the source and re-run it.
 
 # Blessing art
 

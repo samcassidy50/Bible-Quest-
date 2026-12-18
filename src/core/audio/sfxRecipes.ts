@@ -184,6 +184,71 @@ export const SFX = {
       },
     ],
   },
+  // Attack voices for rig foes, one per body plan (scripts/art/foe_rig/, `voice` in the spec).
+  /** Four-legged beasts: a low, breathy bellow. */
+  foeBeast: {
+    layers: [
+      {
+        wave: 'saw',
+        freq: 95,
+        freqEnd: 62,
+        dur: 0.38,
+        attack: 0.05,
+        release: 0.18,
+        lowpass: 520,
+        volume: 0.42,
+      },
+      { wave: 'noise', dur: 0.3, attack: 0.06, release: 0.15, lowpass: 700, volume: 0.28 },
+    ],
+  },
+  /** Winged flyers: a raspy caw that drops at the end, with a flap of noise. */
+  foeFlyer: {
+    layers: [
+      {
+        wave: 'square',
+        freq: 720,
+        freqEnd: 430,
+        dur: 0.2,
+        attack: 0.01,
+        release: 0.08,
+        lowpass: 1800,
+        volume: 0.22,
+      },
+      {
+        wave: 'noise',
+        dur: 0.16,
+        attack: 0.01,
+        release: 0.08,
+        highpass: 900,
+        lowpass: 4000,
+        volume: 0.25,
+      },
+    ],
+  },
+  /** Things come alive: a creaky woody thump. */
+  foeObject: {
+    layers: [
+      {
+        wave: 'triangle',
+        freq: 180,
+        freqEnd: 90,
+        dur: 0.16,
+        attack: 0.005,
+        release: 0.1,
+        volume: 0.45,
+      },
+      {
+        wave: 'noise',
+        dur: 0.12,
+        attack: 0.005,
+        release: 0.08,
+        highpass: 1200,
+        lowpass: 3000,
+        volume: 0.22,
+        delay: 0.03,
+      },
+    ],
+  },
   hurt: {
     layers: [
       {

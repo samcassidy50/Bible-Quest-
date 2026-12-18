@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { FoeSpriteId } from '../../core/content/schema';
+import { RIG_FOE_IDS, rigFoe, type RigFoeId } from '../../core/content/rigFoe';
 import slimeBlueUrl from '../../assets/foes/slime-blue.png';
 import slimeLavaUrl from '../../assets/foes/slime-lava.png';
 import thornPlantUrl from '../../assets/foes/thorn-plant.png';
@@ -86,7 +87,7 @@ const PAINTED = {
 
 const GLIDE = { gait: 'glide' as const };
 
-const SHEETS: Record<FoeSpriteId, Sheet> = {
+const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
   'slime-blue': {
     ...SLIME,
     url: slimeBlueUrl,
@@ -233,26 +234,72 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
   },
 };
 
-const textureKey = (id: FoeSpriteId) => `foe-${id}`;
+const SHEETS = HAND_SHEETS as Record<FoeSpriteId, Sheet>;
+
+/**
+ * Rig foes (scripts/art/foe_rig/build.py): every sheet has the painted layout, and their numbers
+ * come from the generated registry, so a new one needs no edit here. Bake-off variants (the
+ * other finisher's sheet) live in assets/foes/variants/<id>@<finisher>.png.
+ */
+const RIG_URLS = import.meta.glob<string>('../../assets/foes/*.png', {
+  eager: true,
+  import: 'default',
+});
+const VARIANT_URLS = import.meta.glob<string>('../../assets/foes/variants/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+for (const id of RIG_FOE_IDS) {
+  const foe = rigFoe(id)!;
+  const url = RIG_URLS[`../../assets/foes/${id}.png`];
+  if (!url) continue;
+  SHEETS[id] = {
+    ...PAINTED,
+    url,
+    bodyHeight: foe.bodyHeight,
+    shadow: foe.shadow,
+    front: foe.front,
+    gait: foe.gait,
+    impact: foe.impact,
+  };
+}
+
+/** A finisher's sheet kept for comparison, e.g. `frames` for a foe whose game sheet is `parts`. */
+export type FoeVariant = 'parts' | 'frames';
+
+const textureKey = (id: FoeSpriteId, variant?: FoeVariant) =>
+  variant ? `foe-${id}@${variant}` : `foe-${id}`;
+
+function variantUrl(id: FoeSpriteId, variant: FoeVariant): string | undefined {
+  return VARIANT_URLS[`../../assets/foes/variants/${id}@${variant}.png`];
+}
 
 export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
-  for (const id of Object.keys(SHEETS) as FoeSpriteId[])
-    load.spritesheet(textureKey(id), SHEETS[id].url, {
-      frameWidth: SHEETS[id].cell,
-      frameHeight: SHEETS[id].cell,
-    });
+  for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
+    const size = { frameWidth: SHEETS[id].cell, frameHeight: SHEETS[id].cell };
+    load.spritesheet(textureKey(id), SHEETS[id].url, size);
+    for (const v of rigFoe(id)?.variants ?? []) {
+      const url = variantUrl(id, v);
+      if (url) load.spritesheet(textureKey(id, v), url, size);
+    }
+  }
 }
 
 export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager): void {
   for (const id of Object.keys(SHEETS) as FoeSpriteId[])
-    if (textures.exists(textureKey(id)))
-      textures
-        .get(textureKey(id))
-        .setFilter(
-          SHEETS[id].smooth
-            ? Phaser.Textures.FilterMode.LINEAR
-            : Phaser.Textures.FilterMode.NEAREST,
-        );
+    for (const key of [
+      textureKey(id),
+      ...(rigFoe(id)?.variants ?? []).map((v) => textureKey(id, v)),
+    ])
+      if (textures.exists(key))
+        textures
+          .get(key)
+          .setFilter(
+            SHEETS[id].smooth
+              ? Phaser.Textures.FilterMode.LINEAR
+              : Phaser.Textures.FilterMode.NEAREST,
+          );
 }
 
 /**
@@ -270,7 +317,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   private looping = false;
   private dead = false;
 
-  constructor(scene: Phaser.Scene, id: FoeSpriteId, size: number) {
+  constructor(scene: Phaser.Scene, id: FoeSpriteId, size: number, variant?: FoeVariant) {
     super(scene, 0, 0);
     this.sheet = SHEETS[id];
     // Whole-number scale keeps the pixels even; bosses (size > 1) are a step bigger.
@@ -284,7 +331,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
       0.3,
     );
     this.sprite = scene.add
-      .sprite(0, 0, textureKey(id), 0)
+      .sprite(0, 0, textureKey(id, variant), 0)
       .setOrigin(this.sheet.feet.x / this.sheet.cell, this.sheet.feet.y / this.sheet.cell)
       .setScale(this.pixelScale);
     this.add([shadow, this.sprite]);

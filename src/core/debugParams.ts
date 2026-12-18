@@ -61,6 +61,8 @@ export interface DebugParams {
   name?: string;
   fast: boolean;
   freeze: boolean;
+  /** `?scene=foes&bakeoff=1`: show each rig foe once per finisher, side by side. */
+  bakeoff: boolean;
   fps: boolean;
 }
 
@@ -73,6 +75,7 @@ export function parseDebugParams(search: string): DebugParams {
   const result: DebugParams = {
     fast: flag('fast'),
     freeze: flag('freeze'),
+    bakeoff: flag('bakeoff'),
     fps: flag('fps'),
     narrationOff: p.get('narration') === 'off',
     autoCollect: flag('autoCollect'),

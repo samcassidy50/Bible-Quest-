@@ -52,6 +52,7 @@ import { Button } from '../ui/Button';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
+import { rigFoeVoice } from '../../core/content/rigFoe';
 import { hitExplosion } from '../fx/hitExplosion';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
@@ -854,7 +855,7 @@ export class BattleScene extends Phaser.Scene {
     attacker.foeStop();
     const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
     if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
-    else sfx.play('foeAttack', { vary: true });
+    else sfx.play(rigFoeVoice(attacker.spriteId), { vary: true });
     await attacker.foeStrike(() => {
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);

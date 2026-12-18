@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { ActionId, SpecialId } from '../core/battle/types';
 import iconsSheetUrl from '../assets/items/icons.png';
 import bigIconsUrl from '../assets/items/icons32.png';
+import armorIconsUrl from '../assets/items/armor32.png';
 
 /**
  * Small pixel-art icons painted by scripts/art/paint_icons.py (keep ORDER and the cell size in
@@ -20,26 +21,38 @@ const ORDER: IconId[] = [
 const CELL = 20;
 export const ICONS_TEXTURE = 'icons';
 /**
- * Attack, Sword, Shield, Breastplate, Sandals and the helmet use 32 px third-party art (CC0, see
- * art/README.md, built by scripts/art/build_icons32.py) instead of the painted 20 px sheet. Keep
- * BIG_ORDER in sync with that script.
+ * Attack, Sword, Shield and the helmet use 32 px third-party art (CC0, see art/README.md, built by
+ * scripts/art/build_icons32.py) instead of the painted 20 px sheet. Keep BIG_ORDER in sync with
+ * that script (its breastplate and sandals cells are no longer shown).
  */
 export const BIG_ICONS_TEXTURE = 'icons32';
 const BIG_ORDER: IconId[] = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate'];
 const BIG_CELL = 32;
+/**
+ * The Breastplate and Sandals: original 32 px art in the same look, painted by
+ * scripts/art/paint_armor32.py (keep ARMOR_ORDER in sync with that script).
+ */
+export const ARMOR_ICONS_TEXTURE = 'armor32';
+const ARMOR_ORDER: IconId[] = ['breastplate', 'sandals'];
 
 export function loadIconsSheet(load: Phaser.Loader.LoaderPlugin): void {
   load.spritesheet(ICONS_TEXTURE, iconsSheetUrl, { frameWidth: CELL, frameHeight: CELL });
   load.spritesheet(BIG_ICONS_TEXTURE, bigIconsUrl, { frameWidth: BIG_CELL, frameHeight: BIG_CELL });
+  load.spritesheet(ARMOR_ICONS_TEXTURE, armorIconsUrl, {
+    frameWidth: BIG_CELL,
+    frameHeight: BIG_CELL,
+  });
 }
 
 export function useNearestFilterForIcons(textures: Phaser.Textures.TextureManager): void {
-  for (const key of [ICONS_TEXTURE, BIG_ICONS_TEXTURE])
+  for (const key of [ICONS_TEXTURE, BIG_ICONS_TEXTURE, ARMOR_ICONS_TEXTURE])
     if (textures.exists(key)) textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
 /** Texture and frame that draw an icon. */
 export function iconSource(id: IconId): { texture: string; frame: number } {
+  const armor = ARMOR_ORDER.indexOf(id);
+  if (armor >= 0) return { texture: ARMOR_ICONS_TEXTURE, frame: armor };
   const big = BIG_ORDER.indexOf(id);
   return big >= 0
     ? { texture: BIG_ICONS_TEXTURE, frame: big }
@@ -52,6 +65,16 @@ export function iconSource(id: IconId): { texture: string; frame: number } {
  */
 export function iconScale(id: IconId, steps: number): number {
   return BIG_ORDER.includes(id) ? Math.round(steps * 0.625 * 2) / 2 : steps;
+}
+
+/** One 32 px icon, centred, at a whole-number `scale` (32 px per step). */
+export function bigIconSprite(
+  scene: Phaser.Scene,
+  id: IconId,
+  scale: number,
+): Phaser.GameObjects.Sprite {
+  const { texture, frame } = iconSource(id);
+  return scene.add.sprite(0, 0, texture, frame).setScale(scale);
 }
 
 export const iconFrame = (id: IconId): number => ORDER.indexOf(id);
