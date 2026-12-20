@@ -3,6 +3,7 @@ import { RUNE_IDS } from '../battle/runes';
 import { RECIPE_IDS } from '../battle/recipes';
 import { SPECIAL_IDS } from '../battle/types';
 import { RIG_FOE_IDS } from './rigFoes.generated';
+import { VERSE_LIST } from './bible';
 
 /** Shape of an encounter file in content/encounters/ (docs/DESIGN.md §3.2). */
 
@@ -135,7 +136,9 @@ export const encounterFileSchema = z
       .array(
         z
           .object({
-            verses: z.string().regex(/^\d+(-\d+)?$/, 'a verse range like "3-5"'),
+            verses: z
+              .string()
+              .regex(VERSE_LIST, 'a verse range like "3-5" (or "3-5,8" to leave verses out)'),
             foe: foeSchema.extend({ partner: foeSchema.optional() }).strict(),
             /** Energy orbs in this reading, each +1 energy. */
             orbs: z.array(z.object({ word: z.string().optional() }).strict()).max(4),

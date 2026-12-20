@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatReference,
   parsePassage,
+  verseNumbers,
   parseVpl,
   resolvePassage,
 } from '../../src/core/content/bible';
@@ -11,7 +12,13 @@ import { shuffleChoices } from '../../src/core/quiz/shuffleChoices';
 import { createRng } from '../../src/core/rng';
 
 const bible = parseVpl(
-  ['GEN 1:1 Alpha beta gamma.', '', 'GEN 1:2 Delta epsilon zeta.', 'GEN 2:1 Eta theta.'].join('\n'),
+  [
+    'GEN 1:1 Alpha beta gamma.',
+    '',
+    'GEN 1:2 Delta epsilon zeta.',
+    'GEN 1:4 Iota kappa.',
+    'GEN 2:1 Eta theta.',
+  ].join('\n'),
 );
 
 const q = (n: number, extra: Record<string, unknown> = {}) => ({
@@ -51,14 +58,54 @@ describe('question prompts', () => {
 
 describe('bible helpers', () => {
   it('parses passages and formats references', () => {
-    expect(parsePassage('GEN 1:1-2')).toEqual({ book: 'GEN', chapter: 1, from: 1, to: 2 });
-    expect(parsePassage('GEN 3:4')).toEqual({ book: 'GEN', chapter: 3, from: 4, to: 4 });
+    expect(parsePassage('GEN 1:1-2')).toEqual({
+      book: 'GEN',
+      chapter: 1,
+      from: 1,
+      to: 2,
+      ranges: [[1, 2]],
+    });
+    expect(parsePassage('GEN 3:4')).toEqual({
+      book: 'GEN',
+      chapter: 3,
+      from: 4,
+      to: 4,
+      ranges: [[4, 4]],
+    });
     expect(formatReference(parsePassage('GEN 1:1-2'))).toBe('Genesis 1:1–2');
     expect(formatReference(parsePassage('GEN 3:4'))).toBe('Genesis 3:4');
     expect(formatReference(parsePassage('XYZ 1:1'))).toBe('XYZ 1:1');
     expect(() => parsePassage('Genesis 1')).toThrow(/Invalid passage/);
     expect(() => parsePassage('GEN 1:5-2')).toThrow(/Invalid verse range/);
     expect(() => parsePassage('GEN 1:0')).toThrow(/Invalid verse range/);
+  });
+
+  it('parses passages that leave verses out, and shows the gap in the reference', () => {
+    const p = parsePassage('GEN 11:10-11,26');
+    expect(p).toMatchObject({
+      chapter: 11,
+      from: 10,
+      to: 26,
+      ranges: [
+        [10, 11],
+        [26, 26],
+      ],
+    });
+    expect(verseNumbers(p.ranges)).toEqual([10, 11, 26]);
+    expect(formatReference(p)).toBe('Genesis 11:10–11, 26');
+    expect(formatReference(parsePassage('GEN 5:1-2,21-24,28-29'))).toBe(
+      'Genesis 5:1–2, 21–24, 28–29',
+    );
+    // A comma always means verses were left out: ranges go up and never touch.
+    expect(() => parsePassage('GEN 1:1-2,3')).toThrow(/left out/);
+    expect(() => parsePassage('GEN 1:4,1-2')).toThrow(/left out/);
+    expect(() => parsePassage('GEN 1:1-3,2-5')).toThrow(/left out/);
+    expect(() => parsePassage('GEN 1:1,')).toThrow(/Invalid passage/);
+    expect(() => parsePassage('GEN 1:1-2,6-4')).toThrow(/Invalid verse range/);
+  });
+
+  it('resolves only the verses a gapped passage reads', () => {
+    expect(resolvePassage(bible, 'GEN 1:1-2,4').map((v) => v.ref)).toEqual(['1:1', '1:2', '1:4']);
   });
 
   it('resolves verses and refuses missing ones', () => {
@@ -97,6 +144,30 @@ describe('buildEncounter', () => {
         .concat([q(6, { type: 'true_false', choices: ['Yes', 'No'] })]),
     });
     expect(() => buildEncounter(tfBad, bible)).toThrow(/invalid file/);
+  });
+
+  it('builds a passage that leaves verses out, split into sections that follow its verses', () => {
+    const qs = [1, 2, 3].map((n) => q(n)).concat([4, 5, 6].map((n) => q(n, { section: 2 })));
+    const gapped = (sections: { verses: string }[]) =>
+      file({
+        passage: 'GEN 1:1-2,4',
+        sections: sections.map((s, i) => ({ ...s, foe: foe(`foe-${i}`), orbs: [] })),
+        questions: qs,
+      });
+    const e = buildEncounter(gapped([{ verses: '1' }, { verses: '2,4' }]), bible);
+    expect(e.reference).toBe('Genesis 1:1–2, 4');
+    expect(e.verses.map((v) => v.ref)).toEqual(['1:1', '1:2', '1:4']);
+    expect(e.sections.map((s) => s.reference)).toEqual(['Genesis 1:1', 'Genesis 1:2, 4']);
+    // A section may not read a left-out verse, skip one the passage reads, or stop short.
+    expect(() => buildEncounter(gapped([{ verses: '1-2' }, { verses: '3-4' }]), bible)).toThrow(
+      /section 2 reads verses 3-4/,
+    );
+    expect(() => buildEncounter(gapped([{ verses: '1' }, { verses: '4' }]), bible)).toThrow(
+      /section 2 reads verses 4/,
+    );
+    expect(() => buildEncounter(gapped([{ verses: '1' }, { verses: '2' }]), bible)).toThrow(
+      /sections end at verse 2, not 4/,
+    );
   });
 
   it('reports every content rule that is broken', () => {

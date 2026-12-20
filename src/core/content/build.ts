@@ -1,4 +1,4 @@
-import { resolvePassage, formatReference, parsePassage, type Bible } from './bible';
+import { resolvePassage, formatReference, parsePassage, verseNumbers, type Bible } from './bible';
 import { encounterFileSchema } from './schema';
 import {
   encounterText,
@@ -27,16 +27,18 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
     throw new Error(`${source} (${f.id}): ${msg}`);
   };
 
-  // Sections must cover the passage in order, with no gaps or overlaps.
-  let nextVerse = ref.from;
+  // Sections must read the passage's verses in order, with no gaps or overlaps between them.
+  const wanted = verseNumbers(ref.ranges);
+  let read = 0;
   const sections: EncounterSection[] = f.sections.map((sec, i) => {
-    const [a, b = a] = sec.verses.split('-').map(Number) as [number, number?];
-    if (a !== nextVerse || b < a || b > ref.to)
+    const sub = `${ref.book} ${ref.chapter}:${sec.verses}`;
+    const own = verseNumbers(parsePassage(sub).ranges);
+    const expected = wanted.slice(read, read + own.length);
+    if (own.length === 0 || own.join() !== expected.join())
       fail(
-        `section ${i + 1} reads verses ${sec.verses}; expected it to start at verse ${nextVerse} and stay within ${ref.from}-${ref.to}`,
+        `section ${i + 1} reads verses ${sec.verses}; expected it to start at verse ${wanted[read] ?? '(none left)'} and go on with the passage's next verses (${f.passage})`,
       );
-    nextVerse = b + 1;
-    const sub = `${ref.book} ${ref.chapter}:${a}-${b}`;
+    read += own.length;
     return {
       reference: formatReference(parsePassage(sub)),
       verses: resolvePassage(bible, sub),
@@ -44,7 +46,8 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
       orbs: sec.orbs,
     };
   });
-  if (nextVerse !== ref.to + 1) fail(`sections end at verse ${nextVerse - 1}, not ${ref.to}`);
+  if (read !== wanted.length)
+    fail(`sections end at verse ${wanted[read - 1] ?? '(none)'}, not ${ref.to}`);
 
   const encounter: Encounter = {
     id: f.id,

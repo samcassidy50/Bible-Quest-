@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { parseVpl } from '../../src/core/content/bible';
+import { BOOK_ORDER, parseVpl, type Bible } from '../../src/core/content/bible';
 import { buildEncounter, canonicalOrder, validateCollection } from '../../src/core/content/build';
 import type { Encounter } from '../../src/core/content/types';
 
@@ -11,9 +11,10 @@ import type { Encounter } from '../../src/core/content/types';
  * core build and checks.
  */
 const ROOT = join(import.meta.dirname, '..', '..');
-const BOOK_ORDER = ['GEN'] as const;
-
-const bible = parseVpl(readFileSync(join(ROOT, 'content/source/retelling/GEN.txt'), 'utf8'));
+const RETELLING = join(ROOT, 'content/source/retelling');
+const bible: Bible = new Map();
+for (const f of readdirSync(RETELLING).filter((n) => n.endsWith('.txt')))
+  parseVpl(readFileSync(join(RETELLING, f), 'utf8'), bible);
 
 function encounterFiles(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })

@@ -1,5 +1,14 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BIBLE, ENCOUNTERS, getEncounter, nextEncounter } from '../../src/content';
+import {
+  BIBLE,
+  BOOK_ORDER,
+  ENCOUNTERS,
+  getEncounter,
+  nextEncounter,
+  PLANS,
+} from '../../src/content';
+import { plannedVerses } from '../../src/core/content/plan';
 import { parseVpl } from '../../src/core/content/bible';
 
 /**
@@ -276,10 +285,36 @@ describe('content: Genesis', () => {
   });
 });
 
+const retoldKeys = () =>
+  new Set([...BIBLE].flatMap(([book, verses]) => [...verses.keys()].map((r) => `${book} ${r}`)));
+
 describe('retelling source', () => {
-  it('holds exactly the verses the passages read, so no retold verse goes unused', () => {
-    const used = new Set(ENCOUNTERS.flatMap((e) => e.verses.map((v) => v.ref)));
-    expect([...BIBLE.get('GEN')!.keys()].sort()).toEqual([...used].sort());
+  it('holds only verses some passage reads, built or planned, so no retold verse goes unused', () => {
+    // Planned passages (content/plans/) are retold before their encounters are built.
+    const read = new Set([
+      ...ENCOUNTERS.flatMap((e) => e.verses.map((v) => `${e.book} ${v.ref}`)),
+      ...PLANS.flatMap(plannedVerses),
+    ]);
+    expect([...retoldKeys()].filter((key) => !read.has(key))).toEqual([]);
+  });
+
+  it('has a WEB source verse beside every retold verse of a book whose WEB text is saved', () => {
+    // content/source/web/<BOOK>.txt (scripts/content/fetch_web.py): the retelling is written from
+    // it verse by verse, so a retold verse with no source verse was not retold from anything.
+    // Genesis was retold before the WEB files existed and has none.
+    for (const [book, verses] of BIBLE) {
+      const path = `content/source/web/${book}.txt`;
+      if (!existsSync(path)) continue;
+      const web = parseVpl(readFileSync(path, 'utf8')).get(book)!;
+      expect(
+        [...verses.keys()].filter((ref) => !web.has(ref)),
+        book,
+      ).toEqual([]);
+    }
+  });
+
+  it('knows the name of every retold book', () => {
+    for (const book of BIBLE.keys()) expect(BOOK_ORDER, book).toContain(book);
   });
 
   it('parses the first verse exactly', () => {

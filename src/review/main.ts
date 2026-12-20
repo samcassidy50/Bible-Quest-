@@ -4,7 +4,8 @@
  * Lists every passage, verse, question and answer with play buttons for the recorded narration,
  * and lets a reviewer type new wording or notes next to each line. Edits are saved to
  * content/review/edits.json through the dev server (vite.config.ts), with a copy in this
- * browser's storage. Nothing here changes the game's content: a later step applies the edits.
+ * browser's storage. Nothing here changes the game's content:
+ * scripts/content/apply_review_edits.ts applies the edits (the /retell skill runs it).
  */
 import { BIBLE, ENCOUNTERS } from '../content';
 import {
@@ -180,8 +181,8 @@ function playButton(urls: readonly string[], title: string): HTMLButtonElement {
   return b;
 }
 
-function verseClip(ref: string, text: string): { url?: string; stale: boolean } {
-  const entry = clipManifest[clipKey('GEN', ref)];
+function verseClip(book: string, ref: string, text: string): { url?: string; stale: boolean } {
+  const entry = clipManifest[clipKey(book, ref)];
   if (!entry) return { stale: false };
   return { url: VERSE_URLS[`../assets/narration/${entry.file}`], stale: entry.text !== text };
 }
@@ -393,7 +394,9 @@ function encounterView(e: Encounter): HTMLElement {
     const n = i + 1;
     const section = el('div', 'section');
     const head = el('div', 'section-head');
-    const clips = s.verses.map((v) => verseClip(v.ref, v.text).url).filter((u) => u !== undefined);
+    const clips = s.verses
+      .map((v) => verseClip(e.book, v.ref, v.text).url)
+      .filter((u) => u !== undefined);
     head.append(
       playButton(clips, `section ${n}`),
       el('h3', '', `Section ${n} · ${s.reference}`),
@@ -401,9 +404,9 @@ function encounterView(e: Encounter): HTMLElement {
     );
     section.append(head, el('h4', '', 'Verses'));
     for (const v of s.verses) {
-      const clip = verseClip(v.ref, v.text);
+      const clip = verseClip(e.book, v.ref, v.text);
       section.append(
-        editableLine(`verse GEN ${v.ref}`, v.text, {
+        editableLine(`verse ${e.book} ${v.ref}`, v.text, {
           label: v.ref,
           urls: clip.url ? [clip.url] : [],
           warn: !clip.url ? 'no recording' : clip.stale ? 'recording is out of date' : undefined,
@@ -433,8 +436,12 @@ function encounterView(e: Encounter): HTMLElement {
 
 /** Verses of the retelling that no passage reads yet (still worth reviewing). */
 function unusedVersesView(): HTMLElement | null {
-  const used = new Set(ENCOUNTERS.flatMap((e) => e.verses.map((v) => v.ref)));
-  const rest = [...(BIBLE.get('GEN') ?? new Map<string, string>())].filter(([r]) => !used.has(r));
+  const used = new Set(ENCOUNTERS.flatMap((e) => e.verses.map((v) => `${e.book} ${v.ref}`)));
+  const rest = [...BIBLE].flatMap(([book, verses]) =>
+    [...verses]
+      .filter(([ref]) => !used.has(`${book} ${ref}`))
+      .map(([ref, text]) => [book, ref, text] as const),
+  );
   if (rest.length === 0) return null;
   const box = el('details', 'enc');
   const summary = el('summary');
@@ -444,11 +451,11 @@ function unusedVersesView(): HTMLElement | null {
     el('span', 'muted', `${rest.length} verses`),
   );
   const body = el('div', 'enc-body section');
-  for (const [ref, text] of rest) {
-    const clip = verseClip(ref, text);
+  for (const [book, ref, text] of rest) {
+    const clip = verseClip(book, ref, text);
     body.append(
-      editableLine(`verse GEN ${ref}`, text, {
-        label: ref,
+      editableLine(`verse ${book} ${ref}`, text, {
+        label: `${book} ${ref}`,
         urls: clip.url ? [clip.url] : [],
         warn: !clip.url ? 'no recording' : clip.stale ? 'recording is out of date' : undefined,
         className: 'verse',

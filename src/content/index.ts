@@ -1,29 +1,56 @@
 import { buildTrial, validateTrials, type Trial } from '../core/caveRun/trial';
-import { parseVpl } from '../core/content/bible';
+import { BOOK_ORDER, parseVpl, type Bible } from '../core/content/bible';
 import { buildEncounter, canonicalOrder, validateCollection } from '../core/content/build';
+import { buildPlan, orderPlans, type Plan } from '../core/content/plan';
 import type { Encounter } from '../core/content/types';
 import { alwaysBefore, nextOnMap } from '../core/map/worldMap';
 import { recipeErrors, runeSources, type RuneSource } from '../core/progress/runes';
-import genesisSource from '../../content/source/retelling/GEN.txt?raw';
 
 /**
  * ContentService (docs/DESIGN.md §3.1): loads every encounter file, resolves its verses from the
  * kid-friendly retelling in content/source/retelling/, and validates it. Any content mistake throws at startup (and in CI).
  */
-export const BOOK_ORDER = ['GEN'] as const;
+export { BOOK_ORDER };
 
 const files = import.meta.glob('../../content/encounters/**/*.json', {
   eager: true,
   import: 'default',
 });
 
-export const BIBLE = parseVpl(genesisSource);
+/** Every book retold so far: one file per book, content/source/retelling/<CODE>.txt. */
+const sources = import.meta.glob('../../content/source/retelling/*.txt', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+
+export const BIBLE: Bible = Object.values(sources).reduce<Bible>(
+  (bible, text) => parseVpl(text, bible),
+  new Map(),
+);
+
+/** Encounter plans for books retold after Genesis: content/plans/<BOOK>.json (core/content/plan.ts). */
+const planFiles = import.meta.glob('../../content/plans/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+export const PLANS: readonly Plan[] = orderPlans(
+  Object.entries(planFiles).map(([path, raw]) => buildPlan(raw, path.replace('../../', ''))),
+);
 
 export const ENCOUNTERS: readonly Encounter[] = (() => {
   const built = Object.entries(files).map(([path, raw]) =>
     buildEncounter(raw, BIBLE, path.replace('../../', '')),
   );
   const errors = validateCollection(built);
+  // A planned passage is built as planned: same id, same verses.
+  const planned = new Map(PLANS.flatMap((p) => p.passages.map((e) => [e.id, e.passage] as const)));
+  for (const e of built) {
+    const passage = planned.get(e.id);
+    if (passage !== undefined && passage !== e.passage)
+      errors.push(`${e.id}: passage ${e.passage} differs from its plan (${passage})`);
+  }
   if (errors.length > 0) throw new Error(`Content errors:\n${errors.join('\n')}`);
   return canonicalOrder(built, BOOK_ORDER);
 })();

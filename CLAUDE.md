@@ -29,15 +29,16 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Scripture and content rules (non-negotiable)
 
-- Verse text is a **kid-friendly retelling** in `content/source/retelling/` (one verse per line; see its README). Retell from a public-domain translation open beside you, never from memory: simple words, same meaning, nothing added or left out that changes the passage. Each retold passage is a **draft** until a human reviews it; say so when you commit.
+- Verse text is a **kid-friendly retelling** in `content/source/retelling/` (one verse per line; see its README and `STYLE.md`). Retell with the `/retell` skill, from the World English Bible saved in `content/source/web/` (`scripts/content/fetch_web.py`), never from memory: simple words, same meaning, nothing added or left out that changes the passage. Each retold passage is a **draft** until a human reviews it; say so when you commit.
 - After changing any retold verse, or any question prompt or answer choice, re-record the narration (questions and answers are recorded to `src/assets/narration/lines/`): `.venv-narration/bin/python scripts/audio/narrate.py` (Bella voice, Kokoro, setup in the script's header). A unit test fails while a verse has no up-to-date clip.
-- Passages follow the plan in `docs/genesis-encounters.md`; an encounter's id is its number there (`gen-019`). The map is a tree of paths (`after` in `src/core/map/worldMap.ts`): add a new encounter there too.
+- Passages follow a plan: Genesis's in `docs/genesis-encounters.md` (id = its number there, `gen-019`); later books' in `content/plans/<BOOK>.json` (`src/core/content/plan.ts`; ids like `exo-001`), written by `/retell` once the user approves each cut. Retold verses must be read by a built encounter or a planned passage. The map is a tree of paths (`after` in `src/core/map/worldMap.ts`): add a new encounter there too.
+- A passage may leave verses out (family lists, hard-for-children verses), only as its plan approves: `"EXO 6:1-13,26-30"`, shown to the player as "Exodus 6:1–13, 26–30". Section `verses` take the same form. Genesis has no gaps.
 - Encounter files (`content/encounters/<book>/<id>.json`) store a passage reference like `"GEN 1:1-2"`, never verse text. The Zod schema rejects a `verses` field. `src/content/index.ts` resolves the text and validates every rule at startup.
 - Run `npm run validate:content` after editing content. It checks the schema, that every `highlight` and orb `word` appears in the verse text, unique ids, and canonical order.
 - Each encounter splits its passage into 1–4 `sections` (verse range, foe, orbs), read and fought in turn. Every question has a `section`: it must be answerable from the verses read by then, and its `highlight` must appear word for word in that section or an earlier one. At least 2 questions per section.
 - Foes are personified obstacles, chaos, or temptations, never biblical people.
 - AI-drafted questions are **drafts**: say so in the PR so a human reviews them.
-- Content review page (dev only): `npm run dev`, open `/review.html`. Every verse, question and answer with its narration clip and an edit/note field per line. Edits save to `content/review/edits.json` (keys like `verse GEN 1:1`, `gen-002-q1 choice 0`; each keeps the `original` it was made against). Nothing applies them to content yet.
+- Content review page (dev only): `npm run dev`, open `/review.html`. Every verse, question and answer with its narration clip and an edit/note field per line. Edits save to `content/review/edits.json` (keys like `verse GEN 1:1`, `gen-002-q1 choice 0`; each keeps the `original` it was made against). `npx vite-node scripts/content/apply_review_edits.ts` applies those whose original still matches (`/retell` runs it first and acts on the notes).
 
 ## Testing and verification
 
