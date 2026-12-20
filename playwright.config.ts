@@ -20,7 +20,11 @@ export default defineConfig({
   projects: [
     // Mobile-first: phone landscape on both browser engines used by our native WebViews.
     { name: 'iphone-landscape', use: { ...devices['iPhone 13 landscape'] } },
-    { name: 'android-landscape', use: { ...devices['Pixel 7 landscape'] } },
+    {
+      name: 'android-landscape',
+      // --mute-audio: tests read cues from window.__TEST__.sounds, so nothing needs to be audible.
+      use: { ...devices['Pixel 7 landscape'], launchOptions: { args: ['--mute-audio'] } },
+    },
   ],
   webServer: {
     // Production build with test hooks enabled (hooks are stripped from store builds). The

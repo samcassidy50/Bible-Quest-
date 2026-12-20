@@ -17,6 +17,7 @@
     "cap:sync": "npm run build && cap sync",
     "ios": "npm run cap:sync && cap run ios",
     "android": "npm run cap:sync && cap run android",
+    "distribute:android": "node scripts/distribute-android.mjs",
     "cap:sync:test": "VITE_TEST_HOOKS=true npm run build && cap sync",
     "android:test": "npm run cap:sync:test && cap run android",
     "ios:test": "npm run cap:sync:test && cap run ios",
