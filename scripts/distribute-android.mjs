@@ -44,7 +44,8 @@ const args = [
   '--app',
   appId,
   '--release-notes',
-  `Debug build ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+  // Quoted: on Windows the command runs through a shell, which would split it at the spaces.
+  `"Debug build ${new Date().toISOString().slice(0, 16).replace('T', ' ')}"`,
 ];
 if (process.env.FIREBASE_GROUPS) args.push('--groups', process.env.FIREBASE_GROUPS);
 if (process.env.FIREBASE_TESTERS) args.push('--testers', process.env.FIREBASE_TESTERS);
