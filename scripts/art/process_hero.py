@@ -40,6 +40,7 @@ NATIVE_HEIGHT = 64
 # Idle strip: standing hero is this tall in source pixels; everything is scaled relative to it.
 IDLE_SOURCE_HEIGHT = 516
 PALETTE_SIZE = 32
+STEEL = 'blue'  # sword palette: 'blue' (boy) or 'grey' (girl), see is_steel
 MIN_SPECK = 6  # connected pieces smaller than this (native px) are dropped
 COLUMNS = 8
 
@@ -312,6 +313,14 @@ def load_frames() -> list[Frame]:
 SWORD_COLOURS = 6  # palette slots kept for the steel-blue sword (its pixels are too few to win a slot)
 
 
+def is_steel(p: tuple[int, int, int]) -> bool:
+    """Light blade pixels that get palette slots of their own: blue-grey for the boy; plain grey
+    steel for the girl (--hero girl), so her blade never snaps to blue."""
+    if STEEL == 'grey':
+        return max(p) - min(p) <= 24 and sum(p) >= 420
+    return p[2] >= p[0] + 15 and sum(p) >= 420
+
+
 def shared_palette(frames: list[Frame]) -> Image.Image:
     """Median-cut palette over all opaque pixels of every frame, plus a few reserved for the sword."""
     pixels = [p[:3] for f in frames for p in f.img.getdata() if p[3]]
@@ -321,7 +330,7 @@ def shared_palette(frames: list[Frame]) -> Image.Image:
     main = sample.quantize(colors=PALETTE_SIZE, method=Image.Quantize.MEDIANCUT)
     colours = main.getpalette()[: PALETTE_SIZE * 3]
     # Light, cool pixels (blue-grey steel) are the new sword; the cape is darker, skin and tunic warm.
-    steel = [p for p in pixels if p[2] >= p[0] + 15 and sum(p) >= 420]
+    steel = [p for p in pixels if is_steel(p)]
     if len(steel) >= SWORD_COLOURS:
         s_side = int(len(steel) ** 0.5) + 1
         s_img = Image.new('RGB', (s_side, s_side))
@@ -393,18 +402,18 @@ def write_preview(sheet: Image.Image, cell_w: int, cell_h: int, oy: int, n: int)
 
 
 # The girl hero (--hero girl): her strips and their size relative to her idle strip.
-GIRL_IDLE_SOURCE_HEIGHT = 415
+GIRL_IDLE_SOURCE_HEIGHT = 536
 GIRL_STRIPS = [
     Strip('idle.png', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
-    Strip('run.png', [f'run_{i}' for i in range(8)], 0.64, anchor='body'),
-    Strip('slash.png', [f'slash_{i}' for i in range(6)], 0.69),
-    Strip('slash-powered.png', [f'power_{i}' for i in range(6)], 0.67),
-    Strip('victory.png', [f'win_{i}' for i in range(5)], 0.91),
-    Strip('cast.png', [f'cast_{i}' for i in range(5)], 0.91),
-    Strip('block.png', [f'block_{i}' for i in range(4)], 0.91),
-    Strip('hurt.png', ['hurt_0', 'hurt_1', 'hurt_2'], 1.18),
-    Strip('poses.png', ['walk', 'thrust'], 1.40),
-    Strip('down.png', [f'down_{i}' for i in range(5)], 0.91),
+    Strip('run.png', [f'run_{i}' for i in range(8)], 0.45, anchor='body'),
+    Strip('slash.png', [f'slash_{i}' for i in range(6)], 0.53),
+    Strip('slash-powered.png', [f'power_{i}' for i in range(6)], 0.57),
+    Strip('victory.png', [f'win_{i}' for i in range(5)], 0.66),
+    Strip('cast.png', [f'cast_{i}' for i in range(5)], 0.60),
+    Strip('block.png', [f'block_{i}' for i in range(4)], 0.74),
+    Strip('hurt.png', ['hurt_0', 'hurt_1', 'hurt_2'], 0.85),
+    Strip('poses.png', ['walk', 'thrust'], 1.08),
+    Strip('down.png', [f'down_{i}' for i in range(5)], 0.66),
 ]
 # Frames she has no art for yet → one of her frames to show instead (placeholders). None now.
 GIRL_FALLBACKS: dict[str, str] = {}
@@ -416,7 +425,7 @@ def boy_frame_order() -> list[str]:
 
 def use_girl() -> None:
     """Points the script at the girl's strips and outputs."""
-    global RAW, OUT_PNG, OUT_TS, PREVIEW, IDLE_SOURCE_HEIGHT, STRIPS
+    global RAW, OUT_PNG, OUT_TS, PREVIEW, IDLE_SOURCE_HEIGHT, STRIPS, STEEL
     order = boy_frame_order()
     RAW = ROOT / 'art' / 'hero-girl-raw'
     OUT_PNG = ROOT / 'src' / 'assets' / 'hero' / 'hero-girl.png'
@@ -424,6 +433,7 @@ def use_girl() -> None:
     PREVIEW = ROOT / 'art' / 'hero-girl-preview.png'
     IDLE_SOURCE_HEIGHT = GIRL_IDLE_SOURCE_HEIGHT
     STRIPS = GIRL_STRIPS
+    STEEL = 'grey'
     use_girl.order = order  # type: ignore[attr-defined]
 
 

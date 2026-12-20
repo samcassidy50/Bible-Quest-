@@ -10,8 +10,8 @@ message with "Look at the girl reference again" and re-upload it.
 > This is the girl hero of my pixel-art game: a young girl with auburn hair in a long braid, a red
 > cape pinned with a gold brooch, a green tunic with a brown belt and pouch, brown leggings, sandals,
 > and a short sword with a gold hilt. She always faces right.
-> [OPTIONAL: describe what you want changed about her here, e.g. "make her hair darker", "give her a
-> blue cape". Delete this line if she stays the same.]
+> One change from the reference picture: her sword blade must be plain grey steel, not blue. No blue
+> tint, no glow, just a simple silver-grey steel blade with the gold hilt.
 > I will ask you for her animations one at a time, as sprite strips. Rules for every strip:
 >
 > - Same character design, same pixel-art style, same colours, every frame.

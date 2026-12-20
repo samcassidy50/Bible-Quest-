@@ -37,6 +37,10 @@ clip plays on either hero. She has every strip the boy has; a strip she lacks ca
 other frames for a while (`GIRL_FALLBACKS` in the script) until it is added to `GIRL_STRIPS`.
 Her `poses.png` has just two frames, `walk` and `thrust`.
 Each strip's `rel_scale` there is her size relative to `idle.png` (check `art/hero-girl-preview.png`).
+Her blade is plain grey steel: `--hero girl` reserves grey sword colours (`STEEL = 'grey'`, see
+`is_steel`) where the boy's are blue-grey, so her blade never turns blue in the shared palette.
+`girl-chatgpt-kit/` is what she was drawn from: a reference picture of her, the boy's strips as
+pose guides, and the prompt for each strip in `PROMPTS.md`.
 
 # Sword glow
 
