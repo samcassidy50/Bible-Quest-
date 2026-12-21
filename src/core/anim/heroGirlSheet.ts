@@ -5,9 +5,9 @@
  * so every hero clip plays on either sheet; feet of every frame at (originX, originY).
  */
 export const HERO_GIRL_SHEET = {
-  frameWidth: 120,
+  frameWidth: 116,
   frameHeight: 111,
-  originX: 60,
+  originX: 58,
   originY: 110,
   /** Height of the standing hero in native pixels. */
   standingHeight: 64,

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bible Quest — pixel lab</title>
+    <link rel="stylesheet" href="/src/pixelLab/pixelLab.css" />
+  </head>
+  <body>
+    <!-- Dev-only page (npm run dev, then /pixel-lab.html): the hero's clips at several pixel levels.
+         Sheets come from scripts/art/pixel_levels.py. -->
+    <header class="bar">
+      <h1>Pixel lab</h1>
+      <div class="group" id="hero" aria-label="Hero">
+        <button type="button" data-hero="girl">Girl</button>
+        <button type="button" data-hero="boy">Boy</button>
+      </div>
+      <div id="clips" class="group" aria-label="Animation"></div>
+      <div class="group">
+        <button id="play" type="button">Pause</button>
+        <select id="speed" aria-label="Speed">
+          <option value="0.25">¼ speed</option>
+          <option value="0.5">½ speed</option>
+          <option value="1" selected>Normal speed</option>
+        </select>
+      </div>
+      <div class="group" id="method" aria-label="Shrink method">
+        <button type="button" data-method="both" class="on">Both</button>
+        <button type="button" data-method="smooth">Smooth (game now)</button>
+        <button type="button" data-method="pixel">Pixel</button>
+      </div>
+      <label class="group">
+        On-screen height
+        <input id="size" type="range" min="96" max="480" step="8" value="288" />
+        <span id="size-label"></span>
+      </label>
+      <button id="game-size" type="button" title="64 px × 3, as the battle draws the hero">
+        Game size
+      </button>
+      <select id="bg" aria-label="Background">
+        <option value="night">Night</option>
+        <option value="grass">Grass</option>
+        <option value="sky">Sky</option>
+        <option value="sand">Sand</option>
+        <option value="check">Checker</option>
+      </select>
+    </header>
+    <p id="note" class="note"></p>
+    <main id="levels"></main>
+    <script type="module" src="/src/pixelLab/main.ts"></script>
+  </body>
+</html>

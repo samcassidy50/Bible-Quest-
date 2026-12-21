@@ -28,3 +28,6 @@ builds/
 .venv-narration/
 dist-share/
 .bugflow/
+
+# Pixel lab sheets (scripts/art/pixel_levels.py; dev page /pixel-lab.html)
+art/pixel-lab/

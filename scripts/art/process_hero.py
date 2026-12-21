@@ -27,7 +27,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / 'art' / 'hero-raw'
@@ -42,6 +42,13 @@ IDLE_SOURCE_HEIGHT = 516
 PALETTE_SIZE = 32
 STEEL = 'blue'  # sword palette: 'blue' (boy) or 'grey' (girl), see is_steel
 MIN_SPECK = 6  # connected pieces smaller than this (native px) are dropped
+# How frames shrink to native size: 'mode' (most common colour per pixel: crisp pixel art) or
+# 'box' (average of the patch: smoother, but blends lines and colours together).
+SHRINK = 'box'
+MODE_COLOURS = 48  # colours each frame is grouped into before picking the most common per pixel
+OUTLINE = False  # darken the figure's edge into a 1 px outline (see outline())
+# Palette the 'mode' shrink picks from (source_palette()); None = each frame groups its own colours.
+MODE_PALETTE: Image.Image | None = None
 COLUMNS = 8
 
 
@@ -59,6 +66,10 @@ class Strip:
     # back, away from the foe), easing to none at the feet. Adds sway to a strip drawn standing
     # still; the feet stay planted.
     lean: list[int] | None = None
+    # Optional bob per frame: native pixels the head sits below its average height (negative =
+    # higher). Frames are then placed by their head, not by where they were drawn, so a run whose
+    # frames were drawn at uneven heights moves in a steady rhythm; the lowest foot is the ground.
+    bob: list[int] | None = None
 
 
 STRIPS = [
@@ -82,7 +93,7 @@ STRIPS = [
         0.74,
     ),
     Strip('poses.webp', [None, 'walk', None, None, None], 0.82),
-    Strip('thrust.webp', ['thrust'], 1.21),
+    Strip('thrust.webp', ['thrust'], 0.54),
     Strip('victory.webp', ['win_0', 'win_1', 'win_2', 'win_3', 'win_4'], 0.68),
     Strip('block.webp', ['block_0', 'block_1', 'block_2', 'block_3'], 0.70),
     Strip('cast.webp', ['cast_0', 'cast_1', 'cast_2', 'cast_3', 'cast_4'], 0.68),
@@ -177,34 +188,97 @@ def find_frames(img: Image.Image, count: int) -> list[Image.Image]:
 
 
 def shrink(img: Image.Image, mask: Image.Image, scale: float) -> Image.Image:
-    """Box-filters one frame down to native size, averaging only the frame's own pixels."""
+    """Shrinks one frame to native size (SHRINK picks how), using only the frame's own pixels."""
+    return shrink_frame(*frame_source(img, mask), scale)
+
+
+def frame_source(img: Image.Image, mask: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """The frame's columns of the strip and its mask, with background-coloured pixels inside the
+    half-res mask edges dropped from the mask."""
     box = mask.getbbox()
     x0, x1 = box[0], box[2]
     crop = img.crop((x0, 0, x1, img.height))
     mask = mask.crop((x0, 0, x1, img.height))
-    # Drop background-coloured pixels inside the half-res mask edges.
     mp, cp = mask.load(), crop.load()
     w, h = crop.size
     for y in range(h):
         for x in range(w):
             if mp[x, y] and is_bg(cp[x, y]):
                 mp[x, y] = 0
-    # Premultiply so background magenta doesn't bleed into edge colours.
-    black = Image.new('RGB', crop.size, (0, 0, 0))
-    pre = Image.composite(crop, black, mask)
+    return despill(crop), mask
+
+
+def despill(img: Image.Image) -> Image.Image:
+    """Takes the magenta background back out of edge pixels that were blended with it (the
+    pink fringe round the outline): wherever red and blue both stand well above green in
+    about equal measure, the shared excess is subtracted, so (80, 0, 80) turns back into
+    the black outline it came from. The heroes have no purple, so nothing else changes."""
+    r, g, b = img.convert('RGB').split()
+    spill = ImageChops.subtract(ImageChops.darker(r, b), g)
+    pink = ImageChops.multiply(
+        spill.point(lambda v: 255 if v > 35 else 0),
+        ImageChops.difference(r, b).point(lambda v: 255 if v < 90 else 0),
+    )
+    spill = ImageChops.multiply(spill, pink)
+    return Image.merge('RGB', (ImageChops.subtract(r, spill), g, ImageChops.subtract(b, spill)))
+
+
+def shrink_frame(crop: Image.Image, mask: Image.Image, scale: float) -> Image.Image:
+    w, h = crop.size
     nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
-    pre_s = pre.resize((nw, nh), Image.BOX)
     mask_s = mask.resize((nw, nh), Image.BOX)
-    out = Image.new('RGBA', (nw, nh), (0, 0, 0, 0))
-    op, ps, ms = out.load(), pre_s.load(), mask_s.load()
-    for y in range(nh):
-        for x in range(nw):
-            a = ms[x, y]
-            if a >= 128:
-                r, g, b = ps[x, y]
-                k = 255 / a
-                op[x, y] = (min(255, round(r * k)), min(255, round(g * k)), min(255, round(b * k)), 255)
-    return drop_specks(out)
+    solid = mask_s.point(lambda a: 255 if a >= 128 else 0)
+    if SHRINK == 'box':
+        # Each pixel is the average of its patch. Premultiply so magenta doesn't bleed into edges.
+        black = Image.new('RGB', crop.size, (0, 0, 0))
+        pre = Image.composite(crop, black, mask).resize((nw, nh), Image.BOX)
+        out = Image.new('RGBA', (nw, nh), (0, 0, 0, 0))
+        op, ps, ms = out.load(), pre.load(), mask_s.load()
+        for y in range(nh):
+            for x in range(nw):
+                a = ms[x, y]
+                if a >= 128:
+                    r, g, b = ps[x, y]
+                    k = 255 / a
+                    op[x, y] = (min(255, round(r * k)), min(255, round(g * k)), min(255, round(b * k)), 255)
+        return outline(drop_specks(out))
+    # 'mode': each pixel takes the most common colour of its patch (colours grouped into
+    # MODE_COLOURS first), so flat areas stay flat and lines never blend into in-between colours.
+    if MODE_PALETTE is not None:
+        q = crop.quantize(palette=MODE_PALETTE, dither=Image.Dither.NONE)
+    else:
+        q = crop.quantize(colors=MODE_COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    index = Image.frombytes('L', q.size, q.tobytes())
+    best = Image.new('L', (nw, nh), 0)
+    choice = Image.new('L', (nw, nh), 0)
+    for _, c in index.getcolors(256) or []:
+        lut = [255 if v == c else 0 for v in range(256)]
+        count = ImageChops.multiply(index.point(lut), mask).resize((nw, nh), Image.BOX)
+        more = ImageChops.subtract(count, best).point(lambda v: 255 if v else 0)
+        choice.paste(c, mask=more)
+        best = ImageChops.lighter(best, count)
+    rgb = Image.frombytes('P', choice.size, choice.tobytes())
+    rgb.putpalette(q.getpalette())
+    out = rgb.convert('RGBA')
+    out.putalpha(solid)
+    return outline(drop_specks(out))
+
+
+def outline(img: Image.Image) -> Image.Image:
+    """Darkens the figure's edge pixels into a 1 px outline, as pixel art has (the source's thin
+    lines vanish when shrunk). Light steel stays bright so the blade still reads and glows."""
+    if not OUTLINE:
+        return img
+    alpha = img.getchannel('A')
+    edge = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(3)))
+    _, sat, val = img.convert('RGB').convert('HSV').split()
+    steel = ImageChops.multiply(sat.point(lambda v: 255 if v < 70 else 0), val.point(lambda v: 255 if v > 150 else 0))
+    edge = ImageChops.subtract(edge, steel)
+    dark = img.point(lambda v: round(v * 0.33))
+    dark.putalpha(alpha)
+    out = img.copy()
+    out.paste(dark, mask=edge)
+    return out
 
 
 def drop_specks(img: Image.Image) -> Image.Image:
@@ -284,6 +358,18 @@ def strip_anchors(strip: Strip, imgs: list[Image.Image]) -> list[int]:
     return [round(b + offset) for b in body]
 
 
+def bob_grounds(imgs: list[Image.Image], bob: list[int]) -> list[int]:
+    """Baseline row per frame so each head top sits `bob[i]` px below a shared height, with the
+    lowest foot of the strip on the ground."""
+    if len(bob) != len(imgs):
+        raise SystemExit(f'bob has {len(bob)} entries for {len(imgs)} frames')
+    tops = [opaque_bounds(img)[1] for img in imgs]
+    bottoms = [opaque_bounds(img)[3] for img in imgs]
+    # Head top relative to the ground: top - ground = head + bob, and no foot below the ground.
+    head = -max(b - t + d for t, b, d in zip(tops, bottoms, bob))
+    return [t - head - d for t, d in zip(tops, bob)]
+
+
 @dataclass
 class Frame:
     name: str
@@ -303,10 +389,12 @@ def load_frames() -> list[Frame]:
         shrunk = [shrink(src, m, scale) for m in masks]
         if strip.lean:
             shrunk = [lean(img, s) for img, s in zip(shrunk, strip.lean)]
+        grounds = bob_grounds(shrunk, strip.bob) if strip.bob else None
         ground = max(opaque_bounds(s)[3] for s in shrunk)
-        for name, img, anchor_x in zip(strip.names, shrunk, strip_anchors(strip, shrunk)):
+        anchors = strip_anchors(strip, shrunk)
+        for i, (name, img, anchor_x) in enumerate(zip(strip.names, shrunk, anchors)):
             if name:
-                frames.append(Frame(name, img, anchor_x, ground))
+                frames.append(Frame(name, img, anchor_x, grounds[i] if grounds else ground))
     return frames
 
 
@@ -340,6 +428,23 @@ def shared_palette(frames: list[Frame]) -> Image.Image:
     pal = Image.new('P', (1, 1))
     pal.putpalette(colours + [0] * (768 - len(colours)))
     return pal
+
+
+def source_palette(parts: list[tuple[Image.Image, Image.Image]]) -> Image.Image:
+    """The shared palette (shared_palette) taken from ChatGPT's own colours rather than shrunk
+    ones, so averaging never invents in-between colours. parts = (crop, mask) per frame."""
+
+    class Sample:
+        def __init__(self, img: Image.Image):
+            self.img = img
+
+    samples = []
+    for crop, mask in parts:
+        size = (max(1, crop.width // 4), max(1, crop.height // 4))
+        img = crop.resize(size, Image.NEAREST).convert('RGBA')
+        img.putalpha(mask.resize(size, Image.NEAREST))
+        samples.append(Sample(img))
+    return shared_palette(samples)  # type: ignore[arg-type]
 
 
 def snap_to_palette(img: Image.Image, pal: Image.Image) -> Image.Image:
@@ -405,14 +510,22 @@ def write_preview(sheet: Image.Image, cell_w: int, cell_h: int, oy: int, n: int)
 GIRL_IDLE_SOURCE_HEIGHT = 536
 GIRL_STRIPS = [
     Strip('idle.png', ['idle_0', 'idle_1', 'idle_2', 'idle_3'], 1.0),
-    Strip('run.png', [f'run_{i}' for i in range(8)], 0.45, anchor='body'),
+    # Her run frames were drawn at uneven heights (feet slid up and down while planted), so they
+    # are placed by the head on the boy's rhythm: down as a foot plants (1, 5), up mid-stride (3, 7).
+    Strip(
+        'run.png',
+        [f'run_{i}' for i in range(8)],
+        0.45,
+        anchor='body',
+        bob=[0, 2, 0, -2, 0, 2, 0, -2],
+    ),
     Strip('slash.png', [f'slash_{i}' for i in range(6)], 0.53),
     Strip('slash-powered.png', [f'power_{i}' for i in range(6)], 0.57),
     Strip('victory.png', [f'win_{i}' for i in range(5)], 0.66),
     Strip('cast.png', [f'cast_{i}' for i in range(5)], 0.60),
     Strip('block.png', [f'block_{i}' for i in range(4)], 0.74),
     Strip('hurt.png', ['hurt_0', 'hurt_1', 'hurt_2'], 0.85),
-    Strip('poses.png', ['walk', 'thrust'], 1.08),
+    Strip('poses.png', ['walk', 'thrust'], 1.10),
     Strip('down.png', [f'down_{i}' for i in range(5)], 0.66),
 ]
 # Frames she has no art for yet → one of her frames to show instead (placeholders). None now.
