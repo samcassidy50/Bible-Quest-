@@ -3,7 +3,13 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SFX } from '../../src/core/audio/sfxRecipes';
 import { FOE_SPRITES } from '../../src/core/content/schema';
-import { RIG_FOE_IDS, isDraftFoe, rigFoe, rigFoeVoice } from '../../src/core/content/rigFoe';
+import {
+  PAINTED_FOES,
+  RIG_FOE_IDS,
+  isDraftFoe,
+  rigFoe,
+  rigFoeVoice,
+} from '../../src/core/content/rigFoe';
 
 const ROOT = resolve(__dirname, '../..');
 
@@ -42,6 +48,17 @@ describe('rig foes (scripts/art/foe_rig/)', () => {
       expect(isDraftFoe(id)).toBe(rigFoe(id)!.status === 'draft');
       expect(Object.keys(SFX)).toContain(rigFoeVoice(id));
       expect(rigFoeVoice(id)).not.toBe('foeAttack');
+    }
+  });
+
+  it('tags painted-then-SDXL drafts and gives them their voice', () => {
+    expect(rigFoeVoice('pecking-crow')).toBe('foeFlyer');
+    expect(rigFoeVoice('empty-basket')).toBe('foeObject');
+    for (const [id, foe] of Object.entries(PAINTED_FOES)) {
+      expect(FOE_SPRITES).toContain(id);
+      expect(rigFoe(id)).toBeUndefined();
+      expect(isDraftFoe(id)).toBe(foe.status === 'draft');
+      expect(pngSize(resolve(ROOT, `src/assets/foes/${id}.png`))).toEqual([1024, 512]);
     }
   });
 

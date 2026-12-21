@@ -73,6 +73,9 @@ export const FOE_SPRITES = [
   'leaf-wisp',
   'shade-wisp',
   'surf-wisp',
+  // Painted by scripts/art/paint_foes.py, then redrawn by SDXL img2img (scripts/art/comfy/).
+  'pecking-crow',
+  'empty-basket',
   // Built by the body-plan rig (scripts/art/foe_rig/), listed in a generated file.
   ...RIG_FOE_IDS,
 ] as const;

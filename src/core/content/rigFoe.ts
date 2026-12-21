@@ -28,13 +28,27 @@ export type RigFoeId = (typeof RIG_FOE_IDS)[number];
 
 export { RIG_FOE_IDS };
 
+/**
+ * Foes painted by scripts/art/paint_foes.py and redrawn by SDXL img2img (scripts/art/comfy/): their
+ * review status (the gallery tags drafts) and the synthesized voice they attack with. They are not
+ * rig foes: their sheets are listed by hand in FoeSprite.ts.
+ */
+export const PAINTED_FOES: Readonly<Record<string, Pick<RigFoe, 'status' | 'voice'>>> = {
+  'pecking-crow': { status: 'draft', voice: 'flyer' },
+  'empty-basket': { status: 'draft', voice: 'object' },
+};
+
+function paintedFoe(id: string | undefined): Pick<RigFoe, 'status' | 'voice'> | undefined {
+  return id && id in PAINTED_FOES ? PAINTED_FOES[id] : undefined;
+}
+
 export function rigFoe(id: string | undefined): RigFoe | undefined {
   return id && id in RIG_FOES ? RIG_FOES[id as RigFoeId] : undefined;
 }
 
 /** Rig foes whose art is still an AI draft waiting for human review. */
 export function isDraftFoe(id: string | undefined): boolean {
-  return rigFoe(id)?.status === 'draft';
+  return (rigFoe(id) ?? paintedFoe(id))?.status === 'draft';
 }
 
 const VOICE_CUES = { beast: 'foeBeast', flyer: 'foeFlyer', object: 'foeObject' } as const;
@@ -43,6 +57,6 @@ const VOICE_CUES = { beast: 'foeBeast', flyer: 'foeFlyer', object: 'foeObject' }
 export function rigFoeVoice(
   id: string | undefined,
 ): 'foeAttack' | (typeof VOICE_CUES)[keyof typeof VOICE_CUES] {
-  const foe = rigFoe(id);
-  return foe ? VOICE_CUES[foe.voice] : 'foeAttack';
+  const voice = (rigFoe(id) ?? paintedFoe(id))?.voice;
+  return voice ? VOICE_CUES[voice] : 'foeAttack';
 }

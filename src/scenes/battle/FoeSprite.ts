@@ -17,6 +17,8 @@ import squallUrl from '../../assets/foes/squall.png';
 import whirlwindUrl from '../../assets/foes/whirlwind.png';
 import grainScarabUrl from '../../assets/foes/grain-scarab.png';
 import grabsackUrl from '../../assets/foes/grabsack.png';
+import peckingCrowUrl from '../../assets/foes/pecking-crow.png';
+import emptyBasketUrl from '../../assets/foes/empty-basket.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
@@ -163,6 +165,26 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
   // then redrawn by SDXL img2img with one face on every frame (scripts/art/comfy/lock_face.py).
   // AI-drafted; its arm reaches about 64 native pixels, so it stops a little way from the hero.
   grabsack: { ...PAINTED, url: grabsackUrl, bodyHeight: 45, shadow: 40, front: 32 },
+  // Painted by paint_foes.py, then its idle and attack rows redrawn by SDXL img2img with the
+  // painter's face copied onto every frame (scripts/art/comfy/gen_i2i.py + build_foe.py). AI-drafted.
+  // The crow glides in and pecks on attack frame 4; the basket hops and snaps its lid on frame 4.
+  'pecking-crow': {
+    ...PAINTED,
+    ...GLIDE,
+    url: peckingCrowUrl,
+    bodyHeight: 80,
+    shadow: 56,
+    front: 49,
+    impact: 4,
+  },
+  'empty-basket': {
+    ...PAINTED,
+    url: emptyBasketUrl,
+    bodyHeight: 45,
+    shadow: 54,
+    front: 50,
+    impact: 4,
+  },
   // A brand-new AI-drafted creature (scripts/art/comfy/), side-on, animated in code like the grain scarab.
   'rock-rhino': { ...PAINTED, url: rockRhinoUrl, bodyHeight: 70, shadow: 90, front: 50 },
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.

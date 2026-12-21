@@ -14,7 +14,11 @@ Paints the original foes that appear in the game, pixel by pixel. Deterministic,
   grabsack     a greedy coin pouch that hops and grabs, with coin teeth (the game's sheet is an
                SDXL redraw of this one; see art/README.md)
   squall       a racing raincloud that blows a gale
+  pecking-crow a ragged crow that dives beak-first (the hungry birds of the baker's dream)
+  empty-basket a grumpy wicker basket that hops and snaps its lid (the famine)
+               (the game's crow and basket sheets are SDXL redraws of these; see art/README.md)
   tempest      a waterspout under a thunderhead
+  stone-golem  a hunched boulder golem that slams its fist (the game's sheet is an SDXL redraw)
 
 Every sheet is a grid of 128x128 cells, COLS wide, one row per state: idle, attack, hurt, death
 (frame counts in FRAMES; src/scenes/battle/FoeSprite.ts mirrors them). Foes face LEFT and meet
@@ -1296,6 +1300,728 @@ def _grabsack_frame(state: str, f: int) -> Image.Image:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
+# The pecking crow (the hungry birds of the baker's dream) and the empty basket (the famine)
+# Both are guide sheets: the game's sheets are SDXL img2img redraws of their idle and attack rows
+# (scripts/art/comfy/gen_i2i.py + build_foe.py, see art/README.md).
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+CROW = dict(
+    body=ramp('24223a', '2f2d46', '3c3a52', '5b5874', '7a7796'),
+    wing=ramp('1a1930', '24223a', '2f2d46', '3c3a52', '52506c'),
+    far=ramp('121124', '1a1930', '24223a', '2f2d46', '3c3a52'),
+    beak=ramp('8a5a1a', 'b87a26', 'e0a23a', 'f6cc74'),
+    eye=ramp('c8b870', 'f2e6a0', 'fffbe0'),
+    pupil=hexc('1a1020'),
+    edge=hexc('120e1c'),
+)
+CROW_PIVOT = (70.0, 70.0)
+
+
+def paint_crow(
+    c: Canvas,
+    dx: float = 0.0,
+    dy: float = 0.0,
+    pitch: float = 0.0,
+    sx: float = 1.0,
+    sy: float = 1.0,
+    flap: float = -0.4,
+    lag: float = 0.25,
+    gape: float = 0.0,
+    eye: str = 'open',
+    tail: float = 0.0,
+    talons: float = 0.0,
+    ruffle: float = 0.0,
+) -> tuple[float, float]:
+    """
+    A ragged crow gliding toward the hero (facing left), drawn in its own frame and then moved:
+    `dx`/`dy` shift it, `pitch` tips it nose-down (negative: nose-up), `sx`/`sy` squash and stretch
+    it around the body. `flap` is the near wing's angle (radians from pointing straight back:
+    -1.3 up, 0.5 down) and the far wing trails it by `lag`. `gape` opens the beak (0..1), `talons`
+    swings the feet forward (0 tucked, 1 grabbing), `ruffle` fluffs the feathers. Returns where
+    the beak tip ends up.
+    """
+    px, py = CROW_PIVOT
+    th = -pitch
+    cs, sn = math.cos(th), math.sin(th)
+    k = math.sqrt(sx * sy)
+
+    def T(x: float, y: float) -> tuple[float, float]:
+        x0, y0 = (x - px) * sx, (y - py) * sy
+        return (px + dx + x0 * cs - y0 * sn, py + dy + x0 * sn + y0 * cs)
+
+    def tb(pts):  # a tube in the crow's own frame
+        out = []
+        for x, y, r in pts:
+            X, Y = T(x, y)
+            out.append((X, Y, r * k))
+        return tube(out)
+
+    edge = CROW['edge']
+
+    def feather(root, ang, ln, r0, r1, tones, salt):
+        ln *= 0.9 + 0.2 * noise(salt, 3, 11) + ruffle * 0.15 * noise(salt, 4, 11)
+        a = ang + ruffle * 0.25 * (noise(salt, 5, 11) - 0.5)
+        tip = (root[0] + math.cos(a) * ln, root[1] + math.sin(a) * ln)
+        mid = (root[0] + math.cos(a) * ln * 0.55, root[1] + math.sin(a) * ln * 0.55)
+        c.solid(tb([(*root, r0), (*mid, (r0 + r1) / 2 + 0.3), (*tip, r1)]), tones, edge, seam=True)
+
+    def wing(root, phi, tones, scale, salt):
+        # Secondaries along the arm, then the long primaries from the wrist, then the arm itself.
+        wrist = (root[0] + math.cos(phi) * 13 * scale, root[1] + math.sin(phi) * 13 * scale)
+        for i, t in enumerate((0.15, 0.4, 0.65, 0.9)):
+            base = (lerp(root[0], wrist[0], t), lerp(root[1], wrist[1], t))
+            feather(base, phi + 1.45 - t * 0.25, (11 + 2 * t) * scale, 2.8, 0.9, tones, salt + i)
+        for i, (off, ln) in enumerate(((1.05, 14), (0.78, 17), (0.5, 19), (0.24, 20), (0.0, 18))):
+            feather(wrist, phi + off, ln * scale, 2.6, 0.6, tones, salt + 10 + i)
+        c.solid(tb([(*root, 4.2), (*wrist, 3.0)]), tones, edge, lift=0.06, seam=True)
+
+    # Behind the body: the far wing and the tail.
+    wing((73, 61), flap + lag, CROW['far'], 0.9, 40)
+    for i, ang in enumerate((0.02, 0.2, 0.38, 0.55)):
+        feather((84, 74), ang + tail * 0.15, (17, 20, 19, 15)[i], 3.4, 1.1, CROW['wing'], 60 + i)
+
+    # Feet: tucked back while gliding, swung forward to grab.
+    for j, ox in enumerate((0, 5)):
+        hip = (68 + ox, 79)
+        foot = (lerp(76 + ox, 60 + ox, talons), lerp(85, 88, talons))
+        c.solid(tb([(*hip, 1.6), (*foot, 1.2)]), CROW['beak'][:2], edge, seam=False)
+        for t in (-0.5, 0.0, 0.6):
+            a = (math.pi if talons > 0.5 else 0.0) + t + (0.6 if talons > 0.5 else -0.4)
+            toe = (foot[0] + math.cos(a) * 3.2, foot[1] + math.sin(a) * 2.4 + 1)
+            c.solid(tb([(*foot, 1.0), (*toe, 0.6)]), CROW['beak'][:2], edge, seam=False)
+
+    # Ragged belly feathers and head tufts (behind body and head, so only their points show).
+    for i, (x0, y0, x1, y1) in enumerate(((65, 78, 62, 86), (73, 80, 72, 88), (81, 78, 83, 85), (46, 66, 43, 73), (51, 68, 50, 75))):
+        c.solid(tb([(x0, y0, 2.6), (x1 + ruffle * 2 * noise(i, 1, 2), y1 + ruffle * 2, 0.6)]), CROW['body'], edge, seam=False)
+    for i, (x0, y0, x1, y1) in enumerate(((47, 52, 47, 46), (51, 51, 56, 46), (55, 54, 61, 50))):
+        c.solid(tb([(x0, y0, 2.4), (x1 + ruffle * 2, y1 - ruffle * 2, 0.5)]), CROW['body'], edge, seam=False)
+
+    # Body (a stretched tube, belly paler) and head.
+    def belly(x: int, y: int, tone: int, s: float, u: float):
+        if u > 0.38:
+            return CROW['body'][min(4, tone + 1)]
+        return None
+
+    c.solid(tb([(55, 66, 9.5), (70, 70, 12.5), (86, 75, 7.5)]), CROW['body'], edge, pick=belly)
+    hx, hy = T(48, 60)
+    c.solid(ball(hx, hy, 10.5 * k, 10 * k), CROW['body'], edge, seam=False, lift=0.04)
+
+    # Beak: the upper mandible tips up as it gapes, the lower drops; dark mouth between.
+    hinge = (41.0, 63.5)
+
+    def turn(pts, a):
+        ca, sa = math.cos(a), math.sin(a)
+        return [T(hinge[0] + (x - hinge[0]) * ca - (y - hinge[1]) * sa, hinge[1] + (x - hinge[0]) * sa + (y - hinge[1]) * ca) for x, y in pts]
+
+    upper = turn([(42, 56.5), (31, 58.5), (19, 63.5), (31, 63.5), (42, 64)], gape * 0.28)
+    lower = turn([(42, 63.5), (30, 64), (23, 64.5), (31, 67.5), (42, 69)], -gape * 0.5)
+    if gape > 0.05:
+        maw = poly(turn([(42, 63)], gape * 0.28) + turn([(25, 63.5)], gape * 0.28) + turn([(26, 64.5)], -gape * 0.5) + turn([(42, 66)], -gape * 0.5))
+        c.put(maw, MOUTH[0], edge)
+        c.put([p for p in maw if p[0] > min(q[0] for q in maw) + 6], MOUTH[1])
+    for shape, tones in ((lower, (CROW['beak'][0], CROW['beak'][1])), (upper, (CROW['beak'][1], CROW['beak'][2]))):
+        pix = poly(shape)
+        c.put(pix, tones[1], edge)
+        if pix:
+            top = {}
+            bot = {}
+            for (x, y) in pix:
+                top[x] = min(top.get(x, y), y)
+                bot[x] = max(bot.get(x, y), y)
+            c.put([(x, y) for (x, y) in pix if y == bot[x]], tones[0])
+            if tones[1] == CROW['beak'][2]:
+                c.put([(x, y) for (x, y) in pix if y == top[x] and x % 3], CROW['beak'][3])
+    tip = upper[2]
+
+    # The eye: a pale glare under a heavy brow, pupil toward the hero.
+    ex, ey = T(43, 54)
+    if eye == 'shut':
+        glare(c, ex - 1, ey, 8, 5, -2, CROW['eye'], edge, shut=True)
+    else:
+        wide = eye == 'wide'
+        glare(c, ex - 2, ey - (1 if wide else 0), 9 if wide else 8, 7 if wide else 6, -1 if wide else -2, CROW['eye'], edge, pupil=CROW['pupil'], brow=1 if wide else 2)
+
+    # The near wing, over the body.
+    wing((65, 63), flap, CROW['wing'], 1.0, 20)
+    return tip
+
+
+def loose_feathers(c: Canvas, cx: float, cy: float, k: float, n: int = 5, salt: int = 0) -> None:
+    """Feathers drifting up and away, swaying (k = 0..1)."""
+    for i in range(n):
+        a = i / n * math.tau + salt
+        d = 6 + 22 * k * (0.7 + 0.6 * noise(i, 2, salt))
+        x = cx + math.cos(a) * d * 1.3 + math.sin(k * 6 + i) * 3
+        y = cy + math.sin(a) * d * 0.6 - 10 * k + 12 * k * k
+        ang = 0.6 * math.sin(k * 5 + i * 1.7)
+        ln = 4.5
+        x1, y1 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
+        c.solid(tube([(x, y, 1.4), (x1, y1, 0.5)], smooth=0), CROW['wing'][1:], CROW['edge'], seam=False)
+
+
+def crow_frame(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    n = FRAMES[state]
+    if state == 'idle':
+        a = math.cos(f / n * math.tau)  # wings up at frame 0, down at frame 4
+        paint_crow(c, dy=2.5 * a, flap=-0.2 - 1.25 * a, lag=0.3 + 0.15 * a, pitch=0.03 * a, tail=wave01(f, n, 0.25),
+                   sx=1 + 0.03 * a, sy=1 - 0.03 * a, gape=0.25 if f in (5, 6) else 0.0)
+    elif state == 'attack':
+        # Rear back and up with a caw, wings high; then dive beak-first and peck; flap back.
+        dx, dy, pitch, flap, gape, eye, tal, sx, sy = (
+            (4, -3, -0.15, -1.05, 0.25, 'open', 0.0, 1.0, 1.0),
+            (8, -7, -0.3, -1.4, 0.75, 'wide', 0.0, 0.95, 1.05),
+            (9, -8, -0.36, -1.5, 1.0, 'wide', 0.0, 0.92, 1.09),
+            (0, 3, 0.26, 0.2, 0.35, 'wide', 0.5, 1.1, 0.91),
+            (-8, 10, 0.36, 0.32, 0.0, 'wide', 1.0, 1.13, 0.89),
+            (-5, 6, 0.16, -0.95, 0.35, 'open', 0.6, 1.0, 1.0),
+            (-1, 3, 0.04, -0.3, 0.1, 'open', 0.2, 1.0, 1.0),
+            (0, 2, 0.02, -1.0, 0.0, 'open', 0.0, 1.0, 1.0),
+        )[f]
+        tip = paint_crow(c, dx=dx, dy=dy, pitch=pitch, flap=flap, gape=gape, eye=eye, talons=tal, sx=sx, sy=sy, lag=0.3,
+                         tail=(-0.5, -0.8, -1, 0.8, 1, 0.4, 0, 0)[f], ruffle=0.6 if f in (2, 4) else 0.0)
+        if f == 4:
+            spark(c, tip[0] - 1, tip[1] + 1, big=True)
+    elif state == 'hurt':
+        dx, dy, pitch, flap, gape = ((6, -4, -0.35, -1.55, 0.8), (9, -5, -0.4, -1.65, 0.6), (5, -2, -0.2, -1.05, 0.3), (2, 0, -0.05, -0.6, 0.1))[f]
+        paint_crow(c, dx=dx, dy=dy, pitch=pitch, flap=flap, gape=gape, eye='shut', ruffle=(1.0, 0.8, 0.4, 0.1)[f], tail=-1, sx=(0.92, 0.94, 0.98, 1)[f], sy=(1.06, 1.05, 1.02, 1)[f])
+        if f < 3:
+            loose_feathers(c, 80, 60, 0.2 + 0.25 * f, n=3, salt=2)
+    else:  # death: knocked head over tail, it falls onto its back, then a puff of smoke and feathers
+        if f < 6:
+            dx, dy, pitch, flap = ((6, -4, -0.4, -1.6), (8, 6, -1.0, -1.9), (8, 18, -1.9, -1.2), (2, 31, -2.9, 0.2), (-2, 36, -3.14, 0.7), (-2, 37, -3.14, 0.8))[f]
+            sq = (1, 1, 1, 1, 1.08, 1.12)[f]
+            paint_crow(c, dx=dx, dy=dy, pitch=pitch, flap=flap, gape=0.6 if f < 3 else 0.2, eye='shut', ruffle=1.0, tail=-1,
+                       talons=0.0 if f < 3 else 0.6, sx=sq, sy=2 - sq)
+        c.outline()
+        if f >= 1:
+            loose_feathers(c, 76, 70 + 8 * min(f, 4), min(1.0, f / 7), n=6, salt=5)
+        if f >= 5:
+            poof(c, 68, GY - 14, (f - 5) / 2.6, 1.2, salt=2)
+        c.outline()
+        return c.image()
+    c.outline()
+    im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+BASKET = dict(
+    body=ramp('6e4a26', '8a5f30', 'b88a4e', 'cfa266', 'e4bf85'),
+    rim=ramp('5a3a1c', '6e4a26', '8a5f30', 'a87a44', 'c49a5e'),
+    lid=ramp('8a5f30', 'a87a44', 'c99b5c', 'dcb478', 'efd29a'),
+    mouth=ramp('2a1810', '4a2a1a'),
+    hollow=ramp('2c1a12', '4c2c1c'),  # inside the open top (not the face's mouth colours)
+    teeth=ramp('c8bc9c', 'e6dcc0'),
+    fang=ramp('b8a888', 'd6c8a6'),  # the lid's teeth, kept apart from the face colours
+    eye=ramp('d8ccb0', 'f4ecd6', 'fffaf0'),
+    pupil=hexc('24160c'),
+    edge=hexc('24160c'),
+)
+
+
+def weave(tones: list, top: float, cx: float, hw: float):
+    """Basket weave on a barrel: rows of 4px, over-under stakes that curve round the body."""
+    def pick(x: int, y: int, tone: int, s: float, u: float):
+        r = int((y - top) // 4)
+        if (y - top) % 4 >= 3:
+            return tones[max(0, tone - 1)]
+        uu = max(-0.999, min(0.999, (x + 0.5 - cx) / hw))
+        st = int((math.asin(uu) / math.pi + 0.5) * 12)
+        uu2 = max(-0.999, min(0.999, (x - 0.5 - cx) / hw))
+        st2 = int((math.asin(uu2) / math.pi + 0.5) * 12)
+        if st != st2:
+            return tones[max(0, tone - 1)]
+        if (st + r) % 2:
+            return tones[max(0, tone - 1)] if tone >= 2 else None
+        return None
+    return pick
+
+
+def barrel(cx: float, top: float, bottom: float, hw_top: float, hw_bot: float, tilt: float = 0.0) -> dict:
+    """A basket body: a slightly tapered cylinder seen from the side, rounded at the bottom.
+    `tilt` shears it (positive leans the top toward the hero)."""
+    out = {}
+    hgt = max(1.0, bottom - top)
+    for y in range(int(top), int(bottom) + 1):
+        t = (y - top) / hgt
+        hw = lerp(hw_top, hw_bot, t)
+        lo = bottom - y
+        if lo < 4:
+            hw -= (4 - lo) ** 1.6 * 0.55
+        sh = -(bottom - y) * tilt
+        for x in range(int(cx - hw + sh) - 1, int(cx + hw + sh) + 2):
+            u = (x + 0.5 - cx - sh) / hw
+            if abs(u) > 1:
+                continue
+            nz = math.sqrt(1 - u * u)
+            ny = -0.2 + 0.45 * t
+            out[(x, y)] = (hw * nz, u * 0.95, ny, nz, 0.0, 0.0)
+    return out
+
+
+def basket_eye(c: Canvas, x: float, y: float, rx: float, ry: float, side: int, mode: str, look: float = -1.0) -> None:
+    """A big grumpy eye. `side` -1 is the eye nearer the hero; its brow drops toward the middle."""
+    e = BASKET['edge']
+    if mode == 'shut':
+        mid = int(y)
+        pts = polyline([(x - rx, mid), (x, mid - 2), (x + rx, mid)])
+        c.put(pts + [(p[0], p[1] + 1) for p in pts], e)
+        bx0, bx1 = x - rx - 1, x + rx + 1
+        brow = polyline([(bx0, y - 5 - (0 if side < 0 else 3)), (bx1, y - 5 - (3 if side < 0 else 0))])
+        c.put(brow + [(p[0], p[1] - 1) for p in brow], e)
+        return
+    wide = mode == 'wide'
+    if wide:
+        ry += 1
+        rx += 0.5
+    white = disc(x, y, rx, ry)
+    c.put(white, BASKET['eye'][1], e)
+    c.put([(px_, py_) for (px_, py_) in white if py_ >= y + ry * 0.55], BASKET['eye'][0])
+    pw = 2 if wide else 3
+    ph = 3 if wide else 4
+    pxl = int(round(x + look * (rx - pw - 0.5) - pw / 2 + 0.5))
+    pyl = int(round(y - ph / 2 + 1))
+    c.put(block(pxl, pyl, pw, ph), BASKET['pupil'])
+    c.put([(pxl + pw - 1, pyl)], BASKET['eye'][2])
+    # The brow: thick, dropping toward the middle of the face; lifted a little when wide.
+    lift = 2 if wide else 0
+    inner, outer = (y - ry + 2 - lift, y - ry - 2 - lift)
+    a = (x - rx - 1, outer if side < 0 else inner)
+    b = (x + rx + 1, inner if side < 0 else outer)
+    brow = polyline([a, b])
+    c.put(brow + [(p[0], p[1] - 1) for p in brow], e)
+    # Anything of the eye above the brow line is lid: cut it back to the body.
+    for (px_, py_) in white:
+        t = (px_ - a[0]) / (b[0] - a[0])
+        if py_ < lerp(a[1], b[1], t) - 0.5:
+            c.px.pop((px_, py_), None)
+            c.edge.pop((px_, py_), None)
+
+
+def basket_mouth(c: Canvas, x0: float, x1: float, y: float, gape: float, wince: bool = False) -> None:
+    """A wide grumpy mouth with a row of teeth top and bottom; corners turned down."""
+    e = BASKET['edge']
+    h = 2 + gape * 8
+    mx = (x0 + x1) / 2
+    top_lip = [(x0, y + 2), (lerp(x0, x1, 0.25), y - 0.5), (mx, y - 1), (lerp(x0, x1, 0.75), y - 0.5), (x1, y + 2)]
+    if wince:
+        top_lip = [(x0, y), (lerp(x0, x1, 0.25), y + 1.5), (mx, y - 0.5), (lerp(x0, x1, 0.75), y + 1.5), (x1, y)]
+    low = [(x1, y + 2.5), (lerp(x0, x1, 0.7), y + h), (lerp(x0, x1, 0.3), y + h), (x0, y + 2.5)]
+    maw = poly(top_lip + low)
+    c.put(maw, BASKET['mouth'][0], e)
+    c.put([p for p in maw if p[1] >= y + h * 0.6], BASKET['mouth'][1])
+    # Teeth: little blocks along the top lip, and a few up from the jaw when it gapes.
+    for i, tx in enumerate(range(int(x0) + 2, int(x1) - 1, 3)):
+        t = (tx - x0) / (x1 - x0)
+        ty = int(round(lerp(y + 1, y - 0.5, 1 - abs(t - 0.5) * 2)))
+        tl = 2 if gape < 0.4 else 3
+        c.put([(tx, ty + j) for j in range(tl)] + [(tx + 1, ty)], BASKET['teeth'][1], e)
+        c.put([(tx + 1, ty + 1)], BASKET['teeth'][0])
+        if gape > 0.3 and i % 2:
+            by = int(y + h - 1)
+            c.put([(tx, by), (tx, by - 1), (tx + 1, by)], BASKET['teeth'][0], e)
+    c.put(polyline(top_lip), e)
+
+
+def paint_lid(c: Canvas, hx: float, hy: float, ln: float, ang: float, teeth: bool) -> None:
+    """The lid, hinged at (hx, hy) on the back of the rim, its front lifted by `ang` radians."""
+    ax, ay = -math.cos(ang), -math.sin(ang)  # along the lid, hinge -> front
+    px_, py_ = math.sin(ang), -math.cos(ang)  # the lid's "up"
+
+    def at(d: float, h: float) -> tuple[float, float]:
+        return (hx + ax * d + px_ * h, hy + ay * d + py_ * h)
+
+    e = BASKET['edge']
+    c.solid(ball(*at(ln / 2, 6.5), 2.6), BASKET['lid'], e, seam=False)
+    surf = tube([(*at(1, 0), 2.8), (*at(ln * 0.3, 1.6), 4.6), (*at(ln * 0.7, 1.6), 4.6), (*at(ln - 1, 0), 2.8)])
+
+    def stripes(x: int, y: int, tone: int, s: float, u: float):
+        if int(s) % 4 == 3:
+            return BASKET['lid'][max(0, tone - 1)]
+        if abs(u) > 0.55 and int(s) % 2:
+            return BASKET['lid'][max(0, tone - 1)]
+        return None
+
+    c.solid(surf, BASKET['lid'], e, pick=stripes, seam=True)
+    if teeth:
+        for d in range(5, int(ln) - 3, 5):
+            a, b, tip = at(d - 2, -2.5), at(d + 2, -2.5), at(d, -7)
+            c.put(poly([a, b, tip]) | {(int(tip[0]), int(tip[1]))}, BASKET['fang'][1], e)
+
+
+def paint_basket(
+    c: Canvas,
+    dx: float = 0.0,
+    bob: float = 0.0,
+    squash: float = 0.0,
+    tilt: float = 0.0,
+    lid: float = 0.0,
+    lid_at: tuple[float, float, float] | None = None,
+    eye: str = 'open',
+    look: float = -1.0,
+    gape: float = 0.2,
+    reach: tuple[float, float] = (0.0, 0.0),
+    back_arm: tuple[float, float] = (0.0, 0.0),
+    sag: float = 1.0,
+) -> tuple[float, float]:
+    """
+    A woven basket come alive, facing left. `dx`/`bob` move it (bob < 0 is up), `squash` flattens
+    it, `tilt` leans it toward the hero, `lid` opens the lid (radians), or `lid_at` (x, y, angle)
+    throws it off somewhere else. `reach` pushes the front hand out from its rest spot and
+    `back_arm` the other one; `sag` < 1 slumps it (death). Returns the front of the lid.
+    """
+    cx = 65 + dx
+    hgt = 34 * (1 - squash * 0.16) * sag
+    hw = 23 * (1 + squash * 0.12) * (1 + (1 - sag) * 0.35)
+    bottom = GY - 1 + bob
+    top = bottom - hgt
+    sh = -hgt * tilt  # how far the top is shifted
+    e = BASKET['edge']
+
+    def S(x: float, y: float) -> tuple[float, float]:  # shear a point with the body
+        return (x - (bottom - y) * tilt, y)
+
+    def arm(sx_, sy_, hx_, hy_):
+        mx, my = lerp(sx_, hx_, 0.5), lerp(sy_, hy_, 0.5) + 2
+        def braid(x: int, y: int, tone: int, s: float, u: float):
+            return BASKET['body'][max(0, tone - 1)] if int(s) % 3 == 2 else None
+        c.solid(tube([(sx_, sy_, 2.6), (mx, my, 2.3), (hx_, hy_, 2.1)], smooth=4), BASKET['body'], e, pick=braid)
+        c.solid(ball(hx_, hy_, 3.6, 3.3), BASKET['body'], e, seam=False, lift=0.05)
+        c.solid(ball(hx_ - 1.5, hy_ - 2.6, 1.6), BASKET['body'], e, seam=False, lift=0.1)  # thumb
+
+    # Back arm (behind the body).
+    if sag > 0.7:
+        s0 = S(cx + hw * 0.82, top + 19)
+        arm(s0[0], s0[1], s0[0] + 9 + back_arm[0], s0[1] + 5 + back_arm[1])
+
+    # The lid hinges on the back of the rim; drawn before the rim so the rim hides its lower edge.
+    ln = hw * 2 - 2
+    rim_l, rim_r = cx - hw - 1 + sh, cx + hw + 1 + sh
+    if lid_at is None:
+        paint_lid(c, rim_r - 2, top - 1.5, ln, lid, teeth=lid > 0.35)
+        lip = (rim_r - 2 - math.cos(lid) * ln, top - 1.5 - math.sin(lid) * ln)
+    body_px = c.solid(barrel(cx, top, bottom, hw, hw * 0.83, tilt), BASKET['body'], e, pick=weave(BASKET['body'], top, cx + sh / 2, hw))
+    # Inside the open top: an empty, dark hollow.
+    if lid_at is not None or lid > 0.12:
+        hol = disc(cx + sh, top - 0.5, hw - 2, 3.2 + min(1.0, lid) * 1.5)
+        c.put(hol, BASKET['hollow'][0])
+        c.put([(x, y) for (x, y) in hol if y > top - 0.5], BASKET['hollow'][1])
+
+    def rope(x: int, y: int, tone: int, s: float, u: float):
+        return BASKET['rim'][max(0, tone - 1)] if int(s + u * 2) % 3 == 0 else None
+
+    c.solid(tube([(rim_l, top, 3.3), (rim_r, top, 3.3)], smooth=0), BASKET['rim'], e, pick=rope)
+    if lid_at is not None:
+        lx, ly, la = lid_at
+        paint_lid(c, lx, ly, ln * 0.95, la, teeth=False)
+        lip = (lx, ly)
+
+    # Face: big grumpy eyes and a toothy frown, on the side toward the hero.
+    if sag > 0.6:
+        ey = top + 10 * (1 - squash * 0.1)
+        e1, e2 = S(cx - 14, ey), S(cx - 1, ey - 0.5)
+        basket_eye(c, e1[0], e1[1], 4.8, 5.6, -1, eye, look)
+        basket_eye(c, e2[0], e2[1], 4.8, 5.6, 1, eye, look)
+        my = top + 21 * (1 - squash * 0.12) + (1 if eye == 'shut' else 0)
+        m0, m1 = S(cx - 21, my), S(cx + 4, my)
+        basket_mouth(c, m0[0], m1[0], my, gape, wince=eye == 'shut')
+    else:
+        ey = int(top + 6)
+        for ex in (cx - 13 + sh, cx - 1 + sh):
+            c.put(polyline([(ex - 3, ey - 1), (ex, ey + 1), (ex + 3, ey - 1)]), e)
+        c.put(polyline([(cx - 12 + sh, top + 12), (cx - 6 + sh, top + 10), (cx + sh, top + 12)]), e)
+
+    # Front arm (the left one), over the body.
+    if sag > 0.7:
+        s0 = S(cx - hw * 0.84, top + 25)
+        arm(s0[0], s0[1], s0[0] - 9 + reach[0], s0[1] + 4 + reach[1])
+    del body_px
+    return lip
+
+
+def straw_bits(c: Canvas, cx: float, cy: float, k: float, n: int = 7, salt: int = 0) -> None:
+    """Bits of broken wicker flying out and tumbling down (k = 0..1)."""
+    for i in range(n):
+        vx = (noise(i, 1, salt) - 0.5) * 50
+        up = 12 + noise(i, 2, salt) * 16
+        t = k * 1.3
+        x = cx + vx * t
+        y = min(GY - 2, cy - up * t + 30 * t * t)
+        a = k * 7 + i
+        ln = 3 + 2 * noise(i, 3, salt)
+        c.solid(tube([(x, y, 1.2), (x + math.cos(a) * ln, y + math.sin(a) * ln, 1.0)], smooth=0), BASKET['body'], BASKET['edge'], seam=False)
+
+
+def basket_frame(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    n = FRAMES[state]
+    if state == 'idle':
+        # A grumpy hop: crouch, spring, hang (lid rattling), drop, land with a squash.
+        bob, sq, lid, arm = (
+            (0, 0.45, 0.0, (2, 3)),
+            (-3, -0.25, 0.08, (0, -2)),
+            (-8, -0.15, 0.22, (-1, -5)),
+            (-11, 0.0, 0.28, (-1, -6)),
+            (-10, 0.0, 0.14, (-1, -5)),
+            (-5, -0.2, 0.0, (0, -3)),
+            (0, 0.55, 0.1, (2, 4)),
+            (0, 0.15, 0.0, (1, 1)),
+        )[f]
+        paint_basket(c, bob=bob, squash=sq, lid=lid, reach=arm, back_arm=(-arm[0], arm[1]), gape=(0.2, 0.2, 0.3, 0.35, 0.3, 0.2, 0.15, 0.2)[f],
+                     look=(-1, -1, -1, -0.6, -0.2, -0.6, -1, -1)[f])
+    elif state == 'attack':
+        # Crouch, fling the lid wide and roar, lunge, SNAP the lid shut and punch; settle back.
+        dx, bob, sq, tilt, lid, gape, eye, reach = (
+            (3, 0, 0.4, -0.05, 0.25, 0.3, 'open', (6, -1)),
+            (5, 0, 0.65, -0.1, 0.7, 0.6, 'wide', (9, -3)),
+            (2, -6, -0.3, 0.05, 1.9, 1.0, 'wide', (2, -12)),
+            (-8, -8, -0.2, 0.15, 1.45, 1.0, 'wide', (-10, -8)),
+            (-14, -2, 0.3, 0.2, 0.0, 0.45, 'wide', (-11, -4)),
+            (-10, 0, 0.5, 0.1, 0.12, 0.35, 'open', (-8, -2)),
+            (-4, 0, 0.2, 0.03, 0.0, 0.25, 'open', (-4, 0)),
+            (0, 0, 0.1, 0.0, 0.0, 0.2, 'open', (0, 1)),
+        )[f]
+        lip = paint_basket(c, dx=dx, bob=bob, squash=sq, tilt=tilt, lid=lid, gape=gape, eye=eye, reach=reach, back_arm=(4, -6) if 2 <= f <= 3 else (0, 0))
+        if f == 4:
+            for ox, oy in ((-2, -3), (-1, 3), (4, -6)):
+                spark(c, lip[0] + ox, lip[1] + oy, big=ox == -2)
+    elif state == 'hurt':
+        paint_basket(c, dx=(5, 7, 4, 1)[f], bob=(-4, -3, 0, 0)[f], squash=(0.6, 0.8, 0.4, 0.1)[f], tilt=(-0.15, -0.18, -0.08, -0.02)[f],
+                     lid=(0.5, 0.35, 0.15, 0.0)[f], eye='shut', gape=(0.7, 0.5, 0.3, 0.2)[f], reach=(6, -6), back_arm=(3, -5))
+    else:  # death: the lid pops off, the basket slumps and comes apart into bits of wicker
+        if f < 6:
+            sag = (1.0, 0.95, 0.85, 0.65, 0.5, 0.42)[f]
+            lid_at = (None, (84, 64, 0.9), (88, 46, 2.3), (96, 80, 0.7), (99, 102, 0.3), (99, 104, 0.25))[f]
+            paint_basket(c, dx=3, squash=0.4 + 0.1 * f, sag=sag, lid=0.6 if f == 0 else 0.0, lid_at=lid_at, eye='shut', gape=0.6, tilt=-0.08)
+        c.outline()
+        if f >= 2:
+            straw_bits(c, 66, GY - 20, min(1.0, (f - 2) / 4), salt=3)
+        if f >= 4:
+            poof(c, 64, GY - 12, (f - 4) / 3.5, 1.2, salt=4)
+        c.outline()
+        return c.image()
+    c.outline()
+    im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# The stone golem (a hard heart: old grudges, broken promises, dread): a hunched boulder brute.
+# A guide sheet: the game's sheet is an SDXL img2img redraw of its idle and attack rows.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+GOLEM = dict(
+    stone=ramp('3b3833', '56514a', '777064', '9a9283', 'c2baa8'),
+    far=ramp('2c2a26', '3b3833', '56514a', '6e685c', '8a8374'),
+    moss=ramp('35502a', '4f7034', '6f9240', '93b458'),
+    mouth=ramp('1c1013', '3a1c1a'),
+    ember=ramp('d8661e', 'ff9a3c'),  # the glow deep in the mouth
+    eye=GLOW_EYE,
+    edge=hexc('1e1b18'),
+)
+GOLEM_HIP = (66.0, 94.0)
+
+
+def rock_pick(tones: list, cx: float, cy: float, rx: float, ry: float, seeds: list, moss: float = 0.0, salt: int = 0):
+    """Stone plates (cracks between Voronoi cells round `seeds`) and moss on the top of a ball."""
+    def pick(x: int, y: int, tone: int, s: float, u: float):
+        ds = sorted((x + 0.5 - a) ** 2 + (y + 0.5 - b) ** 2 for a, b in seeds)
+        if len(ds) > 1 and math.sqrt(ds[1]) - math.sqrt(ds[0]) < 1.1:
+            return tones[max(0, tone - 2)]
+        lx, ly = x - cx, y - cy
+        v = ly / ry
+        if moss and v < -moss and noise(int(lx) // 2, int(ly) // 2, salt) > 0.3 - (-v - moss) * 1.2:
+            return GOLEM['moss'][min(3, max(0, tone - 1))]
+        if noise(int(lx), int(ly), salt + 9) > 0.94:
+            return tones[max(0, tone - 1)]
+        return None
+    return pick
+
+
+def paint_golem(
+    c: Canvas,
+    dx: float = 0.0,
+    dy: float = 0.0,
+    sx: float = 1.0,
+    sy: float = 1.0,
+    lean: float = 0.0,
+    arm: tuple[float, float, float, float] = (0, 0, 0, 0),
+    back: tuple[float, float] = (0, 0),
+    eye: str = 'open',
+    gape: float = 0.0,
+    apart: dict | None = None,
+) -> tuple[float, float]:
+    """
+    A hunched boulder golem facing left. `dx`/`dy` move it, `sx`/`sy` squash it about its feet,
+    `lean` tips the upper body forward (radians, negative leans back). `arm` moves the front elbow
+    and fist (ex, ey, fx, fy) from their rest spots, `back` the back fist. `eye` is open, wide,
+    shut or dark (the glow gone). `gape` opens the mouth (0..1). `apart` shifts single parts
+    (head, hump, torso, farm, barm, fleg, bleg) for the death. Returns the front fist.
+    """
+    ap = apart or {}
+    k = math.sqrt(sx * sy)
+    px, py = GOLEM_HIP
+    cl, sl = math.cos(lean), math.sin(lean)
+    e = GOLEM['edge']
+
+    def B(x: float, y: float) -> tuple[float, float]:  # squash about the feet, then move
+        return (GX + dx + (x - GX) * sx, GY + dy + (y - GY) * sy)
+
+    def U(x: float, y: float, part: str) -> tuple[float, float]:  # upper body: lean about the hip
+        X, Y = x - px, y - py
+        x2, y2 = B(px + X * cl + Y * sl, py - X * sl + Y * cl)
+        o = ap.get(part, (0, 0))
+        return (x2 + o[0], y2 + o[1])
+
+    def L(x: float, y: float, part: str) -> tuple[float, float]:
+        x2, y2 = B(x, y)
+        o = ap.get(part, (0, 0))
+        return (x2 + o[0], y2 + o[1])
+
+    def boulder(centre, rx, ry, tones, nseeds, moss=0.0, salt=0, lift=0.0):
+        cx, cy = centre
+        rx, ry = rx * k, ry * k
+        seeds = [(cx + (noise(i, 1, salt) - 0.5) * rx * 1.6, cy + (noise(i, 2, salt) - 0.5) * ry * 1.6) for i in range(nseeds)]
+        c.solid(ball(cx, cy, rx, ry), tones, e, lift=lift, pick=rock_pick(tones, cx, cy, rx, ry, seeds, moss, salt))
+
+    def limb(pts, tones, salt):
+        c.solid(tube([(x, y, r * k) for x, y, r in pts], smooth=4), tones, e,
+                pick=lambda x, y, t, s, u: tones[max(0, t - 2)] if int(s + 3 * noise(salt, int(s) // 7, 3)) % 7 == 0 else None)
+
+    # Back arm, back leg (far tones), behind everything.
+    bsh = U(82, 66, 'barm')
+    bel = U(93, 82, 'barm')
+    bfi = (U(95, 100, 'barm')[0] + back[0], U(95, 100, 'barm')[1] + back[1])
+    limb([(*bsh, 7), (*bel, 6), (*bfi, 6)], GOLEM['far'], 3)
+    boulder(bfi, 8, 7.5, GOLEM['far'], 3, salt=4)
+    limb([(*L(78, 94, 'bleg'), 7.5), (*L(80, 108, 'bleg'), 8), (*L(81, 113, 'bleg'), 8.5)], GOLEM['far'], 5)
+    boulder(L(83, 115, 'bleg'), 10.5, 5, GOLEM['far'], 2, salt=6)
+
+    # The hump of the back, then the torso, then the front leg.
+    boulder(U(81, 60, 'hump'), 14, 13, GOLEM['stone'], 4, moss=0.35, salt=11)
+    boulder(U(67, 77, 'torso'), 21, 19, GOLEM['stone'], 6, moss=0.75, salt=12)
+    limb([(*L(56, 95, 'fleg'), 8), (*L(53, 108, 'fleg'), 8.5), (*L(52, 113, 'fleg'), 9)], GOLEM['stone'], 7)
+    boulder(L(50, 115, 'fleg'), 11.5, 5.2, GOLEM['stone'], 2, salt=8)
+
+    def head_part() -> None:
+        # Head: a boulder sunk between the shoulders, a heavy brow, eyes and a cracked mouth.
+        hx, hy = U(49, 61, 'head')
+        boulder((hx, hy), 13, 11.5, GOLEM['stone'], 3, moss=0.45, salt=13, lift=0.03)
+        if eye != 'dark' or not ap:
+            if eye == 'shut':
+                glare(c, hx - 11, hy - 4, 5, 4, 1, GOLEM['eye'], e, shut=True)
+                glare(c, hx - 4, hy - 4, 6, 4, -1, GOLEM['eye'], e, shut=True)
+            elif eye == 'dark':
+                for x0, w in ((hx - 11, 5), (hx - 4, 6)):
+                    c.put(block(x0, hy - 2, w, 2), GOLEM['mouth'][0])
+            else:
+                wide = eye == 'wide'
+                glare(c, hx - 11, hy - 5 - wide, 5, 4 + wide, 1, GOLEM['eye'], e, brow=2)
+                glare(c, hx - 4, hy - 5 - wide, 6, 5 + wide, -1, GOLEM['eye'], e, brow=2)
+        # The mouth: a jagged crack that tears open into a roar, an ember glowing inside.
+        my = hy + 4
+        h = 1.5 + gape * 5.5
+        top = [(hx - 12, my + 1), (hx - 9, my), (hx - 6, my + 1), (hx - 3, my), (hx, my + 1)]
+        low = [(hx, my + 1.5), (hx - 4, my + h), (hx - 9, my + h), (hx - 12, my + 1.5)]
+        maw = poly(top + low)
+        c.put(maw, GOLEM['mouth'][0], e)
+        if gape > 0.3:
+            c.put([p for p in maw if p[1] >= my + h * 0.45], GOLEM['mouth'][1])
+            c.put([p for p in maw if p[1] >= my + h * 0.7 and hx - 10 <= p[0] <= hx - 2], GOLEM['ember'][1 if gape > 0.7 else 0])
+            for tx in (hx - 10, hx - 4):  # two stubby stone teeth
+                c.put([(int(tx), int(my) + 1), (int(tx) + 1, int(my) + 1), (int(tx), int(my) + 2)], GOLEM['stone'][4], e)
+        c.put(polyline(top), e)
+
+    def arm_part() -> tuple[float, float]:
+        # Front arm, over everything: shoulder boulder, arm, huge fist.
+        fsh = U(59, 72, 'farm')
+        fel = U(45, 85, 'farm')
+        fel = (fel[0] + arm[0], fel[1] + arm[1])
+        ffi = U(38, 101, 'farm')
+        ffi = (ffi[0] + arm[2], ffi[1] + arm[3])
+        limb([(*fsh, 9), (*fel, 8), (*ffi, 8.5)], GOLEM['stone'], 9)
+        boulder(fsh, 10, 9.5, GOLEM['stone'], 3, moss=0.5, salt=14, lift=0.04)
+        boulder(ffi, 10.5, 10, GOLEM['stone'], 3, salt=15, lift=0.05)
+        return ffi
+
+    # A fist raised high goes behind the head, so the roar shows.
+    if arm[3] < -40:
+        ffi = arm_part()
+        head_part()
+    else:
+        head_part()
+        ffi = arm_part()
+    return ffi
+
+
+def rock_chips(c: Canvas, cx: float, cy: float, k: float, n: int = 6, salt: int = 0, spread: float = 44.0) -> None:
+    """Chips of stone thrown up and falling (k = 0..1)."""
+    for i in range(n):
+        vx = (noise(i, 1, salt) - 0.5) * spread
+        up = 10 + noise(i, 2, salt) * 18
+        t = k * 1.3
+        x = cx + vx * t
+        y = min(GY - 2, cy - up * t + 30 * t * t)
+        r = 1.6 + 1.4 * noise(i, 3, salt)
+        c.solid(ball(x, y, r), GOLEM['stone'][1:], GOLEM['edge'], seam=False)
+
+
+def golem_frame(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    n = FRAMES[state]
+    if state == 'idle':
+        # Slow heavy breathing: the shoulders heave, the fists sway, a grumble at the top.
+        a = math.sin(f / n * math.tau)
+        paint_golem(c, sy=1 + 0.025 * a, sx=1 - 0.015 * a, lean=0.02 * a, arm=(0, -1.5 * a, 1.5 * a, -1 * a), back=(-1 * a, -1 * a),
+                    gape=0.35 if f in (2, 3) else 0.0)
+    elif state == 'attack':
+        # Rear back and raise the fist high with a roar; bring it down and SLAM the ground; recover.
+        dx, lean, arm, sx, sy, gape, eye = (
+            (3, -0.08, (-6, -8, -4, -24), 0.98, 1.02, 0.4, 'open'),
+            (6, -0.16, (-13, -24, 0, -60), 0.95, 1.06, 0.9, 'wide'),
+            (7, -0.2, (-15, -30, 8, -72), 0.94, 1.08, 1.0, 'wide'),
+            (-2, 0.1, (-10, -24, -18, -40), 1.02, 0.98, 1.0, 'wide'),
+            (-8, 0.26, (-10, 4, -16, 10), 1.1, 0.9, 0.6, 'wide'),
+            (-6, 0.2, (-8, 3, -13, 9), 1.06, 0.94, 0.3, 'open'),
+            (-3, 0.1, (-4, 1, -6, 4), 1.02, 0.98, 0.1, 'open'),
+            (-1, 0.03, (-1, 0, -2, 1), 1.0, 1.0, 0.0, 'open'),
+        )[f]
+        fist = paint_golem(c, dx=dx, lean=lean, arm=arm, sx=sx, sy=sy, gape=gape, eye=eye, back=(4, -6) if f in (1, 2) else (0, 0))
+        if f == 4:
+            for ox, oy, big in ((-9, 7, True), (4, 8, False), (-13, 1, False)):
+                spark(c, fist[0] + ox, fist[1] + oy, big=big)
+        if f in (4, 5, 6):
+            rock_chips(c, fist[0], GY - 4, (f - 4 + 0.6) / 3, n=5, salt=3, spread=40)
+    elif state == 'hurt':
+        paint_golem(c, dx=(6, 8, 4, 1)[f], lean=(-0.2, -0.24, -0.1, -0.02)[f], eye='shut', gape=(0.6, 0.5, 0.3, 0.1)[f],
+                    arm=(6, -6, 10, -6), back=(2, -4), sx=(0.96, 0.95, 0.98, 1)[f], sy=(1.03, 1.04, 1.01, 1)[f])
+        if f < 3:
+            rock_chips(c, 46, 82, 0.25 + 0.25 * f, n=3, salt=7, spread=30)
+    else:  # death: the light leaves its eyes, it sags, and the boulders tumble apart into a heap
+        parts = (
+            None,
+            dict(head=(0, 3), hump=(0, 2)),
+            dict(head=(-4, 12), hump=(4, 6), farm=(-2, 8), barm=(3, 6), torso=(0, 4)),
+            dict(head=(-10, 30), hump=(10, 24), farm=(-6, 12), barm=(6, 10), torso=(2, 10)),
+            dict(head=(-16, 42), hump=(14, 36), farm=(-8, 14), barm=(8, 12), torso=(2, 14)),
+            dict(head=(-18, 43), hump=(16, 37), farm=(-9, 14), barm=(9, 12), torso=(2, 15)),
+        )
+        if f < 6:
+            paint_golem(c, dx=2, lean=(-0.12, -0.05, 0, 0, 0, 0)[f], eye='shut' if f == 0 else 'dark', gape=0.5 if f < 2 else 0.2,
+                        apart=parts[f], arm=(0, 0, 0, 0) if f < 2 else (0, 6, 0, 4), sy=(1, 0.97, 0.95, 0.94, 0.94, 0.94)[f])
+        c.outline()
+        if f >= 2:
+            rock_chips(c, 64, GY - 30, min(1.0, (f - 2) / 4), n=7, salt=9, spread=56)
+        if f >= 4:
+            poof(c, 64, GY - 12, (f - 4 + 0.8) / 4, 1.3, salt=6)
+        c.outline()
+        return c.image()
+    c.outline()
+    im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
 
 FOES = {
     'hissling': hissling_frame,
@@ -1307,6 +2033,9 @@ FOES = {
     'wave': wave_frames(SEA, 1.0, GX + 5, False, 1.0),
     'flood-surge': wave_frames(SURGE, 1.5, GX - 2, True, 0.75),
     'grabsack': grabsack_frame,
+    'pecking-crow': crow_frame,
+    'empty-basket': basket_frame,
+    'stone-golem': golem_frame,
 }
 
 
@@ -1322,12 +2051,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
+    ap.add_argument('--out', help='write the sheets into this folder instead of src/assets/foes (guide sheets for an SDXL redraw)')
     ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out).resolve() if args.out else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name in args.names or list(FOES):
         sheet = sheet_for(name)
-        out = OUT_DIR / f'{name}.png'
+        out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
         colours = {c for c in sheet.getdata() if c[3] > 0}
         print(f'wrote {out.relative_to(ROOT)} ({sheet.width}x{sheet.height}, {len(colours)} colours)')

@@ -1,6 +1,22 @@
 """Clean the img2img frames into a game-layout sheet (idle 8, attack 8, hurt 4, death 8; 128px cells).
 Idle and attack are generated from the game's own frames, so they stay aligned with its cells.
-Hurt and death are built in code from the cleaned idle frame."""
+Hurt and death are built in code from the cleaned idle frame (or, with PAINTED_ROWS, copied from the
+painted guide sheet).
+
+Options (environment):
+  KEEP_EYES=1      copy the guide's eyes onto every frame (yellow eyes; or FACE_COLORS)
+  FACE_COLORS=hex,…  the guide's face colours (eyes, pupils' glints, mouth, teeth): with KEEP_EYES=1,
+                   every guide pixel of these colours, plus the dark pixels (brows, pupils) in their
+                   box, is copied exactly onto each idle and attack frame, so the face never drifts
+  FACE_DARK=80     how dark (mean RGB) a guide pixel must be to count as a brow or pupil
+  ACCENT=hex,…     colours (beak, eyes) that get their own small palette instead of the built-in
+                   red/yellow test; ACCENT=none: one palette for everything
+  NO_SHADOW=1      don't remove a light ground shadow (guides painted without one)
+  PAINTED_ROWS=hurt,death  take these rows from the guide as painted, instead of building them
+  PAINTED_KEEP=hex,…  with PAINTED_ROWS: snap the painted rows to this sheet's palette too, except
+                   these colours (smoke, sparks), so they match the redrawn rows
+"""
+import os
 import sys
 from collections import deque
 import numpy as np
@@ -47,7 +63,8 @@ def load_frames(prefix, row):
         fg = ~bg & zone
         # the soft tan ground shadow: low-saturation light/brown pixels under the coil
         shadow = fg & (lum > 110) & (sat < 70) & (a[..., 0] > a[..., 1]) & (a[..., 1] > a[..., 2])
-        fg &= ~shadow
+        if os.environ.get("NO_SHADOW") != "1":
+            fg &= ~shadow
         # keep the largest blob
         lab = np.zeros(fg.shape, int); n = 0; sizes = {}
         for y0 in range(128):
@@ -71,9 +88,17 @@ atk = load_frames(ATK_PREFIX, 1)
 allf = idle + atk
 
 # ---- one shared palette across every frame (this is what calms the flicker) ----
+ACCENT = os.environ.get("ACCENT", "")
+ACCENT_RGB = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in ACCENT.split(",") if len(h) == 6]) if ACCENT not in ("", "none") else None
+
 def is_red(a):
     """Rare, saturated accent colours (red eyes, yellow lightning) get their own small palette,
     because plain median cut would merge them into the body colours."""
+    if ACCENT == "none":
+        return np.zeros(a.shape[:2], bool)
+    if ACCENT_RGB is not None:
+        d = ((a[..., None, :].astype(int) - ACCENT_RGB[None, None]) ** 2).sum(-1).min(-1)
+        return d < 45 ** 2
     red = (a[..., 0] > a[..., 1] + 35) & (a[..., 0] > 110)
     yellow = (a[..., 0] > 150) & (a[..., 1] > 110) & (a[..., 2] < 90)
     return red | yellow
@@ -87,7 +112,8 @@ def palette_from(px, k):
     pal = np.array(q.getpalette()[:k * 3]).reshape(-1, 3)
     return pal
 
-body_pal, red_pal = palette_from(body_px, BODY_COLORS), palette_from(red_px, RED_COLORS)
+body_pal = palette_from(body_px, BODY_COLORS)
+red_pal = palette_from(red_px, RED_COLORS) if len(red_px) else body_pal[:1]
 
 def snap(rgb, pal):
     d = ((rgb[:, None, :].astype(int) - pal[None, :, :]) ** 2).sum(2)
@@ -108,8 +134,27 @@ atk_f = [finish(a, fg) for a, fg in atk]
 # The generated eyes drift or turn round and cute; the poses line up with the game's frames, so copy
 # the original's yellow eye pixels (plus the dark brow pixels touching them) over the new frame and
 # first wipe any generated eye in the neighbourhood.
-import os
+FACE = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in os.environ.get("FACE_COLORS", "").split(",") if len(h) == 6]
+
+def keep_face(frame, game_cell):
+    """Copy the guide's face exactly: its face colours, plus dark pixels (brows, pupils) in their box."""
+    out = frame.copy()
+    g = game_cell.astype(int)
+    mask = np.zeros(g.shape[:2], bool)
+    for col in FACE:
+        mask |= (g[..., 3] > 0) & (g[..., 0] == col[0]) & (g[..., 1] == col[1]) & (g[..., 2] == col[2])
+    if not mask.any():
+        return out
+    ys, xs = np.nonzero(mask)
+    box = np.zeros_like(mask); box[max(0, ys.min() - 1):ys.max() + 2, max(0, xs.min() - 1):xs.max() + 2] = True
+    take = box & (g[..., 3] > 0) & (mask | (g[..., :3].mean(2) < int(os.environ.get("FACE_DARK", "80"))))
+    out[..., :3][take] = g[..., :3][take].astype(np.uint8)
+    out[..., 3][take] = 255
+    return out
+
 def keep_eyes(frame, game_cell):
+    if FACE:
+        return keep_face(frame, game_cell)
     out = frame.copy()
     g = game_cell.astype(int)
     if os.environ.get("EYE_BOX"):   # eyes that are white/dark in the original: redraw them yellow inside this box (x0,y0,x1,y1)
@@ -199,6 +244,22 @@ for sx, sy, f, d in [(1.0, 1.0, 0.8, 0), (1.0, 1.0, 0.4, 0), (1.02, 0.85, 0.2, 0
                      (1.12, 0.45, 0, 0.35), (1.18, 0.28, 0, 0.55), (1.22, 0.18, 0, 0.78), (1.25, 0.12, 0, 0.95)]:
     p = paste(tint(crop, f) if f else crop, sx=sx, sy=sy)
     death_f.append(dissolve(p, d) if d else p)
+
+for name in [r for r in os.environ.get("PAINTED_ROWS", "").split(",") if r]:
+    r = {"hurt": 2, "death": 3}[name]
+    painted = [game[r * 128:(r + 1) * 128, i * 128:(i + 1) * 128].copy() for i in range(4 if r == 2 else 8)]
+    if os.environ.get("PAINTED_KEEP"):
+        keep = {tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in os.environ["PAINTED_KEEP"].split(",") if len(h) == 6}
+        face = set(FACE)
+        pal = np.concatenate([body_pal, red_pal])
+        for cell in painted:
+            m = cell[..., 3] > 0
+            px = cell[..., :3][m]
+            hold = np.array([tuple(p) in keep or tuple(p) in face for p in px.tolist()], bool)
+            px[~hold] = snap(px[~hold], pal) if (~hold).any() else px[~hold]
+            cell[..., :3][m] = px
+    if name == "hurt": hurt_f = painted
+    else: death_f = painted
 
 rows = [idle_f, atk_f, hurt_f, death_f]
 sheet = np.zeros((CELL * 4, CELL * COLS, 4), np.uint8)

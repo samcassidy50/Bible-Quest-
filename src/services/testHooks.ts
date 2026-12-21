@@ -192,6 +192,12 @@ export interface TestState {
     drafts: string[];
     /** Bake-off mode: each foe shown as `<id>@<finisher>`. */
     bakeoff: string[] | null;
+    /** Which button is picked: the whole loop, or one animation on repeat. */
+    mode: 'loop' | 'idle' | 'move' | 'attack' | 'hurt' | 'death';
+    /** What each foe on screen is playing now (null until it starts). */
+    playing: (string | null)[];
+    /** The mode buttons' centres, as fractions of the screen's width and height. */
+    buttons: { mode: string; x: number; y: number }[];
   } | null;
   /** Character sheet: the hero shown, each stat's value, and the armor shown. */
   character: { hero: string; stats: { id: string; value: string }[]; armor: string[] } | null;

@@ -5,27 +5,42 @@ import { ENCOUNTERS } from '../../content';
 import { Backdrop } from '../backdrop/Backdrop';
 import { Fighter } from '../battle/Fighter';
 import { FONT_TITLE, FONT_UI } from '../util';
-import { updateTestState } from '../../services/testHooks';
+import { updateTestState, type TestState } from '../../services/testHooks';
 import { RIG_FOE_IDS, isDraftFoe, rigFoe } from '../../core/content/rigFoe';
 import type { FoeVariant } from '../battle/FoeSprite';
+import { Button } from '../ui/Button';
+import { COLOR } from '../battle/actionInfo';
+import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
 
 /**
  * Foe gallery (dev builds, `?scene=foes`): one passage per screen, with its foes lined up in
  * that passage's backdrop and named. Every foe loops its whole cycle: idle for 5 seconds, then
  * attack, hurt and death (2 seconds of idle between each), then stands up and starts again. Tap (or press →) for the next passage;
  * `&encounter=gen-005` starts on a given one and `&freeze=1` holds still for screenshots.
+ * The buttons along the bottom (or keys 1–6) swap the loop for one animation on repeat: idle,
+ * move (walking up to the hero and back), attack, hurt or death. The choice stays across passages.
  */
+export const GALLERY_MODES = ['loop', 'idle', 'move', 'attack', 'hurt', 'death'] as const;
+export type GalleryMode = (typeof GALLERY_MODES)[number];
+
 /** How long each foe idles before it attacks, is hurt and dies. */
 const IDLE_MS = 5000;
 /** Idle time between the attack, the hurt and the death. */
 const GAP_MS = 2000;
 /** How long the stage stays empty after a foe dies, before it stands up again. */
 const DEAD_MS = 1000;
+/** Pause between repeats when one animation is picked. */
+const REPEAT_MS = 800;
+/** How far a foe walks toward the hero in move mode, in game pixels. */
+const WALK_PX = 90;
 
 export class FoeGalleryScene extends Phaser.Scene {
   private index = 0;
   private backdrop?: Backdrop;
   private shown: Phaser.GameObjects.GameObject[] = [];
+  private mode: GalleryMode = 'loop';
+  /** Test state for the page on screen, and the last animation each foe played. */
+  private gallery: NonNullable<TestState['foeGallery']> | null = null;
 
   constructor() {
     super('foes');
@@ -46,11 +61,76 @@ export class FoeGalleryScene extends Phaser.Scene {
       : ENCOUNTERS.findIndex((e) => e.id === debug.encounter);
     this.index = start >= 0 ? start : 0;
     this.show();
-    this.input.on('pointerdown', () => this.next());
+    // A tap on empty screen turns the page; a tap on a mode button only picks the mode.
+    this.input.on(
+      'pointerdown',
+      (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+        if (over.length === 0) this.next();
+      },
+    );
+    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      const mode = GALLERY_MODES[Number(e.key) - 1];
+      if (mode) this.setMode(mode);
+    });
     this.input.keyboard?.on('keydown-RIGHT', () => this.next());
     this.input.keyboard?.on('keydown-LEFT', () => this.next(-1));
     this.scale.on('resize', this.show, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.show, this));
+  }
+
+  private setMode(mode: GalleryMode): void {
+    this.mode = mode;
+    this.show();
+  }
+
+  private played(i: number, anim: string): void {
+    if (!this.gallery) return;
+    this.gallery.playing[i] = anim;
+    updateTestState({ foeGallery: { ...this.gallery, playing: [...this.gallery.playing] } });
+  }
+
+  /** Runs the picked mode on one foe until it is removed (next passage, new mode or resize). */
+  private async perform(foe: Fighter, i: number): Promise<void> {
+    const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
+    const mode = this.mode;
+    if (mode === 'loop') return this.cycle(foe, i);
+    if (mode === 'idle') {
+      foe.idle();
+      this.played(i, 'idle');
+      return;
+    }
+    if (mode === 'move') {
+      // Walk up to the hero (to the left) and back to its spot, over and over.
+      const home = foe.x;
+      const walk = (x: number, dir: 1 | -1) =>
+        new Promise<void>((r) => {
+          foe.foeMove(dir);
+          this.played(i, 'move');
+          this.tweens.add({ targets: foe, x, duration: 1100, onComplete: () => r() });
+        });
+      while (foe.active) {
+        await walk(home - WALK_PX, -1);
+        if (!foe.active) return;
+        await walk(home, 1);
+        if (!foe.active) return;
+        foe.foeStop();
+        await wait(REPEAT_MS);
+      }
+      return;
+    }
+    while (foe.active) {
+      this.played(i, mode);
+      await foe.foeAct(mode);
+      if (!foe.active) return;
+      if (mode === 'death') {
+        foe.foeSprite?.setVisible(false);
+        await wait(DEAD_MS);
+        if (!foe.active) return;
+        foe.foeSprite?.setVisible(true);
+        foe.foeRevive();
+      }
+      await wait(REPEAT_MS);
+    }
   }
 
   private next(step = 1): void {
@@ -59,17 +139,21 @@ export class FoeGalleryScene extends Phaser.Scene {
   }
 
   /** Idle, attack, hurt, death, then again, until the foe is removed (next passage or resize). */
-  private async cycle(foe: Fighter): Promise<void> {
+  private async cycle(foe: Fighter, i: number): Promise<void> {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
     while (foe.active) {
+      this.played(i, 'idle');
       await wait(IDLE_MS);
       if (!foe.active) return;
+      this.played(i, 'attack');
       await foe.foeAct('attack');
       await wait(GAP_MS);
       if (!foe.active) return;
+      this.played(i, 'hurt');
       await foe.foeAct('hurt');
       await wait(GAP_MS);
       if (!foe.active) return;
+      this.played(i, 'death');
       await foe.foeAct('death');
       if (!foe.active) return;
       foe.foeSprite?.setVisible(false); // nothing (puddle, smoke, shadow) is left behind
@@ -127,13 +211,11 @@ export class FoeGalleryScene extends Phaser.Scene {
     const slots =
       lineup.length === 3 ? [0.13, 0.35, 0.6] : lineup.map((_, i) => (i + 1) / (lineup.length + 1));
     const drafts: string[] = [];
+    const foes: Fighter[] = [];
     lineup.forEach(({ spec, variant, caption }, i) => {
       const x = W * slots[i]!;
       const foe = new Fighter(this, x, groundY, 'foe', spec.color, spec.size, spec.sprite, variant);
-      if (!debug.freeze) {
-        foe.idle();
-        void this.cycle(foe);
-      }
+      foes.push(foe);
       this.shown.push(
         foe,
         label(x, groundY + 24, spec.name, 26),
@@ -145,17 +227,49 @@ export class FoeGalleryScene extends Phaser.Scene {
       }
     });
 
+    // Mode buttons along the bottom (not in freeze, so screenshots stay clean).
+    const buttons: NonNullable<TestState['foeGallery']>['buttons'] = [];
+    if (!debug.freeze) {
+      const insets = toGameInsets(readSafeAreaInsets(), W, this.scale.displaySize.width);
+      const bw = Math.min(140, (W - insets.left - insets.right - 40) / GALLERY_MODES.length - 10);
+      const y = H - insets.bottom - 40;
+      GALLERY_MODES.forEach((mode, i) => {
+        const x = W / 2 + (i - (GALLERY_MODES.length - 1) / 2) * (bw + 10);
+        const b = new Button(this, x, y, {
+          width: bw,
+          height: 48,
+          radius: 24,
+          label: `${mode[0]!.toUpperCase()}${mode.slice(1)}`,
+          fontSize: 20,
+          fill: mode === this.mode ? COLOR.correct : 0x6b5a8a,
+          onTap: () => this.setMode(mode),
+        });
+        this.shown.push(b);
+        buttons.push({ mode, x: x / W, y: y / H });
+      });
+    }
+
+    this.gallery = {
+      encounter: encounter.id,
+      foes: rigId ? [] : waves.map((w) => w.sprite ?? null),
+      drafts: [...new Set(drafts)],
+      bakeoff: rigId ? lineup.map((l) => `${rigId}@${l.variant ?? rig!.finisher}`) : null,
+      mode: this.mode,
+      playing: foes.map(() => null),
+      buttons,
+    };
     updateTestState({
       ready: true,
       scene: 'foes',
       battle: null,
       scripture: null,
-      foeGallery: {
-        encounter: encounter.id,
-        foes: rigId ? [] : waves.map((w) => w.sprite ?? null),
-        drafts: [...new Set(drafts)],
-        bakeoff: rigId ? lineup.map((l) => `${rigId}@${l.variant ?? rig!.finisher}`) : null,
-      },
+      foeGallery: this.gallery,
     });
+    if (!debug.freeze) {
+      foes.forEach((foe, i) => {
+        foe.idle();
+        void this.perform(foe, i);
+      });
+    }
   }
 }

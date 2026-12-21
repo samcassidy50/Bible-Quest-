@@ -165,6 +165,35 @@ re-run it.
   face inconsistent. Same layout as
   the painted foes. Needs human review.
 
+- `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
+  painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
+  thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that
+  rears back with a caw and dives beak-first, and a grumpy wicker basket that hops, flings its
+  toothy lid wide and snaps it shut. Recipe:
+  1. `python scripts/art/paint_foes.py pecking-crow empty-basket --preview --out art/foe-wip/painted`
+     paints the guide sheets (`crow_frame`, `basket_frame`; previews `art/foe-previews/<name>.png`).
+  2. `gen_i2i.py art/foe-wip/painted/<name>.png <comfy input dir> <prefix> <row> 8 <strength> 7
+"<prompt>"` for rows 0 and 1 (`pixel-art-xl`, no ControlNet). Crow: strength 0.5, prefixes
+     `cri5`/`cra5`, prompt "pixel art sprite of a ragged black crow monster flying, side view facing
+     left, wings spread, sharp orange beak, scruffy feathers, glaring pale yellow eye, game enemy,
+     clean outline, flat colors, plain grey background", `EXTRA_NEG=", front view, top-down, multiple
+birds, perched, tree"`. Basket: strength 0.42 (0.5 dripped from the rim and darkened the wicker), prefixes `bki4`/`bkb4`, prompt "pixel art sprite of a
+     living woven wicker basket monster with a lid, grumpy cartoon face with big eyes and a toothy
+     mouth, little woven arms, side view facing left, game enemy, clean outline, flat colors, plain
+     grey background", `EXTRA_NEG=", bread, fruit, flowers, picnic, front view, multiple baskets, legs"`.
+  3. `build_foe.py src/assets/foes/<name>.png art/foe-wip/painted/<name>.png <idle> <attack>` with
+     `KEEP_EYES=1 NO_SHADOW=1 PAINTED_ROWS=death` and `PAINTED_KEEP` = the smoke and spark colours
+     (`6f6a8c,a9a6c4,dcdaf0,ffffff,4b4768,b8560c,ffab1c,ffe85a,fffde0`). `FACE_COLORS` lists the
+     painter's face colours, copied exactly onto every frame: crow
+     `c8b870,f2e6a0,fffbe0,e0a23a,b87a26,f6cc74,8a5a1a,4a0c26,8a1436` (eye and beak; SDXL turned the
+     diving beak grey) with `FACE_DARK=35` and `ACCENT` = the same colours minus `fffbe0`; basket
+     `d8ccb0,f4ecd6,fffaf0,c8bc9c,e6dcc0,2a1810,4a2a1a` (eyes, teeth, mouth) with `FACE_DARK=50` and
+     `ACCENT=none` (its tan body would pass the built-in accent test). Hurt is built in code (white
+     flash, knock-back); death is the painter's (the crow tumbles onto its back, the basket's lid
+     pops off and it slumps), snapped to the sheet's palette. Same layout as the painted foes;
+     listed in `PAINTED_FOES` (`src/core/content/rigFoe.ts`) so the gallery tags them DRAFT.
+     Comparison with the rig versions: `art/foe-wip/compare-crow-basket-sdxl.png`.
+
 - `grain-scarab` (Greedy Hoarder, gen-136) is a **brand-new AI-drafted creature**, not a restyle: a
   golden scarab beetle seen from the side, facing left. `scripts/art/comfy/gen_txt2img.py "<prompt>"
 <seed> <prefix>` makes four candidates with SDXL and the `pixel-art-xl` LoRA (`EXTRA_NEG` adds
@@ -200,10 +229,11 @@ re-run it.
      Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
      `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
-## Rig foes (the standard route for every new foe)
+## Rig foes (retired for new foes)
 
-New foes are built by the body-plan rig, following the `/new-foe` skill
-(`.claude/skills/new-foe/SKILL.md`): a spec in `art/foe-specs/<id>.json` picks a plan (`beast`,
+New foes now follow the painted-then-SDXL route above (the `/new-foe` skill,
+`.claude/skills/new-foe/SKILL.md`); pecking-crow and empty-basket were rebuilt that way. The
+body-plan rig remains only for `famine-cow`: a spec in `art/foe-specs/<id>.json` picks a plan (`beast`,
 `flyer`, `object`), its proportions, palette, prompt and seed. `scripts/art/foe_rig/` draws the
 rig (`rig.py`, `plans.py`: parts, idle/attack/hurt/death motion per plan), then a finisher paints
 it with local SDXL (`pixel-art-xl` LoRA, canny ControlNet on the rig):
@@ -217,11 +247,9 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 (`--rig` for the grey-box only, `--bakeoff` for both finishers). Never edit the PNGs or
 `src/core/content/rigFoes.generated.ts` by hand. Previews: `art/foe-rig/`.
 
-| Sheet          | Plan   | Passage / foe         | Status                   |
-| -------------- | ------ | --------------------- | ------------------------ |
-| `famine-cow`   | beast  | gen-133 Coming Famine | AI-drafted, needs review |
-| `pecking-crow` | flyer  | gen-129 Pecking Flock | AI-drafted, needs review |
-| `empty-basket` | object | gen-137 Empty Basket  | AI-drafted, needs review |
+| Sheet        | Plan  | Passage / foe         | Status                   |
+| ------------ | ----- | --------------------- | ------------------------ |
+| `famine-cow` | beast | gen-133 Coming Famine | AI-drafted, needs review |
 
 # UI art
 
