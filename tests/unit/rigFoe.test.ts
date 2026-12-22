@@ -51,14 +51,17 @@ describe('rig foes (scripts/art/foe_rig/)', () => {
     }
   });
 
-  it('tags painted-then-SDXL drafts and gives them their voice', () => {
+  it('tags painted, then redrawn drafts and gives them their voice', () => {
     expect(rigFoeVoice('pecking-crow')).toBe('foeFlyer');
     expect(rigFoeVoice('empty-basket')).toBe('foeObject');
+    expect(rigFoeVoice('chain-snarl')).toBe('foeObject');
     for (const [id, foe] of Object.entries(PAINTED_FOES)) {
       expect(FOE_SPRITES).toContain(id);
       expect(rigFoe(id)).toBeUndefined();
       expect(isDraftFoe(id)).toBe(foe.status === 'draft');
-      expect(pngSize(resolve(ROOT, `src/assets/foes/${id}.png`))).toEqual([1024, 512]);
+      // 8 columns by 4 rows; the chain snarl's smooth sheet has bigger cells, for its long whip.
+      const cell = id === 'chain-snarl' ? 288 : 128;
+      expect(pngSize(resolve(ROOT, `src/assets/foes/${id}.png`))).toEqual([cell * 8, cell * 4]);
     }
   });
 

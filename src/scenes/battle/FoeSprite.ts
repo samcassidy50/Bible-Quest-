@@ -19,11 +19,12 @@ import grainScarabUrl from '../../assets/foes/grain-scarab.png';
 import grabsackUrl from '../../assets/foes/grabsack.png';
 import peckingCrowUrl from '../../assets/foes/pecking-crow.png';
 import emptyBasketUrl from '../../assets/foes/empty-basket.png';
+import chainSnarlUrl from '../../assets/foes/chain-snarl.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp.png';
-import shadeWispUrl from '../../assets/foes/shade-wisp.png';
+import shadeWispUrl from '../../assets/foes/shade-wisp-smooth.png';
 import surfWispUrl from '../../assets/foes/surf-wisp.png';
 
 export type FoeAnim = 'idle' | 'attack' | 'hurt' | 'death';
@@ -57,12 +58,24 @@ interface Sheet {
   shadow: number;
   /** How far the foe (weapon included) sticks out toward the hero, in native pixels from its feet. */
   front?: number;
+  /**
+   * How far its blow lands in front of its feet, in native pixels, for a foe that strikes from a
+   * distance (default: it walks right up, by `front`).
+   */
+  reach?: number;
   /** How it moves when approaching the hero (default: hop). */
   gait?: FoeGait;
   /** Attack frame on which the blow lands (default: about 60% through the attack row). */
   impact?: number;
+  /** How long its attack takes, in ms (default: 70 per frame, at least 400). */
+  attackMs?: number;
   /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
   smooth?: boolean;
+  /**
+   * Sheet pixels per painted pixel (default 1). `scale` is then the painted foes' own scale, so a
+   * finer sheet steps through the same sizes on screen as the pixel art it replaces.
+   */
+  detail?: number;
 }
 
 /** The slimes are tiny, so they are shown at twice the hero's pixel size. */
@@ -205,6 +218,24 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     front: 50,
     impact: 4,
   },
+  // AI-drafted smooth padlock on a heap of chain: its parts redrawn by Qwen-Image-Edit and posed in
+  // code (scripts/art/comfy/build_smooth_snarl.py), 1.5 sheet pixels per
+  // painted one (drawn at 2x, it is as big as a painted foe at 3x). Its whip needs a bigger cell,
+  // and lands on frame 4 far in front of it.
+  'chain-snarl': {
+    ...PAINTED,
+    ...GLIDE,
+    url: chainSnarlUrl,
+    cell: 288,
+    feet: { x: 180, y: 276 },
+    scale: 2,
+    smooth: true,
+    bodyHeight: 141,
+    shadow: 123,
+    front: 75,
+    reach: 159,
+    impact: 4,
+  },
   // A brand-new AI-drafted creature (scripts/art/comfy/), side-on, animated in code like the grain scarab.
   'rock-rhino': { ...PAINTED, url: rockRhinoUrl, bodyHeight: 70, shadow: 90, front: 50 },
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.
@@ -253,16 +284,24 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     front: 28,
     impact: 3,
   },
+  // AI-drafted smooth shade wisp: redrawn by Qwen-Image-Edit from its original sheet, the idle swayed
+  // in code (scripts/art/comfy/build_smooth_wisp.py), four sheet pixels per painted one. It throws its
+  // orb from a distance: released on attack frame 3, it reaches the hero on frame 4 and bursts.
   'shade-wisp': {
     ...PAINTED,
     ...GLIDE,
     url: shadeWispUrl,
-    frames: { idle: 8, attack: 4, hurt: 4, death: 6 },
-    feet: { x: 64, y: 112 },
-    bodyHeight: 64,
-    shadow: 34,
-    front: 28,
-    impact: 3,
+    cell: 400,
+    frames: { idle: 8, attack: 7, hurt: 4, death: 6 },
+    feet: { x: 240, y: 368 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 256,
+    shadow: 136,
+    front: 112,
+    reach: 235,
+    impact: 4,
+    attackMs: 850,
   },
   // Stands on its splash; the blast is out from attack frame 4.
   'surf-wisp': {
@@ -363,7 +402,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
     this.sheet = SHEETS[id];
     // Whole-number scale keeps the pixels even; bosses (size > 1) are a step bigger.
-    this.pixelScale = Math.round(this.sheet.scale * Math.max(1, size));
+    this.pixelScale = Math.round(this.sheet.scale * Math.max(1, size)) / (this.sheet.detail ?? 1);
     const shadow = scene.add.ellipse(
       0,
       0,
@@ -382,6 +421,11 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   /** Screen distance from the feet to the foe's leading edge. */
   get frontReach(): number {
     return (this.sheet.front ?? 0) * this.pixelScale;
+  }
+
+  /** Screen distance from the feet at which its blow lands, for foes that strike from afar. */
+  get attackReach(): number | undefined {
+    return this.sheet.reach === undefined ? undefined : this.sheet.reach * this.pixelScale;
   }
 
   get bodyHeight(): number {
@@ -433,6 +477,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
 
   /** Default length of a state played once. */
   naturalMs(anim: Exclude<FoeAnim, 'idle'>): number {
+    if (anim === 'attack' && this.sheet.attackMs) return this.sheet.attackMs;
     return Math.max(400, this.sheet.frames[anim] * 70);
   }
 

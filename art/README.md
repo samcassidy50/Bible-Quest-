@@ -183,8 +183,42 @@ re-run it.
      alone (`wind-guide.png`). `face-blow` is unused: it drew smoke, so the mouth is drawn in code.
   4. `scripts/art/comfy/build_smooth_squall.py art/foe-wip/squall-qwen src/assets/foes/squall-smooth.png`
      builds every row and warns if a frame touches the edge of its cell.
-  The painted `squall.png` stays; to switch back, restore its import and its native sizes in
-  `FoeSprite.ts`.
+     The painted `squall.png` stays; to switch back, restore its import and its native sizes in
+     `FoeSprite.ts`.
+
+- `chain-snarl` (Unfair Chains, gen-126) is a **new smooth foe (AI-drafted, needs human review)**: a
+  brass padlock with a keyhole mouth on a heap of prison chain, which whips an open cuff over its
+  head at the hero. Qwen drew the chain differently in every frame, so each part is redrawn once and
+  posed in code. Recipe:
+  1. `python scripts/art/paint_foes.py chain-snarl --preview --out art/foe-wip/painted` paints the
+     guide (`snarl_frame`; a 192px cell, for the whip).
+  2. `python scripts/art/comfy/snarl_parts_guide.py art/foe-wip/chain-snarl-qwen/parts-guide.png`
+     paints its parts one by one: three lock faces, the heap, the links and the cuff.
+  3. `gen_qwen_edit.py` with `CELL=400`, row 0, `prompt.txt` and `notes.json` from
+     `art/foe-wip/chain-snarl-qwen/`, seed 7, into its `parts/`; the wincing lock takes the idle lock
+     as `REF`. The roaring lock is seed 23 from `parts-guide-soft.png` (`CELL=800`, blurred guide,
+     same `REF`), and only its face is used.
+  4. `$PY scripts/art/comfy/build_smooth_snarl.py art/foe-wip/chain-snarl-qwen <out.png>` runs the
+     painter's poses with the redrawn parts. Copy the sheet to `src/assets/foes/chain-snarl.png`.
+     To change the motion, edit `snarl_frame` and run only this step.
+
+  `reach` in `FoeSprite.ts` is how far its whip lands, so it stops to attack at a distance.
+
+- `shade-wisp` (Prison Gloom, gen-126, and 16 more foes) is now a **smooth foe (AI-drafted, needs
+  human review)**, redrawn by Qwen-Image-Edit from its original ChatGPT sheet in `art/foe-raw/`
+  (about 3.5 times the detail of the game's 128px sheet). Recipe:
+  1. `python scripts/art/comfy/wisp_guide.py shade-wisp art/foe-wip/shade-wisp-qwen/guide.png` cuts
+     and softens the guide (it works for the other wisps too).
+  2. `gen_qwen_edit.py` with `CELL=512`, `prompt.txt` and `notes.json` from
+     `art/foe-wip/shade-wisp-qwen/`, seed 7 and **no `REF`**: with a reference every frame copied its
+     pose. The frames used are in `final/`. Hurt 0 uses `prompt-hurt0.txt` (shut eyes) and
+     death 3–5 `prompt-smoke.txt` (smoke only), both without notes; hurt 3 repeats hurt 1, and
+     death 0 repeats hurt 2.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/shade-wisp-qwen/final src/assets/foes/shade-wisp-smooth.png 4 6`
+     builds the sheet. The idle is idle 0 swayed in code, because Qwen changed the tail between frames.
+     `final/throw-body.png` (attack 3 with its orb removed: `prompt-throw-body.txt`, `CELL=1024`) adds
+     three attack frames, whose flying orb, burst and sparks are drawn in code.
+     The pixel `shade-wisp.png` stays; to switch back, restore its import and entry in `FoeSprite.ts`.
 
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the

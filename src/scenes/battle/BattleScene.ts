@@ -87,6 +87,8 @@ export class BattleScene extends Phaser.Scene {
 
   private backdrop!: Backdrop;
   private hero!: Fighter;
+  /** How far from the hero the last foe attack was made (for tests). */
+  private foeStrikeGap: number | null = null;
   private foe!: Fighter;
   private heroHud!: HeroHud;
   private gift: string | null = null;
@@ -147,6 +149,7 @@ export class BattleScene extends Phaser.Scene {
     this.leaveConfirm = undefined;
     this.busy = true;
     this.reviving = false;
+    this.foeStrikeGap = null;
     this.question = null;
     this.feedback = null;
     this.asked = 0;
@@ -843,8 +846,8 @@ export class BattleScene extends Phaser.Scene {
     // then walks back to its spot.
     const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
     const startX = attacker.x;
-    const reach = Math.max(150, (attacker.foeSprite?.frontReach ?? 0) + 70);
-    const strikeX = Math.min(startX, this.hero.x + reach);
+    const strikeX = Math.min(startX, this.hero.x + attacker.attackDistance);
+    this.foeStrikeGap = Math.round(strikeX - this.hero.x);
     attacker.foeMove(-1);
     await tweenAsync(this, {
       targets: attacker,
@@ -1405,6 +1408,7 @@ export class BattleScene extends Phaser.Scene {
         foeId: e.foe.id,
         foeSprite: (e.foe as EncounterFoe).sprite ?? null,
         foeAnims: this.foe.foeAnimHistory,
+        foeStrikeGap: this.foeStrikeGap,
         foeHp: e.foeHp,
         foeBarHp: this.foeBar.value,
         backFoeId: e.backFoe?.id ?? null,

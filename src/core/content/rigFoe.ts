@@ -36,6 +36,7 @@ export { RIG_FOE_IDS };
 export const PAINTED_FOES: Readonly<Record<string, Pick<RigFoe, 'status' | 'voice'>>> = {
   'pecking-crow': { status: 'draft', voice: 'flyer' },
   'empty-basket': { status: 'draft', voice: 'object' },
+  'chain-snarl': { status: 'draft', voice: 'object' },
 };
 
 function paintedFoe(id: string | undefined): Pick<RigFoe, 'status' | 'voice'> | undefined {

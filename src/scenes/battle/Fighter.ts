@@ -124,6 +124,12 @@ export class Fighter extends Phaser.GameObjects.Container {
     return Math.max(150, (this.foeSprite?.frontReach ?? 0) + 90);
   }
 
+  /** How far from the hero this foe stops to attack, so its blow lands on the hero. */
+  get attackDistance(): number {
+    const sprite = this.foeSprite;
+    return Math.max(150, sprite?.attackReach ?? (sprite?.frontReach ?? 0) + 70);
+  }
+
   /** Stands a defeated sprite foe back up in its idle loop. */
   foeRevive(): void {
     this.foeSprite?.revive();

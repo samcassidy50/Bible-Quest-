@@ -76,6 +76,8 @@ export const FOE_SPRITES = [
   // Painted by scripts/art/paint_foes.py, then redrawn by SDXL img2img (scripts/art/comfy/).
   'pecking-crow',
   'empty-basket',
+  // Painted, then its parts redrawn smooth and posed in code (scripts/art/comfy/build_smooth_snarl.py).
+  'chain-snarl',
   // Built by the body-plan rig (scripts/art/foe_rig/), listed in a generated file.
   ...RIG_FOE_IDS,
 ] as const;

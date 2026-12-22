@@ -1,0 +1,32 @@
+{
+  "idle": {
+    "0": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "1": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "2": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "3": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "4": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "5": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "6": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it.",
+    "7": "Both arms hang out to the sides with claws curled down. There is no magic, no orb and no glow around it."
+  },
+  "attack": {
+    "0": "It is turned to the left and holds one small round glowing violet orb with a white centre in front of its chest on the left, with a thin violet swirl of light around the orb. Only one eye shows.",
+    "1": "It is turned to the left and holds one small glowing violet orb with a white centre in front of its chest on the left, with thin curved violet streaks of light around it. Only one eye shows.",
+    "2": "It is turned to the left and holds one big round glowing violet orb with a white centre in front of it on the left, with thin violet arcs of light curling from the orb over its head. Only one eye shows.",
+    "3": "It lunges and throws a round glowing violet orb with a white centre at the far left. Behind the orb is a wide ragged burst of white and violet light, like a comet tail, that widens back to its open hand and lights up the front of its hair. It is a burst of light, not a stick, rod or handle. Only one eye shows."
+  },
+  "hurt": {
+    "0": "It is hurt: both eyes are squeezed tightly shut, drawn only as two short thin magenta lines, with no white and no open eyes. It leans back and its left arm curls up. There is no orb.",
+    "1": "It is hurt: its eyes are narrowed to magenta slits and one arm curls up. Keep the few thin dark impact lines to the left of its head. There is no orb.",
+    "2": "It is wincing with narrowed glowing eyes. There is no orb.",
+    "3": "It is hurt: its eyes are narrowed to magenta slits and one arm curls up. Keep the few thin dark impact lines to the left of its head. There is no orb."
+  },
+  "death": {
+    "0": "It is wincing with narrowed glowing eyes. There is no orb.",
+    "1": "It is starting to break apart into smoke, with ragged edges. There is no orb.",
+    "2": "Its body is breaking apart into round violet smoke puffs, its head still visible with one glowing eye. There is no orb.",
+    "3": "There is no creature, no face and no eyes: only a cluster of round dark violet smoke puffs.",
+    "4": "There is no creature, no face and no eyes: only a cluster of round dark violet smoke puffs drifting apart.",
+    "5": "There is no creature, no face and no eyes: only a few small separate violet smoke puffs."
+  }
+}

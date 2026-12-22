@@ -14,6 +14,8 @@ export interface BattleTestState {
   foeSprite: string | null;
   /** Sprite-foe states played by the current foe, oldest first. */
   foeAnims: string[];
+  /** How far from the hero the last foe attack was made (null before the first). */
+  foeStrikeGap: number | null;
   foeHp: number;
   /** HP the foe's bar is showing (lags `foeHp` until the hit lands). */
   foeBarHp: number;

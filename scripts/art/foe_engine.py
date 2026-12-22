@@ -368,12 +368,13 @@ class Canvas:
         c.edge = {(x + dx, y + dy): v for (x, y), v in self.edge.items()}
         return c
 
-    def image(self) -> Image.Image:
-        w, h = W * SCALE, H * SCALE
+    def image(self, cell: int = W, ox: int = 0, oy: int = 0) -> Image.Image:
+        """The painted cell; a foe with a long reach passes a bigger cell and where (0, 0) sits in it."""
+        w, h = cell * SCALE, cell * SCALE
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         out = im.load()
         for (x, y), c in self.px.items():
-            fx, fy = int(round(x * SCALE)), int(round(y * SCALE))
+            fx, fy = int(round((x + ox) * SCALE)), int(round((y + oy) * SCALE))
             if 0 <= fx < w and 0 <= fy < h:
                 out[fx, fy] = (*c, 255)
         return im
