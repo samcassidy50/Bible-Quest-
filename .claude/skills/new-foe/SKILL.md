@@ -16,6 +16,8 @@ pecking-crow and empty-basket:
    death from code or the painter.
 4. **Register** it by hand (`FOE_SPRITES`, `FoeSprite.ts`) and check it in the gallery.
 
+For a smooth, hand-painted foe instead of pixel art, step 2 onwards is the `/smooth-foe` skill (Qwen-Image-Edit).
+
 The body-plan rig (`scripts/art/foe_rig/`, `parts`/`frames` finishers) is retired for new foes:
 its art was flat and its motion stiff. Only `famine-cow` still uses it.
 

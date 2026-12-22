@@ -10,10 +10,10 @@ import stoneGolemUrl from '../../assets/foes/stone-golem.png';
 import hisslingUrl from '../../assets/foes/hissling.png';
 import viperUrl from '../../assets/foes/viper.png';
 import gustUrl from '../../assets/foes/gust.png';
-import thunderCloudUrl from '../../assets/foes/thunder-cloud.png';
+import thunderCloudUrl from '../../assets/foes/thunder-cloud-smooth.png';
 import waveUrl from '../../assets/foes/wave.png';
 import delugeUrl from '../../assets/foes/deluge.png';
-import squallUrl from '../../assets/foes/squall.png';
+import squallUrl from '../../assets/foes/squall-smooth.png';
 import whirlwindUrl from '../../assets/foes/whirlwind.png';
 import grainScarabUrl from '../../assets/foes/grain-scarab.png';
 import grabsackUrl from '../../assets/foes/grabsack.png';
@@ -135,14 +135,20 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
   // geometry.
   viper: { ...PAINTED, ...GLIDE, url: viperUrl, bodyHeight: 90, shadow: 84, front: 46 },
   gust: { ...PAINTED, ...GLIDE, url: gustUrl, bodyHeight: 60, shadow: 30 },
-  // AI-drafted thunder cloud (scripts/art/comfy/), drawn on the old storm cloud's poses.
+  // AI-drafted thunder cloud, drawn on the old storm cloud's poses: its idle and attack frames
+  // redrawn smooth by Qwen-Image-Edit (scripts/art/comfy/gen_qwen_edit.py + build_smooth_foe.py),
+  // at twice the painted foes' resolution, so every native size here is doubled.
   'thunder-cloud': {
     ...PAINTED,
     ...GLIDE,
     url: thunderCloudUrl,
-    bodyHeight: 92,
-    shadow: 64,
-    front: 36,
+    cell: 256,
+    feet: { x: 128, y: 240 },
+    scale: 1.5,
+    smooth: true,
+    bodyHeight: 184,
+    shadow: 128,
+    front: 72,
   },
   wave: { ...PAINTED, ...GLIDE, url: waveUrl, bodyHeight: 54, shadow: 60, front: 26 },
   // AI-drafted restyle of the flood surge (scripts/art/comfy/), drawn on its poses, so it shares
@@ -155,7 +161,21 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     shadow: 96,
     front: 46,
   },
-  squall: { ...PAINTED, ...GLIDE, url: squallUrl, bodyHeight: 54, shadow: 40, front: 24 },
+  // AI-drafted smooth squall: one body redrawn by Qwen-Image-Edit and animated in code
+  // (scripts/art/comfy/build_smooth_squall.py), at twice the painted foes' resolution, so every
+  // native size here is doubled.
+  squall: {
+    ...PAINTED,
+    ...GLIDE,
+    url: squallUrl,
+    cell: 256,
+    feet: { x: 128, y: 240 },
+    scale: 1.5,
+    smooth: true,
+    bodyHeight: 108,
+    shadow: 80,
+    front: 48,
+  },
   // AI-drafted whirlwind (scripts/art/comfy/), drawn on the old tempest's poses.
   whirlwind: { ...PAINTED, ...GLIDE, url: whirlwindUrl, bodyHeight: 96, shadow: 40, front: 34 },
   // A brand-new AI-drafted creature (scripts/art/comfy/), not a restyle: one generated image

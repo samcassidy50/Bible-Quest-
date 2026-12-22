@@ -165,6 +165,23 @@ re-run it.
   face inconsistent. Same layout as
   the painted foes. Needs human review.
 
+- `squall` (`src/assets/foes/squall-smooth.png`, 2026-12-22) is a **smooth redraw of the painted
+  squall, AI-drafted, needs human review**. Qwen redrew the body differently in every frame, so only
+  one body is used and code moves it. Work files are in `art/foe-wip/squall-qwen/`. Recipe:
+  1. `python scripts/art/paint_foes.py squall --scale 4 --out art/foe-wip/painted-4x`, then
+     `scripts/art/comfy/soften_guide.py` (ComfyUI's Python) blurs the pixel blocks into
+     `guide-soft.png`; without that, Qwen copies the stair-steps.
+  2. `gen_qwen_edit.py` (`CELL=512`, seed 7, `prompt.txt` + `notes.json`, no `REF`: with one, every
+     frame copied the reference's pose) for idle 0. The wording added to `prompt.txt` later
+     ("exactly three wisps…") was not in the idle 0 render.
+  3. Three edits, seed 7, into `parts/`: `face-hurt` and `face-blow` from idle 0 (`CELL=1024`,
+     "Change only the face/mouth… keep everything else exactly the same"), and `wind` from the gust
+     alone (`wind-guide.png`). `face-blow` is unused: it drew smoke, so the mouth is drawn in code.
+  4. `scripts/art/comfy/build_smooth_squall.py art/foe-wip/squall-qwen src/assets/foes/squall-smooth.png`
+     builds every row and warns if a frame touches the edge of its cell.
+  The painted `squall.png` stays; to switch back, restore its import and its native sizes in
+  `FoeSprite.ts`.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that

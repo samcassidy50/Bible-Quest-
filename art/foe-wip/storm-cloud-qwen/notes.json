@@ -1,0 +1,22 @@
+{
+  "idle": {
+    "0": "There is no lightning in this picture. The mouth is a small frown.",
+    "1": "There is no lightning in this picture. The mouth is a small frown.",
+    "2": "Keep the one small thin lightning flicker just under the cloud, exactly as small as it is. The mouth is a small frown.",
+    "3": "There is no lightning in this picture. The mouth is a small frown.",
+    "4": "There is no lightning in this picture. The mouth is a small frown.",
+    "5": "There is no lightning in this picture. The mouth is a small frown.",
+    "6": "Keep the one small thin lightning flicker just under the cloud, exactly as small as it is. The mouth is a small frown.",
+    "7": "There is no lightning in this picture. The mouth is a small frown."
+  },
+  "attack": {
+    "0": "There is no lightning bolt. The mouth is a small frown. Keep the thin orange glow along the bottom edge of the cloud. It is one single cloud with one smooth outline around it: no second cloud, no darker extra puffs poking out behind or above it, and every puff the same size as in the picture.",
+    "1": "There is no lightning bolt. The mouth is a small frown. Keep the thin orange glow along the bottom edge and the few tiny sparkles. It is one single cloud with one smooth outline around it: no second cloud, no darker extra puffs poking out behind or above it, and every puff the same size as in the picture.",
+    "2": "There is no lightning bolt yet. The mouth is open, showing a row of small sharp teeth. Keep the thin orange glow along the bottom edge and the few tiny sparkles. It is one single cloud with one smooth outline around it: no second cloud, no darker extra puffs poking out behind or above it, and every puff the same size as in the picture.",
+    "3": "The mouth is wide open showing small sharp teeth, and a glowing yellow lightning bolt shoots out of the mouth down to the lower left, ending in a few small sparkles.",
+    "4": "The mouth is wide open showing small sharp teeth, and a glowing yellow lightning bolt shoots out of the mouth down to the lower left, ending in a few small sparkles.",
+    "5": "The mouth is wide open showing small sharp teeth, and a thin glowing yellow lightning bolt shoots out of the mouth down to the lower left, ending in a few small sparkles.",
+    "6": "There is no lightning bolt. The mouth is a small frown. It is one single cloud with one smooth outline around it: no second cloud, no darker extra puffs poking out behind or above it, and every puff the same size as in the picture.",
+    "7": "There is no lightning bolt. The mouth is a small frown."
+  }
+}

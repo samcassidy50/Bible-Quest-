@@ -51,7 +51,7 @@ export const INTRO_VERSE = {
  * The foe sheets that rise on the horizon (FOE_SPRITES ids), nearest the hero first. The nearest
  * one strikes the hero and is the one left for the ultimate strike.
  */
-export const INTRO_FOES = ['viper', 'thunder-cloud', 'deluge', 'stone-golem'] as const;
+export const INTRO_FOES = ['viper', 'thunder-cloud', 'deluge', 'rock-rhino'] as const;
 
 export const INTRO_STEPS: readonly IntroStep[] = [
   {

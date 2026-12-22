@@ -33,6 +33,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import foe_engine
 from foe_engine import (
     GX,
     GY,
@@ -44,6 +45,7 @@ from foe_engine import (
     curve,
     disc,
     ease,
+    fine,
     flash,
     hexc,
     lerp,
@@ -547,8 +549,8 @@ def paint_storm_cloud(c: Canvas, f: float, n: int, at: tuple[float, float] = (0,
     if mouth == 'roar':
         maw = poly([(mx - 8, my - 1), (mx + 7, my - 2), (mx + 6, my + 5), (mx - 6, my + 5)])
         c.put(maw, STORM['edge'])
-        c.put([(x, y) for (x, y) in maw if y >= my + 3 and mx - 5 <= x <= mx + 4], BOLT[1])
-        c.put([(x, y) for (x, y) in maw if y == my + 4 and mx - 4 <= x <= mx + 3], BOLT[2])
+        c.put(fine((x, y) for (x, y) in maw if y >= my + 3 and mx - 5 <= x <= mx + 4), BOLT[1])
+        c.put(fine((x, y) for (x, y) in maw if math.floor(y) == my + 4 and mx - 4 <= x <= mx + 3), BOLT[2])
         c.put([(mx - 6 + k * 3, my - 1 + (1 if k % 2 else 0)) for k in range(5)], STORM['tones'][4])
     else:
         frown = [(mx - 7, my + 3), (mx - 5, my + 1), (mx - 2, my), (mx + 2, my), (mx + 5, my + 1), (mx + 7, my + 3)]
@@ -684,7 +686,7 @@ def squall_frame(state: str, f: int) -> Image.Image:
         paint_squall(c, f, n, at=(wave01(f, n, 0.25) * 1.2, wave01(f, n) * 2.2), puff=max(0.0, wave01(f, n, 0.5)) * 0.4)
     elif state == 'attack':
         puff = (0.5, 1.0, 1.4, 0.2, 0, 0, 0, 0)[f]
-        blow = (0, 0, 0, 0.6, 1.0, 0.8, 0.4, 0)[f]
+        blow = (0, 0, 0, 0.6, 0.8, 0.7, 0.4, 0)[f]  # 0.8 at most: a longer gust leaves the cell and is cut off
         paint_squall(c, f, n, at=((3, 5, 6, -4, -5, -3, -1, 0)[f], (-1, -2, -3, 1, 2, 1, 0, 0)[f]), puff=puff, blow=blow,
                      sx=(1, 1, 1, 0.94, 0.92, 0.95, 0.98, 1)[f])
     elif state == 'hurt':
@@ -2040,10 +2042,11 @@ FOES = {
 
 
 def sheet_for(name: str) -> Image.Image:
-    sheet = Image.new('RGBA', (W * COLS, H * len(ROWS)), (0, 0, 0, 0))
+    w, h = W * foe_engine.SCALE, H * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, h * len(ROWS)), (0, 0, 0, 0))
     for r, state in enumerate(ROWS):
         for f in range(FRAMES[state]):
-            sheet.paste(FOES[name](state, f), (f * W, r * H))
+            sheet.paste(FOES[name](state, f), (f * w, r * h))
     return sheet
 
 
@@ -2052,8 +2055,13 @@ def main() -> None:
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--out', help='write the sheets into this folder instead of src/assets/foes (guide sheets for an SDXL redraw)')
+    ap.add_argument('--scale', type=int, default=1, help='paint at this many fine pixels per native pixel (a guide for a finer SDXL redraw; '
+                    'tried on storm-cloud only); never into src/assets/foes')
     ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
+    if args.scale > 1 and not args.out:
+        ap.error('--scale needs --out (a guide sheet, not the game sheet)')
+    foe_engine.SCALE = args.scale
     out_dir = Path(args.out).resolve() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in args.names or list(FOES):
@@ -2061,13 +2069,15 @@ def main() -> None:
         out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
         colours = {c for c in sheet.getdata() if c[3] > 0}
-        print(f'wrote {out.relative_to(ROOT)} ({sheet.width}x{sheet.height}, {len(colours)} colours)')
+        shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
+        print(f'wrote {shown} ({sheet.width}x{sheet.height}, {len(colours)} colours)')
         if args.preview:
             bg = Image.new('RGBA', sheet.size, (126, 134, 150, 255))
             bg.alpha_composite(sheet)
             PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-            pv = PREVIEW_DIR / f'{name}.png'
-            bg.resize((bg.width * 4, bg.height * 4), Image.NEAREST).save(pv)
+            pv = PREVIEW_DIR / (f'{name}.png' if args.scale == 1 else f'{name}@{args.scale}x.png')
+            zoom = max(1, 4 // args.scale)
+            bg.resize((bg.width * zoom, bg.height * zoom), Image.NEAREST).save(pv)
             print(f'wrote {pv.relative_to(ROOT)}')
     if args.faces:
         import json
