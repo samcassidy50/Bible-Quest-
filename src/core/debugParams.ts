@@ -57,6 +57,11 @@ export interface DebugParams {
   map?: MapId;
   /** `?hero=girl`: draw this hero whatever the save says. */
   hero?: 'boy' | 'girl';
+  /**
+   * `?heroArt=pixel` (dev server only): draw the heroes from the old pixel-art sheets
+   * (src/assets/hero/hero.png, hero-girl.png) instead of the smooth ones, to compare.
+   */
+  heroArt?: 'pixel';
   /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
   name?: string;
   fast: boolean;
@@ -94,6 +99,7 @@ export function parseDebugParams(search: string): DebugParams {
 
   const hero = p.get('hero');
   if (hero === 'boy' || hero === 'girl') result.hero = hero;
+  if (p.get('heroArt') === 'pixel') result.heroArt = 'pixel';
 
   const name = p.get('name');
   if (name !== null) {

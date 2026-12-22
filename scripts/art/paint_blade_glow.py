@@ -12,6 +12,8 @@ second sheet with exactly the hero sheet's cells, so the game draws it as an ove
 the same frame (additive blend). The hero sheet itself is never changed.
 
 Run it again after process_hero.py (and re-mark art/hero-blades.json if the cells moved).
+The glow is painted on the pixel sheet's cells; the game draws it 3× larger over the smooth
+sheet (same layout), where its soft rings stay soft.
 
 Needs Pillow. Outputs:
   src/assets/hero/hero-blade.png, hero-girl-blade.png   glow sheets

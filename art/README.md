@@ -23,6 +23,10 @@ the game only uses the processed sheet.
    (frame names in order, and `rel_scale`: the hero's size in that image relative to `idle.webp`).
 2. Run `python3 scripts/art/process_hero.py --preview` (needs Pillow) and check
    `art/hero-preview.png`: every frame should be the same size with its feet on the line.
+   It writes the sheet the game draws, `src/assets/hero/hero-smooth.png` (the strips' own shading
+   at 3× native size), and the pixel sheet `hero.png` with the same layout at native size, which
+   the blade glow is painted on (below) and `?heroArt=pixel` shows for comparison.
+   `art/hero-compare-idle.png` and `hero-compare-glow.png` show the two side by side in battle.
 3. Use the new frames in `src/core/anim/heroClips.ts` and check them at `?scene=rig&clip=<name>`.
 
 Tips for prompts: one animation per request, same chat, re-upload a reference sheet, and ask for

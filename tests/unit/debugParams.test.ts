@@ -89,6 +89,9 @@ describe('parseDebugParams: hero', () => {
     expect(parseDebugParams('?hero=girl').hero).toBe('girl');
     expect(parseDebugParams('?hero=boy').hero).toBe('boy');
     expect(parseDebugParams('?hero=dragon').hero).toBeUndefined();
+    expect(parseDebugParams('?heroArt=pixel').heroArt).toBe('pixel');
+    expect(parseDebugParams('?heroArt=smooth').heroArt).toBeUndefined();
+    expect(parseDebugParams('').heroArt).toBeUndefined();
     expect(parseDebugParams('?scene=heroSelect').scene).toBe('heroSelect');
     expect(parseDebugParams('?scene=heroName').scene).toBe('heroName');
   });

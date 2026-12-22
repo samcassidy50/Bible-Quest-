@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turns the AI-drafted hero strips in art/hero-raw/ into one pixel-art sprite sheet.
+Turns the AI-drafted hero strips in art/hero-raw/ into the hero's sprite sheets.
 
     python3 scripts/art/process_hero.py            # writes the sheet + metadata
     python3 scripts/art/process_hero.py --preview  # also writes art/hero-preview.png
@@ -16,6 +16,11 @@ Needs Pillow (pip install pillow). Outputs:
   src/assets/hero/hero.png      sprite sheet (cells in a grid, row-major)
   src/core/anim/heroSheet.ts    frame names → indices, cell size and origin
 For the girl (--hero girl): src/assets/hero/hero-girl.png and src/core/anim/heroGirlSheet.ts.
+The game draws the smooth sheet: src/assets/hero/hero-smooth.png (girl: hero-girl-smooth.png),
+the same frames shrunk only to 3× native size and never snapped to the palette (ChatGPT's own
+shading, soft edges). Its cells are exactly 3× the pixel sheet's. The pixel sheet is still built:
+it sets the layout (cells, origin, frame placement), the blade glow is painted on it
+(paint_blade_glow.py), and `?heroArt=pixel` shows it on the dev server for comparison.
 Her sheet has exactly the boy's frames in the boy's order, so every clip works for both; frames
 without art yet borrow another of her frames (GIRL_FALLBACKS).
 """
@@ -40,6 +45,9 @@ NATIVE_HEIGHT = 64
 # Idle strip: standing hero is this tall in source pixels; everything is scaled relative to it.
 IDLE_SOURCE_HEIGHT = 516
 PALETTE_SIZE = 32
+# Extra palette slots for the girl's olive tunic (is_olive): her orange hair and red cape fill
+# the shared palette, so without them the green snaps to tan. 0 for the boy.
+TUNIC_COLOURS = 0
 STEEL = 'blue'  # sword palette: 'blue' (boy) or 'grey' (girl), see is_steel
 MIN_SPECK = 6  # connected pieces smaller than this (native px) are dropped
 # How frames shrink to native size: 'mode' (most common colour per pixel: crisp pixel art) or
@@ -50,6 +58,9 @@ OUTLINE = False  # darken the figure's edge into a 1 px outline (see outline())
 # Palette the 'mode' shrink picks from (source_palette()); None = each frame groups its own colours.
 MODE_PALETTE: Image.Image | None = None
 COLUMNS = 8
+# Smooth sheet pixels per native pixel (the game draws the hero at 3×, so 1:1 on screen).
+SMOOTH_FACTOR = 3
+OUT_SMOOTH = ROOT / 'src' / 'assets' / 'hero' / 'hero-smooth.png'
 
 
 @dataclass
@@ -187,9 +198,40 @@ def find_frames(img: Image.Image, count: int) -> list[Image.Image]:
     return masks
 
 
-def shrink(img: Image.Image, mask: Image.Image, scale: float) -> Image.Image:
-    """Shrinks one frame to native size (SHRINK picks how), using only the frame's own pixels."""
-    return shrink_frame(*frame_source(img, mask), scale)
+def shrink(img: Image.Image, mask: Image.Image, scale: float) -> tuple[Image.Image, Image.Image | None]:
+    """Shrinks one frame to native size (SHRINK picks how), using only the frame's own pixels.
+    Also the same frame at SMOOTH_FACTOR× native size (see smooth_frame)."""
+    crop, mask = frame_source(img, mask)
+    return shrink_frame(crop, mask, scale), smooth_frame(crop, mask, scale)
+
+
+def smooth_frame(crop: Image.Image, mask: Image.Image, scale: float) -> Image.Image:
+    """The frame at exactly SMOOTH_FACTOR× the native frame's size, averaged (premultiplied so
+    magenta never bleeds in) with soft edges and no palette: how ChatGPT drew it, only smaller."""
+    w, h = crop.size
+    k = SMOOTH_FACTOR
+    size = (max(1, round(w * scale)) * k, max(1, round(h * scale)) * k)
+    black = Image.new('RGB', crop.size, (0, 0, 0))
+    pre = Image.composite(crop, black, mask).resize(size, Image.LANCZOS)
+    alpha = mask.resize(size, Image.LANCZOS)
+    # Undo the premultiply: colour = average colour / coverage.
+    pp, ap = pre.load(), alpha.load()
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    op = out.load()
+    for y in range(size[1]):
+        for x in range(size[0]):
+            a = ap[x, y]
+            if a >= 8:
+                r, g, b = pp[x, y]
+                f = 255 / a
+                r, g, b = min(255, round(r * f)), min(255, round(g * f)), min(255, round(b * f))
+                # Faint magenta left in soft edges (too weak for despill): red and blue both
+                # above green by about as much. Take that shared excess out; the heroes have no purple.
+                spill = min(r, b) - g
+                if spill > 0 and abs(r - b) < 90:
+                    r, b = r - spill, b - spill
+                op[x, y] = (r, g, b, a)
+    return out
 
 
 def frame_source(img: Image.Image, mask: Image.Image) -> tuple[Image.Image, Image.Image]:
@@ -311,13 +353,35 @@ def opaque_bounds(img: Image.Image) -> tuple[int, int, int, int]:
     return box
 
 
-def feet_anchor_x(img: Image.Image) -> int:
-    """Horizontal centre of the lowest rows (the feet), used to line frames up."""
+def without_blade(img: Image.Image) -> Image.Image:
+    """The frame's alpha with the sword blade (steel pixels and 2 px round them, its outline)
+    cleared, so a blade held low is never taken for the feet or the ground."""
+    alpha = img.getchannel('A')
+    steel = Image.new('L', img.size, 0)
+    sp, px = steel.load(), img.load()
     w, h = img.size
-    px = img.load()
-    _, _, _, bottom = opaque_bounds(img)
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if p[3] and is_steel(p[:3]):
+                sp[x, y] = 255
+    body = ImageChops.subtract(alpha, steel.filter(ImageFilter.MaxFilter(5)))
+    return body if body.getbbox() else alpha
+
+
+def feet_bottom(img: Image.Image) -> int:
+    """Lowest row of the hero's body (not the sword)."""
+    return without_blade(img).getbbox()[3]
+
+
+def feet_anchor_x(img: Image.Image) -> int:
+    """Horizontal centre of the lowest rows of the body (the feet), used to line frames up."""
+    w, h = img.size
+    body = without_blade(img)
+    px = body.load()
+    bottom = body.getbbox()[3]
     band = max(3, NATIVE_HEIGHT // 10)
-    xs = [x for y in range(bottom - band, bottom) for x in range(w) if px[x, y][3]]
+    xs = [x for y in range(bottom - band, bottom) for x in range(w) if px[x, y]]
     return round((min(xs) + max(xs)) / 2)
 
 
@@ -331,11 +395,13 @@ def body_anchor_x(img: Image.Image) -> float:
     return sum(xs) / len(xs)
 
 
-def lean(img: Image.Image, shift: int) -> Image.Image:
+def lean(img: Image.Image, shift: int, k: int = 1) -> Image.Image:
     """Shears a frame sideways: the top row moves `shift` px, easing row by row to 0 at the feet.
-    Whole-pixel row shifts keep the art crisp. Pads both sides so nothing is cut off."""
+    Whole-pixel row shifts keep the art crisp. Pads both sides so nothing is cut off.
+    k = pixels per native pixel (the smooth frame: shift and pad are k× too)."""
     if not shift:
         return img
+    shift *= k
     w, h = img.size
     _, top, _, bottom = opaque_bounds(img)
     pad = abs(shift)
@@ -376,6 +442,7 @@ class Frame:
     img: Image.Image
     anchor_x: int
     ground_y: int  # baseline row inside img (feet of a standing frame)
+    smooth: Image.Image | None = None  # the frame at SMOOTH_FACTOR× (same placement)
 
 
 def load_frames() -> list[Frame]:
@@ -386,19 +453,29 @@ def load_frames() -> list[Frame]:
         scale = base / strip.rel_scale
         masks = find_frames(src, len(strip.names))
         # Ground line of the strip = lowest opaque row of any frame, so jumps keep their height.
-        shrunk = [shrink(src, m, scale) for m in masks]
+        pairs = [shrink(src, m, scale) for m in masks]
+        shrunk = [n for n, _ in pairs]
+        smooth = [s for _, s in pairs]
         if strip.lean:
             shrunk = [lean(img, s) for img, s in zip(shrunk, strip.lean)]
+            smooth = [lean(img, s, SMOOTH_FACTOR) if img else None for img, s in zip(smooth, strip.lean)]
         grounds = bob_grounds(shrunk, strip.bob) if strip.bob else None
-        ground = max(opaque_bounds(s)[3] for s in shrunk)
+        # The lowest foot of the strip is the ground (a sword held below the feet does not count).
+        ground = max(feet_bottom(s) for s in shrunk)
         anchors = strip_anchors(strip, shrunk)
         for i, (name, img, anchor_x) in enumerate(zip(strip.names, shrunk, anchors)):
             if name:
-                frames.append(Frame(name, img, anchor_x, grounds[i] if grounds else ground))
+                frames.append(Frame(name, img, anchor_x, grounds[i] if grounds else ground, smooth[i]))
     return frames
 
 
 SWORD_COLOURS = 6  # palette slots kept for the steel-blue sword (its pixels are too few to win a slot)
+
+
+def is_olive(p: tuple[int, int, int]) -> bool:
+    """The girl's olive-green tunic (yellow-green, almost no blue; her hair and skin are redder)."""
+    r, g, b = p
+    return g >= 60 and g >= r * 0.85 and b <= g * 0.5
 
 
 def is_steel(p: tuple[int, int, int]) -> bool:
@@ -425,6 +502,13 @@ def shared_palette(frames: list[Frame]) -> Image.Image:
         s_img.putdata(steel + [steel[0]] * (s_side * s_side - len(steel)))
         extra = s_img.quantize(colors=SWORD_COLOURS, method=Image.Quantize.MEDIANCUT)
         colours += extra.getpalette()[: SWORD_COLOURS * 3]
+    olive = [p for p in pixels if is_olive(p)] if TUNIC_COLOURS else []
+    if TUNIC_COLOURS and len(olive) >= TUNIC_COLOURS:
+        o_side = int(len(olive) ** 0.5) + 1
+        o_img = Image.new('RGB', (o_side, o_side))
+        o_img.putdata(olive + [olive[0]] * (o_side * o_side - len(olive)))
+        extra = o_img.quantize(colors=TUNIC_COLOURS, method=Image.Quantize.MEDIANCUT)
+        colours += extra.getpalette()[: TUNIC_COLOURS * 3]
     pal = Image.new('P', (1, 1))
     pal.putpalette(colours + [0] * (768 - len(colours)))
     return pal
@@ -470,6 +554,21 @@ def pack(frames: list[Frame]) -> tuple[Image.Image, int, int, int, int]:
     return sheet, cell_w, cell_h, origin_x, origin_y
 
 
+def pack_smooth(frames: list[Frame], cell_w: int, cell_h: int, ox: int, oy: int) -> Image.Image:
+    """The smooth sheet: every cell, offset and frame exactly SMOOTH_FACTOR× the pixel sheet's."""
+    k = SMOOTH_FACTOR
+    rows = (len(frames) + COLUMNS - 1) // COLUMNS
+    sheet = Image.new('RGBA', (cell_w * COLUMNS * k, cell_h * rows * k), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        cx, cy = (i % COLUMNS) * cell_w, (i // COLUMNS) * cell_h
+        x, y = (cx + ox - f.anchor_x) * k, (cy + oy - f.ground_y) * k
+        # Only the cell's own area (the frame image is the strip's full height, and soft edges
+        # the pixel frame dropped as specks may reach past the cell).
+        dx, dy = x - cx * k, y - cy * k
+        sheet.paste(f.smooth.crop((-dx, -dy, -dx + cell_w * k, -dy + cell_h * k)), (cx * k, cy * k))
+    return sheet
+
+
 def write_ts(frames: list[Frame], cell_w: int, cell_h: int, ox: int, oy: int) -> None:
     names = '\n'.join(f'  {f.name}: {i},' for i, f in enumerate(frames))
     OUT_TS.write_text(
@@ -490,7 +589,8 @@ export const HERO_FRAMES = {{
 }} as const;
 
 export type HeroFrame = keyof typeof HERO_FRAMES;
-"""
+""",
+        newline='\n',
     )
 
 
@@ -538,15 +638,17 @@ def boy_frame_order() -> list[str]:
 
 def use_girl() -> None:
     """Points the script at the girl's strips and outputs."""
-    global RAW, OUT_PNG, OUT_TS, PREVIEW, IDLE_SOURCE_HEIGHT, STRIPS, STEEL
+    global RAW, OUT_PNG, OUT_SMOOTH, OUT_TS, PREVIEW, IDLE_SOURCE_HEIGHT, STRIPS, STEEL, TUNIC_COLOURS
     order = boy_frame_order()
     RAW = ROOT / 'art' / 'hero-girl-raw'
     OUT_PNG = ROOT / 'src' / 'assets' / 'hero' / 'hero-girl.png'
+    OUT_SMOOTH = ROOT / 'src' / 'assets' / 'hero' / 'hero-girl-smooth.png'
     OUT_TS = ROOT / 'src' / 'core' / 'anim' / 'heroGirlSheet.ts'
     PREVIEW = ROOT / 'art' / 'hero-girl-preview.png'
     IDLE_SOURCE_HEIGHT = GIRL_IDLE_SOURCE_HEIGHT
     STRIPS = GIRL_STRIPS
     STEEL = 'grey'
+    TUNIC_COLOURS = 5
     use_girl.order = order  # type: ignore[attr-defined]
 
 
@@ -557,7 +659,7 @@ def in_boy_order(frames: list[Frame], order: list[str]) -> list[Frame]:
         src = by_name.get(name) or by_name.get(GIRL_FALLBACKS.get(name, ''))
         if src is None:
             raise SystemExit(f'girl hero: no frame or fallback for {name}')
-        out.append(Frame(name, src.img, src.anchor_x, src.ground_y))
+        out.append(Frame(name, src.img, src.anchor_x, src.ground_y, src.smooth))
     return out
 
 
@@ -578,7 +680,8 @@ export const HERO_GIRL_SHEET = {{
   standingHeight: {NATIVE_HEIGHT},
   frameCount: {n},
 }} as const;
-"""
+""",
+        newline='\n',
     )
 
 
@@ -605,6 +708,7 @@ def main() -> None:
         write_ts(frames, cw, ch, ox, oy)
     if args.preview:
         write_preview(sheet, cw, ch, oy, len(frames))
+    pack_smooth(frames, cw, ch, ox, oy).save(OUT_SMOOTH, optimize=True)
     print(f'{len(frames)} frames, cell {cw}x{ch}, sheet {sheet.width}x{sheet.height}', file=sys.stderr)
 
 
