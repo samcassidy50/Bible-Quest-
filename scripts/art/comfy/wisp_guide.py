@@ -18,6 +18,18 @@ NAME, OUT = sys.argv[1:3]
 CELL = 512
 DEBUG = bool(os.environ.get("DEBUG"))   # list the light patches and how violet their surroundings are
 
+# wisps with nothing white or grey-white on them: every such pixel is trapped checkerboard
+NO_WHITE = {"flame-wisp"}
+
+
+def clear_pale(im):
+    """Clear every white or faintly tinted pixel: the checkerboard and its soft edge."""
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            p = px[x, y]
+            if p[3] and min(p[:3]) > 165 and max(p[:3]) - min(p[:3]) < 50:
+                px[x, y] = (0, 0, 0, 0)
 
 
 def clear_trapped(im):
@@ -68,6 +80,8 @@ WINDOW = (24, spec.feet[1] - 72, 104, spec.feet[1] + 8)
 keyed = pg.key_background(Image.open(pg.RAW_DIR / f"{NAME}.png"))
 if spec.clear_neutral_rows:
     clear_trapped(keyed)
+if NAME in NO_WHITE:
+    clear_pale(keyed)
 if spec.defringe:
     pg.peel_halo(keyed)
 pg.drop_specks(keyed, 40)

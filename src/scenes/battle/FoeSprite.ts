@@ -21,7 +21,7 @@ import peckingCrowUrl from '../../assets/foes/pecking-crow.png';
 import emptyBasketUrl from '../../assets/foes/empty-basket.png';
 import chainSnarlUrl from '../../assets/foes/chain-snarl.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
-import flameWispUrl from '../../assets/foes/flame-wisp.png';
+import flameWispUrl from '../../assets/foes/flame-wisp-smooth.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp-smooth.png';
@@ -63,6 +63,12 @@ interface Sheet {
    * distance (default: it walks right up, by `front`).
    */
   reach?: number;
+  /**
+   * Set for a foe that flies up and fires a beam instead of walking up: where the beam leaves it,
+   * in native pixels from its feet, and which attack frames loop in each of its three poses
+   * (crouch, rising, casting), as [first frame, count].
+   */
+  beam?: { x: number; y: number; poses: [number, number][] };
   /** How it moves when approaching the hero (default: hop). */
   gait?: FoeGait;
   /** Attack frame on which the blow lands (default: about 60% through the attack row). */
@@ -251,15 +257,30 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     shadow: 34,
     front: 22,
   },
+  // AI-drafted smooth flame wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py). It
+  // flies up and fires a beam from its hands.
   'flame-wisp': {
     ...PAINTED,
     ...GLIDE,
     url: flameWispUrl,
+    cell: 320,
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
-    feet: { x: 64, y: 112 },
-    bodyHeight: 62,
-    shadow: 34,
-    front: 24,
+    feet: { x: 160, y: 288 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 248,
+    shadow: 136,
+    front: 96,
+    impact: 4,
+    beam: {
+      x: -92,
+      y: -98,
+      poses: [
+        [0, 1],
+        [1, 3],
+        [4, 4],
+      ],
+    },
   },
   // The blast is fully out on frame 4.
   'storm-wisp': {
@@ -426,6 +447,35 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   /** Screen distance from the feet at which its blow lands, for foes that strike from afar. */
   get attackReach(): number | undefined {
     return this.sheet.reach === undefined ? undefined : this.sheet.reach * this.pixelScale;
+  }
+
+  /** Where its beam starts, in screen px from its feet; undefined for a foe without one. */
+  get beamOffset(): { x: number; y: number } | undefined {
+    const b = this.sheet.beam;
+    return b && { x: b.x * this.pixelScale, y: b.y * this.pixelScale };
+  }
+
+  /** The drawn body, apart from the shadow: a flying foe lifts it off the ground. */
+  get art(): Phaser.GameObjects.Sprite {
+    return this.sprite;
+  }
+
+  /** Holds one pose of a beam foe's attack, its flames looping, while the scene moves it. */
+  pose(k: number): void {
+    if (this.dead) return;
+    if (k === 0) this.history.push('move', 'attack');
+    this.stepper?.remove();
+    const [first, count] = this.sheet.beam!.poses[k]!;
+    this.show('attack', first);
+    if (count < 2) return;
+    this.stepper = this.scene.tweens.addCounter({
+      from: 0,
+      to: count,
+      duration: count * 90,
+      repeat: -1,
+      onUpdate: (tween) =>
+        this.show('attack', first + Math.min(count - 1, Math.floor(tween.getValue() ?? 0))),
+    });
   }
 
   get bodyHeight(): number {

@@ -220,6 +220,20 @@ re-run it.
      three attack frames, whose flying orb, burst and sparks are drawn in code.
      The pixel `shade-wisp.png` stays; to switch back, restore its import and entry in `FoeSprite.ts`.
 
+- `flame-wisp` (Restless Spark, gen-006) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way as the shade wisp. Its work is in `art/foe-wip/flame-wisp-qwen/`:
+  1. `wisp_guide.py flame-wisp …/guide.png` (it clears every white pixel for this wisp: trapped
+     checkerboard).
+  2. `gen_qwen_edit.py`, seed 7, no `REF`: idle 0 with `prompt.txt`, hurt with `prompt-hurt.txt`,
+     death 2–3 with `prompt-smoke-body.txt`, death 4–5 with `prompt-smoke.txt`, all with `notes.json`
+     (`render.sh`). Death 0–1 repeat hurt 2–3.
+  3. The attack is new: it crouches, floats up and fires a beam. Its poses have no guide art; Qwen
+     re-posed idle 0 (`CELL=1024`, seed 7) with `dive/crouch.txt`, `dive/rise.txt` (from an earlier
+     dive attack) and `beam/cast.txt`.
+  4. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/flame-wisp-qwen/final src/assets/foes/flame-wisp-smooth.png 3 6`.
+     `final/flames.json` makes the flames ripple in the rising and casting poses. The float and the
+     beam itself are code (`Fighter.foeBeam`). The pixel `flame-wisp.png` stays.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that

@@ -848,18 +848,12 @@ export class BattleScene extends Phaser.Scene {
     const startX = attacker.x;
     const strikeX = Math.min(startX, this.hero.x + attacker.attackDistance);
     this.foeStrikeGap = Math.round(strikeX - this.hero.x);
-    attacker.foeMove(-1);
-    await tweenAsync(this, {
-      targets: attacker,
-      x: strikeX,
-      duration: Math.max(240, Math.abs(startX - strikeX) * 0.75),
-      ease: 'Sine.inOut',
-    });
-    attacker.foeStop();
-    const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
-    if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
-    else sfx.play(rigFoeVoice(attacker.spriteId), { vary: true });
-    await attacker.foeStrike(() => {
+    const cry = () => {
+      const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
+      if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
+      else sfx.play(rigFoeVoice(attacker.spriteId), { vary: true });
+    };
+    const hit = () => {
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
         this.hero.setShield(this.engine.blocks);
@@ -873,15 +867,30 @@ export class BattleScene extends Phaser.Scene {
         this.heroHud.setHp(this.engine.heroHp);
       }
       this.sync();
-    });
-    attacker.foeMove(1);
-    await tweenAsync(this, {
-      targets: attacker,
-      x: startX,
-      duration: Math.max(260, Math.abs(startX - strikeX) * 0.85),
-      ease: 'Sine.inOut',
-    });
-    attacker.foeStop();
+    };
+    if (attacker.foeSprite?.beamOffset) {
+      cry();
+      await attacker.foeBeam({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
+    } else {
+      attacker.foeMove(-1);
+      await tweenAsync(this, {
+        targets: attacker,
+        x: strikeX,
+        duration: Math.max(240, Math.abs(startX - strikeX) * 0.75),
+        ease: 'Sine.inOut',
+      });
+      attacker.foeStop();
+      cry();
+      await attacker.foeStrike(hit);
+      attacker.foeMove(1);
+      await tweenAsync(this, {
+        targets: attacker,
+        x: startX,
+        duration: Math.max(260, Math.abs(startX - strikeX) * 0.85),
+        ease: 'Sine.inOut',
+      });
+      attacker.foeStop();
+    }
     this.sync();
   }
 

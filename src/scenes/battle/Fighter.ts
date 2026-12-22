@@ -2,9 +2,52 @@ import Phaser from 'phaser';
 import type { HeroClipName } from '../../core/anim/heroClips';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
-import { FONT_UI, stopTweensOnDestroy } from '../util';
+import { FONT_UI, stopTweensOnDestroy, tweenAsync } from '../util';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
+
+/** Layers of the beam, outside in: width in px and colour. */
+const BEAM_LAYERS = [
+  [44, 0x7a1c0c],
+  [36, 0xe8500c],
+  [24, 0xfcb414],
+  [11, 0xfff6c0],
+] as const;
+
+/** A flickering fire beam from `from` toward `to`, drawn `reach` (0..1) of the way there. */
+function drawBeam(
+  g: Phaser.GameObjects.Graphics,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  reach: number,
+  width: number,
+  time: number,
+): void {
+  g.clear();
+  if (width <= 0 || reach <= 0) return;
+  const dx = (to.x - from.x) * reach;
+  const dy = (to.y - from.y) * reach;
+  const length = Math.hypot(dx, dy) || 1;
+  const nx = -dy / length;
+  const ny = dx / length;
+  const steps = 14;
+  for (const [size, colour] of BEAM_LAYERS) {
+    const edge = (side: 1 | -1) =>
+      Array.from({ length: steps + 1 }, (_, i) => {
+        const u = i / steps;
+        const flicker = 1 + 0.22 * Math.sin(u * 17 - time * 9 + side * 1.7);
+        const half = (size / 2) * width * flicker * (0.55 + 0.45 * u);
+        return new Phaser.Math.Vector2(
+          from.x + dx * u + nx * half * side,
+          from.y + dy * u + ny * half * side,
+        );
+      });
+    g.fillStyle(colour, 1);
+    g.fillPoints([...edge(1), ...edge(-1).reverse()], true);
+    g.fillCircle(from.x, from.y, size * 0.6 * width);
+    g.fillCircle(from.x + dx, from.y + dy, size * 0.6 * width);
+  }
+}
 
 /**
  * A combatant on the field. The hero is the pixel-art sprite (scenes/hero/HeroSprite.ts);
@@ -194,6 +237,40 @@ export class Fighter extends Phaser.GameObjects.Container {
       );
     }
     land();
+  }
+
+  /**
+   * A beam foe's whole turn: it crouches, floats up, fires a beam at `target` (calling `onImpact`
+   * when the beam reaches it) and floats back down. Its shadow stays on the ground underneath.
+   */
+  async foeBeam(target: { x: number; y: number }, onImpact: () => void): Promise<void> {
+    const foe = this.foeSprite;
+    const offset = foe?.beamOffset;
+    if (!foe || !offset) return;
+    const height = 190;
+    const lift = (to: number, duration: number) =>
+      tweenAsync(this.scene, { targets: foe.art, y: -to, duration, ease: 'Sine.inOut' });
+    foe.pose(0);
+    await lift(0, 300);
+    foe.pose(1);
+    await lift(height, 450);
+    foe.pose(2);
+    await lift(height + 8, 250);
+
+    const from = { x: this.x + offset.x, y: this.y - height - 8 + offset.y };
+    const beam = this.scene.add.graphics();
+    const state = { reach: 0, width: 1, time: 0 };
+    const draw = () => drawBeam(beam, from, target, state.reach, state.width, state.time);
+    const run = (props: Partial<typeof state>, duration: number) =>
+      tweenAsync(this.scene, { targets: state, ...props, duration, onUpdate: draw });
+    await run({ reach: 1, time: 1 }, 180);
+    onImpact();
+    await run({ time: 4 }, 450);
+    await run({ width: 0, time: 5 }, 180);
+    beam.destroy();
+
+    foe.idle();
+    await lift(0, 500);
   }
 
   get foeAnimHistory(): string[] {

@@ -8,11 +8,15 @@ hurt-<i>.png / death-<i>.png when every frame of the row exists; until then they
 code from hurt-0 (or idle-0): a white flash and shake, then a drift apart into nothing.
 320px cells: 4 sheet pixels per painted one, over the guide's 80x80 window, feet at (160, 288).
 
+When <frames dir>/flames.json exists, each attack pose it lists is repeated with its flames waving:
+{"attack": [{"frame": 0, "phases": 3, "flames": [[root x, root y, tip x, tip y, half width]]}]}.
+
 When <frames dir>/throw-body.png exists (the last attack frame with its orb and light removed), three
 more attack frames are added: the orb has flown on ahead, trailing a longer streak; it bursts where it
 lands; the burst fades to a ring of sparks. The cell
 then grows by 80px on the left and top to make room: 400px, feet at (240, 368).
 Needs numpy and scipy (ComfyUI's embedded Python). Also writes <frames dir>/sheet-preview.png."""
+import json
 import math
 import os
 import sys
@@ -65,6 +69,22 @@ def sway(im, t):
     dx = 24 * hair * np.sin(TAU * (t + YY / 520)) + 28 * tail * np.sin(TAU * (t - YY / 560))
     arms = np.clip((np.abs(XX - 510) - 130) / 160, 0, 1) * np.clip(1 - np.abs(YY - 520) / 220, 0, 1)
     dy = 9 * math.sin(TAU * t) + 9 * arms * math.sin(TAU * (t - 0.2))
+    return warp(im, dx, dy)
+
+
+def ripple(im, t, flames):
+    """One moment (t in 0..1) of flames flickering in a still pose. Each flame is
+    [root x, root y, tip x, tip y, half width]: it waves more toward its tip, and nothing behind its
+    root (the face, the hands) moves."""
+    dx = dy = 0
+    for x0, y0, x1, y1, half in flames:
+        length = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        u = ((XX - x0) * ux + (YY - y0) * uy) / length
+        across = np.abs((YY - y0) * ux - (XX - x0) * uy)
+        w = np.clip(u, 0, 1) ** 1.3 * np.clip((half - across) / 60 + 1, 0, 1)
+        wave = 26 * w * np.sin(TAU * (t - 1.3 * u))
+        dx, dy = dx - uy * wave, dy + ux * wave
     return warp(im, dx, dy)
 
 
@@ -159,6 +179,11 @@ idle = list(POOL.map(lambda i: sway(idle0, i / 8), range(8)))
 attack = row("attack", ATTACK)
 if attack is None:
     sys.exit("missing attack frames")
+if os.path.exists(f"{SRC}/flames.json"):          # still poses whose flames keep moving
+    with open(f"{SRC}/flames.json", encoding="utf-8") as fh:
+        poses = json.load(fh)["attack"]
+    attack = [ripple(attack[p["frame"]], i / p["phases"], p["flames"]) if "flames" in p else attack[p["frame"]]
+              for p in poses for i in range(p["phases"])]
 if PAD:
     empty = cut(THROW)
     attack += [fly(empty, attack[-1]), burst(empty, 0), burst(empty, 1)]
