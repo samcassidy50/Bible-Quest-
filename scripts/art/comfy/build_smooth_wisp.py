@@ -8,6 +8,8 @@ hurt-<i>.png / death-<i>.png when every frame of the row exists; until then they
 code from hurt-0 (or idle-0): a white flash and shake, then a drift apart into nothing.
 320px cells: 4 sheet pixels per painted one, over the guide's 80x80 window, feet at (160, 288).
 
+An attack frame may be wider than it is tall: the extra is on its left, and every cell grows to fit.
+
 When <frames dir>/flames.json exists, each attack pose it lists is repeated with its flames waving:
 {"attack": [{"frame": 0, "phases": 3, "flames": [[root x, root y, tip x, tip y, half width]]}]}.
 
@@ -31,7 +33,17 @@ DEATH = int(sys.argv[4]) if len(sys.argv) > 4 else 6
 POOL = ThreadPoolExecutor(6)
 W, CELL, COLS, TAU = 1024, 320, 8, math.tau
 THROW = f"{SRC}/throw-body.png"
-PAD = 256 if os.path.exists(THROW) else 0       # working px added left and top
+
+
+def extra(path):
+    """How much wider than tall a frame is, in working px."""
+    with Image.open(path) as im:
+        return max(0, round(im.width * W / im.height) - W)
+
+
+# working px added left and top: room for the thrown orb, or for attack frames drawn wider to the left
+PAD = 256 if os.path.exists(THROW) else max(
+    [extra(p) for p in (f"{SRC}/attack-{i}.png" for i in range(ATTACK)) if os.path.exists(p)], default=0)
 CELL += PAD * CELL // W
 # In the last attack frame: the orb's centre and radius; then how far it flies on and its tail's length.
 ORB_X, ORB_Y, ORB_R, FLIGHT, TAIL = 218, 535, 82, 365, 400
@@ -41,7 +53,8 @@ YY, XX = np.mgrid[0:W, 0:W].astype(float)
 def cut(path):
     """Frame on grey -> premultiplied float RGBA (0..1). Clears the background, and grey pockets
     enclosed by smoke."""
-    a = np.asarray(Image.open(path).convert("RGB").resize((W, W), Image.LANCZOS)).astype(float)
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im.resize((round(im.width * W / im.height), W), Image.LANCZOS)).astype(float)
     m = np.stack([ndi.median_filter(a[..., i], 5) for i in range(3)], -1)
     bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), 0)
     dist = np.sqrt(((m - bg) ** 2).sum(2))
@@ -160,8 +173,8 @@ def burst(body, stage):
 
 
 def cell(im):
-    if im.shape[0] == W:
-        im = np.pad(im, ((PAD, 0), (PAD, 0), (0, 0)))
+    # line every frame up by its bottom right corner
+    im = np.pad(im, ((W + PAD - im.shape[0], 0), (W + PAD - im.shape[1], 0), (0, 0)))
     pm = Image.fromarray((np.clip(im, 0, 1) * 255).round().astype(np.uint8), "RGBA").resize((CELL, CELL), Image.BOX)
     a = np.asarray(pm).astype(float)
     a[..., :3] = np.where(a[..., 3:] > 0, np.clip(a[..., :3] * 255 / np.maximum(a[..., 3:], 1), 0, 255), 0)
@@ -184,7 +197,7 @@ if os.path.exists(f"{SRC}/flames.json"):          # still poses whose flames kee
         poses = json.load(fh)["attack"]
     attack = [ripple(attack[p["frame"]], i / p["phases"], p["flames"]) if "flames" in p else attack[p["frame"]]
               for p in poses for i in range(p["phases"])]
-if PAD:
+if os.path.exists(THROW):
     empty = cut(THROW)
     attack += [fly(empty, attack[-1]), burst(empty, 0), burst(empty, 1)]
 hurt, death = row("hurt", 4), row("death", DEATH)

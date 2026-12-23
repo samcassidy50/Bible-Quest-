@@ -234,6 +234,18 @@ re-run it.
      `final/flames.json` makes the flames ripple in the rising and casting poses. The float and the
      beam itself are code (`Fighter.foeBeam`). The pixel `flame-wisp.png` stays.
 
+- `leaf-wisp` (Thistle Brute, gen-011) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way. Its work is in `art/foe-wip/leaf-wisp-qwen/`:
+  1. `wisp_guide.py leaf-wisp …/guide.png`, then `gen_qwen_edit.py` with `CELL=512`, no `REF`
+     (`render.sh`, then the re-rolls in `render-fix.sh`; idle 0 is seed 7 with `prompt.txt`).
+     `match_blobs.py` erased the extra leaves Qwen drew in death 5, from `try1/death-5.png`.
+  2. `prompt-throw-body.txt` (`CELL=1024` on `attack-3.png`) redraws attack 3 without its comet, into
+     `throw/idle-0.png`.
+  3. `$PY …/green_arms.py` turns the brown twigs green in every chosen frame, into `final/`; then
+     `$PY …/fly_comet.py` makes attack 3 and 4: the comet leaving the hand, and farther out.
+  4. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/leaf-wisp-qwen/final src/assets/foes/leaf-wisp-smooth.png 5 6`.
+     The pixel `leaf-wisp.png` stays.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that

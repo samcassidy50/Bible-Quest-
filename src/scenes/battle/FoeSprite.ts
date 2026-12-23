@@ -23,7 +23,7 @@ import chainSnarlUrl from '../../assets/foes/chain-snarl.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp-smooth.png';
 import stormWispUrl from '../../assets/foes/storm-wisp.png';
-import leafWispUrl from '../../assets/foes/leaf-wisp.png';
+import leafWispUrl from '../../assets/foes/leaf-wisp-smooth.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp-smooth.png';
 import surfWispUrl from '../../assets/foes/surf-wisp.png';
 
@@ -293,17 +293,23 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     front: 30,
     impact: 4,
   },
-  // Hovering green spirit: its orb flies off on the last attack frame.
+  // AI-drafted smooth leaf wisp (Qwen-Image-Edit, built by build_smooth_wisp.py). It gathers an
+  // orb and shoots it from its hand: the shot leaves on attack frame 3 and arrives on frame 4.
   'leaf-wisp': {
     ...PAINTED,
     ...GLIDE,
     url: leafWispUrl,
-    frames: { idle: 8, attack: 4, hurt: 4, death: 6 },
-    feet: { x: 64, y: 112 },
-    bodyHeight: 61,
-    shadow: 34,
-    front: 28,
-    impact: 3,
+    cell: 440,
+    frames: { idle: 8, attack: 5, hurt: 4, death: 6 },
+    feet: { x: 280, y: 408 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 244,
+    shadow: 136,
+    front: 112,
+    reach: 240,
+    impact: 4,
+    attackMs: 750,
   },
   // AI-drafted smooth shade wisp: redrawn by Qwen-Image-Edit from its original sheet, the idle swayed
   // in code (scripts/art/comfy/build_smooth_wisp.py), four sheet pixels per painted one. It throws its
