@@ -25,7 +25,7 @@ import flameWispUrl from '../../assets/foes/flame-wisp-smooth.png';
 import stormWispUrl from '../../assets/foes/storm-wisp-smooth.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp-smooth.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp-smooth.png';
-import surfWispUrl from '../../assets/foes/surf-wisp.png';
+import surfWispUrl from '../../assets/foes/surf-wisp-smooth.png';
 
 export type FoeAnim = 'idle' | 'attack' | 'hurt' | 'death';
 const ROWS: FoeAnim[] = ['idle', 'attack', 'hurt', 'death'];
@@ -335,15 +335,22 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     impact: 4,
     attackMs: 850,
   },
-  // Stands on its splash; the blast is out from attack frame 4.
+  // AI-drafted smooth surf wisp (Qwen-Image-Edit, built by build_smooth_wisp.py). It stands on its
+  // splash; the ball leaves it on attack frame 6, where the hit lands, so it stops short of the hero.
   'surf-wisp': {
     ...PAINTED,
     url: surfWispUrl,
+    cell: 420,
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
-    bodyHeight: 56,
-    shadow: 32,
-    front: 30,
-    impact: 4,
+    feet: { x: 260, y: 388 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 224,
+    shadow: 128,
+    front: 120,
+    reach: 230,
+    impact: 5,
+    attackMs: 1000,
   },
 };
 

@@ -256,6 +256,17 @@ re-run it.
   3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/storm-wisp-qwen/final src/assets/foes/storm-wisp-smooth.png 8 6`
      (it sways those eight). The pixel `storm-wisp.png` stays.
 
+- `surf-wisp` (Churning Wave and Rolling Surf, gen-002) is now a **smooth foe (AI-drafted, needs
+  human review)**, redrawn the same way. Its work is in `art/foe-wip/surf-wisp-qwen/`:
+  1. `wisp_guide.py surf-wisp …/guide.png`, then `gen_qwen_edit.py`, seed 7 (`render.sh`, then the
+     re-rolls in `render-fix.sh`; idle 0 is `prompt.txt`). Death 0 and 1 repeat hurt 2 and 3.
+     `match_blobs.py` (in `leaf-wisp-qwen/`) erased extra drops from death 2 and 3.
+  2. Attack 6, where the ball leaves the wisp, is put together by `free_ball.py`: attack 7's body
+     and the ball from `free/idle-0.png`, on a wider frame.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/surf-wisp-qwen/final src/assets/foes/surf-wisp-smooth.png 8 6`.
+     `final/still-base.json` keeps the splash on the ground while it ripples and floats the loose
+     drops. The pixel `surf-wisp.png` stays.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that

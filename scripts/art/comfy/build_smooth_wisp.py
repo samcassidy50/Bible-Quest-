@@ -10,6 +10,11 @@ code from hurt-0 (or idle-0): a white flash and shake, then a drift apart into n
 
 An attack frame may be wider than it is tall: the extra is on its left, and every cell grows to fit.
 
+When <frames dir>/still-base.json exists ({"y": 790}), the wisp stands on something (a splash):
+the body above that working y sways instead of a tail, and the splash below it ripples (waves run
+along it) while its bottom edge stays on the ground.
+With "drops": true, each loose piece apart from the body also floats round on its own.
+
 When <frames dir>/flames.json exists, each attack pose it lists is repeated with its flames waving:
 {"attack": [{"frame": 0, "phases": 3, "flames": [[root x, root y, tip x, tip y, half width]]}]}.
 
@@ -33,6 +38,11 @@ DEATH = int(sys.argv[4]) if len(sys.argv) > 4 else 6
 POOL = ThreadPoolExecutor(6)
 W, CELL, COLS, TAU = 1024, 320, 8, math.tau
 THROW = f"{SRC}/throw-body.png"
+BASE, DROPS = None, False
+if os.path.exists(f"{SRC}/still-base.json"):
+    with open(f"{SRC}/still-base.json", encoding="utf-8") as fh:
+        still = json.load(fh)
+        BASE, DROPS = still["y"], still.get("drops", False)
 
 
 def extra(path):
@@ -82,7 +92,29 @@ def sway(im, t):
     dx = 24 * hair * np.sin(TAU * (t + YY / 520)) + 28 * tail * np.sin(TAU * (t - YY / 560))
     arms = np.clip((np.abs(XX - 510) - 130) / 160, 0, 1) * np.clip(1 - np.abs(YY - 520) / 220, 0, 1)
     dy = 9 * math.sin(TAU * t) + 9 * arms * math.sin(TAU * (t - 0.2))
+    if BASE:                                             # it stands on something that stays put
+        above = np.clip((BASE - YY) / 120, 0, 1)
+        middle = np.clip(1 - np.abs(YY - (BASE - 210)) / 240, 0, 1)
+        dx = (24 * hair * np.sin(TAU * (t + YY / 520)) + 16 * middle * np.sin(TAU * (t - YY / 560))) * above
+        dy = dy * above
+        bottom = np.nonzero((im[..., 3] > 0.5).any(1))[0].max()
+        splash = np.clip((YY - (BASE - 90)) / 90, 0, 1) * np.clip((bottom - 12 - YY) / 80, 0, 1)
+        dy = dy + 26 * splash * np.sin(TAU * (t + XX / 210))
+        dx = dx + 10 * splash * np.sin(TAU * (t - XX / 260))
     return warp(im, dx, dy)
+
+
+def float_drops(im, t):
+    """sway(), with every loose piece (all but the biggest) taken off and circling in its own time."""
+    lab, n = ndi.label(im[..., 3] > 0.04)
+    ids = np.arange(1, n + 1)
+    drops = ids[ids != ids[np.argmax(ndi.sum(im[..., 3], lab, ids))]]
+    out = sway(im * ~np.isin(lab, drops)[..., None], t)
+    for k, i in enumerate(drops):
+        phase = TAU * (t + k * 0.37)
+        layer = ndi.shift(im * (lab == i)[..., None], (24 * math.sin(phase), 10 * math.cos(phase), 0), order=1)
+        out = layer + out * (1 - layer[..., 3:])
+    return out
 
 
 def ripple(im, t, flames):
@@ -189,7 +221,7 @@ def row(name, n):
 idle0 = cut(f"{SRC}/idle-0.png")
 hurt0 = cut(f"{SRC}/hurt-0.png") if os.path.exists(f"{SRC}/hurt-0.png") else idle0
 drawn = row("idle", 8) or [idle0] * 8                 # idle-0..7 when something flickers between them
-idle = list(POOL.map(lambda i: sway(drawn[i], i / 8), range(8)))
+idle = list(POOL.map(lambda i: (float_drops if DROPS else sway)(drawn[i], i / 8), range(8)))
 attack = row("attack", ATTACK)
 if attack is None:
     sys.exit("missing attack frames")
