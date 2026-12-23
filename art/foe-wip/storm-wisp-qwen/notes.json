@@ -1,0 +1,24 @@
+{
+ "attack": {
+  "0": "It is turned to the left, with yellow lightning bolts around it. There is no ball.",
+  "1": "It is turned to the left and holds a small pale blue-white ball of electricity with a ring around it at its left fist.",
+  "2": "It is turned to the left. In front of its left fist floats a flat glowing yellow ring of lightning with a bright dot in its middle, like a halo seen from the front. The cloud body stays blue-violet with no orange.",
+  "3": "It is turned to the left and blasts a bright yellow-white ball of lightning with short rays to the left.",
+  "4": "It is turned to the left and blasts a very big yellow-white ball of lightning with long jagged rays to the left.",
+  "5": "It is turned to the left and blasts a medium yellow-white ball of lightning with a pointed tail to the left.",
+  "6": "It is turned to the left, with yellow lightning bolts at its lower arm and across its body. There is no ball.",
+  "7": "It is turned to the left, with a few small yellow lightning bolts. There is no ball."
+ },
+ "hurt": {
+  "0": "It is being struck: sharp yellow-white spark flashes burst on its left fist and its side, its yellow eyes squeezed into slits.",
+  "1": "It is wincing with narrowed yellow eyes. Keep the few thin dark impact lines around it. There is no ball.",
+  "2": "It has narrowed yellow eyes and a few small lightning bolts. There is no ball."
+ },
+ "death": {
+  "1": "Its body is starting to break into round cloud puffs, with narrowed yellow eyes and a yellow bolt on it.",
+  "2": "Its body is breaking into round cloud puffs; its head is still visible with narrowed yellow eyes and a yellow bolt above it.",
+  "3": "A cluster of cloud puffs split by one big yellow lightning bolt.",
+  "4": "A loose cluster of cloud puffs and one tiny yellow spark.",
+  "5": "A few separate pale puffs, far apart, and two tiny yellow sparks."
+ }
+}

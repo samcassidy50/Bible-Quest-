@@ -3,7 +3,7 @@
     python build_smooth_wisp.py <frames dir> <out.png> [attack frames] [death frames]
 
 Every idle frame is idle-0 swayed in code (hair and tail wave, face stays still), because Qwen
-changes the tail from frame to frame. Attack frames are used as redrawn. Hurt and death use
+changes the tail from frame to frame. When all of idle-0..7 exist, those are swayed instead. Attack frames are used as redrawn. Hurt and death use
 hurt-<i>.png / death-<i>.png when every frame of the row exists; until then they are DRAFTS made in
 code from hurt-0 (or idle-0): a white flash and shake, then a drift apart into nothing.
 320px cells: 4 sheet pixels per painted one, over the guide's 80x80 window, feet at (160, 288).
@@ -188,7 +188,8 @@ def row(name, n):
 
 idle0 = cut(f"{SRC}/idle-0.png")
 hurt0 = cut(f"{SRC}/hurt-0.png") if os.path.exists(f"{SRC}/hurt-0.png") else idle0
-idle = list(POOL.map(lambda i: sway(idle0, i / 8), range(8)))
+drawn = row("idle", 8) or [idle0] * 8                 # idle-0..7 when something flickers between them
+idle = list(POOL.map(lambda i: sway(drawn[i], i / 8), range(8)))
 attack = row("attack", ATTACK)
 if attack is None:
     sys.exit("missing attack frames")

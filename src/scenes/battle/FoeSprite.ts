@@ -22,7 +22,7 @@ import emptyBasketUrl from '../../assets/foes/empty-basket.png';
 import chainSnarlUrl from '../../assets/foes/chain-snarl.png';
 import windWispUrl from '../../assets/foes/wind-wisp.png';
 import flameWispUrl from '../../assets/foes/flame-wisp-smooth.png';
-import stormWispUrl from '../../assets/foes/storm-wisp.png';
+import stormWispUrl from '../../assets/foes/storm-wisp-smooth.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp-smooth.png';
 import shadeWispUrl from '../../assets/foes/shade-wisp-smooth.png';
 import surfWispUrl from '../../assets/foes/surf-wisp.png';
@@ -282,15 +282,20 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
       ],
     },
   },
-  // The blast is fully out on frame 4.
+  // AI-drafted smooth storm wisp (Qwen-Image-Edit, built by build_smooth_wisp.py); its lightning
+  // flickers while it stands. The blast is fully out on frame 4.
   'storm-wisp': {
     ...PAINTED,
     ...GLIDE,
     url: stormWispUrl,
-    feet: { x: 64, y: 112 },
-    bodyHeight: 63,
-    shadow: 36,
-    front: 30,
+    cell: 320,
+    frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
+    feet: { x: 160, y: 288 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 252,
+    shadow: 144,
+    front: 120,
     impact: 4,
   },
   // AI-drafted smooth leaf wisp (Qwen-Image-Edit, built by build_smooth_wisp.py). It gathers an

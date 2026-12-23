@@ -246,6 +246,16 @@ re-run it.
   4. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/leaf-wisp-qwen/final src/assets/foes/leaf-wisp-smooth.png 5 6`.
      The pixel `leaf-wisp.png` stays.
 
+- `storm-wisp` (Thunderhead, gen-021) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way. Its work is in `art/foe-wip/storm-wisp-qwen/`:
+  1. `wisp_guide.py storm-wisp …/guide.png`, then `gen_qwen_edit.py`, seed 7, no `REF` (`render.sh`,
+     then the re-rolls in `render-fix.sh`; idle 0 is `prompt.txt`). Naming lightning in the prompt
+     made Qwen add cartoon bolt icons, so some frames use prompts that never say it.
+  2. `$PY …/flicker.py` makes eight idle frames with flickering lightning into `final/`, cutting the
+     bolts from idle 0 and taking the cloud behind them from `nobolt/idle-0.png`.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/storm-wisp-qwen/final src/assets/foes/storm-wisp-smooth.png 8 6`
+     (it sways those eight). The pixel `storm-wisp.png` stays.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that
