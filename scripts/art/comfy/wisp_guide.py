@@ -32,6 +32,37 @@ def clear_pale(im):
                 px[x, y] = (0, 0, 0, 0)
 
 
+# white wisps: checkerboard can only be told apart by having no tint at all (the cloud is faintly blue)
+WHITE_BODY = {"wind-wisp"}
+
+
+def clear_checker(im):
+    """Clear untinted white/grey patches that touch the outside or hold the grey checker squares."""
+    w, h = im.size
+    px = im.load()
+    neutral = lambda p: p[3] and max(p[:3]) - min(p[:3]) < 7 and min(p[:3]) > 195
+    seen = bytearray(w * h)
+    for sy in range(h):
+        for sx in range(w):
+            if seen[sy * w + sx] or not neutral(px[sx, sy]):
+                continue
+            blob, stack, outside = [], [(sx, sy)], False
+            seen[sy * w + sx] = 1
+            while stack:
+                x, y = stack.pop()
+                blob.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if not (0 <= nx < w and 0 <= ny < h) or not px[nx, ny][3]:
+                        outside = True
+                    elif neutral(px[nx, ny]) and not seen[ny * w + nx]:
+                        seen[ny * w + nx] = 1
+                        stack.append((nx, ny))
+            grey = sum(1 for x, y in blob if min(px[x, y][:3]) < 244) / len(blob)
+            if (outside and len(blob) < 12) or (len(blob) >= 12 and grey > 0.25):
+                for x, y in blob:
+                    px[x, y] = (0, 0, 0, 0)
+
+
 def clear_trapped(im):
     """Clear checkerboard trapped between wisps in every row, but keep white that glows (eyes, orbs):
     a patch stays when most of the paint around it is bright violet rather than dark body."""
@@ -82,6 +113,8 @@ if spec.clear_neutral_rows:
     clear_trapped(keyed)
 if NAME in NO_WHITE:
     clear_pale(keyed)
+if NAME in WHITE_BODY:
+    clear_checker(keyed)
 if spec.defringe:
     pg.peel_halo(keyed)
 pg.drop_specks(keyed, 40)
@@ -104,4 +137,16 @@ for r, state in enumerate(pg.STATES):
         if box and (box[0] < 4 or box[1] < 4 or box[2] > CELL - 4 or box[3] > CELL - 4):
             print("touches the edge:", state, c, box)
         sheet.paste(crop, (c * CELL, r * CELL))
+if NAME == "wind-wisp":
+    # attack 5: checkerboard squares left inside the slash, too broken up to find by colour
+    from PIL import ImageDraw
+    patch = Image.new("L", sheet.size)
+    ImageDraw.Draw(patch).polygon([(4 * CELL + x, CELL + y) for x, y in
+                                   ((220, 282), (253, 286), (292, 340), (284, 352), (240, 342), (218, 300))], fill=255)
+    px, inside = sheet.load(), patch.load()
+    for y in range(CELL, 2 * CELL):
+        for x in range(4 * CELL, 5 * CELL):
+            p = px[x, y]
+            if inside[x, y] and min(p[:3]) > 180 and max(p[:3]) - min(p[:3]) < 20:
+                px[x, y] = (232, 250, 252, 255)
 sheet.save(OUT)

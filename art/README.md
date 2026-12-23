@@ -266,6 +266,16 @@ re-run it.
   3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/surf-wisp-qwen/final src/assets/foes/surf-wisp-smooth.png 8 6`.
      `final/still-base.json` keeps the splash on the ground while it ripples and floats the loose
      drops. The pixel `surf-wisp.png` stays.
+- `wind-wisp` (Formless Swirl, gen-004) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way, the last of the wisps. Its work is in `art/foe-wip/wind-wisp-qwen/`:
+  1. `wisp_guide.py wind-wisp …/guide.png` (its `clear_checker` removes the untinted checkerboard
+     scraps and patches the ones inside attack 5's slash), then `gen_qwen_edit.py`, seed 7, no `REF`
+     (`render.sh`, then `render-fix.sh` for frames that gained a swoosh, shadows or clouds).
+  2. `render-mouth.sh` edited single frames to lose fangs and shadows. It drew smiles on attacks 1,
+     6 and 8, so `fix_faces.py` flips those mouths into frowns and paints out the last shadows.
+     `final/death-6.png` has its noisy background flattened.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/wind-wisp-qwen/final src/assets/foes/wind-wisp-smooth.png 8 8`.
+     The pixel `wind-wisp.png` stays.
 
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the

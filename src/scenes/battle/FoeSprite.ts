@@ -20,7 +20,7 @@ import grabsackUrl from '../../assets/foes/grabsack.png';
 import peckingCrowUrl from '../../assets/foes/pecking-crow.png';
 import emptyBasketUrl from '../../assets/foes/empty-basket.png';
 import chainSnarlUrl from '../../assets/foes/chain-snarl.png';
-import windWispUrl from '../../assets/foes/wind-wisp.png';
+import windWispUrl from '../../assets/foes/wind-wisp-smooth.png';
 import flameWispUrl from '../../assets/foes/flame-wisp-smooth.png';
 import stormWispUrl from '../../assets/foes/storm-wisp-smooth.png';
 import leafWispUrl from '../../assets/foes/leaf-wisp-smooth.png';
@@ -248,14 +248,18 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
   'stone-golem': { ...PAINTED, url: stoneGolemUrl, bodyHeight: 74, shadow: 64, front: 40 },
   // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
   // it hovers, so its lowest wisp sits above the ground line.
+  // AI-drafted smooth wind wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py).
   'wind-wisp': {
     ...PAINTED,
     ...GLIDE,
     url: windWispUrl,
-    feet: { x: 64, y: 112 },
-    bodyHeight: 61,
-    shadow: 34,
-    front: 22,
+    cell: 320,
+    feet: { x: 160, y: 288 },
+    detail: 4,
+    smooth: true,
+    bodyHeight: 244,
+    shadow: 136,
+    front: 88,
   },
   // AI-drafted smooth flame wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py). It
   // flies up and fires a beam from its hands.
