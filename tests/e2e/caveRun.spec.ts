@@ -134,6 +134,7 @@ test('the run pauses while a question is up; time running out ends it; slow mode
   expect((await cave(page)).missed).toMatchObject({ chosen: null });
 
   const slow = await page.context().newPage();
+  await page.close(); // or it keeps drawing beside the new page, for half of the CPU each
   await seedSave(slow, returningSave({}, { caveSlow: true }));
   await slow.goto('/?scene=caverun&seed=5&fast=1&narration=off');
   await waitFor(slow, "s.caveRun && s.caveRun.phase === 'question'");

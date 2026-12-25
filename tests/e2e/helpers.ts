@@ -17,19 +17,35 @@ export async function waitFor(page: Page, fn: string, timeout = 20_000): Promise
 }
 
 /**
+ * Where a named target is on the page, or null if there is no such target. Read in one round trip:
+ * on a busy machine each one takes a few frames, and some targets move. Reads after the next frame,
+ * because Phaser takes taps on a new object only from the frame after the one that made it.
+ */
+async function targetPoint(page: Page, key: string): Promise<{ x: number; y: number } | null> {
+  const found = await page.evaluate(async (k) => {
+    await new Promise(requestAnimationFrame);
+    const s = window.__TEST__;
+    const t = s?.targets[k];
+    if (!s || !t) return null;
+    const box = document.querySelector('#game canvas')?.getBoundingClientRect();
+    if (!box?.width || !box.height) return 'canvas not visible';
+    return {
+      x: box.x + (t.x * box.width) / s.gameWidth,
+      y: box.y + (t.y * box.height) / s.gameHeight,
+    };
+  }, key);
+  if (typeof found === 'string') throw new Error(found);
+  return found;
+}
+
+/**
  * Taps a named target at its on-screen position. Uses real touch events (both test devices are
  * touch phones), so this exercises the same input path as a finger on iOS/Android.
  */
 export async function tap(page: Page, key: string): Promise<void> {
-  const s = await state(page);
-  const t = s.targets[key];
-  expect(t, `target "${key}" should exist`).toBeTruthy();
-  const box = await page.locator('#game canvas').boundingBox();
-  if (!box) throw new Error('canvas not visible');
-  await page.touchscreen.tap(
-    box.x + (t!.x * box.width) / s.gameWidth,
-    box.y + (t!.y * box.height) / s.gameHeight,
-  );
+  const at = await targetPoint(page, key);
+  expect(at, `target "${key}" should exist`).toBeTruthy();
+  await page.touchscreen.tap(at!.x, at!.y);
 }
 
 /** Waits for the hero's turn (action bar enabled). */
@@ -107,15 +123,9 @@ export async function snap(page: Page, path: string): Promise<void> {
 
 /** Taps a target only if it still exists (for things that move or disappear, like orbs). */
 export async function tapIfPresent(page: Page, key: string): Promise<boolean> {
-  const s = await state(page);
-  const t = s.targets[key];
-  if (!t) return false;
-  const box = await page.locator('#game canvas').boundingBox();
-  if (!box) return false;
-  await page.touchscreen.tap(
-    box.x + (t.x * box.width) / s.gameWidth,
-    box.y + (t.y * box.height) / s.gameHeight,
-  );
+  const at = await targetPoint(page, key);
+  if (!at) return false;
+  await page.touchscreen.tap(at.x, at.y);
   return true;
 }
 
