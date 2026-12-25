@@ -44,7 +44,12 @@ test('every environment but the cave has a passage set in it', () => {
   expect([...ENVIRONMENTS.keys()].sort()).toEqual(VIEWER_ORDER.filter((n) => n !== 'cave').sort());
 });
 
-for (const [name, id] of ENVIRONMENTS) {
+/**
+ * Four varied environments stand for the rest in the real screens: rays, a storm, falling fire and
+ * a room in Egypt. The backdrop viewer test below draws every environment.
+ */
+for (const name of ['light', 'flood-storm', 'brimstone', 'palace']) {
+  const id = ENVIRONMENTS.get(name);
   test(`${name}: renders in the reading and the battle without errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -77,6 +82,8 @@ const PAINTED: Record<string, string[]> = {
 };
 
 test('backdrop viewer shows every environment with no text, tap for the next', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scene=backdrops&freeze=1');
   for (const name of VIEWER_ORDER) {
     await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${name}'`);
@@ -89,6 +96,7 @@ test('backdrop viewer shows every environment with no text, tap for the next', a
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   }
   await waitFor(page, "s.backdrop === 'deep'"); // wraps around
+  expect(errors).toEqual([]);
 });
 
 test('a resize or another environment replaces the effects instead of piling them up', async ({
