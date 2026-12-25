@@ -1,0 +1,20 @@
+{
+ "idle": {
+  "0": "It has no tail.",
+  "2": "It has no tail.",
+  "5": "It has no tail."
+ },
+ "hurt": {
+  "1": "It has no tail."
+ },
+ "death": {
+  "3": "It has no tail. Its eyes are shut."
+ },
+ "attack": {
+  "1": "One thin dark tail curls low on the ground to the left.",
+  "3": "One thin dark tail whips far out to the left, with a few thin grey swoosh lines.",
+  "4": "One thin dark tail curls in front of it on the left.",
+  "5": "It has no tail.",
+  "6": "It has no tail."
+ }
+}

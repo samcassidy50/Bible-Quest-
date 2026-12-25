@@ -6,3 +6,5 @@ playwright-report
 test-results
 package-lock.json
 src/core/anim/heroSheet.ts
+art/foe-wip
+retell-trial/diff.html

@@ -341,6 +341,12 @@ birds, perched, tree"`. Basket: strength 0.42 (0.5 dripped from the rim and dark
      Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
      `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
+## Foe work images are not in git
+
+The images in `art/foe-wip/` (guides, trials, single frames) come to hundreds of MB, so git ignores new
+ones: only their prompts, notes and scripts are tracked. The game does not need them, but rebuilding a
+smooth foe from its drawn frames does, so back that folder up yourself.
+
 ## Smooth redraws of the other foes (2026-12-24)
 
 `viper`, `hissling`, `deluge`, `wave`, `whirlwind`, `gust`, `grabsack`, `rock-rhino`, `grain-scarab`,
