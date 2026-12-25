@@ -91,7 +91,7 @@ interface Marker {
  *
  * There is one map per part of the story (core/map/worldMap.ts). A later map opens when a
  * location on an earlier one is won: a signpost appears there, and a button at the top left
- * switches between the maps the player has opened. The shown map is kept in the registry
+ * switches between the maps the player has opened (a list once there are three). The shown map is kept in the registry
  * (`mapId`), so coming back from a passage returns to its map.
  */
 export class MapScene extends Phaser.Scene {
@@ -113,6 +113,11 @@ export class MapScene extends Phaser.Scene {
   private beginBtn?: Button;
   private hud: Phaser.GameObjects.GameObject[] = [];
   private menu = new Map<string, Button>();
+  /** The open list of maps, with its tap targets for tests. */
+  private mapList?: {
+    panel: Phaser.GameObjects.Container;
+    targets: Record<string, { x: number; y: number }>;
+  };
   private revealing = false;
   private drag = { down: false, moved: false, x: 0, scroll: 0 };
 
@@ -133,6 +138,7 @@ export class MapScene extends Phaser.Scene {
     this.hud = [];
     this.card = undefined;
     this.cardId = null;
+    this.mapList = undefined;
     this.revealing = false;
     this.signposts = new Map();
 
@@ -305,6 +311,51 @@ export class MapScene extends Phaser.Scene {
     this.signposts.set(to.id, c);
   }
 
+  /** The list of open maps under the map button (three or more are open); a second tap closes it. */
+  private toggleMapList(maps: readonly MapId[]): void {
+    if (this.mapList) {
+      this.closeMapList();
+      return;
+    }
+    this.closeCard();
+    const rows = maps.filter((m) => m !== this.mapId);
+    const [w, rowH] = [280, 66];
+    const h = rows.length * rowH + 24;
+    const x = this.insets.left + 24 + w / 2;
+    const y = this.insets.top + 80 + h / 2;
+    const buttons = rows.map(
+      (id, i) =>
+        new Button(this, 0, -h / 2 + 12 + rowH * (i + 0.5), {
+          width: w - 30,
+          height: 54,
+          radius: 27,
+          label: worldMap(id).short,
+          fontSize: 19,
+          fontFamily: FONT_PIXEL,
+          fill: 0x6b4a22,
+          onTap: () => this.switchTo(id),
+        }),
+    );
+    const panel = this.add
+      .container(x, y, [pixelBox(this, UI.panel, 0, 0, w, h), ...buttons])
+      .setDepth(60);
+    pinToScreen(panel);
+    this.mapList = {
+      panel,
+      targets: Object.fromEntries(
+        rows.map((id, i) => [`map:${id}`, { x, y: Math.round(y + buttons[i]!.y) }]),
+      ),
+    };
+    this.sync();
+  }
+
+  private closeMapList(): void {
+    if (!this.mapList) return;
+    this.mapList.panel.destroy();
+    this.mapList = undefined;
+    this.sync();
+  }
+
   private switchTo(id: MapId): void {
     this.registry.set('mapId', id);
     this.cameras.main.fadeOut(200, 27, 21, 48);
@@ -439,20 +490,24 @@ export class MapScene extends Phaser.Scene {
         .setOrigin(1, 0.5),
     );
 
-    // With more than one map open, a button at the top left goes to the next one.
+    // With two maps open, a button at the top left goes to the other one; with more, it opens a list.
     const maps = unlockedMaps(progress.save, this.unlockAll());
     if (maps.length > 1) {
-      const next = maps[(maps.indexOf(this.mapId) + 1) % maps.length]!;
+      const other = maps.length === 2 ? maps.find((m) => m !== this.mapId)! : undefined;
       const b = fixed(
         new Button(this, ins.left + 24 + 110, ins.top + 41, {
           width: 220,
           height: 56,
           radius: 28,
-          label: `🗺️ ${worldMap(next).short}`,
+          label: `🗺️ ${other ? worldMap(other).short : 'Maps'}`,
           fontSize: 19,
           fontFamily: FONT_PIXEL,
           fill: 0x6b4a22,
-          onTap: () => !this.revealing && this.switchTo(next),
+          onTap: () => {
+            if (this.revealing) return;
+            if (other) this.switchTo(other);
+            else this.toggleMapList(maps);
+          },
         }),
       );
       this.menu.set('mapSwitch', b);
@@ -501,7 +556,10 @@ export class MapScene extends Phaser.Scene {
       'pointerup',
       (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
         // Tapping empty map closes the card.
-        if (!this.drag.moved && over.length === 0) this.closeCard();
+        if (!this.drag.moved && over.length === 0) {
+          this.closeCard();
+          this.closeMapList();
+        }
         this.time.delayedCall(0, () => (this.drag.down = false));
       },
     );
@@ -665,6 +723,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private closeCard(): void {
+    this.closeMapList();
     this.card?.destroy();
     this.card = undefined;
     this.cardId = null;
@@ -766,6 +825,7 @@ export class MapScene extends Phaser.Scene {
       const x = Math.round(c.x - cam.scrollX);
       if (x > 30 && x < width - 30) targets[`signpost:${id}`] = { x, y: Math.round(c.y + 10) };
     }
+    Object.assign(targets, this.mapList?.targets);
     if (this.card && this.beginBtn) {
       targets['begin'] = {
         x: Math.round(this.card.x + this.beginBtn.x),

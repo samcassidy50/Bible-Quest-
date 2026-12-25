@@ -148,8 +148,8 @@ Flags: `grown-up` = told gently, worth a careful read. `hard` = needs its own ye
 | jhn-014 | He Must Grow Greater       | JHN 3:22-30 |          |
 | jhn-015 | From Above                 | JHN 3:31-36 |          |
 | jhn-016 | Living Water               | JHN 4:1-10  |          |
-| jhn-017 | The Woman at the Well      | JHN 4:11-19 | grown-up |
-| jhn-018 | Spirit and Truth           | JHN 4:20-26 |          |
+| jhn-017 | The Woman at the Well      | JHN 4:11-18 | grown-up |
+| jhn-018 | Spirit and Truth           | JHN 4:19-26 |          |
 | jhn-019 | Fields Ready for Harvest   | JHN 4:27-38 |          |
 | jhn-020 | The Town Believes          | JHN 4:39-45 |          |
 | jhn-021 | Your Son Lives             | JHN 4:46-54 |          |

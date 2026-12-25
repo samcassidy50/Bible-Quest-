@@ -68,6 +68,14 @@ const LANDMARK_AT: Record<string, { x: number; dy: number }> = {
   palace: { x: 0.6, dy: -10 }, // Pharaoh's throne on its steps
   granary: { x: 0.8, dy: -28 }, // the tall storehouse
   goshen: { x: 0.76, dy: -26 }, // the family's homestead
+  temple: { x: 0.76, dy: -24 }, // the temple, rising behind its porch
+  well: { x: 0.74, dy: -26 }, // Jacob's well
+  galilee: { x: 0.76, dy: -22 }, // a fishing boat drawn up on the shore
+  jerusalem: { x: 0.76, dy: -24 }, // the city gate
+  sheepfold: { x: 0.75, dy: -24 }, // the fold with its one gate
+  bethany: { x: 0.76, dy: -26 }, // the rock tomb behind the olives
+  'upper-room': { x: 0.72, dy: -10 }, // the supper table
+  'garden-tomb': { x: 0.75, dy: -26 }, // the open tomb
 };
 
 /** The light painted into a sky (native sky pixels, 560x200): effects gather around it. */
@@ -117,6 +125,21 @@ const LOOKS: Record<string, Look> = {
   palace: { sky: [0x0e1a3a, 0xac865a, 0xe2c290] },
   granary: { sky: [0x5a7ab0, 0xbab8b4, 0xf8d07a] },
   goshen: { sky: [0x3a5a96, 0x9c9ca4, 0xf8d080] },
+  jordan: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  cana: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  temple: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  well: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  galilee: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  'lake-storm': { sky: [0x080a1c, 0x1d2648, 0x485874] },
+  jerusalem: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  sheepfold: { sky: [0x46508e, 0xbc9ca4, 0xfce0a0] },
+  bethany: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  'upper-room': { sky: [0x241810, 0x4e3726, 0x9a7654] },
+  vineyard: { sky: [0x3f7cc4, 0x8cbadc, 0xf2e6be] },
+  gethsemane: { sky: [0x080a1c, 0x1d2648, 0x485874] },
+  courtyard: { sky: [0x080a1c, 0x1d2648, 0x485874] },
+  golgotha: { sky: [0x17131f, 0x4e3a42, 0xc49a70] },
+  'garden-tomb': { sky: [0x3a4a8a, 0xd0a4a8, 0xfff2c8] },
   cave: { sky: [0x06050b, 0x151226, 0x2e2547] },
 };
 
@@ -1397,7 +1420,17 @@ export class Backdrop {
         break;
       case 'canaan':
       case 'goshen':
-        // Birds over the hill country, or over Goshen's fields at evening.
+      case 'jordan':
+      case 'cana':
+      case 'temple':
+      case 'well':
+      case 'galilee':
+      case 'jerusalem':
+      case 'sheepfold':
+      case 'bethany':
+      case 'vineyard':
+      case 'garden-tomb':
+        // Birds over the hill country, over Goshen's fields at evening, or over John's land.
         this.birds(add, loop, rng, 0x3a4e72, 4);
         break;
       case 'dothan':
@@ -1475,9 +1508,32 @@ export class Backdrop {
           });
         }
         break;
+      case 'lake-storm':
+        // Spray torn off the waves by the wind.
+        for (let i = 0; i < 22; i++) {
+          const d = add(
+            this.scene.add.circle(
+              rng.next() * W,
+              gy - rng.next() * 90,
+              1.5 + rng.next() * 1.5,
+              0xa8c4d0,
+              0.6,
+            ),
+          );
+          loop(d, {
+            x: d.x - 260,
+            y: d.y - 30,
+            alpha: 0,
+            duration: 1300 + rng.next() * 1200,
+            delay: rng.next() * 1800,
+          });
+        }
+        break;
       case 'prison':
       case 'palace':
-        // Dust motes drifting in the light (the prison) or in the braziers' glow (the palace).
+      case 'upper-room':
+      case 'courtyard':
+        // Dust motes drifting in the light (the prison), or specks in the glow of a fire or lamps.
         for (let i = 0; i < 18; i++) {
           const m = add(
             this.scene.add.circle(

@@ -9,14 +9,15 @@ import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads'
  * Each map is a tree of paths: each location names the one it follows (`after`), always on the
  * same map. On Genesis 1–11, Beginnings is one trail; after it the player chooses a path (Noah,
  * Babel or Sodom), and each path opens on its own. A later map opens when a location on an
- * earlier one is won (`opensAfter`): Joseph in Egypt opens at the end of the Noah path.
+ * earlier one is won (`opensAfter`): Joseph in Egypt opens at the end of the Noah path, and the
+ * three maps of the Gospel of John (docs/john-plan.md) follow Joseph one after another.
  *
  * A map may list locations whose passages aren't written yet. Pass `built` to the reveal rules:
  * such a location shows as "coming soon" when it would otherwise be open.
  */
 export const WORLD_H = 720;
 
-export const MAP_IDS = ['genesis', 'egypt'] as const;
+export const MAP_IDS = ['genesis', 'egypt', 'john-1', 'john-2', 'john-3'] as const;
 export type MapId = (typeof MAP_IDS)[number];
 
 export type { Point };
@@ -87,6 +88,13 @@ const JOSEPH = [
   ...[166, 167, 168],
 ].map((n) => `gen-${String(n).padStart(3, '0')}`);
 
+/** The Gospel of John (docs/john-plan.md, content/plans/JHN.json): one trail per map. */
+const johnTrail = (from: number, to: number): string[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => `jhn-${String(from + i).padStart(3, '0')}`);
+const JOHN_1 = johnTrail(1, 34);
+const JOHN_2 = johnTrail(35, 67);
+const JOHN_3 = johnTrail(68, 102);
+
 /** The paths after Beginnings, offered as a choice at its last location. */
 export const MAP_PATHS: readonly MapPath[] = [
   { name: 'Noah and the Flood', ids: NOAH },
@@ -115,7 +123,7 @@ export const WORLD_MAPS: readonly WorldMap[] = [
     width: 4700,
     regions: [
       // Between the road out (along the top) and the road back (along the bottom).
-      { name: 'CANAAN', x: 330, y: 380 },
+      { name: 'CANAAN', x: 480, y: 380 },
       { name: 'GOSHEN', x: 960, y: 380 },
       { name: 'THE PRISON', x: 1560, y: 380 },
       { name: 'THE NILE', x: 2400, y: 380 },
@@ -125,6 +133,55 @@ export const WORLD_MAPS: readonly WorldMap[] = [
     paths: [],
     opensAfter: 'gen-027',
     signpost: { x: 4030, y: 330 },
+  },
+  {
+    id: 'john-1',
+    title: 'John 1–6 · Signs',
+    short: 'John: Signs',
+    width: 3900,
+    regions: [
+      { name: 'THE JORDAN', x: 560, y: 380 },
+      { name: 'CANA', x: 1130, y: 380 },
+      { name: 'JERUSALEM', x: 2060, y: 380 },
+      { name: 'SAMARIA', x: 3330, y: 380 },
+      { name: 'SEA OF GALILEE', x: 780, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'gen-168',
+    signpost: { x: 200, y: 335 },
+  },
+  {
+    id: 'john-2',
+    title: 'John 7–12 · The Light',
+    short: 'John: The Light',
+    width: 3900,
+    regions: [
+      { name: 'THE TEMPLE', x: 1000, y: 380 },
+      { name: 'POOL OF SILOAM', x: 2480, y: 380 },
+      { name: 'THE SHEEPFOLD', x: 3370, y: 380 },
+      { name: 'BETHANY', x: 2300, y: 670 },
+      { name: 'ROAD OF PALMS', x: 900, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'jhn-034',
+    signpost: { x: 200, y: 335 },
+  },
+  {
+    id: 'john-3',
+    title: 'John 13–21 · The Hour',
+    short: 'John: The Hour',
+    width: 4100,
+    regions: [
+      { name: 'THE UPPER ROOM', x: 900, y: 380 },
+      { name: 'THE VINEYARD', x: 2000, y: 380 },
+      { name: 'GETHSEMANE', x: 3480, y: 380 },
+      { name: 'THE HILL', x: 2700, y: 670 },
+      { name: 'THE GARDEN TOMB', x: 1650, y: 670 },
+      { name: 'THE LAKE SHORE', x: 520, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'jhn-067',
+    signpost: { x: 200, y: 335 },
   },
 ];
 
@@ -239,25 +296,74 @@ const JOSEPH_ROAD: Point[] = [
 /** The point mirrored through `p` from `q`: a phantom end that keeps a road straight there. */
 const mirror = (p: Point, q: Point): Point => ({ x: 2 * p.x - q.x, y: 2 * p.y - q.y });
 
-const josephRoad = (() => {
-  const pts = JOSEPH_ROAD;
-  const path = smoothPath([mirror(pts[0]!, pts[1]!), ...pts, mirror(pts.at(-1)!, pts.at(-2)!)], 24);
-  return { path, cum: cumulative(path) };
-})();
-/** Distance along Joseph's road of each of his passages. */
-const josephAt = JOSEPH.map((_, i) => (josephRoad.cum.at(-1)! * i) / (JOSEPH.length - 1));
-
-function josephPlaces(): Record<string, [number, number]> {
-  const out: Record<string, [number, number]> = {};
-  const { path, cum } = josephRoad;
-  JOSEPH.forEach((id, i) => {
-    const p = pointAt(path, cum, josephAt[i]!);
-    out[id] = [Math.round(p.x), Math.round(p.y)];
-  });
-  return out;
+/**
+ * A road in two bands, like Joseph's: east along the top, round the east end, back west along the
+ * bottom. The heights (one per bend) keep the bends uneven.
+ */
+function twoBands(width: number, top: readonly number[], bottom: readonly number[]): Point[] {
+  const along = (ys: readonly number[], x0: number, x1: number) =>
+    ys.map((y, i) => ({
+      x: Math.round(x0 + ((x1 - x0) * i) / (ys.length - 1) + (i % 3 === 1 ? 24 : 0)),
+      y,
+    }));
+  return [
+    ...along(top, 200, width - 290),
+    { x: width - 145, y: 300 },
+    { x: width - 200, y: 465 },
+    ...along(bottom, width - 420, 200),
+  ];
 }
 
-const PLACES: Record<string, [number, number]> = { ...GENESIS_PLACES, ...josephPlaces() };
+const JOHN_1_ROAD = twoBands(
+  3900,
+  [190, 280, 170, 120, 250, 295, 190, 120, 240, 290, 180, 125, 230, 290, 200, 120, 215, 290, 180],
+  [560, 480, 575, 580, 485, 570, 480, 540, 580, 490, 570, 480, 500, 580, 490, 480, 575, 560, 480],
+);
+const JOHN_2_ROAD = twoBands(
+  3900,
+  [190, 120, 240, 290, 170, 125, 265, 285, 160, 120, 230, 290, 200, 120, 180, 290, 240, 130, 170],
+  [575, 490, 480, 580, 540, 480, 575, 500, 480, 570, 580, 485, 560, 480, 520, 580, 490, 570, 480],
+);
+const JOHN_3_ROAD = twoBands(
+  4100,
+  [
+    190, 285, 240, 125, 170, 290, 250, 120, 200, 290, 170, 120, 250, 290, 190, 125, 240, 285, 190,
+    150,
+  ],
+  [
+    560, 480, 540, 580, 485, 575, 480, 510, 580, 490, 570, 480, 560, 580, 480, 530, 580, 490, 575,
+    480,
+  ],
+);
+
+/** A trail whose passages are spread evenly along one smooth road. */
+interface EvenRoad {
+  ids: readonly string[];
+  path: Point[];
+  cum: number[];
+  /** Distance along the road of each passage. */
+  at: number[];
+}
+
+function evenRoad(ids: readonly string[], pts: readonly Point[]): EvenRoad {
+  const path = smoothPath([mirror(pts[0]!, pts[1]!), ...pts, mirror(pts.at(-1)!, pts.at(-2)!)], 24);
+  const cum = cumulative(path);
+  return { ids, path, cum, at: ids.map((_, i) => (cum.at(-1)! * i) / (ids.length - 1)) };
+}
+
+const EVEN_ROADS: readonly EvenRoad[] = [
+  evenRoad(JOSEPH, JOSEPH_ROAD),
+  evenRoad(JOHN_1, JOHN_1_ROAD),
+  evenRoad(JOHN_2, JOHN_2_ROAD),
+  evenRoad(JOHN_3, JOHN_3_ROAD),
+];
+
+const PLACES: Record<string, [number, number]> = { ...GENESIS_PLACES };
+for (const { ids, path, cum, at } of EVEN_ROADS)
+  ids.forEach((id, i) => {
+    const p = pointAt(path, cum, at[i]!);
+    PLACES[id] = [Math.round(p.x), Math.round(p.y)];
+  });
 
 /** Each location follows the one before it on its trail; a path's first follows `from`. */
 function trail(ids: readonly string[], from?: string): [string, string | undefined][] {
@@ -270,14 +376,20 @@ const AFTER = new Map([
   ...trail(BABEL, 'gen-011'),
   ...trail(SODOM, 'gen-011'),
   ...trail(JOSEPH),
+  ...trail(JOHN_1),
+  ...trail(JOHN_2),
+  ...trail(JOHN_3),
 ]);
 
 const ON_MAP: [MapId, readonly string[]][] = [
   ['genesis', [...BEGINNINGS, ...NOAH, ...BABEL, ...SODOM]],
   ['egypt', JOSEPH],
+  ['john-1', JOHN_1],
+  ['john-2', JOHN_2],
+  ['john-3', JOHN_3],
 ];
 
-/** Locations in reading order (each map in turn: Beginnings, then each path, then Joseph). */
+/** Locations in reading order (each map in turn: Beginnings, then each path, then Joseph, then John). */
 export const MAP_NODES: readonly MapNode[] = ON_MAP.flatMap(([map, ids]) =>
   ids.map((id) => {
     const [x, y] = PLACES[id]!;
@@ -479,8 +591,8 @@ export function signpostsOn(save: SaveData, map: MapId, unlockAll = false): Worl
 
 /**
  * The road into `node` from the location it follows, as a polyline from that location to `node`
- * (empty for a map's first location). Roads bend through their bends (Genesis) or follow
- * Joseph's road, and curve smoothly on through each location into the road after it.
+ * (empty for a map's first location). Roads bend through their bends (Genesis) or follow their
+ * map's one road (Joseph, John), and curve smoothly on through each location into the road after it.
  */
 export function trailPath(node: MapNode): Point[] {
   let path = roadCache.get(node.id);
@@ -496,8 +608,11 @@ const roadCache = new Map<string, Point[]>();
 function buildRoad(node: MapNode): Point[] {
   const a = parentOf(node);
   if (!a) return [];
-  const j = JOSEPH.indexOf(node.id);
-  if (j > 0) return slicePath(josephRoad.path, josephRoad.cum, josephAt[j - 1]!, josephAt[j]!);
+  const road = EVEN_ROADS.find((r) => r.ids.includes(node.id));
+  if (road) {
+    const i = road.ids.indexOf(node.id);
+    return slicePath(road.path, road.cum, road.at[i - 1]!, road.at[i]!);
+  }
   const bends = GENESIS_BENDS[node.id] ?? [];
   // The points either side steer the curve: where the road before `a` comes from, and where the
   // road after `node` goes (its first bend, or the location itself).

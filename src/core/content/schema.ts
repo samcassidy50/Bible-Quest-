@@ -116,6 +116,22 @@ export const SETTINGS = [
   'palace',
   'granary',
   'goshen',
+  // The Gospel of John.
+  'jordan',
+  'cana',
+  'temple',
+  'well',
+  'galilee',
+  'lake-storm',
+  'jerusalem',
+  'sheepfold',
+  'bethany',
+  'upper-room',
+  'vineyard',
+  'gethsemane',
+  'courtyard',
+  'golgotha',
+  'garden-tomb',
   // Not a passage's setting: the Cave Run trials (src/scenes/caveRun) run through it.
   'cave',
 ] as const;
