@@ -7,8 +7,8 @@
     {
       "verses": "10-13",
       "foe": {
-        "id": "rule-rattler",
-        "name": "Rule-Rattler",
+        "id": "heavy-mat-muddle",
+        "name": "Heavy-Mat Muddle",
         "maxHp": 50,
         "attack": 13,
         "color": "#5a4a3a",

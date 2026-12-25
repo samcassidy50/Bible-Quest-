@@ -7,8 +7,8 @@
     {
       "verses": "18-21",
       "foe": {
-        "id": "mean-words-mob",
-        "name": "Mean-Words Mob",
+        "id": "mean-words-muddle",
+        "name": "Mean-Words Muddle",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a7a8a",
@@ -102,7 +102,7 @@
       "id": "jhn-078-q3",
       "type": "multiple_choice",
       "difficulty": "easy",
-      "prompt": "How did they hate Jesus?",
+      "prompt": "Why did they hate Jesus?",
       "choices": [
         "For no reason",
         "Because He was late",

@@ -99,8 +99,8 @@
       "id": "jhn-084-q5",
       "type": "multiple_choice",
       "difficulty": "easy",
-      "prompt": "When did the Father begin to love Jesus?",
-      "choices": ["Before the world was made", "At the wedding", "Last year", "At the feast"],
+      "prompt": "Jesus said to the Father, “You loved Me before...” what?",
+      "choices": ["The world was made", "The wedding", "The rain came", "The feast"],
       "answerIndex": 0,
       "highlight": "You loved Me before the world was made",
       "section": 2

@@ -7,8 +7,8 @@
     {
       "verses": "12-14",
       "foe": {
-        "id": "helpless-knot",
-        "name": "Helpless Knot",
+        "id": "helpless-feeling",
+        "name": "Helpless Feeling",
         "maxHp": 50,
         "attack": 13,
         "color": "#c87030",

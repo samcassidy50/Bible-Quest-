@@ -238,7 +238,7 @@ Some leaders are angry that Jesus healed on the Sabbath. Jesus says that His Fat
 
 | Verses | Monster              | Sprite         | Description                                                      |
 | ------ | -------------------- | -------------- | ---------------------------------------------------------------- |
-| 10–13  | Rule-Rattler         | `grain-scarab` | A clicking beetle that counts tiny rules and forgets to be glad. |
+| 10–13  | Heavy-Mat Muddle     | `grain-scarab` | A clicking beetle that counts tiny rules and forgets to be glad. |
 | 14–18  | Boiling Anger (boss) | `slime-lava`   | A red-hot blob that bubbles over when someone else does good.    |
 
 ### jhn-024 · The Father and the Son (John 5:19–29)
@@ -378,7 +378,7 @@ The people argue about where Jesus comes from. He says that God sent Him. Backgr
 
 | Verses | Monster                 | Sprite          | Description                                                         |
 | ------ | ----------------------- | --------------- | ------------------------------------------------------------------- |
-| 25–27  | We-Know-It-All          | `thunder-cloud` | A big-headed cloud that is so sure of itself it never looks closer. |
+| 25–27  | Too-Sure Swirl          | `thunder-cloud` | A big-headed cloud that is so sure of itself it never looks closer. |
 | 28–31  | Clutching Shadow (boss) | `shade-wisp`    | A shadow with long grabbing fingers that close on nothing.          |
 
 ### jhn-039 · Rivers of Living Water (John 7:32–39)
@@ -441,10 +441,10 @@ Jesus says that the truth sets people free. Sin is like a master, but the Son ca
 
 Jesus tells people who want to kill Him that they are copying the devil, the father of lies. God’s children listen to God. Background: `temple`.
 
-| Verses | Monster             | Sprite         | Description                                                                  |
-| ------ | ------------------- | -------------- | ---------------------------------------------------------------------------- |
-| 39–42  | Family-Name Boaster | `pecking-crow` | A strutting crow that brags about its grandfather and forgets to be kind.    |
-| 43–47  | Lie-Spinner (boss)  | `viper`        | A long green snake that coils one lie around another until nothing is clear. |
+| Verses | Monster            | Sprite         | Description                                                                  |
+| ------ | ------------------ | -------------- | ---------------------------------------------------------------------------- |
+| 39–42  | Bragging Crow      | `pecking-crow` | A strutting crow that brags about its grandfather and forgets to be kind.    |
+| 43–47  | Lie-Spinner (boss) | `viper`        | A long green snake that coils one lie around another until nothing is clear. |
 
 ### jhn-046 · Before Abraham, I Am (John 8:48–59)
 
@@ -603,10 +603,10 @@ Many believe in Jesus, but the leaders are afraid and plan to kill Him. Backgrou
 
 Mary pours costly perfume on Jesus’s feet. Judas complains, but Jesus is glad of her gift. Background: `bethany`.
 
-| Verses | Monster             | Sprite         | Description                                                                        |
-| ------ | ------------------- | -------------- | ---------------------------------------------------------------------------------- |
-| 1–3    | Hold-It-Back        | `empty-basket` | A stingy basket with a tight lid that whispers, “Keep the best for yourself.”      |
-| 4–8    | Coin-Counter (boss) | `grabsack`     | A clinking money sack that knows the price of everything and the worth of nothing. |
+| Verses | Monster              | Sprite         | Description                                                                        |
+| ------ | -------------------- | -------------- | ---------------------------------------------------------------------------------- |
+| 1–3    | Hold-It-Back         | `empty-basket` | A stingy basket with a tight lid that whispers, “Keep the best for yourself.”      |
+| 4–8    | Greedy Jingle (boss) | `grabsack`     | A clinking money sack that knows the price of everything and the worth of nothing. |
 
 ### jhn-063 · The King on a Donkey (John 12:9–19)
 
@@ -755,7 +755,7 @@ Jesus warns that some people will hate His friends, as they hated Him. The Helpe
 
 | Verses | Monster                   | Sprite         | Description                                                                 |
 | ------ | ------------------------- | -------------- | --------------------------------------------------------------------------- |
-| 18–21  | Mean-Words Mob            | `pecking-crow` | A flock in one body, all beaks and jeers, that picks on anyone different.   |
+| 18–21  | Mean-Words Muddle         | `pecking-crow` | A squawking muddle of unkind words that pecks at anyone different.          |
 | 22–25  | No-Reason Rage            | `slime-lava`   | A boiling blob that is furious and cannot even say why.                     |
 | 26–27  | Swallow-Your-Words (boss) | `shade-wisp`   | A muffling shadow that puts a finger to your lips when it is time to speak. |
 
@@ -828,10 +828,10 @@ Judas brings soldiers to the garden at night. Jesus steps forward to protect His
 
 Jesus is tied up and taken away. Peter follows, but by the fire he says that he does not know Him. Background: `courtyard`.
 
-| Verses | Monster                 | Sprite     | Description                                                           |
-| ------ | ----------------------- | ---------- | --------------------------------------------------------------------- |
-| 12–14  | Helpless Knot           | `grabsack` | A rope-tied bundle that tightens around hope and says it is all over. |
-| 15–18  | I-Don’t-Know-Him (boss) | `hissling` | A small cold snake that says, “Just pretend you never met Him.”       |
+| Verses | Monster                 | Sprite     | Description                                                     |
+| ------ | ----------------------- | ---------- | --------------------------------------------------------------- |
+| 12–14  | Helpless Feeling        | `grabsack` | A sagging bundle of a feeling that says there is no hope left.  |
+| 15–18  | I-Don’t-Know-Him (boss) | `hissling` | A small cold snake that says, “Just pretend you never met Him.” |
 
 ### jhn-087 · Before the Rooster Crows (John 18:19–27)
 
@@ -846,20 +846,20 @@ Jesus answers bravely and truthfully. Peter says two more times that he does not
 
 Pilate asks Jesus if He is a king. Jesus says that His kingdom is not of this world. Background: `courtyard`.
 
-| Verses | Monster               | Sprite       | Description                                                                  |
-| ------ | --------------------- | ------------ | ---------------------------------------------------------------------------- |
-| 28–32  | Pass-the-Blame        | `grabsack`   | A hot-potato sack that is tossed from hand to hand so nobody has to hold it. |
-| 33–37  | Crown-and-Sword       | `rock-rhino` | An iron-crowned beast that thinks kingdoms are only won by fighting.         |
-| 38–40  | Truth-Shrugger (boss) | `gust`       | A bored grey fog that says, “Who cares what is true?”                        |
+| Verses | Monster              | Sprite       | Description                                                                  |
+| ------ | -------------------- | ------------ | ---------------------------------------------------------------------------- |
+| 28–32  | Pass-the-Blame       | `grabsack`   | A hot-potato sack that is tossed from hand to hand so nobody has to hold it. |
+| 33–37  | Crown-and-Sword      | `rock-rhino` | An iron-crowned beast that thinks kingdoms are only won by fighting.         |
+| 38–40  | Who-Cares Fog (boss) | `gust`       | A bored grey fog that says, “Who cares what is true?”                        |
 
 ### jhn-089 · A Crown of Thorns (John 19:1–7)
 
 The soldiers hurt Jesus and make fun of Him. Pilate says again that He has done nothing wrong. Background: `courtyard`.
 
-| Verses | Monster            | Sprite         | Description                                                                        |
-| ------ | ------------------ | -------------- | ---------------------------------------------------------------------------------- |
-| 1–3    | Mocking Laughter   | `pecking-crow` | A jeering bird whose laugh is meant to make you ashamed of the One you love.       |
-| 4–7    | Shout-Along (boss) | `storm-wisp`   | A roaring cloud that grows whenever people shout something just because others do. |
+| Verses | Monster              | Sprite         | Description                                                                        |
+| ------ | -------------------- | -------------- | ---------------------------------------------------------------------------------- |
+| 1–3    | Mocking Laughter     | `pecking-crow` | A jeering bird whose laugh is meant to make you ashamed of the One you love.       |
+| 4–7    | Go-Along Echo (boss) | `storm-wisp`   | A roaring cloud that grows whenever people shout something just because others do. |
 
 ### jhn-090 · Pilate Decides (John 19:8–16)
 
@@ -867,7 +867,7 @@ Pilate is afraid. He wants to let Jesus go, but he gives in to the shouting. Bac
 
 | Verses | Monster              | Sprite       | Description                                                                    |
 | ------ | -------------------- | ------------ | ------------------------------------------------------------------------------ |
-| 8–11   | Power-Puffer         | `whirlwind`  | A swelling wind that boasts of its power and does not know it was only lent.   |
+| 8–11   | Puffed-Up Pride      | `whirlwind`  | A swelling wind that boasts of its power and does not know it was only lent.   |
 | 12–16  | Give-In Slump (boss) | `slime-blue` | A spineless puddle that knows what is right and lets the loudest voice decide. |
 
 ### jhn-091 · The Cross (John 19:17–24)

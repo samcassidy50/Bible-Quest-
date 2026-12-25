@@ -62,7 +62,7 @@
         "What John wants"
       ],
       "answerIndex": 0,
-      "highlight": "but what My Father wants",
+      "highlight": "My Father sent Me. I do not try to do what I want, but what He wants",
       "section": 1
     },
     {
@@ -79,7 +79,7 @@
       "id": "jhn-025-q3",
       "type": "multiple_choice",
       "difficulty": "easy",
-      "prompt": "Why did Jesus tell them this?",
+      "prompt": "Why did Jesus tell them about John?",
       "choices": [
         "So that they may be saved",
         "So that they would leave",

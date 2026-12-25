@@ -27,8 +27,8 @@
     {
       "verses": "4-7",
       "foe": {
-        "id": "shout-along",
-        "name": "Shout-Along",
+        "id": "go-along-echo",
+        "name": "Go-Along Echo",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a70a0",

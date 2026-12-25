@@ -1,6 +1,10 @@
 # The Gospel of John (plan)
 
-Status (2026-12-25): **plan only, nothing built.** Branch `john`, cut from `main`.
+Status (2026-12-25): **all 102 passages built as DRAFTS for human review** on branch `john`, cut
+from `main`: text, questions, monsters (`docs/john-encounters.md`), fifteen backgrounds and three
+maps. The user asked for the whole book in one go, so the pilot gate and the up-front approvals
+below were skipped: every passage marked `hard` or `grown-up` still needs a person to read it. The
+sections below are the plan as first written.
 
 ## Decisions (2026-12-25)
 

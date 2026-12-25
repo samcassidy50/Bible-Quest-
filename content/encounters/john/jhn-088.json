@@ -50,8 +50,8 @@
     {
       "verses": "38-40",
       "foe": {
-        "id": "truth-shrugger",
-        "name": "Truth-Shrugger",
+        "id": "who-cares-fog",
+        "name": "Who-Cares Fog",
         "maxHp": 80,
         "attack": 13,
         "color": "#c0a080",

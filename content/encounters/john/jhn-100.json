@@ -84,7 +84,7 @@
       "id": "jhn-100-q2",
       "type": "multiple_choice",
       "difficulty": "easy",
-      "prompt": "What did the other disciples pull behind the boat?",
+      "prompt": "What did the other disciples pull as they came in the boat?",
       "choices": ["The net full of fish", "A rock", "Another boat", "A tree"],
       "answerIndex": 0,
       "highlight": "pulling the net full of fish",

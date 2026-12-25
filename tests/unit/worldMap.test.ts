@@ -308,3 +308,32 @@ describe('side caves (Cave Run trials)', () => {
     expect(state(recordTrialWin(s, cave.id).save)).toBe('done');
   });
 });
+
+describe('the Gospel of John: three maps', () => {
+  const ids = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => `jhn-${String(from + i).padStart(3, '0')}`);
+
+  it('splits the 102 passages in order: 1–34, 35–67 and 68–102', () => {
+    expect(nodesOn('john-1').map((n) => n.id)).toEqual(ids(1, 34));
+    expect(nodesOn('john-2').map((n) => n.id)).toEqual(ids(35, 67));
+    expect(nodesOn('john-3').map((n) => n.id)).toEqual(ids(68, 102));
+    expect(ids(1, 102).filter((id) => !isBuilt(id))).toEqual([]);
+  });
+
+  it('opens each map by winning the end of the one before, the first after Joseph', () => {
+    for (const [map, last] of [
+      ['john-1', 'gen-168'],
+      ['john-2', 'jhn-034'],
+      ['john-3', 'jhn-067'],
+    ] as const) {
+      expect(mapUnlocked(newSave(), map), map).toBe(false);
+      expect(mapUnlocked(won(last), map), map).toBe(true);
+    }
+  });
+
+  it('starts each map with only its first passage open', () => {
+    const s = won('gen-168');
+    const states = nodeStates(s).filter((n) => n.id.startsWith('jhn-'));
+    expect(states.filter((n) => n.state === 'open').map((n) => n.id)).toEqual(['jhn-001']);
+  });
+});

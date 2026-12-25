@@ -84,7 +84,7 @@
       "prompt": "Who were the sisters of Lazarus?",
       "choices": ["Mary and Martha", "Ruth and Naomi", "Leah and Rachel", "Anna and Eve"],
       "answerIndex": 0,
-      "highlight": "her sister Martha",
+      "highlight": "Mary and her sister Martha",
       "section": 1
     },
     {
@@ -124,7 +124,7 @@
         "It was far away"
       ],
       "answerIndex": 0,
-      "highlight": "the leaders there were just trying to stone You",
+      "highlight": "the Jewish leaders there were just trying to stone You",
       "section": 3
     },
     {

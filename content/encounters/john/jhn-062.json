@@ -30,8 +30,8 @@
     {
       "verses": "4-8",
       "foe": {
-        "id": "coin-counter",
-        "name": "Coin-Counter",
+        "id": "greedy-jingle",
+        "name": "Greedy Jingle",
         "maxHp": 80,
         "attack": 14,
         "color": "#c87030",

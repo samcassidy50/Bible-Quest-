@@ -286,7 +286,9 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 Every passage has its own environment, painted by `python3 scripts/art/paint_backdrops.py`
 (previews in `art/backdrop-previews/`): deep, light, shore, wilds, garden, grove, wilderness,
 fields, shipyard, flood-storm, flood-clearing, babel, sodom, plain and brimstone; for Joseph in Egypt
-canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen. See the Backgrounds section of `CLAUDE.md`.
+canaan, dothan, caravan, estate, prison, nile, palace, granary and goshen; for the Gospel of John jordan, cana, temple, well, galilee,
+lake-storm, jerusalem, sheepfold, bethany, upper-room, vineyard, gethsemane, courtyard, golgotha and
+garden-tomb (no people are painted, and never Jesus). See the Backgrounds section of `CLAUDE.md`.
 
 - `rock-rhino` (replaces the minotaur in gen-031, 053, 124, 138, 146, 161) is a **brand-new AI-drafted creature**: a stone-plated rhinoceros in side profile. `gen_txt2img.py` (prompt asking for a strict side profile and four legs; `EXTRA_NEG` rules out front and top-down views), the chosen candidate mirrored to face left, `zoom_refine.py` (strength 0.42, seed 31), then `key_flat.py` (its grey body matches the grey background, so flat areas are keyed to magenta first) and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A first try, a stone golem, came out front-facing and was dropped. Needs human review.
 

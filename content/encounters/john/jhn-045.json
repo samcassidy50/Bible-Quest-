@@ -7,8 +7,8 @@
     {
       "verses": "39-42",
       "foe": {
-        "id": "family-name-boaster",
-        "name": "Family-Name Boaster",
+        "id": "bragging-crow",
+        "name": "Bragging Crow",
         "maxHp": 50,
         "attack": 13,
         "color": "#6a7a8a",

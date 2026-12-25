@@ -248,7 +248,7 @@ src/
     scripture/             # reading: parallax run, verse ticker, orbs, narration
     battle/                # BattleScene, QuestionCard, ActionBar, ResultPanel, ReviveScene,
                            #   BlessingStone/BlessingCard, ArmorPage, FoeSprite …
-    map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt)
+    map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt, John 1–3)
     caveRun/               # Cave Run trials
     intro/IntroScene.ts    # guardian angel intro
     menus/                 # hero select, hero name, character, equipment, forge, journal, settings
@@ -349,7 +349,7 @@ INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION ─(answer: powe
 
 ## 4. Content Plan: Starting in Genesis
 
-Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). Built so far (68 passages, all retellings and questions still AI drafts for review):
+Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). Built so far (68 Genesis passages and all 102 of John, 2026-12-25; all retellings and questions still AI drafts for review):
 
 | Map / path                     | Encounters                            | Passages                                  |
 | ------------------------------ | ------------------------------------- | ----------------------------------------- |
@@ -359,6 +359,9 @@ Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:**
 | ↳ Sodom (side path)            | gen-052–gen-054                       | Gen 19:1-29                               |
 | ↳ The Cave of Creation (trial) | after gen-008                         | questions from gen-001–gen-008 (§2.7)     |
 | Genesis 37–50 · Joseph         | gen-118–120, gen-124–161, gen-166–168 | Gen 37, 39:1–48:22, 50:1-21 (44 passages) |
+| John 1–6 · Signs               | jhn-001–jhn-034                       | John 1:1–6:71 (34 passages)               |
+| John 7–12 · The Light          | jhn-035–jhn-067                       | John 7:1–12:50 (33 passages)              |
+| John 13–21 · The Hour          | jhn-068–jhn-102                       | John 13:1–21:25 (35 passages)             |
 
 Not built yet (left out for now, as chosen in the plan): Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
 
