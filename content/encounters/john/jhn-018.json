@@ -1,0 +1,142 @@
+{
+  "id": "jhn-018",
+  "title": "Spirit and Truth",
+  "passage": "JHN 4:19-26",
+  "setting": "well",
+  "sections": [
+    {
+      "verses": "19-22",
+      "foe": {
+        "id": "wrong-place-quarrel",
+        "name": "Wrong-Place Quarrel",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "prophet"
+        },
+        {
+          "word": "mountain"
+        },
+        {
+          "word": "Jerusalem"
+        }
+      ]
+    },
+    {
+      "verses": "23-26",
+      "foe": {
+        "id": "just-pretending",
+        "name": "Just-Pretending",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "spirit"
+        },
+        {
+          "word": "Messiah"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-018-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the woman think Jesus was?",
+      "choices": [
+        "A prophet",
+        "A farmer",
+        "A king of Egypt",
+        "A soldier"
+      ],
+      "answerIndex": 0,
+      "highlight": "I can see that You are a prophet",
+      "section": 1
+    },
+    {
+      "id": "jhn-018-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where had the woman’s fathers worshiped?",
+      "choices": [
+        "On this mountain",
+        "In a boat",
+        "In Egypt",
+        "In a cave"
+      ],
+      "answerIndex": 0,
+      "highlight": "Our fathers worshiped on this mountain",
+      "section": 1
+    },
+    {
+      "id": "jhn-018-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus say God’s saving plan comes through?",
+      "choices": [
+        "The Jewish people",
+        "The Egyptians",
+        "The fishermen",
+        "The kings"
+      ],
+      "answerIndex": 0,
+      "highlight": "God’s saving plan comes through the Jewish people",
+      "section": 1
+    },
+    {
+      "id": "jhn-018-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How will true worshipers worship the Father?",
+      "choices": [
+        "In spirit and truth",
+        "With loud drums",
+        "Only at night",
+        "In a palace"
+      ],
+      "answerIndex": 0,
+      "highlight": "worship the Father in spirit and truth",
+      "section": 2
+    },
+    {
+      "id": "jhn-018-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did the woman know was coming?",
+      "choices": [
+        "The Messiah",
+        "Her brother",
+        "A storm",
+        "The king of Samaria"
+      ],
+      "answerIndex": 0,
+      "highlight": "I know that the Messiah is coming",
+      "section": 2
+    },
+    {
+      "id": "jhn-018-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus told the woman that He is the Messiah.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am He, the One who is talking to you.",
+      "section": 2
+    }
+  ]
+}

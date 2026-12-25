@@ -1,0 +1,144 @@
+{
+  "id": "jhn-013",
+  "title": "God So Loved the World",
+  "passage": "JHN 3:16-21",
+  "setting": "light",
+  "sections": [
+    {
+      "verses": "16-18",
+      "foe": {
+        "id": "nobody-loves-me",
+        "name": "Nobody-Loves-Me",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "loved"
+        },
+        {
+          "word": "only Son"
+        },
+        {
+          "word": "saved"
+        }
+      ]
+    },
+    {
+      "verses": "19-21",
+      "foe": {
+        "id": "hide-it-dark",
+        "name": "Hide-It Dark",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "light"
+        },
+        {
+          "word": "truth"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-013-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did God give His only Son?",
+      "choices": [
+        "Because He loved the world so much",
+        "Because He was angry",
+        "Because He was bored",
+        "Because a king asked"
+      ],
+      "answerIndex": 0,
+      "highlight": "For God loved the world so much",
+      "section": 1
+    },
+    {
+      "id": "jhn-013-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will everyone who believes in Him have?",
+      "choices": [
+        "Eternal life",
+        "A gold crown",
+        "A fast horse",
+        "A new name"
+      ],
+      "answerIndex": 0,
+      "highlight": "will have eternal life",
+      "section": 1
+    },
+    {
+      "id": "jhn-013-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did God send His Son into the world?",
+      "choices": [
+        "So that the world would be saved",
+        "To judge it guilty",
+        "To build a palace",
+        "To count the people"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that the world would be saved through Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-013-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What has come into the world?",
+      "choices": [
+        "The light",
+        "A flood",
+        "A giant",
+        "A long night"
+      ],
+      "answerIndex": 0,
+      "highlight": "The light has come into the world",
+      "section": 2
+    },
+    {
+      "id": "jhn-013-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did people love more than the light?",
+      "choices": [
+        "The darkness",
+        "The sea",
+        "Their sheep",
+        "The stars"
+      ],
+      "answerIndex": 0,
+      "highlight": "people loved the darkness more than the light",
+      "section": 2
+    },
+    {
+      "id": "jhn-013-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who comes to the light?",
+      "choices": [
+        "Whoever lives by the truth",
+        "Only kings",
+        "Only children",
+        "No one"
+      ],
+      "answerIndex": 0,
+      "highlight": "whoever lives by the truth comes to the light",
+      "section": 2
+    }
+  ]
+}

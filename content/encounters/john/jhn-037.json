@@ -1,0 +1,147 @@
+{
+  "id": "jhn-037",
+  "title": "Judge What Is Right",
+  "passage": "JHN 7:19-24",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "19-21",
+      "foe": {
+        "id": "name-calling-gnat",
+        "name": "Name-Calling Gnat",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#a8c0c8",
+        "size": 0.9,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Moses"
+        },
+        {
+          "word": "law"
+        },
+        {
+          "word": "amazed"
+        }
+      ]
+    },
+    {
+      "verses": "22-24",
+      "foe": {
+        "id": "quick-to-judge",
+        "name": "Quick-to-Judge",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Sabbath"
+        },
+        {
+          "word": "well"
+        },
+        {
+          "word": "right"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-037-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who gave the people the law?",
+      "choices": [
+        "Moses",
+        "Pharaoh",
+        "Philip",
+        "Noah"
+      ],
+      "answerIndex": 0,
+      "highlight": "Moses gave you the law",
+      "section": 1
+    },
+    {
+      "id": "jhn-037-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about the law and the people?",
+      "choices": [
+        "None of them obeyed it",
+        "They wrote it",
+        "It was lost",
+        "It was new"
+      ],
+      "answerIndex": 0,
+      "highlight": "none of you obeys it",
+      "section": 1
+    },
+    {
+      "id": "jhn-037-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many works did Jesus say He did?",
+      "choices": [
+        "One",
+        "Ten",
+        "A hundred",
+        "None"
+      ],
+      "answerIndex": 0,
+      "highlight": "I did one work",
+      "section": 1
+    },
+    {
+      "id": "jhn-037-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus done on the Sabbath?",
+      "choices": [
+        "Made a man well",
+        "Built a house",
+        "Gone fishing",
+        "Sold doves"
+      ],
+      "answerIndex": 0,
+      "highlight": "making a man completely well on the Sabbath",
+      "section": 2
+    },
+    {
+      "id": "jhn-037-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How should people not judge?",
+      "choices": [
+        "By the way things look",
+        "By what is right",
+        "With care",
+        "With love"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do not judge by the way things look",
+      "section": 2
+    },
+    {
+      "id": "jhn-037-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How should people judge?",
+      "choices": [
+        "By what is right",
+        "By how loud someone is",
+        "By clothes",
+        "By money"
+      ],
+      "answerIndex": 0,
+      "highlight": "Judge by what is right",
+      "section": 2
+    }
+  ]
+}

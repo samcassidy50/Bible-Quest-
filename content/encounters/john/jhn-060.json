@@ -1,0 +1,182 @@
+{
+  "id": "jhn-060",
+  "title": "Lazarus, Come Out!",
+  "passage": "JHN 11:38-44",
+  "setting": "bethany",
+  "sections": [
+    {
+      "verses": "38-40",
+      "foe": {
+        "id": "heavy-stone",
+        "name": "Heavy Stone",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "cave"
+        },
+        {
+          "word": "stone"
+        },
+        {
+          "word": "glory"
+        }
+      ]
+    },
+    {
+      "verses": "41-42",
+      "foe": {
+        "id": "prayers-fall-flat",
+        "name": "Prayers-Fall-Flat",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a70a0",
+        "size": 0.9500000000000001,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Father"
+        },
+        {
+          "word": "listen"
+        }
+      ]
+    },
+    {
+      "verses": "43-44",
+      "foe": {
+        "id": "the-graves-grip",
+        "name": "The Grave’s Grip",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "loud voice"
+        },
+        {
+          "word": "come out"
+        },
+        {
+          "word": "free"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-060-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was in front of the tomb?",
+      "choices": [
+        "A stone",
+        "A tree",
+        "A gate",
+        "A lamp"
+      ],
+      "answerIndex": 0,
+      "highlight": "a cave with a stone in front of it",
+      "section": 1
+    },
+    {
+      "id": "jhn-060-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say Martha would see if she believed?",
+      "choices": [
+        "God’s glory",
+        "A big feast",
+        "A new house",
+        "A star"
+      ],
+      "answerIndex": 0,
+      "highlight": "you would see God’s glory",
+      "section": 1
+    },
+    {
+      "id": "jhn-060-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus thank the Father for?",
+      "choices": [
+        "Listening to Him",
+        "The bread",
+        "The sun",
+        "The stone"
+      ],
+      "answerIndex": 0,
+      "highlight": "Father, thank You for listening to Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-060-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus say this out loud?",
+      "choices": [
+        "So that the people would believe the Father sent Him",
+        "So that Lazarus would wait",
+        "To be polite",
+        "To test Martha"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that they may believe You sent Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-060-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus call out?",
+      "choices": [
+        "Lazarus, come out!",
+        "Goodbye, Lazarus!",
+        "Roll the stone back!",
+        "Run away!"
+      ],
+      "answerIndex": 0,
+      "highlight": "Lazarus, come out!",
+      "section": 3
+    },
+    {
+      "id": "jhn-060-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened then?",
+      "choices": [
+        "The dead man came out",
+        "Nothing",
+        "It began to rain",
+        "The people slept"
+      ],
+      "answerIndex": 0,
+      "highlight": "The dead man came out",
+      "section": 3
+    },
+    {
+      "id": "jhn-060-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was Lazarus wrapped in?",
+      "choices": [
+        "Strips of cloth",
+        "Leaves",
+        "Gold",
+        "A net"
+      ],
+      "answerIndex": 0,
+      "highlight": "wrapped in strips of cloth",
+      "section": 3
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "jhn-011",
+  "title": "Born Again",
+  "passage": "JHN 3:1-8",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "1-4",
+      "foe": {
+        "id": "night-time-nerves",
+        "name": "Night-Time Nerves",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Nicodemus"
+        },
+        {
+          "word": "born again"
+        }
+      ]
+    },
+    {
+      "verses": "5-8",
+      "foe": {
+        "id": "old-me-shell",
+        "name": "Old-Me Shell",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Spirit"
+        },
+        {
+          "word": "wind"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-011-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did Nicodemus come to Jesus?",
+      "choices": [
+        "At night",
+        "At noon",
+        "At breakfast",
+        "On his birthday"
+      ],
+      "answerIndex": 0,
+      "highlight": "He came to Jesus at night",
+      "section": 1
+    },
+    {
+      "id": "jhn-011-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What must happen for someone to see God’s kingdom?",
+      "choices": [
+        "He must be born again",
+        "He must climb a hill",
+        "He must be rich",
+        "He must be tall"
+      ],
+      "answerIndex": 0,
+      "highlight": "unless he is born again",
+      "section": 1
+    },
+    {
+      "id": "jhn-011-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Nicodemus thought nobody had sent Jesus.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "we know that You have come from God",
+      "section": 1
+    },
+    {
+      "id": "jhn-011-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What must a person be born of to enter God’s kingdom?",
+      "choices": [
+        "Water and the Spirit",
+        "Gold and silver",
+        "Fire and wind",
+        "Sand and stone"
+      ],
+      "answerIndex": 0,
+      "highlight": "born of water and the Spirit",
+      "section": 2
+    },
+    {
+      "id": "jhn-011-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus talk about that blows where it wants to?",
+      "choices": [
+        "The wind",
+        "A horn",
+        "A feather",
+        "The smoke"
+      ],
+      "answerIndex": 0,
+      "highlight": "The wind blows where it wants to",
+      "section": 2
+    },
+    {
+      "id": "jhn-011-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "What do you hear, but not know where it comes from?",
+      "choices": [
+        "The wind",
+        "A drum",
+        "A sheep",
+        "A river"
+      ],
+      "answerIndex": 0,
+      "highlight": "You hear its sound, but you do not know where it comes from",
+      "section": 2
+    }
+  ]
+}

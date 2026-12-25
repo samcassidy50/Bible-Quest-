@@ -1,0 +1,141 @@
+{
+  "id": "jhn-057",
+  "title": "Let Us Go to Him",
+  "passage": "JHN 11:11-16",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "11-13",
+      "foe": {
+        "id": "mix-up-mist",
+        "name": "Mix-Up Mist",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "friend"
+        },
+        {
+          "word": "asleep"
+        }
+      ]
+    },
+    {
+      "verses": "14-16",
+      "foe": {
+        "id": "road-of-dread",
+        "name": "Road-of-Dread",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "believe"
+        },
+        {
+          "word": "Thomas"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-057-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He was going to do?",
+      "choices": [
+        "Wake Lazarus up",
+        "Buy bread",
+        "Rest",
+        "Go fishing"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am going there to wake him up",
+      "section": 1
+    },
+    {
+      "id": "jhn-057-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the disciples think Lazarus was doing?",
+      "choices": [
+        "Only sleeping",
+        "Traveling",
+        "Cooking",
+        "Hiding"
+      ],
+      "answerIndex": 0,
+      "highlight": "they thought He meant that he was only sleeping",
+      "section": 1
+    },
+    {
+      "id": "jhn-057-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus call Lazarus?",
+      "choices": [
+        "Our friend",
+        "Our king",
+        "A stranger",
+        "A servant"
+      ],
+      "answerIndex": 0,
+      "highlight": "Our friend Lazarus",
+      "section": 1
+    },
+    {
+      "id": "jhn-057-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell them plainly?",
+      "choices": [
+        "Lazarus is dead",
+        "Lazarus is well",
+        "Lazarus is lost",
+        "Lazarus is coming"
+      ],
+      "answerIndex": 0,
+      "highlight": "Lazarus is dead.",
+      "section": 2
+    },
+    {
+      "id": "jhn-057-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus want the disciples to do?",
+      "choices": [
+        "Believe",
+        "Go home",
+        "Hide",
+        "Cry"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that you may believe",
+      "section": 2
+    },
+    {
+      "id": "jhn-057-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who said, “Let us go too”?",
+      "choices": [
+        "Thomas",
+        "Judas",
+        "Andrew",
+        "Nicodemus"
+      ],
+      "answerIndex": 0,
+      "highlight": "Thomas, who was called Didymus",
+      "section": 2
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "jhn-054",
+  "title": "My Sheep Hear My Voice",
+  "passage": "JHN 10:19-30",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "19-24",
+      "foe": {
+        "id": "winter-whisper",
+        "name": "Winter Whisper",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#a8c0c8",
+        "size": 0.9,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "eyes"
+        },
+        {
+          "word": "winter"
+        },
+        {
+          "word": "Christ"
+        }
+      ]
+    },
+    {
+      "verses": "25-30",
+      "foe": {
+        "id": "snatch-claw",
+        "name": "Snatch-Claw",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7a8a",
+        "size": 1.4,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "sheep"
+        },
+        {
+          "word": "hand"
+        },
+        {
+          "word": "one"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-054-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What time of year was it?",
+      "choices": [
+        "Winter",
+        "Summer",
+        "Harvest time",
+        "Spring"
+      ],
+      "answerIndex": 0,
+      "highlight": "It was winter",
+      "section": 1
+    },
+    {
+      "id": "jhn-054-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus walking?",
+      "choices": [
+        "In the temple",
+        "By the sea",
+        "In a field",
+        "On a ship"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus was walking in the temple",
+      "section": 1
+    },
+    {
+      "id": "jhn-054-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders want Jesus to tell them plainly?",
+      "choices": [
+        "If He was the Christ",
+        "His age",
+        "The way to Egypt",
+        "Who the thief was"
+      ],
+      "answerIndex": 0,
+      "highlight": "If You are the Christ, God’s promised King, tell us plainly",
+      "section": 1
+    },
+    {
+      "id": "jhn-054-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What do Jesus’s sheep do?",
+      "choices": [
+        "They hear His voice and follow Him",
+        "They run away from Him",
+        "They sleep all day",
+        "They bite"
+      ],
+      "answerIndex": 0,
+      "highlight": "My sheep hear My voice. I know them, and they follow Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-054-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Can anyone snatch the sheep out of Jesus’s hand?",
+      "choices": [
+        "No, no one can",
+        "Yes, a wolf",
+        "Yes, a thief",
+        "Yes, a king"
+      ],
+      "answerIndex": 0,
+      "highlight": "no one will snatch them out of My hand",
+      "section": 2
+    },
+    {
+      "id": "jhn-054-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about Himself and the Father?",
+      "choices": [
+        "They are one",
+        "They are far apart",
+        "They are strangers",
+        "They are tired"
+      ],
+      "answerIndex": 0,
+      "highlight": "I and the Father are one.",
+      "section": 2
+    }
+  ]
+}

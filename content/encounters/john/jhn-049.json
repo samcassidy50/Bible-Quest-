@@ -1,0 +1,162 @@
+{
+  "id": "jhn-049",
+  "title": "Now I See",
+  "passage": "JHN 9:18-25",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "18-21",
+      "foe": {
+        "id": "will-not-look",
+        "name": "Will-Not-Look",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "parents"
+        },
+        {
+          "word": "son"
+        }
+      ]
+    },
+    {
+      "verses": "22-23",
+      "foe": {
+        "id": "hush-hush-fear",
+        "name": "Hush-Hush Fear",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#3a2f4a",
+        "size": 0.9500000000000001,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "afraid"
+        },
+        {
+          "word": "synagogue"
+        }
+      ]
+    },
+    {
+      "verses": "24-25",
+      "foe": {
+        "id": "bully-bluster",
+        "name": "Bully Bluster",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a70a0",
+        "size": 1.4,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "glory"
+        },
+        {
+          "word": "blind"
+        },
+        {
+          "word": "see"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-049-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did the leaders send for?",
+      "choices": [
+        "The man’s parents",
+        "The disciples",
+        "The king",
+        "His neighbors"
+      ],
+      "answerIndex": 0,
+      "highlight": "they sent for his parents",
+      "section": 1
+    },
+    {
+      "id": "jhn-049-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the parents know?",
+      "choices": [
+        "He was their son and was born blind",
+        "Who opened his eyes",
+        "Where Jesus was",
+        "Nothing at all"
+      ],
+      "answerIndex": 0,
+      "highlight": "We know that he is our son, and that he was born blind",
+      "section": 1
+    },
+    {
+      "id": "jhn-049-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the parents not say more?",
+      "choices": [
+        "They were afraid of the leaders",
+        "They were asleep",
+        "They were proud",
+        "They were in a hurry"
+      ],
+      "answerIndex": 0,
+      "highlight": "because they were afraid of the leaders",
+      "section": 2
+    },
+    {
+      "id": "jhn-049-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where would people who said Jesus was the Christ be put out of?",
+      "choices": [
+        "The synagogue",
+        "The river",
+        "The boat",
+        "The market"
+      ],
+      "answerIndex": 0,
+      "highlight": "put out of the synagogue",
+      "section": 2
+    },
+    {
+      "id": "jhn-049-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What one thing did the man know?",
+      "choices": [
+        "He was blind, and now he sees",
+        "How to fish",
+        "Where the king lived",
+        "The name of the pool’s owner"
+      ],
+      "answerIndex": 0,
+      "highlight": "I was blind, and now I see!",
+      "section": 3
+    },
+    {
+      "id": "jhn-049-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The man said he knew that Jesus was a sinner.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "I do not know if He is a sinner",
+      "section": 3
+    }
+  ]
+}

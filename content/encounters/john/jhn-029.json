@@ -1,0 +1,145 @@
+{
+  "id": "jhn-029",
+  "title": "Walking on the Water",
+  "passage": "JHN 6:16-21",
+  "setting": "lake-storm",
+  "sections": [
+    {
+      "verses": "16-18",
+      "foe": {
+        "id": "howling-gale",
+        "name": "Howling Gale",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a9ab0",
+        "size": 0.9,
+        "sprite": "squall"
+      },
+      "orbs": [
+        {
+          "word": "boat"
+        },
+        {
+          "word": "dark"
+        },
+        {
+          "word": "waves"
+        }
+      ]
+    },
+    {
+      "verses": "19-21",
+      "foe": {
+        "id": "fear-of-the-deep",
+        "name": "Fear of the Deep",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#3a5a8a",
+        "size": 1.4,
+        "sprite": "deluge"
+      },
+      "orbs": [
+        {
+          "word": "walking"
+        },
+        {
+          "word": "afraid"
+        },
+        {
+          "word": "land"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-029-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where were the disciples going in the boat?",
+      "choices": [
+        "Capernaum",
+        "Jerusalem",
+        "Egypt",
+        "Cana"
+      ],
+      "answerIndex": 0,
+      "highlight": "started across the sea to Capernaum",
+      "section": 1
+    },
+    {
+      "id": "jhn-029-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was the sea like?",
+      "choices": [
+        "Rough, with a strong wind",
+        "Flat and calm",
+        "Frozen",
+        "Warm and sunny"
+      ],
+      "answerIndex": 0,
+      "highlight": "A strong wind was blowing, and the waves grew rough",
+      "section": 1
+    },
+    {
+      "id": "jhn-029-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus was already in the boat with them.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "Jesus had not come to them yet",
+      "section": 1
+    },
+    {
+      "id": "jhn-029-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the disciples see Jesus doing?",
+      "choices": [
+        "Walking on the sea",
+        "Swimming",
+        "Rowing a boat",
+        "Sleeping"
+      ],
+      "answerIndex": 0,
+      "highlight": "they saw Jesus walking on the sea",
+      "section": 2
+    },
+    {
+      "id": "jhn-029-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say to them?",
+      "choices": [
+        "Do not be afraid",
+        "Row faster",
+        "Go back",
+        "Who are you?"
+      ],
+      "answerIndex": 0,
+      "highlight": "It is I. Do not be afraid.",
+      "section": 2
+    },
+    {
+      "id": "jhn-029-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened when Jesus was in the boat?",
+      "choices": [
+        "It reached the land right away",
+        "It sank",
+        "It got lost",
+        "It broke"
+      ],
+      "answerIndex": 0,
+      "highlight": "Right away the boat reached the land",
+      "section": 2
+    }
+  ]
+}

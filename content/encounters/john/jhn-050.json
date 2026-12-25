@@ -1,0 +1,142 @@
+{
+  "id": "jhn-050",
+  "title": "Thrown Out",
+  "passage": "JHN 9:26-34",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "26-29",
+      "foe": {
+        "id": "same-question-spin",
+        "name": "Same-Question Spin",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a6a3a",
+        "size": 0.9,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "disciples"
+        },
+        {
+          "word": "Moses"
+        }
+      ]
+    },
+    {
+      "verses": "30-34",
+      "foe": {
+        "id": "outcast-ogre",
+        "name": "Outcast Ogre",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "amazing"
+        },
+        {
+          "word": "born blind"
+        },
+        {
+          "word": "from God"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-050-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man ask the leaders?",
+      "choices": [
+        "Do you want to become His disciples too?",
+        "Are you blind?",
+        "Can I go home?",
+        "Where is my mat?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do you want to become His disciples too?",
+      "section": 1
+    },
+    {
+      "id": "jhn-050-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose disciples did the leaders say they were?",
+      "choices": [
+        "Moses’s",
+        "Jesus’s",
+        "John’s",
+        "Abraham’s"
+      ],
+      "answerIndex": 0,
+      "highlight": "We are disciples of Moses!",
+      "section": 1
+    },
+    {
+      "id": "jhn-050-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The leaders were kind to the man.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "They were rude to him",
+      "section": 1
+    },
+    {
+      "id": "jhn-050-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does God listen to?",
+      "choices": [
+        "Anyone who worships Him and does what He wants",
+        "Only the rich",
+        "Only the leaders",
+        "No one"
+      ],
+      "answerIndex": 0,
+      "highlight": "He listens to anyone who worships Him and does what He wants",
+      "section": 2
+    },
+    {
+      "id": "jhn-050-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had no one ever heard of before?",
+      "choices": [
+        "Opening the eyes of a person born blind",
+        "Walking to Jerusalem",
+        "A feast in the temple",
+        "A pool with porches"
+      ],
+      "answerIndex": 0,
+      "highlight": "opening the eyes of a person born blind",
+      "section": 2
+    },
+    {
+      "id": "jhn-050-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders do to the man?",
+      "choices": [
+        "They threw him out",
+        "They thanked him",
+        "They gave him bread",
+        "They sang to him"
+      ],
+      "answerIndex": 0,
+      "highlight": "they threw him out",
+      "section": 2
+    }
+  ]
+}

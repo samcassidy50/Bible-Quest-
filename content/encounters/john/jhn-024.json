@@ -1,0 +1,147 @@
+{
+  "id": "jhn-024",
+  "title": "The Father and the Son",
+  "passage": "JHN 5:19-29",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "19-23",
+      "foe": {
+        "id": "on-your-own-ogre",
+        "name": "On-Your-Own Ogre",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Son"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "honor"
+        }
+      ]
+    },
+    {
+      "verses": "24-29",
+      "foe": {
+        "id": "silence-of-the-tomb",
+        "name": "Silence of the Tomb",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "eternal life"
+        },
+        {
+          "word": "voice"
+        },
+        {
+          "word": "tombs"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-024-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the Son do?",
+      "choices": [
+        "What He sees the Father doing",
+        "Whatever He likes",
+        "Nothing at all",
+        "What the crowd wants"
+      ],
+      "answerIndex": 0,
+      "highlight": "He does only what He sees the Father doing",
+      "section": 1
+    },
+    {
+      "id": "jhn-024-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does the Father love and show everything?",
+      "choices": [
+        "The Son",
+        "The leaders",
+        "Moses",
+        "The angels"
+      ],
+      "answerIndex": 0,
+      "highlight": "The Father loves the Son and shows Him everything He does",
+      "section": 1
+    },
+    {
+      "id": "jhn-024-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who has been given all the judging?",
+      "choices": [
+        "The Son",
+        "The king",
+        "The priests",
+        "The crowd"
+      ],
+      "answerIndex": 0,
+      "highlight": "He has given all the judging to the Son",
+      "section": 1
+    },
+    {
+      "id": "jhn-024-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What has the person passed from, if he hears and believes?",
+      "choices": [
+        "Death to life",
+        "Day to night",
+        "Land to sea",
+        "Town to town"
+      ],
+      "answerIndex": 0,
+      "highlight": "He has passed from death to life",
+      "section": 2
+    },
+    {
+      "id": "jhn-024-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose voice will the dead hear?",
+      "choices": [
+        "The Son of God’s",
+        "A lion’s",
+        "A shepherd’s",
+        "The king’s"
+      ],
+      "answerIndex": 0,
+      "highlight": "The dead will hear the voice of the Son of God",
+      "section": 2
+    },
+    {
+      "id": "jhn-024-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will hear His voice?",
+      "choices": [
+        "Everyone in the tombs",
+        "Only two people",
+        "Only the rich",
+        "No one"
+      ],
+      "answerIndex": 0,
+      "highlight": "everyone in the tombs will hear His voice",
+      "section": 2
+    }
+  ]
+}

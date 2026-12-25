@@ -1,0 +1,182 @@
+{
+  "id": "jhn-052",
+  "title": "The Gate for the Sheep",
+  "passage": "JHN 10:1-10",
+  "setting": "sheepfold",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "over-the-wall-sneak",
+        "name": "Over-the-Wall Sneak",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "gate"
+        },
+        {
+          "word": "gatekeeper"
+        },
+        {
+          "word": "name"
+        }
+      ]
+    },
+    {
+      "verses": "4-6",
+      "foe": {
+        "id": "strangers-call",
+        "name": "Stranger’s Call",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c0a080",
+        "size": 0.9500000000000001,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "follow"
+        },
+        {
+          "word": "voice"
+        }
+      ]
+    },
+    {
+      "verses": "7-10",
+      "foe": {
+        "id": "steal-the-joy",
+        "name": "Steal-the-Joy",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#5a8a3a",
+        "size": 1.4,
+        "sprite": "viper"
+      },
+      "orbs": [
+        {
+          "word": "thief"
+        },
+        {
+          "word": "saved"
+        },
+        {
+          "word": "life"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-052-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who goes in by the gate?",
+      "choices": [
+        "The shepherd",
+        "The thief",
+        "The wolf",
+        "The stranger"
+      ],
+      "answerIndex": 0,
+      "highlight": "The one who goes in by the gate is the shepherd",
+      "section": 1
+    },
+    {
+      "id": "jhn-052-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How does the shepherd call his own sheep?",
+      "choices": [
+        "By name",
+        "With a drum",
+        "With a whistle",
+        "He does not call them"
+      ],
+      "answerIndex": 0,
+      "highlight": "He calls his own sheep by name",
+      "section": 1
+    },
+    {
+      "id": "jhn-052-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why do the sheep follow the shepherd?",
+      "choices": [
+        "They know his voice",
+        "He has food",
+        "He pulls them",
+        "They are lost"
+      ],
+      "answerIndex": 0,
+      "highlight": "because they know his voice",
+      "section": 2
+    },
+    {
+      "id": "jhn-052-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will the sheep do when a stranger comes?",
+      "choices": [
+        "Run away",
+        "Follow him",
+        "Go to sleep",
+        "Sing"
+      ],
+      "answerIndex": 0,
+      "highlight": "They will run away from him",
+      "section": 2
+    },
+    {
+      "id": "jhn-052-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The gate",
+        "The wall",
+        "The wolf",
+        "The field"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the gate for the sheep",
+      "section": 3
+    },
+    {
+      "id": "jhn-052-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will happen to whoever comes in through Jesus?",
+      "choices": [
+        "He will be saved",
+        "He will be lost",
+        "He will be tired",
+        "He will be poor"
+      ],
+      "answerIndex": 0,
+      "highlight": "Whoever comes in through Me will be saved",
+      "section": 3
+    },
+    {
+      "id": "jhn-052-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus come?",
+      "choices": [
+        "So that they may have life to the full",
+        "To steal",
+        "To count the sheep",
+        "To build a wall"
+      ],
+      "answerIndex": 0,
+      "highlight": "I came so that they may have life",
+      "section": 3
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "jhn-065",
+  "title": "A Voice from Heaven",
+  "passage": "JHN 12:27-36",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "27-30",
+      "foe": {
+        "id": "troubled-thunder",
+        "name": "Troubled Thunder",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a70a0",
+        "size": 0.9,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "troubled"
+        },
+        {
+          "word": "voice"
+        },
+        {
+          "word": "glory"
+        }
+      ]
+    },
+    {
+      "verses": "31-34",
+      "foe": {
+        "id": "dark-prince-hiss",
+        "name": "Dark-Prince Hiss",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#5a8a3a",
+        "size": 0.9500000000000001,
+        "sprite": "viper"
+      },
+      "orbs": [
+        {
+          "word": "ruler"
+        },
+        {
+          "word": "lifted up"
+        }
+      ]
+    },
+    {
+      "verses": "35-36",
+      "foe": {
+        "id": "chasing-dusk",
+        "name": "Chasing Dusk",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "light"
+        },
+        {
+          "word": "children of light"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-065-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask the Father to do?",
+      "choices": [
+        "Bring glory to His name",
+        "Send rain",
+        "Make Him rich",
+        "Take Him home"
+      ],
+      "answerIndex": 0,
+      "highlight": "Father, bring glory to Your name!",
+      "section": 1
+    },
+    {
+      "id": "jhn-065-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did some of the crowd think the voice was?",
+      "choices": [
+        "Thunder",
+        "A drum",
+        "A lion",
+        "The sea"
+      ],
+      "answerIndex": 0,
+      "highlight": "said it was thunder",
+      "section": 1
+    },
+    {
+      "id": "jhn-065-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will be thrown out?",
+      "choices": [
+        "The ruler of this world",
+        "The crowd",
+        "The angel",
+        "Philip"
+      ],
+      "answerIndex": 0,
+      "highlight": "the ruler of this world will be thrown out",
+      "section": 2
+    },
+    {
+      "id": "jhn-065-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will Jesus bring to Himself when He is lifted up?",
+      "choices": [
+        "All people",
+        "Only kings",
+        "Only the Greeks",
+        "No one"
+      ],
+      "answerIndex": 0,
+      "highlight": "I will bring all people to Myself",
+      "section": 2
+    },
+    {
+      "id": "jhn-065-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When should people walk?",
+      "choices": [
+        "While they have the light",
+        "In the dark",
+        "After winter",
+        "Never"
+      ],
+      "answerIndex": 0,
+      "highlight": "Walk while you have the light",
+      "section": 3
+    },
+    {
+      "id": "jhn-065-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What may those who believe in the light become?",
+      "choices": [
+        "Children of light",
+        "Kings of the earth",
+        "Angels",
+        "Stars"
+      ],
+      "answerIndex": 0,
+      "highlight": "you may become children of light",
+      "section": 3
+    }
+  ]
+}

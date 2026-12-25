@@ -1,0 +1,144 @@
+{
+  "id": "jhn-005",
+  "title": "The Lamb of God",
+  "passage": "JHN 1:29-34",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "29-31",
+      "foe": {
+        "id": "heavy-wrongs",
+        "name": "Heavy Wrongs",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Lamb of God"
+        },
+        {
+          "word": "world"
+        }
+      ]
+    },
+    {
+      "verses": "32-34",
+      "foe": {
+        "id": "not-sure-swirl",
+        "name": "Not-Sure Swirl",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#a8c0c8",
+        "size": 1.4,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Spirit"
+        },
+        {
+          "word": "dove"
+        },
+        {
+          "word": "Son of God"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-005-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did John call Jesus?",
+      "choices": [
+        "The Lamb of God",
+        "The lion king",
+        "The good fisherman",
+        "The prophet Elijah"
+      ],
+      "answerIndex": 0,
+      "highlight": "The Lamb of God",
+      "section": 1
+    },
+    {
+      "id": "jhn-005-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the Lamb of God take away?",
+      "choices": [
+        "The sin of the world",
+        "The sheep",
+        "The river",
+        "The bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "who takes away the sin of the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-005-q3",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "Why did John come baptizing with water?",
+      "choices": [
+        "So that Israel would see who Jesus is",
+        "To win a prize",
+        "To keep cool",
+        "To teach swimming"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that Israel would see who He is",
+      "section": 1
+    },
+    {
+      "id": "jhn-005-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Spirit come down like?",
+      "choices": [
+        "A dove",
+        "A rock",
+        "A fish",
+        "A cloud of dust"
+      ],
+      "answerIndex": 0,
+      "highlight": "come down from heaven like a dove",
+      "section": 2
+    },
+    {
+      "id": "jhn-005-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus baptize with?",
+      "choices": [
+        "The Holy Spirit",
+        "Sand",
+        "Honey",
+        "Smoke"
+      ],
+      "answerIndex": 0,
+      "highlight": "He is the One who baptizes with the Holy Spirit",
+      "section": 2
+    },
+    {
+      "id": "jhn-005-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did John say Jesus is?",
+      "choices": [
+        "The Son of God",
+        "A shepherd boy",
+        "A priest",
+        "A soldier"
+      ],
+      "answerIndex": 0,
+      "highlight": "He is the Son of God",
+      "section": 2
+    }
+  ]
+}

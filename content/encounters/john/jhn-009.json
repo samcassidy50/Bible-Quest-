@@ -1,0 +1,141 @@
+{
+  "id": "jhn-009",
+  "title": "My Father’s House",
+  "passage": "JHN 2:13-17",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "13-14",
+      "foe": {
+        "id": "clinking-greed",
+        "name": "Clinking Greed",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Passover"
+        },
+        {
+          "word": "doves"
+        }
+      ]
+    },
+    {
+      "verses": "15-17",
+      "foe": {
+        "id": "market-racket",
+        "name": "Market Racket",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#8a6a3a",
+        "size": 1.4,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "tables"
+        },
+        {
+          "word": "Father’s house"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-009-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go for the Passover?",
+      "choices": [
+        "Jerusalem",
+        "Egypt",
+        "Cana",
+        "Nazareth"
+      ],
+      "answerIndex": 0,
+      "highlight": "So Jesus went up to Jerusalem",
+      "section": 1
+    },
+    {
+      "id": "jhn-009-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What were people selling in the temple?",
+      "choices": [
+        "Cattle, sheep and doves",
+        "Boats and nets",
+        "Bread and fish",
+        "Hats and shoes"
+      ],
+      "answerIndex": 0,
+      "highlight": "selling cattle, sheep and doves",
+      "section": 1
+    },
+    {
+      "id": "jhn-009-q3",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "What does the Passover feast remember?",
+      "choices": [
+        "How God set His people free",
+        "How a king was born",
+        "How the temple was built",
+        "How the rain came"
+      ],
+      "answerIndex": 0,
+      "highlight": "how God set His people free",
+      "section": 1
+    },
+    {
+      "id": "jhn-009-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do to the money traders’ tables?",
+      "choices": [
+        "He tipped them over",
+        "He bought them",
+        "He painted them",
+        "He sat on them"
+      ],
+      "answerIndex": 0,
+      "highlight": "tipped over their tables",
+      "section": 2
+    },
+    {
+      "id": "jhn-009-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose house did Jesus say it was?",
+      "choices": [
+        "His Father’s",
+        "The king’s",
+        "The traders’",
+        "His brother’s"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do not make My Father’s house a market!",
+      "section": 2
+    },
+    {
+      "id": "jhn-009-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say not to make His Father’s house?",
+      "choices": [
+        "A market",
+        "A garden",
+        "A school",
+        "A tower"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do not make My Father’s house a market!",
+      "section": 2
+    }
+  ]
+}

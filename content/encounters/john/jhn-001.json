@@ -1,0 +1,137 @@
+{
+  "id": "jhn-001",
+  "title": "In the Beginning, the Word",
+  "passage": "JHN 1:1-5",
+  "setting": "deep",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "hush-of-nothing",
+        "name": "Hush of Nothing",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Word"
+        },
+        {
+          "word": "God"
+        }
+      ]
+    },
+    {
+      "verses": "4-5",
+      "foe": {
+        "id": "the-great-dark",
+        "name": "The Great Dark",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "light"
+        },
+        {
+          "word": "darkness"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-001-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was with God in the beginning?",
+      "choices": [
+        "The Word",
+        "The angels",
+        "The kings",
+        "The animals"
+      ],
+      "answerIndex": 0,
+      "highlight": "The Word was with God",
+      "section": 1
+    },
+    {
+      "id": "jhn-001-q2",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The Word was God.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "the Word was God",
+      "section": 1
+    },
+    {
+      "id": "jhn-001-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many things were made through Him?",
+      "choices": [
+        "All things",
+        "Only the stars",
+        "Only the sea",
+        "A few things"
+      ],
+      "answerIndex": 0,
+      "highlight": "All things were made through Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-001-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was in the Word?",
+      "choices": [
+        "Life",
+        "Fear",
+        "Gold",
+        "Sleep"
+      ],
+      "answerIndex": 0,
+      "highlight": "Life was in Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-001-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the light do in the darkness?",
+      "choices": [
+        "It shines",
+        "It goes out",
+        "It hides",
+        "It gets cold"
+      ],
+      "answerIndex": 0,
+      "highlight": "The light shines in the darkness",
+      "section": 2
+    },
+    {
+      "id": "jhn-001-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The darkness beat the light.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "the darkness has not beaten it",
+      "section": 2
+    }
+  ]
+}

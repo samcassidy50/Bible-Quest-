@@ -1,0 +1,147 @@
+{
+  "id": "jhn-059",
+  "title": "Jesus Wept",
+  "passage": "JHN 11:28-37",
+  "setting": "bethany",
+  "sections": [
+    {
+      "verses": "28-32",
+      "foe": {
+        "id": "nobody-understands",
+        "name": "Nobody-Understands",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "Teacher"
+        },
+        {
+          "word": "quickly"
+        },
+        {
+          "word": "feet"
+        }
+      ]
+    },
+    {
+      "verses": "33-37",
+      "foe": {
+        "id": "he-doesnt-care",
+        "name": "He-Doesn’t-Care",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "troubled"
+        },
+        {
+          "word": "wept"
+        },
+        {
+          "word": "loved"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-059-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Martha tell Mary?",
+      "choices": [
+        "The Teacher is here",
+        "The food is ready",
+        "The tomb is open",
+        "The road is closed"
+      ],
+      "answerIndex": 0,
+      "highlight": "The Teacher is here, and He is asking for you.",
+      "section": 1
+    },
+    {
+      "id": "jhn-059-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Mary do when she saw Jesus?",
+      "choices": [
+        "She fell down at His feet",
+        "She ran away",
+        "She laughed",
+        "She hid"
+      ],
+      "answerIndex": 0,
+      "highlight": "she fell down at His feet",
+      "section": 1
+    },
+    {
+      "id": "jhn-059-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Mary go to Jesus?",
+      "choices": [
+        "Quickly",
+        "Slowly",
+        "Angrily",
+        "The next day"
+      ],
+      "answerIndex": 0,
+      "highlight": "she got up quickly and went to Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-059-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do when He saw them crying?",
+      "choices": [
+        "He wept",
+        "He left",
+        "He slept",
+        "He laughed"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus wept.",
+      "section": 2
+    },
+    {
+      "id": "jhn-059-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people say when they saw Jesus cry?",
+      "choices": [
+        "See how much He loved him!",
+        "See how tired He is!",
+        "Who is He?",
+        "Let us go home!"
+      ],
+      "answerIndex": 0,
+      "highlight": "See how much He loved him!",
+      "section": 2
+    },
+    {
+      "id": "jhn-059-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Jesus feel when He saw Mary crying?",
+      "choices": [
+        "Deeply upset and troubled",
+        "Bored",
+        "Proud",
+        "Sleepy"
+      ],
+      "answerIndex": 0,
+      "highlight": "He was deeply upset and troubled",
+      "section": 2
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "jhn-062",
+  "title": "Mary’s Perfume",
+  "passage": "JHN 12:1-8",
+  "setting": "bethany",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "hold-it-back",
+        "name": "Hold-It-Back",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a9a6a",
+        "size": 0.9,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "supper"
+        },
+        {
+          "word": "perfume"
+        },
+        {
+          "word": "sweet"
+        }
+      ]
+    },
+    {
+      "verses": "4-8",
+      "foe": {
+        "id": "coin-counter",
+        "name": "Coin-Counter",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "coins"
+        },
+        {
+          "word": "poor"
+        },
+        {
+          "word": "buried"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-062-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who served the food?",
+      "choices": [
+        "Martha",
+        "Judas",
+        "Peter",
+        "Philip"
+      ],
+      "answerIndex": 0,
+      "highlight": "Martha served the food",
+      "section": 1
+    },
+    {
+      "id": "jhn-062-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Mary pour on Jesus’s feet?",
+      "choices": [
+        "Perfume",
+        "Water",
+        "Wine",
+        "Milk"
+      ],
+      "answerIndex": 0,
+      "highlight": "She poured it on Jesus’s feet",
+      "section": 1
+    },
+    {
+      "id": "jhn-062-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What filled the whole house?",
+      "choices": [
+        "The sweet smell",
+        "Smoke",
+        "Loud music",
+        "People"
+      ],
+      "answerIndex": 0,
+      "highlight": "filled with the sweet smell",
+      "section": 1
+    },
+    {
+      "id": "jhn-062-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How much did Judas say the perfume could be sold for?",
+      "choices": [
+        "Three hundred silver coins",
+        "Two coins",
+        "Ten sheep",
+        "One loaf"
+      ],
+      "answerIndex": 0,
+      "highlight": "sold for three hundred silver coins",
+      "section": 2
+    },
+    {
+      "id": "jhn-062-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Did Judas say it because he cared about the poor?",
+      "choices": [
+        "No, he was a thief",
+        "Yes, very much",
+        "Yes, he was poor",
+        "Yes, Jesus told him to"
+      ],
+      "answerIndex": 0,
+      "highlight": "He did not say this because he cared about the poor",
+      "section": 2
+    },
+    {
+      "id": "jhn-062-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about Mary?",
+      "choices": [
+        "Leave her alone",
+        "Send her out",
+        "Ask her to pay",
+        "Call her sister"
+      ],
+      "answerIndex": 0,
+      "highlight": "Leave her alone.",
+      "section": 2
+    }
+  ]
+}

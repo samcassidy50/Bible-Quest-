@@ -1,0 +1,147 @@
+{
+  "id": "jhn-032",
+  "title": "Bread from Heaven",
+  "passage": "JHN 6:41-51",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "41-46",
+      "foe": {
+        "id": "grumble-cloud",
+        "name": "Grumble Cloud",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a70a0",
+        "size": 0.9,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "grumble"
+        },
+        {
+          "word": "Joseph"
+        },
+        {
+          "word": "teach"
+        }
+      ]
+    },
+    {
+      "verses": "47-51",
+      "foe": {
+        "id": "crumbling-crust",
+        "name": "Crumbling Crust",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "manna"
+        },
+        {
+          "word": "living bread"
+        },
+        {
+          "word": "body"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-032-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the people grumble?",
+      "choices": [
+        "Jesus said He came down from heaven",
+        "The bread was old",
+        "The boat was slow",
+        "It was raining"
+      ],
+      "answerIndex": 0,
+      "highlight": "because He said",
+      "section": 1
+    },
+    {
+      "id": "jhn-032-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose son did they say Jesus was?",
+      "choices": [
+        "Joseph’s",
+        "Andrew’s",
+        "Moses’s",
+        "Pharaoh’s"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus, the son of Joseph",
+      "section": 1
+    },
+    {
+      "id": "jhn-032-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who has seen the Father?",
+      "choices": [
+        "The One who is from God",
+        "Every prophet",
+        "The whole crowd",
+        "Philip"
+      ],
+      "answerIndex": 0,
+      "highlight": "except the One who is from God",
+      "section": 1
+    },
+    {
+      "id": "jhn-032-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does whoever believes in Jesus have?",
+      "choices": [
+        "Eternal life",
+        "A full basket",
+        "A boat",
+        "A new house"
+      ],
+      "answerIndex": 0,
+      "highlight": "whoever believes in Me has eternal life",
+      "section": 2
+    },
+    {
+      "id": "jhn-032-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus call Himself?",
+      "choices": [
+        "The living bread",
+        "The old manna",
+        "The good fish",
+        "The sweet honey"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the living bread",
+      "section": 2
+    },
+    {
+      "id": "jhn-032-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will happen to whoever eats this bread?",
+      "choices": [
+        "He will live forever",
+        "He will be hungry",
+        "He will fall asleep",
+        "He will be a king"
+      ],
+      "answerIndex": 0,
+      "highlight": "Whoever eats this bread will live forever",
+      "section": 2
+    }
+  ]
+}

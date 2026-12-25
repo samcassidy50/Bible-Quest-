@@ -1,0 +1,142 @@
+{
+  "id": "jhn-064",
+  "title": "A Grain of Wheat",
+  "passage": "JHN 12:20-26",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "20-22",
+      "foe": {
+        "id": "not-for-you-fence",
+        "name": "Not-for-You Fence",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "Greek"
+        },
+        {
+          "word": "Philip"
+        }
+      ]
+    },
+    {
+      "verses": "23-26",
+      "foe": {
+        "id": "clenched-tight",
+        "name": "Clenched-Tight",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#5a4a3a",
+        "size": 1.4,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "grain of wheat"
+        },
+        {
+          "word": "serves"
+        },
+        {
+          "word": "honor"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-064-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Greek people want?",
+      "choices": [
+        "To see Jesus",
+        "To buy wheat",
+        "To go home",
+        "To find a boat"
+      ],
+      "answerIndex": 0,
+      "highlight": "Sir, we want to see Jesus.",
+      "section": 1
+    },
+    {
+      "id": "jhn-064-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Philip tell first?",
+      "choices": [
+        "Andrew",
+        "Peter",
+        "Judas",
+        "Martha"
+      ],
+      "answerIndex": 0,
+      "highlight": "Philip went and told Andrew",
+      "section": 1
+    },
+    {
+      "id": "jhn-064-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happens to a grain that falls into the ground and dies?",
+      "choices": [
+        "It grows many more grains",
+        "It turns to gold",
+        "It stays one grain",
+        "It floats away"
+      ],
+      "answerIndex": 0,
+      "highlight": "if it dies, it grows many more grains",
+      "section": 2
+    },
+    {
+      "id": "jhn-064-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What must whoever serves Jesus do?",
+      "choices": [
+        "Follow Him",
+        "Pay Him",
+        "Hide",
+        "Climb a hill"
+      ],
+      "answerIndex": 0,
+      "highlight": "Whoever serves Me must follow Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-064-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will honor whoever serves Jesus?",
+      "choices": [
+        "His Father",
+        "The Greeks",
+        "The Romans",
+        "The crowd"
+      ],
+      "answerIndex": 0,
+      "highlight": "My Father will honor whoever serves Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-064-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said the time had come for the Son of Man to be given glory.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "The time has come for the Son of Man to be given glory",
+      "section": 2
+    }
+  ]
+}

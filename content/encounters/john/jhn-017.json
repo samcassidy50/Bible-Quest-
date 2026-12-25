@@ -1,0 +1,140 @@
+{
+  "id": "jhn-017",
+  "title": "The Woman at the Well",
+  "passage": "JHN 4:11-18",
+  "setting": "well",
+  "sections": [
+    {
+      "verses": "11-15",
+      "foe": {
+        "id": "never-enough-thirst",
+        "name": "Never-Enough Thirst",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a9a6a",
+        "size": 0.9,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "deep"
+        },
+        {
+          "word": "thirsty"
+        },
+        {
+          "word": "spring"
+        }
+      ]
+    },
+    {
+      "verses": "16-18",
+      "foe": {
+        "id": "hidden-hurt-shadow",
+        "name": "Hidden-Hurt Shadow",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "husband"
+        },
+        {
+          "word": "true"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-017-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the woman say about the well?",
+      "choices": [
+        "It is deep",
+        "It is dry",
+        "It is new",
+        "It is tiny"
+      ],
+      "answerIndex": 0,
+      "highlight": "the well is deep",
+      "section": 1
+    },
+    {
+      "id": "jhn-017-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happens to everyone who drinks water from the well?",
+      "choices": [
+        "They will be thirsty again",
+        "They fall asleep",
+        "They grow tall",
+        "They turn blue"
+      ],
+      "answerIndex": 0,
+      "highlight": "Everyone who drinks this water will be thirsty again",
+      "section": 1
+    },
+    {
+      "id": "jhn-017-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will the water Jesus gives become?",
+      "choices": [
+        "A spring inside him",
+        "A big river",
+        "Rain",
+        "A block of ice"
+      ],
+      "answerIndex": 0,
+      "highlight": "a spring of water inside him",
+      "section": 1
+    },
+    {
+      "id": "jhn-017-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus tell the woman to call?",
+      "choices": [
+        "Her husband",
+        "Her sister",
+        "The disciples",
+        "A soldier"
+      ],
+      "answerIndex": 0,
+      "highlight": "Go and call your husband",
+      "section": 2
+    },
+    {
+      "id": "jhn-017-q5",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said that what the woman told Him was true.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "What you said is true.",
+      "section": 2
+    },
+    {
+      "id": "jhn-017-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The woman said, “I have a husband.”",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "I have no husband",
+      "section": 2
+    }
+  ]
+}

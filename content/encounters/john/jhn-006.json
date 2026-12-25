@@ -1,0 +1,144 @@
+{
+  "id": "jhn-006",
+  "title": "Come and See",
+  "passage": "JHN 1:35-42",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "35-39",
+      "foe": {
+        "id": "stay-put-slump",
+        "name": "Stay-Put Slump",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "Lamb of God"
+        },
+        {
+          "word": "Come and see"
+        }
+      ]
+    },
+    {
+      "verses": "40-42",
+      "foe": {
+        "id": "keep-it-secret",
+        "name": "Keep-It-Secret",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Andrew"
+        },
+        {
+          "word": "Messiah"
+        },
+        {
+          "word": "Peter"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-006-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the two disciples do when they heard John?",
+      "choices": [
+        "They followed Jesus",
+        "They went to sleep",
+        "They ran away",
+        "They went fishing"
+      ],
+      "answerIndex": 0,
+      "highlight": "they followed Jesus",
+      "section": 1
+    },
+    {
+      "id": "jhn-006-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask them?",
+      "choices": [
+        "What are you looking for?",
+        "Where is your boat?",
+        "Who made you?",
+        "Why are you late?"
+      ],
+      "answerIndex": 0,
+      "highlight": "What are you looking for?",
+      "section": 1
+    },
+    {
+      "id": "jhn-006-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say when they asked where He was staying?",
+      "choices": [
+        "Come and see",
+        "Go home",
+        "Ask John",
+        "Wait here"
+      ],
+      "answerIndex": 0,
+      "highlight": "Come and see.",
+      "section": 1
+    },
+    {
+      "id": "jhn-006-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Andrew go and find first?",
+      "choices": [
+        "His brother Simon",
+        "The king",
+        "His mother",
+        "A priest"
+      ],
+      "answerIndex": 0,
+      "highlight": "First Andrew found his brother Simon",
+      "section": 2
+    },
+    {
+      "id": "jhn-006-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Andrew tell Simon?",
+      "choices": [
+        "We have found the Messiah!",
+        "We have lost our nets!",
+        "Supper is ready!",
+        "The river is deep!"
+      ],
+      "answerIndex": 0,
+      "highlight": "We have found the Messiah!",
+      "section": 2
+    },
+    {
+      "id": "jhn-006-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "What does the name Cephas mean?",
+      "choices": [
+        "Peter",
+        "John",
+        "Teacher",
+        "Fisherman"
+      ],
+      "answerIndex": 0,
+      "highlight": "That name means Peter",
+      "section": 2
+    }
+  ]
+}

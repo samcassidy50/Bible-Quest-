@@ -1,0 +1,161 @@
+{
+  "id": "jhn-014",
+  "title": "He Must Grow Greater",
+  "passage": "JHN 3:22-30",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "22-26",
+      "foe": {
+        "id": "green-eyed-grumble",
+        "name": "Green-Eyed Grumble",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "Judea"
+        },
+        {
+          "word": "water"
+        }
+      ]
+    },
+    {
+      "verses": "27-28",
+      "foe": {
+        "id": "mine-mine-magpie",
+        "name": "Mine-Mine Magpie",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7a8a",
+        "size": 0.9500000000000001,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "heaven"
+        },
+        {
+          "word": "Messiah"
+        }
+      ]
+    },
+    {
+      "verses": "29-30",
+      "foe": {
+        "id": "me-first-giant",
+        "name": "Me-First Giant",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "joy"
+        },
+        {
+          "word": "greater"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-014-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did John baptize at Enon?",
+      "choices": [
+        "There was plenty of water",
+        "It had a palace",
+        "It was his birthday",
+        "It was by the sea"
+      ],
+      "answerIndex": 0,
+      "highlight": "because there was plenty of water there",
+      "section": 1
+    },
+    {
+      "id": "jhn-014-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did John’s disciples say everyone was going to?",
+      "choices": [
+        "Jesus",
+        "Moses",
+        "The king",
+        "Andrew"
+      ],
+      "answerIndex": 0,
+      "highlight": "everyone is going to Him!",
+      "section": 1
+    },
+    {
+      "id": "jhn-014-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where does John say all that we have comes from?",
+      "choices": [
+        "Heaven",
+        "The market",
+        "The river",
+        "The king"
+      ],
+      "answerIndex": 0,
+      "highlight": "what is given to him from heaven",
+      "section": 2
+    },
+    {
+      "id": "jhn-014-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "John said he was sent where?",
+      "choices": [
+        "Ahead of the Messiah",
+        "Back to school",
+        "Across the sea",
+        "Into a palace"
+      ],
+      "answerIndex": 0,
+      "highlight": "I was sent ahead of Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-014-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How does the bridegroom’s friend feel when he hears his voice?",
+      "choices": [
+        "Full of joy",
+        "Very cross",
+        "Sleepy",
+        "Afraid"
+      ],
+      "answerIndex": 0,
+      "highlight": "he is full of joy when he hears the bridegroom’s voice",
+      "section": 3
+    },
+    {
+      "id": "jhn-014-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did John say must become greater?",
+      "choices": [
+        "Jesus",
+        "John",
+        "The Pharisees",
+        "The disciples"
+      ],
+      "answerIndex": 0,
+      "highlight": "He must become greater",
+      "section": 3
+    }
+  ]
+}

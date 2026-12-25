@@ -1,0 +1,142 @@
+{
+  "id": "jhn-020",
+  "title": "The Town Believes",
+  "passage": "JHN 4:39-45",
+  "setting": "well",
+  "sections": [
+    {
+      "verses": "39-42",
+      "foe": {
+        "id": "second-hand-shrug",
+        "name": "Second-Hand Shrug",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "believed"
+        },
+        {
+          "word": "two days"
+        },
+        {
+          "word": "Savior"
+        }
+      ]
+    },
+    {
+      "verses": "43-45",
+      "foe": {
+        "id": "same-old-sneer",
+        "name": "Same-Old Sneer",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7a8a",
+        "size": 1.4,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "prophet"
+        },
+        {
+          "word": "Galilee"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-020-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long did Jesus stay with the Samaritans?",
+      "choices": [
+        "Two days",
+        "One hour",
+        "A year",
+        "Forty days"
+      ],
+      "answerIndex": 0,
+      "highlight": "He stayed there two days",
+      "section": 1
+    },
+    {
+      "id": "jhn-020-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did many more people believe?",
+      "choices": [
+        "Because of what Jesus said",
+        "Because of a storm",
+        "Because of gold",
+        "Because of a dream"
+      ],
+      "answerIndex": 0,
+      "highlight": "Many more people believed because of what He said",
+      "section": 1
+    },
+    {
+      "id": "jhn-020-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people call Jesus?",
+      "choices": [
+        "The Savior of the world",
+        "The king of Egypt",
+        "The good farmer",
+        "A stranger"
+      ],
+      "answerIndex": 0,
+      "highlight": "the Savior of the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-020-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go next?",
+      "choices": [
+        "Galilee",
+        "Egypt",
+        "Babel",
+        "Rome"
+      ],
+      "answerIndex": 0,
+      "highlight": "He left there and went to Galilee",
+      "section": 2
+    },
+    {
+      "id": "jhn-020-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where is a prophet not honored?",
+      "choices": [
+        "In his own land",
+        "On the sea",
+        "In the temple",
+        "In Samaria"
+      ],
+      "answerIndex": 0,
+      "highlight": "a prophet is not honored in his own land",
+      "section": 2
+    },
+    {
+      "id": "jhn-020-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The people in Galilee welcomed Jesus.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "the people there welcomed Him",
+      "section": 2
+    }
+  ]
+}

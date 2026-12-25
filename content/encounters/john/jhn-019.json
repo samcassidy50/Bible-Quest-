@@ -1,0 +1,161 @@
+{
+  "id": "jhn-019",
+  "title": "Fields Ready for Harvest",
+  "passage": "JHN 4:27-38",
+  "setting": "well",
+  "sections": [
+    {
+      "verses": "27-30",
+      "foe": {
+        "id": "whispery-frown",
+        "name": "Whispery Frown",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "jar"
+        },
+        {
+          "word": "Messiah"
+        }
+      ]
+    },
+    {
+      "verses": "31-34",
+      "foe": {
+        "id": "growly-tummy",
+        "name": "Growly Tummy",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#7a5a3a",
+        "size": 0.9500000000000001,
+        "sprite": "famine-cow"
+      },
+      "orbs": [
+        {
+          "word": "food"
+        },
+        {
+          "word": "work"
+        }
+      ]
+    },
+    {
+      "verses": "35-38",
+      "foe": {
+        "id": "four-more-months",
+        "name": "Four-More-Months",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#5a4a3a",
+        "size": 1.4,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "fields"
+        },
+        {
+          "word": "harvest"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-019-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the woman leave behind?",
+      "choices": [
+        "Her water jar",
+        "Her shoes",
+        "Her donkey",
+        "Her bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "The woman left her water jar",
+      "section": 1
+    },
+    {
+      "id": "jhn-019-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did she tell the people in the town?",
+      "choices": [
+        "Come and see a man",
+        "Run away",
+        "Bring more jars",
+        "Lock the gates"
+      ],
+      "answerIndex": 0,
+      "highlight": "Come and see a man who told me everything I ever did!",
+      "section": 1
+    },
+    {
+      "id": "jhn-019-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the disciples want Jesus to do?",
+      "choices": [
+        "Eat something",
+        "Go to sleep",
+        "Leave the town",
+        "Draw water"
+      ],
+      "answerIndex": 0,
+      "highlight": "eat something",
+      "section": 2
+    },
+    {
+      "id": "jhn-019-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say His food is?",
+      "choices": [
+        "Doing what God wants",
+        "Bread and fish",
+        "Grapes",
+        "Honey"
+      ],
+      "answerIndex": 0,
+      "highlight": "My food is to do what God wants",
+      "section": 2
+    },
+    {
+      "id": "jhn-019-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about the fields?",
+      "choices": [
+        "They are ready to harvest now",
+        "They are empty",
+        "They are on fire",
+        "They are too wet"
+      ],
+      "answerIndex": 0,
+      "highlight": "They are ready to harvest now",
+      "section": 3
+    },
+    {
+      "id": "jhn-019-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who can be glad together?",
+      "choices": [
+        "The one who plants and the one who gathers",
+        "The sheep and the goats",
+        "The king and the queen",
+        "No one"
+      ],
+      "answerIndex": 0,
+      "highlight": "the one who plants and the one who gathers can be glad together",
+      "section": 3
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "jhn-022",
+  "title": "Pick Up Your Mat",
+  "passage": "JHN 5:1-9",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "1-4",
+      "foe": {
+        "id": "me-first-splash",
+        "name": "Me-First Splash",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a8ab0",
+        "size": 0.9,
+        "sprite": "surf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Sheep Gate"
+        },
+        {
+          "word": "pool"
+        },
+        {
+          "word": "angel"
+        }
+      ]
+    },
+    {
+      "verses": "5-7",
+      "foe": {
+        "id": "thirty-eight-year-sigh",
+        "name": "Thirty-Eight-Year Sigh",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7080",
+        "size": 0.9500000000000001,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "thirty-eight years"
+        },
+        {
+          "word": "well"
+        }
+      ]
+    },
+    {
+      "verses": "8-9",
+      "foe": {
+        "id": "cant-get-up",
+        "name": "Can’t-Get-Up",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "mat"
+        },
+        {
+          "word": "Sabbath"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-022-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was by the Sheep Gate?",
+      "choices": [
+        "A pool",
+        "A palace",
+        "A mountain",
+        "A market"
+      ],
+      "answerIndex": 0,
+      "highlight": "by the Sheep Gate, there is a pool",
+      "section": 1
+    },
+    {
+      "id": "jhn-022-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What were the sick people waiting for?",
+      "choices": [
+        "The water to move",
+        "The sun to set",
+        "A boat",
+        "Some bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "They were waiting for the water to move",
+      "section": 1
+    },
+    {
+      "id": "jhn-022-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long had the man been sick?",
+      "choices": [
+        "Thirty-eight years",
+        "Three days",
+        "One year",
+        "Ten weeks"
+      ],
+      "answerIndex": 0,
+      "highlight": "sick for thirty-eight years",
+      "section": 2
+    },
+    {
+      "id": "jhn-022-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask him?",
+      "choices": [
+        "Do you want to be well?",
+        "What is your name?",
+        "Where is your boat?",
+        "Can you sing?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do you want to be well?",
+      "section": 2
+    },
+    {
+      "id": "jhn-022-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell the man to pick up?",
+      "choices": [
+        "His mat",
+        "A stone",
+        "His net",
+        "A basket"
+      ],
+      "answerIndex": 0,
+      "highlight": "Pick up your mat and walk",
+      "section": 3
+    },
+    {
+      "id": "jhn-022-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened right away?",
+      "choices": [
+        "The man was well",
+        "It rained",
+        "He fell asleep",
+        "The pool dried up"
+      ],
+      "answerIndex": 0,
+      "highlight": "Right away the man was well",
+      "section": 3
+    }
+  ]
+}

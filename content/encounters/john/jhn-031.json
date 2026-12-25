@@ -1,0 +1,164 @@
+{
+  "id": "jhn-031",
+  "title": "The Bread of Life",
+  "passage": "JHN 6:30-40",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "30-34",
+      "foe": {
+        "id": "show-me-more",
+        "name": "Show-Me-More",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "manna"
+        },
+        {
+          "word": "Moses"
+        },
+        {
+          "word": "bread of God"
+        }
+      ]
+    },
+    {
+      "verses": "35-37",
+      "foe": {
+        "id": "sent-away-sadness",
+        "name": "Sent-Away Sadness",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#2a2434",
+        "size": 0.9500000000000001,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "bread of life"
+        },
+        {
+          "word": "thirsty"
+        }
+      ]
+    },
+    {
+      "verses": "38-40",
+      "foe": {
+        "id": "lost-for-good-gloom",
+        "name": "Lost-for-Good Gloom",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "last day"
+        },
+        {
+          "word": "eternal life"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-031-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people’s fathers eat in the wilderness?",
+      "choices": [
+        "Manna",
+        "Fish",
+        "Grapes",
+        "Honey cake"
+      ],
+      "answerIndex": 0,
+      "highlight": "Our fathers ate the manna",
+      "section": 1
+    },
+    {
+      "id": "jhn-031-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who gives the true bread from heaven?",
+      "choices": [
+        "The Father",
+        "Moses",
+        "Andrew",
+        "The baker"
+      ],
+      "answerIndex": 0,
+      "highlight": "My Father gives you the true bread from heaven",
+      "section": 1
+    },
+    {
+      "id": "jhn-031-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The bread of life",
+        "The king of Egypt",
+        "The strong wind",
+        "The tall tower"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the bread of life",
+      "section": 2
+    },
+    {
+      "id": "jhn-031-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will Jesus never do to anyone who comes to Him?",
+      "choices": [
+        "Send them away",
+        "Feed them",
+        "Teach them",
+        "Love them"
+      ],
+      "answerIndex": 0,
+      "highlight": "I will never send away anyone who comes to Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-031-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus come down from heaven?",
+      "choices": [
+        "To do what God wants",
+        "To do what He wants",
+        "To rest",
+        "To find bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "I came down from heaven to do what God wants",
+      "section": 3
+    },
+    {
+      "id": "jhn-031-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will Jesus do on the last day?",
+      "choices": [
+        "Raise them up",
+        "Go fishing",
+        "Bake bread",
+        "Count the baskets"
+      ],
+      "answerIndex": 0,
+      "highlight": "I will raise him up on the last day",
+      "section": 3
+    }
+  ]
+}

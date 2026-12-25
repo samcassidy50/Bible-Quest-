@@ -1,0 +1,164 @@
+{
+  "id": "jhn-058",
+  "title": "The Resurrection and Life",
+  "passage": "JHN 11:17-27",
+  "setting": "bethany",
+  "sections": [
+    {
+      "verses": "17-20",
+      "foe": {
+        "id": "four-days-late",
+        "name": "Four-Days-Late",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#5a4a3a",
+        "size": 0.9,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "four days"
+        },
+        {
+          "word": "comfort"
+        }
+      ]
+    },
+    {
+      "verses": "21-24",
+      "foe": {
+        "id": "if-only-echo",
+        "name": "If-Only Echo",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#a8c0c8",
+        "size": 0.9500000000000001,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "brother"
+        },
+        {
+          "word": "rise again"
+        }
+      ]
+    },
+    {
+      "verses": "25-27",
+      "foe": {
+        "id": "forever-gone",
+        "name": "Forever-Gone",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "resurrection"
+        },
+        {
+          "word": "life"
+        },
+        {
+          "word": "believe"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-058-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long had Lazarus been in the tomb?",
+      "choices": [
+        "Four days",
+        "One day",
+        "A month",
+        "Two hours"
+      ],
+      "answerIndex": 0,
+      "highlight": "in the tomb for four days",
+      "section": 1
+    },
+    {
+      "id": "jhn-058-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who went out to meet Jesus?",
+      "choices": [
+        "Martha",
+        "Mary",
+        "Thomas",
+        "Nicodemus"
+      ],
+      "answerIndex": 0,
+      "highlight": "she went out to meet Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-058-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Martha say would not have happened if Jesus had been there?",
+      "choices": [
+        "Her brother would not have died",
+        "The house would not be full",
+        "The rain would not fall",
+        "The road would not be long"
+      ],
+      "answerIndex": 0,
+      "highlight": "my brother would not have died",
+      "section": 2
+    },
+    {
+      "id": "jhn-058-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say Martha’s brother would do?",
+      "choices": [
+        "Rise again",
+        "Move away",
+        "Stay asleep",
+        "Be forgotten"
+      ],
+      "answerIndex": 0,
+      "highlight": "Your brother will rise again.",
+      "section": 2
+    },
+    {
+      "id": "jhn-058-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The resurrection and the life",
+        "The last day",
+        "The tomb",
+        "The road"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the resurrection and the life",
+      "section": 3
+    },
+    {
+      "id": "jhn-058-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Martha believe Jesus was?",
+      "choices": [
+        "The Christ, the Son of God",
+        "A doctor",
+        "Only a teacher",
+        "A traveler"
+      ],
+      "answerIndex": 0,
+      "highlight": "I believe that You are the Christ",
+      "section": 3
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "jhn-041",
+  "title": "The First Stone",
+  "passage": "JHN 8:1-11",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "1-5",
+      "foe": {
+        "id": "pointing-thorn",
+        "name": "Pointing Thorn",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "temple"
+        },
+        {
+          "word": "middle"
+        },
+        {
+          "word": "Moses"
+        }
+      ]
+    },
+    {
+      "verses": "6-8",
+      "foe": {
+        "id": "stone-fist",
+        "name": "Stone-Fist",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "wrote"
+        },
+        {
+          "word": "first stone"
+        }
+      ]
+    },
+    {
+      "verses": "9-11",
+      "foe": {
+        "id": "never-forgiven",
+        "name": "Never-Forgiven",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "hearts"
+        },
+        {
+          "word": "one by one"
+        },
+        {
+          "word": "Lord"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-041-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was Jesus doing in the temple?",
+      "choices": [
+        "Teaching the people",
+        "Selling doves",
+        "Sleeping",
+        "Counting coins"
+      ],
+      "answerIndex": 0,
+      "highlight": "He sat down and taught them",
+      "section": 1
+    },
+    {
+      "id": "jhn-041-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did they make the woman stand?",
+      "choices": [
+        "In the middle",
+        "By the door",
+        "On a chair",
+        "Outside the city"
+      ],
+      "answerIndex": 0,
+      "highlight": "They made her stand in the middle",
+      "section": 1
+    },
+    {
+      "id": "jhn-041-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do with His finger?",
+      "choices": [
+        "He wrote on the ground",
+        "He pointed at the sky",
+        "He drew a map",
+        "He counted the people"
+      ],
+      "answerIndex": 0,
+      "highlight": "wrote on the ground with His finger",
+      "section": 2
+    },
+    {
+      "id": "jhn-041-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus say could throw the first stone?",
+      "choices": [
+        "Someone who has never sinned",
+        "The strongest man",
+        "The oldest man",
+        "The king"
+      ],
+      "answerIndex": 0,
+      "highlight": "Whoever among you has never sinned",
+      "section": 2
+    },
+    {
+      "id": "jhn-041-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people do when they heard Jesus?",
+      "choices": [
+        "They went away one by one",
+        "They threw stones",
+        "They laughed",
+        "They sat down to eat"
+      ],
+      "answerIndex": 0,
+      "highlight": "They went away one by one",
+      "section": 3
+    },
+    {
+      "id": "jhn-041-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus told the woman, “I do not condemn you either.”",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 0,
+      "highlight": "I do not condemn you either.",
+      "section": 3
+    },
+    {
+      "id": "jhn-041-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell the woman to do from then on?",
+      "choices": [
+        "Not to sin anymore",
+        "Never to come back",
+        "To bring a gift",
+        "To hide"
+      ],
+      "answerIndex": 0,
+      "highlight": "from now on, do not sin anymore",
+      "section": 3
+    }
+  ]
+}

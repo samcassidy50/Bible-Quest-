@@ -1,0 +1,142 @@
+{
+  "id": "jhn-043",
+  "title": "From Above, Not Below",
+  "passage": "JHN 8:21-30",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "21-25",
+      "foe": {
+        "id": "down-below-drag",
+        "name": "Down-Below Drag",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "above"
+        },
+        {
+          "word": "world"
+        }
+      ]
+    },
+    {
+      "verses": "26-30",
+      "foe": {
+        "id": "left-alone-lie",
+        "name": "Left-Alone Lie",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "Father"
+        },
+        {
+          "word": "Son of Man"
+        },
+        {
+          "word": "pleases"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-043-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus say He is from?",
+      "choices": [
+        "Above",
+        "Below",
+        "Egypt",
+        "The sea"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am from above",
+      "section": 1
+    },
+    {
+      "id": "jhn-043-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders ask Jesus?",
+      "choices": [
+        "Who are You?",
+        "How old are You?",
+        "Where is Your coat?",
+        "What is for supper?"
+      ],
+      "answerIndex": 0,
+      "highlight": "They asked Him, “Who are You?”",
+      "section": 1
+    },
+    {
+      "id": "jhn-043-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said He belongs to this world.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "I do not belong to this world",
+      "section": 1
+    },
+    {
+      "id": "jhn-043-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who taught Jesus what to say?",
+      "choices": [
+        "His Father",
+        "The leaders",
+        "John",
+        "Nicodemus"
+      ],
+      "answerIndex": 0,
+      "highlight": "I say only what My Father taught Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-043-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus always do?",
+      "choices": [
+        "What pleases the Father",
+        "What the crowd likes",
+        "What is easy",
+        "What He is paid for"
+      ],
+      "answerIndex": 0,
+      "highlight": "I always do what pleases Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-043-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did many people do while Jesus was speaking?",
+      "choices": [
+        "They believed in Him",
+        "They went home",
+        "They fell asleep",
+        "They laughed"
+      ],
+      "answerIndex": 0,
+      "highlight": "many people believed in Him",
+      "section": 2
+    }
+  ]
+}

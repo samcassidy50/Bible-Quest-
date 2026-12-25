@@ -1,0 +1,141 @@
+{
+  "id": "jhn-030",
+  "title": "Food That Lasts",
+  "passage": "JHN 6:22-29",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "22-25",
+      "foe": {
+        "id": "lost-the-trail-fog",
+        "name": "Lost-the-Trail Fog",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "boats"
+        },
+        {
+          "word": "Capernaum"
+        }
+      ]
+    },
+    {
+      "verses": "26-29",
+      "foe": {
+        "id": "tummy-first-troll",
+        "name": "Tummy-First Troll",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "lasts"
+        },
+        {
+          "word": "believe"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-030-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did the crowd go to look for Jesus?",
+      "choices": [
+        "In boats",
+        "On camels",
+        "On foot",
+        "In carts"
+      ],
+      "answerIndex": 0,
+      "highlight": "they got into the boats",
+      "section": 1
+    },
+    {
+      "id": "jhn-030-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did the crowd find Jesus?",
+      "choices": [
+        "On the other side of the sea",
+        "In the temple",
+        "On the mountain",
+        "In Egypt"
+      ],
+      "answerIndex": 0,
+      "highlight": "They found Him on the other side of the sea",
+      "section": 1
+    },
+    {
+      "id": "jhn-030-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they ask Jesus?",
+      "choices": [
+        "When did You come here?",
+        "Where is the bread?",
+        "Who are You?",
+        "Can we go home?"
+      ],
+      "answerIndex": 0,
+      "highlight": "when did You come here?",
+      "section": 1
+    },
+    {
+      "id": "jhn-030-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus say the crowd was looking for Him?",
+      "choices": [
+        "They ate the bread and were full",
+        "They saw a star",
+        "They were lost",
+        "They missed the feast"
+      ],
+      "answerIndex": 0,
+      "highlight": "because you ate the bread and were full",
+      "section": 2
+    },
+    {
+      "id": "jhn-030-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What kind of food should they work for?",
+      "choices": [
+        "Food that lasts",
+        "Food that spoils",
+        "Sweet food",
+        "Hot food"
+      ],
+      "answerIndex": 0,
+      "highlight": "Work for the food that lasts",
+      "section": 2
+    },
+    {
+      "id": "jhn-030-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is the work God wants?",
+      "choices": [
+        "Believe in the One He sent",
+        "Build a boat",
+        "Climb a mountain",
+        "Bake more bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "believe in the One He sent",
+      "section": 2
+    }
+  ]
+}

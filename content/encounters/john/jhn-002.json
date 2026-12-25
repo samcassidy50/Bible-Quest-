@@ -1,0 +1,139 @@
+{
+  "id": "jhn-002",
+  "title": "The True Light",
+  "passage": "JHN 1:6-13",
+  "setting": "light",
+  "sections": [
+    {
+      "verses": "6-9",
+      "foe": {
+        "id": "look-at-me-glimmer",
+        "name": "Look-at-Me Glimmer",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a4a2a",
+        "size": 0.9,
+        "sprite": "fire-spirit"
+      },
+      "orbs": [
+        {
+          "word": "John"
+        },
+        {
+          "word": "true light"
+        }
+      ]
+    },
+    {
+      "verses": "10-13",
+      "foe": {
+        "id": "shut-door-shade",
+        "name": "Shut-Door Shade",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "welcome"
+        },
+        {
+          "word": "children"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-002-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who sent John?",
+      "choices": [
+        "God",
+        "A king",
+        "His brother",
+        "Moses"
+      ],
+      "answerIndex": 0,
+      "highlight": "God sent a man whose name was John",
+      "section": 1
+    },
+    {
+      "id": "jhn-002-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did John come to do?",
+      "choices": [
+        "Tell people about the light",
+        "Build a city",
+        "Be a king",
+        "Catch fish"
+      ],
+      "answerIndex": 0,
+      "highlight": "He came to tell people about the light",
+      "section": 1
+    },
+    {
+      "id": "jhn-002-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "John himself was the light.",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "answerIndex": 1,
+      "highlight": "John was not the light",
+      "section": 1
+    },
+    {
+      "id": "jhn-002-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was made through the true light?",
+      "choices": [
+        "The world",
+        "Only one town",
+        "A boat",
+        "A crown"
+      ],
+      "answerIndex": 0,
+      "highlight": "the world was made through Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-002-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What do those who welcome Him become?",
+      "choices": [
+        "God’s children",
+        "Kings of the earth",
+        "Angels",
+        "Giants"
+      ],
+      "answerIndex": 0,
+      "highlight": "the right to become God’s children",
+      "section": 2
+    },
+    {
+      "id": "jhn-002-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "How do people become God’s children?",
+      "choices": [
+        "They are born of God",
+        "They pay for it",
+        "They grow tall",
+        "They win a race"
+      ],
+      "answerIndex": 0,
+      "highlight": "They were born of God",
+      "section": 2
+    }
+  ]
+}

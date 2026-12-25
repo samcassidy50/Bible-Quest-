@@ -1,0 +1,144 @@
+{
+  "id": "jhn-016",
+  "title": "Living Water",
+  "passage": "JHN 4:1-10",
+  "setting": "well",
+  "sections": [
+    {
+      "verses": "1-6",
+      "foe": {
+        "id": "long-road-weary",
+        "name": "Long-Road Weary",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#7a5a3a",
+        "size": 0.9,
+        "sprite": "famine-cow"
+      },
+      "orbs": [
+        {
+          "word": "Samaria"
+        },
+        {
+          "word": "well"
+        },
+        {
+          "word": "tired"
+        }
+      ]
+    },
+    {
+      "verses": "7-10",
+      "foe": {
+        "id": "not-our-kind",
+        "name": "Not-Our-Kind",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#4a6a3a",
+        "size": 1.4,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "drink"
+        },
+        {
+          "word": "living water"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-016-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose well did Jesus sit by?",
+      "choices": [
+        "Jacob’s",
+        "Noah’s",
+        "Pharaoh’s",
+        "Peter’s"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jacob’s well was there",
+      "section": 1
+    },
+    {
+      "id": "jhn-016-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus sit down by the well?",
+      "choices": [
+        "He was tired from His journey",
+        "He was hiding",
+        "He was lost",
+        "He wanted to fish"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus was tired from His journey",
+      "section": 1
+    },
+    {
+      "id": "jhn-016-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which land did Jesus go through?",
+      "choices": [
+        "Samaria",
+        "Egypt",
+        "Babel",
+        "Canaan"
+      ],
+      "answerIndex": 0,
+      "highlight": "go through the land of Samaria",
+      "section": 1
+    },
+    {
+      "id": "jhn-016-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask the woman for?",
+      "choices": [
+        "A drink",
+        "Some bread",
+        "A bed",
+        "A donkey"
+      ],
+      "answerIndex": 0,
+      "highlight": "Give Me a drink.",
+      "section": 2
+    },
+    {
+      "id": "jhn-016-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why was the woman surprised?",
+      "choices": [
+        "Jewish people would have nothing to do with Samaritans",
+        "The well was dry",
+        "It was night",
+        "He had a cup already"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jewish people would have nothing to do with Samaritans",
+      "section": 2
+    },
+    {
+      "id": "jhn-016-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He would have given her?",
+      "choices": [
+        "Living water",
+        "A gold ring",
+        "A new jar",
+        "A loaf"
+      ],
+      "answerIndex": 0,
+      "highlight": "He would have given you living water",
+      "section": 2
+    }
+  ]
+}

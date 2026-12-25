@@ -1,0 +1,144 @@
+{
+  "id": "jhn-042",
+  "title": "The Light of the World",
+  "passage": "JHN 8:12-20",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "12-14",
+      "foe": {
+        "id": "lamp-snatcher",
+        "name": "Lamp-Snatcher",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "light of the world"
+        },
+        {
+          "word": "follows"
+        }
+      ]
+    },
+    {
+      "verses": "15-20",
+      "foe": {
+        "id": "two-faced-gloom",
+        "name": "Two-Faced Gloom",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "not alone"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "temple"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-042-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The light of the world",
+        "The king of Rome",
+        "The tallest tree",
+        "The morning wind"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the light of the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-042-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will whoever follows Jesus not do?",
+      "choices": [
+        "Walk in the dark",
+        "Eat bread",
+        "Sing songs",
+        "Climb hills"
+      ],
+      "answerIndex": 0,
+      "highlight": "Whoever follows Me will not walk in the dark",
+      "section": 1
+    },
+    {
+      "id": "jhn-042-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus know?",
+      "choices": [
+        "Where He came from and where He is going",
+        "Only His name",
+        "Nothing",
+        "How to fish"
+      ],
+      "answerIndex": 0,
+      "highlight": "I know where I came from and where I am going",
+      "section": 1
+    },
+    {
+      "id": "jhn-042-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who is with Jesus?",
+      "choices": [
+        "The Father who sent Him",
+        "The guards",
+        "No one",
+        "The king"
+      ],
+      "answerIndex": 0,
+      "highlight": "The Father who sent Me is with Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-042-q5",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "How many people must say the same thing for it to count as proof?",
+      "choices": [
+        "Two",
+        "Ten",
+        "Twelve",
+        "One hundred"
+      ],
+      "answerIndex": 0,
+      "highlight": "when two people say the same thing, it counts as proof",
+      "section": 2
+    },
+    {
+      "id": "jhn-042-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they ask Jesus?",
+      "choices": [
+        "Where is Your Father?",
+        "Where is Your boat?",
+        "How tall are You?",
+        "Who is Moses?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Where is Your Father?",
+      "section": 2
+    }
+  ]
+}
