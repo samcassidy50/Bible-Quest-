@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will everyone who believes in Him have?",
-      "choices": [
-        "Eternal life",
-        "A gold crown",
-        "A fast horse",
-        "A new name"
-      ],
+      "choices": ["Eternal life", "A gold crown", "A fast horse", "A new name"],
       "answerIndex": 0,
       "highlight": "will have eternal life",
       "section": 1
@@ -100,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What has come into the world?",
-      "choices": [
-        "The light",
-        "A flood",
-        "A giant",
-        "A long night"
-      ],
+      "choices": ["The light", "A flood", "A giant", "A long night"],
       "answerIndex": 0,
       "highlight": "The light has come into the world",
       "section": 2
@@ -115,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did people love more than the light?",
-      "choices": [
-        "The darkness",
-        "The sea",
-        "Their sheep",
-        "The stars"
-      ],
+      "choices": ["The darkness", "The sea", "Their sheep", "The stars"],
       "answerIndex": 0,
       "highlight": "people loved the darkness more than the light",
       "section": 2
@@ -130,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who comes to the light?",
-      "choices": [
-        "Whoever lives by the truth",
-        "Only kings",
-        "Only children",
-        "No one"
-      ],
+      "choices": ["Whoever lives by the truth", "Only kings", "Only children", "No one"],
       "answerIndex": 0,
       "highlight": "whoever lives by the truth comes to the light",
       "section": 2

@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How did Jesus go to the feast?",
-      "choices": [
-        "In secret",
-        "With a parade",
-        "In a boat",
-        "On a camel"
-      ],
+      "choices": ["In secret", "With a parade", "In a boat", "On a camel"],
       "answerIndex": 0,
       "highlight": "not go openly, but in secret",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did some people say about Jesus?",
-      "choices": [
-        "He is a good man",
-        "He is a king of Egypt",
-        "He is a farmer",
-        "He is asleep"
-      ],
+      "choices": ["He is a good man", "He is a king of Egypt", "He is a farmer", "He is asleep"],
       "answerIndex": 0,
       "highlight": "He is a good man.",
       "section": 1
@@ -103,12 +93,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus teach?",
-      "choices": [
-        "In the temple",
-        "On a roof",
-        "In a field",
-        "By a well"
-      ],
+      "choices": ["In the temple", "On a roof", "In a field", "By a well"],
       "answerIndex": 0,
       "highlight": "went up into the temple and taught",
       "section": 2
@@ -118,12 +103,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where does Jesus’s teaching come from?",
-      "choices": [
-        "The One who sent Him",
-        "A big school",
-        "His brothers",
-        "An old book"
-      ],
+      "choices": ["The One who sent Him", "A big school", "His brothers", "An old book"],
       "answerIndex": 0,
       "highlight": "It comes from the One who sent Me",
       "section": 2
@@ -133,12 +113,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does a person who speaks for himself want?",
-      "choices": [
-        "Praise for himself",
-        "Bread",
-        "A nap",
-        "A friend"
-      ],
+      "choices": ["Praise for himself", "Bread", "A nap", "A friend"],
       "answerIndex": 0,
       "highlight": "wants praise for himself",
       "section": 2

@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who else did the crowd want to see?",
-      "choices": [
-        "Lazarus",
-        "Nicodemus",
-        "The king",
-        "Philip"
-      ],
+      "choices": ["Lazarus", "Nicodemus", "The king", "Philip"],
       "answerIndex": 0,
       "highlight": "they also wanted to see Lazarus",
       "section": 1
@@ -90,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What were many people doing because of Lazarus?",
-      "choices": [
-        "Believing in Jesus",
-        "Going to Egypt",
-        "Buying perfume",
-        "Building a tomb"
-      ],
+      "choices": ["Believing in Jesus", "Going to Egypt", "Buying perfume", "Building a tomb"],
       "answerIndex": 0,
       "highlight": "believing in Jesus because of him",
       "section": 1
@@ -105,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the crowd carry to meet Jesus?",
-      "choices": [
-        "Palm branches",
-        "Swords",
-        "Lamps",
-        "Baskets"
-      ],
+      "choices": ["Palm branches", "Swords", "Lamps", "Baskets"],
       "answerIndex": 0,
       "highlight": "They took palm branches",
       "section": 2
@@ -120,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus sit on?",
-      "choices": [
-        "A young donkey",
-        "A camel",
-        "A white horse",
-        "A cart"
-      ],
+      "choices": ["A young donkey", "A camel", "A white horse", "A cart"],
       "answerIndex": 0,
       "highlight": "Jesus found a young donkey and sat on it",
       "section": 2
@@ -135,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the crowd shout?",
-      "choices": [
-        "Hosanna!",
-        "Go away!",
-        "Be quiet!",
-        "Good night!"
-      ],
+      "choices": ["Hosanna!", "Go away!", "Be quiet!", "Good night!"],
       "answerIndex": 0,
       "highlight": "They shouted, “Hosanna!",
       "section": 2
@@ -165,12 +140,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the Pharisees say the whole world had done?",
-      "choices": [
-        "Gone after Jesus",
-        "Gone to sleep",
-        "Gone home",
-        "Gone to sea"
-      ],
+      "choices": ["Gone after Jesus", "Gone to sleep", "Gone home", "Gone to sea"],
       "answerIndex": 0,
       "highlight": "the whole world has gone after Him!",
       "section": 3

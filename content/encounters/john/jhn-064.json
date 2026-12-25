@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the Greek people want?",
-      "choices": [
-        "To see Jesus",
-        "To buy wheat",
-        "To go home",
-        "To find a boat"
-      ],
+      "choices": ["To see Jesus", "To buy wheat", "To go home", "To find a boat"],
       "answerIndex": 0,
       "highlight": "Sir, we want to see Jesus.",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Philip tell first?",
-      "choices": [
-        "Andrew",
-        "Peter",
-        "Judas",
-        "Martha"
-      ],
+      "choices": ["Andrew", "Peter", "Judas", "Martha"],
       "answerIndex": 0,
       "highlight": "Philip went and told Andrew",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What must whoever serves Jesus do?",
-      "choices": [
-        "Follow Him",
-        "Pay Him",
-        "Hide",
-        "Climb a hill"
-      ],
+      "choices": ["Follow Him", "Pay Him", "Hide", "Climb a hill"],
       "answerIndex": 0,
       "highlight": "Whoever serves Me must follow Me",
       "section": 2
@@ -115,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who will honor whoever serves Jesus?",
-      "choices": [
-        "His Father",
-        "The Greeks",
-        "The Romans",
-        "The crowd"
-      ],
+      "choices": ["His Father", "The Greeks", "The Romans", "The crowd"],
       "answerIndex": 0,
       "highlight": "My Father will honor whoever serves Me",
       "section": 2
@@ -130,10 +110,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus said the time had come for the Son of Man to be given glory.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "The time has come for the Son of Man to be given glory",
       "section": 2

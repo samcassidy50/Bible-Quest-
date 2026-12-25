@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did the leaders send for?",
-      "choices": [
-        "The man’s parents",
-        "The disciples",
-        "The king",
-        "His neighbors"
-      ],
+      "choices": ["The man’s parents", "The disciples", "The king", "His neighbors"],
       "answerIndex": 0,
       "highlight": "they sent for his parents",
       "section": 1
@@ -120,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where would people who said Jesus was the Christ be put out of?",
-      "choices": [
-        "The synagogue",
-        "The river",
-        "The boat",
-        "The market"
-      ],
+      "choices": ["The synagogue", "The river", "The boat", "The market"],
       "answerIndex": 0,
       "highlight": "put out of the synagogue",
       "section": 2
@@ -150,10 +140,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "The man said he knew that Jesus was a sinner.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "I do not know if He is a sinner",
       "section": 3

@@ -72,12 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the woman leave behind?",
-      "choices": [
-        "Her water jar",
-        "Her shoes",
-        "Her donkey",
-        "Her bread"
-      ],
+      "choices": ["Her water jar", "Her shoes", "Her donkey", "Her bread"],
       "answerIndex": 0,
       "highlight": "The woman left her water jar",
       "section": 1
@@ -87,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did she tell the people in the town?",
-      "choices": [
-        "Come and see a man",
-        "Run away",
-        "Bring more jars",
-        "Lock the gates"
-      ],
+      "choices": ["Come and see a man", "Run away", "Bring more jars", "Lock the gates"],
       "answerIndex": 0,
       "highlight": "Come and see a man who told me everything I ever did!",
       "section": 1
@@ -102,12 +92,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the disciples want Jesus to do?",
-      "choices": [
-        "Eat something",
-        "Go to sleep",
-        "Leave the town",
-        "Draw water"
-      ],
+      "choices": ["Eat something", "Go to sleep", "Leave the town", "Draw water"],
       "answerIndex": 0,
       "highlight": "eat something",
       "section": 2
@@ -117,12 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say His food is?",
-      "choices": [
-        "Doing what God wants",
-        "Bread and fish",
-        "Grapes",
-        "Honey"
-      ],
+      "choices": ["Doing what God wants", "Bread and fish", "Grapes", "Honey"],
       "answerIndex": 0,
       "highlight": "My food is to do what God wants",
       "section": 2

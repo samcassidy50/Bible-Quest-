@@ -1,0 +1,124 @@
+{
+  "id": "jhn-082",
+  "title": "Jesus Prays",
+  "passage": "JHN 17:1-8",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "1-5",
+      "foe": {
+        "id": "glory-grabber",
+        "name": "Glory-Grabber",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#e07a3a",
+        "size": 0.9,
+        "sprite": "flame-wisp"
+      },
+      "orbs": [
+        {
+          "word": "heaven"
+        },
+        {
+          "word": "eternal life"
+        },
+        {
+          "word": "earth"
+        }
+      ]
+    },
+    {
+      "verses": "6-8",
+      "foe": {
+        "id": "forget-it-fog",
+        "name": "Forget-It Fog",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "word"
+        },
+        {
+          "word": "believe"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-082-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus look when He prayed?",
+      "choices": ["Up to heaven", "At the floor", "At the sea", "At the table"],
+      "answerIndex": 0,
+      "highlight": "He looked up to heaven",
+      "section": 1
+    },
+    {
+      "id": "jhn-082-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is eternal life?",
+      "choices": [
+        "To know the only true God and Jesus Christ",
+        "To sleep a long time",
+        "To be rich",
+        "To be tall"
+      ],
+      "answerIndex": 0,
+      "highlight": "This is eternal life: to know You, the only true God",
+      "section": 1
+    },
+    {
+      "id": "jhn-082-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do with the work the Father gave Him?",
+      "choices": ["He finished it", "He forgot it", "He lost it", "He gave it to Peter"],
+      "answerIndex": 0,
+      "highlight": "I finished the work You gave Me to do",
+      "section": 1
+    },
+    {
+      "id": "jhn-082-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus’s people kept?",
+      "choices": ["God’s word", "Their money", "A secret map", "The bread"],
+      "answerIndex": 0,
+      "highlight": "They have kept Your word",
+      "section": 2
+    },
+    {
+      "id": "jhn-082-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus give them?",
+      "choices": ["The words the Father gave Him", "New shoes", "A boat", "Gold rings"],
+      "answerIndex": 0,
+      "highlight": "I gave them the words You gave Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-082-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What do they believe?",
+      "choices": [
+        "That the Father sent Jesus",
+        "That it will rain",
+        "That Peter is king",
+        "That the feast is over"
+      ],
+      "answerIndex": 0,
+      "highlight": "they believe that You sent Me",
+      "section": 2
+    }
+  ]
+}

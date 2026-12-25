@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Which feast was near?",
-      "choices": [
-        "The Feast of Booths",
-        "A wedding",
-        "Passover",
-        "A birthday"
-      ],
+      "choices": ["The Feast of Booths", "A wedding", "Passover", "A birthday"],
       "answerIndex": 0,
       "highlight": "the Jewish Feast of Booths",
       "section": 1
@@ -67,12 +62,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus’s brothers tell Him to do?",
-      "choices": [
-        "Show Himself to the world",
-        "Hide in a cave",
-        "Bake bread",
-        "Go fishing"
-      ],
+      "choices": ["Show Himself to the world", "Hide in a cave", "Bake bread", "Go fishing"],
       "answerIndex": 0,
       "highlight": "show Yourself to the world!",
       "section": 1
@@ -82,10 +72,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "All of Jesus’s brothers believed in Him.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "Even His own brothers did not believe in Him",
       "section": 1
@@ -95,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say had not come yet?",
-      "choices": [
-        "His time",
-        "The rain",
-        "His mother",
-        "The boat"
-      ],
+      "choices": ["His time", "The rain", "His mother", "The boat"],
       "answerIndex": 0,
       "highlight": "My time has not come yet",
       "section": 2
@@ -125,12 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus stay?",
-      "choices": [
-        "In Galilee",
-        "In Judea",
-        "In Egypt",
-        "In Samaria"
-      ],
+      "choices": ["In Galilee", "In Judea", "In Egypt", "In Samaria"],
       "answerIndex": 0,
       "highlight": "He stayed in Galilee",
       "section": 2

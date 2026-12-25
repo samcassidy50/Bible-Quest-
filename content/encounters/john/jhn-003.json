@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the Word become?",
-      "choices": [
-        "A person",
-        "A star",
-        "A mountain",
-        "A book"
-      ],
+      "choices": ["A person", "A star", "A mountain", "A book"],
       "answerIndex": 0,
       "highlight": "The Word became a person",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What is the Son full of?",
-      "choices": [
-        "Grace and truth",
-        "Gold and silver",
-        "Wind and rain",
-        "Food and drink"
-      ],
+      "choices": ["Grace and truth", "Gold and silver", "Wind and rain", "Food and drink"],
       "answerIndex": 0,
       "highlight": "full of grace and truth",
       "section": 1
@@ -115,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What came through Jesus Christ?",
-      "choices": [
-        "Grace and truth",
-        "A big storm",
-        "A new boat",
-        "A sword"
-      ],
+      "choices": ["Grace and truth", "A big storm", "A new boat", "A sword"],
       "answerIndex": 0,
       "highlight": "Grace and truth came through Jesus Christ",
       "section": 2
@@ -130,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who has shown us what God is like?",
-      "choices": [
-        "The only Son",
-        "A great king",
-        "The stars",
-        "No one"
-      ],
+      "choices": ["The only Son", "A great king", "The stars", "No one"],
       "answerIndex": 0,
       "highlight": "has shown us what God is like",
       "section": 2

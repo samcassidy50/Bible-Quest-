@@ -1,0 +1,154 @@
+{
+  "id": "jhn-076",
+  "title": "The True Vine",
+  "passage": "JHN 15:1-8",
+  "setting": "vineyard",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "choking-weed",
+        "name": "Choking Weed",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "vine"
+        },
+        {
+          "word": "farmer"
+        },
+        {
+          "word": "fruit"
+        }
+      ]
+    },
+    {
+      "verses": "4-5",
+      "foe": {
+        "id": "snap-off-imp",
+        "name": "Snap-Off Imp",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8a4a",
+        "size": 0.9500000000000001,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "joined"
+        },
+        {
+          "word": "branches"
+        }
+      ]
+    },
+    {
+      "verses": "6-8",
+      "foe": {
+        "id": "withering-heat",
+        "name": "Withering Heat",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#8a4a2a",
+        "size": 1.4,
+        "sprite": "fire-spirit"
+      },
+      "orbs": [
+        {
+          "word": "words"
+        },
+        {
+          "word": "glory"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-076-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who is the true vine?",
+      "choices": ["Jesus", "Peter", "The farmer", "Moses"],
+      "answerIndex": 0,
+      "highlight": "I am the true vine",
+      "section": 1
+    },
+    {
+      "id": "jhn-076-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who is the farmer?",
+      "choices": ["The Father", "Andrew", "A king", "Judas"],
+      "answerIndex": 0,
+      "highlight": "My Father is the farmer",
+      "section": 1
+    },
+    {
+      "id": "jhn-076-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why does the farmer trim the good branches?",
+      "choices": [
+        "So that they grow even more fruit",
+        "To make a fire",
+        "To make them short",
+        "To punish them"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that it will grow even more",
+      "section": 1
+    },
+    {
+      "id": "jhn-076-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What are Jesus’s friends in this picture?",
+      "choices": ["The branches", "The grapes", "The soil", "The wall"],
+      "answerIndex": 0,
+      "highlight": "I am the vine, and you are the branches",
+      "section": 2
+    },
+    {
+      "id": "jhn-076-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What can they do without Jesus?",
+      "choices": ["Nothing", "Everything", "A little", "Half"],
+      "answerIndex": 0,
+      "highlight": "Without Me you can do nothing",
+      "section": 2
+    },
+    {
+      "id": "jhn-076-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happens to a branch that does not stay joined?",
+      "choices": ["It dries up", "It grows tall", "It flies", "It turns blue"],
+      "answerIndex": 0,
+      "highlight": "thrown away and dries up",
+      "section": 3
+    },
+    {
+      "id": "jhn-076-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What brings glory to the Father?",
+      "choices": [
+        "That they grow much fruit",
+        "That they are rich",
+        "That they are loud",
+        "That they win"
+      ],
+      "answerIndex": 0,
+      "highlight": "This brings glory to My Father: that you grow much fruit",
+      "section": 3
+    }
+  ]
+}

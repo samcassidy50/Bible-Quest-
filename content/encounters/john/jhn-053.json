@@ -72,12 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does the good shepherd do for the sheep?",
-      "choices": [
-        "He gives up his life",
-        "He sells them",
-        "He runs away",
-        "He hides"
-      ],
+      "choices": ["He gives up his life", "He sells them", "He runs away", "He hides"],
       "answerIndex": 0,
       "highlight": "The good shepherd gives up his life for the sheep",
       "section": 1
@@ -87,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does the paid man do when the wolf comes?",
-      "choices": [
-        "He runs away",
-        "He fights it",
-        "He sings",
-        "He feeds it"
-      ],
+      "choices": ["He runs away", "He fights it", "He sings", "He feeds it"],
       "answerIndex": 0,
       "highlight": "he leaves the sheep and runs away",
       "section": 1
@@ -102,12 +92,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who knows Jesus?",
-      "choices": [
-        "His own sheep",
-        "The wolf",
-        "The thief",
-        "No one"
-      ],
+      "choices": ["His own sheep", "The wolf", "The thief", "No one"],
       "answerIndex": 0,
       "highlight": "I know My own sheep, and they know Me",
       "section": 2
@@ -117,12 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How many flocks and shepherds will there be?",
-      "choices": [
-        "One flock and one shepherd",
-        "Two flocks",
-        "Ten shepherds",
-        "None"
-      ],
+      "choices": ["One flock and one shepherd", "Two flocks", "Ten shepherds", "None"],
       "answerIndex": 0,
       "highlight": "There will be one flock and one shepherd",
       "section": 2
@@ -132,12 +112,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Does anyone take Jesus’s life from Him?",
-      "choices": [
-        "No, He gives it up Himself",
-        "Yes, the wolf",
-        "Yes, a thief",
-        "Yes, a stranger"
-      ],
+      "choices": ["No, He gives it up Himself", "Yes, the wolf", "Yes, a thief", "Yes, a stranger"],
       "answerIndex": 0,
       "highlight": "No one takes it from Me. I give it up Myself",
       "section": 3
@@ -147,12 +122,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does Jesus have the power to do after He gives up His life?",
-      "choices": [
-        "Take it back again",
-        "Forget it",
-        "Sell it",
-        "Hide it"
-      ],
+      "choices": ["Take it back again", "Forget it", "Sell it", "Hide it"],
       "answerIndex": 0,
       "highlight": "I have the power to take it back again",
       "section": 3

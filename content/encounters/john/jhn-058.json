@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long had Lazarus been in the tomb?",
-      "choices": [
-        "Four days",
-        "One day",
-        "A month",
-        "Two hours"
-      ],
+      "choices": ["Four days", "One day", "A month", "Two hours"],
       "answerIndex": 0,
       "highlight": "in the tomb for four days",
       "section": 1
@@ -90,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who went out to meet Jesus?",
-      "choices": [
-        "Martha",
-        "Mary",
-        "Thomas",
-        "Nicodemus"
-      ],
+      "choices": ["Martha", "Mary", "Thomas", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "she went out to meet Him",
       "section": 1
@@ -120,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say Martha’s brother would do?",
-      "choices": [
-        "Rise again",
-        "Move away",
-        "Stay asleep",
-        "Be forgotten"
-      ],
+      "choices": ["Rise again", "Move away", "Stay asleep", "Be forgotten"],
       "answerIndex": 0,
       "highlight": "Your brother will rise again.",
       "section": 2
@@ -135,12 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He is?",
-      "choices": [
-        "The resurrection and the life",
-        "The last day",
-        "The tomb",
-        "The road"
-      ],
+      "choices": ["The resurrection and the life", "The last day", "The tomb", "The road"],
       "answerIndex": 0,
       "highlight": "I am the resurrection and the life",
       "section": 3
@@ -150,12 +130,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Martha believe Jesus was?",
-      "choices": [
-        "The Christ, the Son of God",
-        "A doctor",
-        "Only a teacher",
-        "A traveler"
-      ],
+      "choices": ["The Christ, the Son of God", "A doctor", "Only a teacher", "A traveler"],
       "answerIndex": 0,
       "highlight": "I believe that You are the Christ",
       "section": 3

@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who served the food?",
-      "choices": [
-        "Martha",
-        "Judas",
-        "Peter",
-        "Philip"
-      ],
+      "choices": ["Martha", "Judas", "Peter", "Philip"],
       "answerIndex": 0,
       "highlight": "Martha served the food",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Mary pour on Jesus’s feet?",
-      "choices": [
-        "Perfume",
-        "Water",
-        "Wine",
-        "Milk"
-      ],
+      "choices": ["Perfume", "Water", "Wine", "Milk"],
       "answerIndex": 0,
       "highlight": "She poured it on Jesus’s feet",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What filled the whole house?",
-      "choices": [
-        "The sweet smell",
-        "Smoke",
-        "Loud music",
-        "People"
-      ],
+      "choices": ["The sweet smell", "Smoke", "Loud music", "People"],
       "answerIndex": 0,
       "highlight": "filled with the sweet smell",
       "section": 1
@@ -103,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How much did Judas say the perfume could be sold for?",
-      "choices": [
-        "Three hundred silver coins",
-        "Two coins",
-        "Ten sheep",
-        "One loaf"
-      ],
+      "choices": ["Three hundred silver coins", "Two coins", "Ten sheep", "One loaf"],
       "answerIndex": 0,
       "highlight": "sold for three hundred silver coins",
       "section": 2
@@ -133,12 +113,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say about Mary?",
-      "choices": [
-        "Leave her alone",
-        "Send her out",
-        "Ask her to pay",
-        "Call her sister"
-      ],
+      "choices": ["Leave her alone", "Send her out", "Ask her to pay", "Call her sister"],
       "answerIndex": 0,
       "highlight": "Leave her alone.",
       "section": 2

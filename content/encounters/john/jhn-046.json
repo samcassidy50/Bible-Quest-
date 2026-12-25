@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who does Jesus honor?",
-      "choices": [
-        "His Father",
-        "The crowd",
-        "The king",
-        "Himself"
-      ],
+      "choices": ["His Father", "The crowd", "The king", "Himself"],
       "answerIndex": 0,
       "highlight": "I honor My Father",
       "section": 1
@@ -105,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did they ask if Jesus was greater than?",
-      "choices": [
-        "Abraham",
-        "John",
-        "Andrew",
-        "Philip"
-      ],
+      "choices": ["Abraham", "John", "Andrew", "Philip"],
       "answerIndex": 0,
       "highlight": "Are You greater than our father Abraham?",
       "section": 2
@@ -120,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who praises Jesus?",
-      "choices": [
-        "His Father",
-        "The leaders",
-        "The prophets",
-        "The guards"
-      ],
+      "choices": ["His Father", "The leaders", "The prophets", "The guards"],
       "answerIndex": 0,
       "highlight": "My Father is the One who praises Me",
       "section": 2
@@ -135,12 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How did Abraham feel about seeing Jesus’s day?",
-      "choices": [
-        "Glad",
-        "Angry",
-        "Bored",
-        "Afraid"
-      ],
+      "choices": ["Glad", "Angry", "Bored", "Afraid"],
       "answerIndex": 0,
       "highlight": "He saw it and was glad",
       "section": 3
@@ -150,12 +130,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say about before Abraham was born?",
-      "choices": [
-        "I AM",
-        "I was asleep",
-        "I was in Egypt",
-        "I do not know"
-      ],
+      "choices": ["I AM", "I was asleep", "I was in Egypt", "I do not know"],
       "answerIndex": 0,
       "highlight": "before Abraham was born, I AM",
       "section": 3
@@ -165,12 +140,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did they pick up to throw at Jesus?",
-      "choices": [
-        "Stones",
-        "Bread",
-        "Coins",
-        "Sticks"
-      ],
+      "choices": ["Stones", "Bread", "Coins", "Sticks"],
       "answerIndex": 0,
       "highlight": "they picked up stones to throw at Him",
       "section": 3

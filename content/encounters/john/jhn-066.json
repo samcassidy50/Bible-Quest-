@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What had Jesus done in front of the people?",
-      "choices": [
-        "Many signs",
-        "A dance",
-        "Nothing",
-        "A race"
-      ],
+      "choices": ["Many signs", "A dance", "Nothing", "A race"],
       "answerIndex": 0,
       "highlight": "Jesus had done so many signs in front of them",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Which prophet had said this would happen?",
-      "choices": [
-        "Isaiah",
-        "Jonah",
-        "Moses",
-        "Elijah"
-      ],
+      "choices": ["Isaiah", "Jonah", "Moses", "Elijah"],
       "answerIndex": 0,
       "highlight": "the prophet Isaiah had said",
       "section": 1
@@ -85,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose glory did Isaiah see?",
-      "choices": [
-        "Jesus’s",
-        "The king’s",
-        "Moses’s",
-        "His own"
-      ],
+      "choices": ["Jesus’s", "The king’s", "Moses’s", "His own"],
       "answerIndex": 0,
       "highlight": "he saw Jesus’s glory",
       "section": 1
@@ -100,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What were the leaders who believed afraid of?",
-      "choices": [
-        "Being put out of the synagogue",
-        "The dark",
-        "The sea",
-        "A lion"
-      ],
+      "choices": ["Being put out of the synagogue", "The dark", "The sea", "A lion"],
       "answerIndex": 0,
       "highlight": "afraid of being put out of the synagogue",
       "section": 2
@@ -115,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did they love more than praise from God?",
-      "choices": [
-        "Praise from people",
-        "Bread",
-        "Their children",
-        "Sleep"
-      ],
+      "choices": ["Praise from people", "Bread", "Their children", "Sleep"],
       "answerIndex": 0,
       "highlight": "They loved praise from people more than praise from God",
       "section": 2
@@ -130,10 +105,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "None of the leaders believed in Jesus.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "even many of the leaders",
       "section": 2

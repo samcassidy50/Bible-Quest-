@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say to Philip?",
-      "choices": [
-        "Follow Me",
-        "Go away",
-        "Sit down",
-        "Bring bread"
-      ],
+      "choices": ["Follow Me", "Go away", "Sit down", "Bring bread"],
       "answerIndex": 0,
       "highlight": "Follow Me.",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Which town did Nathanael think nothing good could come from?",
-      "choices": [
-        "Nazareth",
-        "Jerusalem",
-        "Bethsaida",
-        "Egypt"
-      ],
+      "choices": ["Nazareth", "Jerusalem", "Bethsaida", "Egypt"],
       "answerIndex": 0,
       "highlight": "Can anything good come from Nazareth?",
       "section": 1
@@ -85,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How did Philip answer Nathanael?",
-      "choices": [
-        "Come and see",
-        "Never mind",
-        "You are right",
-        "Ask Moses"
-      ],
+      "choices": ["Come and see", "Never mind", "You are right", "Ask Moses"],
       "answerIndex": 0,
       "highlight": "Philip said, “Come and see.”",
       "section": 1
@@ -100,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus see Nathanael before Philip called him?",
-      "choices": [
-        "Under the fig tree",
-        "In a boat",
-        "On a roof",
-        "By a well"
-      ],
+      "choices": ["Under the fig tree", "In a boat", "On a roof", "By a well"],
       "answerIndex": 0,
       "highlight": "I saw you under the fig tree",
       "section": 2
@@ -115,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Nathanael call Jesus?",
-      "choices": [
-        "The Son of God",
-        "A stranger",
-        "The son of Moses",
-        "A farmer"
-      ],
+      "choices": ["The Son of God", "A stranger", "The son of Moses", "A farmer"],
       "answerIndex": 0,
       "highlight": "You are the Son of God!",
       "section": 2
@@ -130,10 +105,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus said they would see heaven open.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "You will see heaven open",
       "section": 2

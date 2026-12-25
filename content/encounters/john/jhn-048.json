@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the man use to do?",
-      "choices": [
-        "Sit and beg",
-        "Catch fish",
-        "Bake bread",
-        "Guard the gate"
-      ],
+      "choices": ["Sit and beg", "Catch fish", "Bake bread", "Guard the gate"],
       "answerIndex": 0,
       "highlight": "the man who used to sit and beg",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the man say when they were not sure it was him?",
-      "choices": [
-        "I am the man",
-        "I am his brother",
-        "Go away",
-        "Who are you?"
-      ],
+      "choices": ["I am the man", "I am his brother", "Go away", "Who are you?"],
       "answerIndex": 0,
       "highlight": "I am the man.",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did he say put mud on his eyes?",
-      "choices": [
-        "A man called Jesus",
-        "A doctor",
-        "Peter",
-        "His father"
-      ],
+      "choices": ["A man called Jesus", "A doctor", "Peter", "His father"],
       "answerIndex": 0,
       "highlight": "A man called Jesus made mud",
       "section": 1
@@ -103,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "On which day did Jesus open his eyes?",
-      "choices": [
-        "The Sabbath",
-        "The first day",
-        "A feast day",
-        "His birthday"
-      ],
+      "choices": ["The Sabbath", "The first day", "A feast day", "His birthday"],
       "answerIndex": 0,
       "highlight": "opened his eyes on the Sabbath",
       "section": 2
@@ -133,12 +113,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the man say about Jesus?",
-      "choices": [
-        "He is a prophet",
-        "He is a farmer",
-        "He is a stranger",
-        "He is a soldier"
-      ],
+      "choices": ["He is a prophet", "He is a farmer", "He is a stranger", "He is a soldier"],
       "answerIndex": 0,
       "highlight": "The man said, “He is a prophet.”",
       "section": 2

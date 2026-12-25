@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did John call Jesus?",
-      "choices": [
-        "The Lamb of God",
-        "The lion king",
-        "The good fisherman",
-        "The prophet Elijah"
-      ],
+      "choices": ["The Lamb of God", "The lion king", "The good fisherman", "The prophet Elijah"],
       "answerIndex": 0,
       "highlight": "The Lamb of God",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does the Lamb of God take away?",
-      "choices": [
-        "The sin of the world",
-        "The sheep",
-        "The river",
-        "The bread"
-      ],
+      "choices": ["The sin of the world", "The sheep", "The river", "The bread"],
       "answerIndex": 0,
       "highlight": "who takes away the sin of the world",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the Spirit come down like?",
-      "choices": [
-        "A dove",
-        "A rock",
-        "A fish",
-        "A cloud of dust"
-      ],
+      "choices": ["A dove", "A rock", "A fish", "A cloud of dust"],
       "answerIndex": 0,
       "highlight": "come down from heaven like a dove",
       "section": 2
@@ -115,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does Jesus baptize with?",
-      "choices": [
-        "The Holy Spirit",
-        "Sand",
-        "Honey",
-        "Smoke"
-      ],
+      "choices": ["The Holy Spirit", "Sand", "Honey", "Smoke"],
       "answerIndex": 0,
       "highlight": "He is the One who baptizes with the Holy Spirit",
       "section": 2
@@ -130,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did John say Jesus is?",
-      "choices": [
-        "The Son of God",
-        "A shepherd boy",
-        "A priest",
-        "A soldier"
-      ],
+      "choices": ["The Son of God", "A shepherd boy", "A priest", "A soldier"],
       "answerIndex": 0,
       "highlight": "He is the Son of God",
       "section": 2

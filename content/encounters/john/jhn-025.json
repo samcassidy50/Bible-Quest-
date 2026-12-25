@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did John tell the people who were sent to him?",
-      "choices": [
-        "The truth",
-        "A joke",
-        "A secret",
-        "A lie"
-      ],
+      "choices": ["The truth", "A joke", "A secret", "A lie"],
       "answerIndex": 0,
       "highlight": "he told you the truth",
       "section": 1
@@ -100,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say John was like?",
-      "choices": [
-        "A lamp",
-        "A mountain",
-        "A fish",
-        "A river"
-      ],
+      "choices": ["A lamp", "A mountain", "A fish", "A river"],
       "answerIndex": 0,
       "highlight": "John was a lamp that burned and shone",
       "section": 2

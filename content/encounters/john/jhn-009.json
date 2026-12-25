@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus go for the Passover?",
-      "choices": [
-        "Jerusalem",
-        "Egypt",
-        "Cana",
-        "Nazareth"
-      ],
+      "choices": ["Jerusalem", "Egypt", "Cana", "Nazareth"],
       "answerIndex": 0,
       "highlight": "So Jesus went up to Jerusalem",
       "section": 1
@@ -67,12 +62,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What were people selling in the temple?",
-      "choices": [
-        "Cattle, sheep and doves",
-        "Boats and nets",
-        "Bread and fish",
-        "Hats and shoes"
-      ],
+      "choices": ["Cattle, sheep and doves", "Boats and nets", "Bread and fish", "Hats and shoes"],
       "answerIndex": 0,
       "highlight": "selling cattle, sheep and doves",
       "section": 1
@@ -97,12 +87,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus do to the money traders’ tables?",
-      "choices": [
-        "He tipped them over",
-        "He bought them",
-        "He painted them",
-        "He sat on them"
-      ],
+      "choices": ["He tipped them over", "He bought them", "He painted them", "He sat on them"],
       "answerIndex": 0,
       "highlight": "tipped over their tables",
       "section": 2
@@ -112,12 +97,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose house did Jesus say it was?",
-      "choices": [
-        "His Father’s",
-        "The king’s",
-        "The traders’",
-        "His brother’s"
-      ],
+      "choices": ["His Father’s", "The king’s", "The traders’", "His brother’s"],
       "answerIndex": 0,
       "highlight": "Do not make My Father’s house a market!",
       "section": 2
@@ -127,12 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say not to make His Father’s house?",
-      "choices": [
-        "A market",
-        "A garden",
-        "A school",
-        "A tower"
-      ],
+      "choices": ["A market", "A garden", "A school", "A tower"],
       "answerIndex": 0,
       "highlight": "Do not make My Father’s house a market!",
       "section": 2

@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders pick up?",
-      "choices": [
-        "Stones",
-        "Coins",
-        "Bread",
-        "Lamps"
-      ],
+      "choices": ["Stones", "Coins", "Bread", "Lamps"],
       "answerIndex": 0,
       "highlight": "The leaders picked up stones again",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What had Jesus shown them?",
-      "choices": [
-        "Many good works",
-        "A map",
-        "A sword",
-        "A boat"
-      ],
+      "choices": ["Many good works", "A map", "A sword", "A boat"],
       "answerIndex": 0,
       "highlight": "I have shown you many good works from My Father",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who sent Jesus into the world?",
-      "choices": [
-        "The Father",
-        "John",
-        "The leaders",
-        "Moses"
-      ],
+      "choices": ["The Father", "John", "The leaders", "Moses"],
       "answerIndex": 0,
       "highlight": "The Father chose Me as His own and sent Me into the world",
       "section": 1
@@ -103,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tell them to believe, even if they did not believe Him?",
-      "choices": [
-        "The works",
-        "The stones",
-        "The rumors",
-        "The guards"
-      ],
+      "choices": ["The works", "The stones", "The rumors", "The guards"],
       "answerIndex": 0,
       "highlight": "believe the works, even if you do not believe Me",
       "section": 2
@@ -118,12 +98,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus go?",
-      "choices": [
-        "Across the Jordan",
-        "To Egypt",
-        "To Rome",
-        "To Babel"
-      ],
+      "choices": ["Across the Jordan", "To Egypt", "To Rome", "To Babel"],
       "answerIndex": 0,
       "highlight": "He went back across the Jordan",
       "section": 2

@@ -1,0 +1,159 @@
+{
+  "id": "jhn-080",
+  "title": "Sorrow Turned to Joy",
+  "passage": "JHN 16:12-22",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "12-15",
+      "foe": {
+        "id": "lost-in-the-dark",
+        "name": "Lost-in-the-Dark",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "guide"
+        },
+        {
+          "word": "truth"
+        }
+      ]
+    },
+    {
+      "verses": "16-19",
+      "foe": {
+        "id": "little-while-riddle",
+        "name": "Little-While Riddle",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#a8c0c8",
+        "size": 0.9500000000000001,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "little while"
+        },
+        {
+          "word": "disciples"
+        }
+      ]
+    },
+    {
+      "verses": "20-22",
+      "foe": {
+        "id": "sad-forever",
+        "name": "Sad-Forever",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "sadness"
+        },
+        {
+          "word": "joy"
+        },
+        {
+          "word": "baby"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-080-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will the Spirit of truth do?",
+      "choices": [
+        "Guide them into all the truth",
+        "Hide from them",
+        "Give them gold",
+        "Make them sleep"
+      ],
+      "answerIndex": 0,
+      "highlight": "He will guide you into all the truth",
+      "section": 1
+    },
+    {
+      "id": "jhn-080-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does the Spirit bring glory to?",
+      "choices": ["Jesus", "The disciples", "The king", "The world"],
+      "answerIndex": 0,
+      "highlight": "He will bring glory to Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-080-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the disciples not understand?",
+      "choices": [
+        "What Jesus meant by “a little while”",
+        "Why it was dark",
+        "Where the bread was",
+        "Who Peter was"
+      ],
+      "answerIndex": 0,
+      "highlight": "What does He mean by ‘a little while’?",
+      "section": 2
+    },
+    {
+      "id": "jhn-080-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What would happen after a little while?",
+      "choices": [
+        "They would see Jesus again",
+        "They would get lost",
+        "It would snow",
+        "They would forget"
+      ],
+      "answerIndex": 0,
+      "highlight": "after a little while, you will see Me again",
+      "section": 2
+    },
+    {
+      "id": "jhn-080-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will their sadness turn into?",
+      "choices": ["Joy", "Anger", "Stone", "Sleep"],
+      "answerIndex": 0,
+      "highlight": "your sadness will turn into joy",
+      "section": 3
+    },
+    {
+      "id": "jhn-080-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does a mother forget when her baby is born?",
+      "choices": ["The pain", "The baby", "Her name", "Her home"],
+      "answerIndex": 0,
+      "highlight": "when the baby is born, she forgets the pain",
+      "section": 3
+    },
+    {
+      "id": "jhn-080-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will take their joy away?",
+      "choices": ["No one", "The world", "The Romans", "A thief"],
+      "answerIndex": 0,
+      "highlight": "no one will take your joy away from you",
+      "section": 3
+    }
+  ]
+}

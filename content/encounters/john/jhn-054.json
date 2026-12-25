@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What time of year was it?",
-      "choices": [
-        "Winter",
-        "Summer",
-        "Harvest time",
-        "Spring"
-      ],
+      "choices": ["Winter", "Summer", "Harvest time", "Spring"],
       "answerIndex": 0,
       "highlight": "It was winter",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where was Jesus walking?",
-      "choices": [
-        "In the temple",
-        "By the sea",
-        "In a field",
-        "On a ship"
-      ],
+      "choices": ["In the temple", "By the sea", "In a field", "On a ship"],
       "answerIndex": 0,
       "highlight": "Jesus was walking in the temple",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders want Jesus to tell them plainly?",
-      "choices": [
-        "If He was the Christ",
-        "His age",
-        "The way to Egypt",
-        "Who the thief was"
-      ],
+      "choices": ["If He was the Christ", "His age", "The way to Egypt", "Who the thief was"],
       "answerIndex": 0,
       "highlight": "If You are the Christ, God’s promised King, tell us plainly",
       "section": 1
@@ -118,12 +103,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Can anyone snatch the sheep out of Jesus’s hand?",
-      "choices": [
-        "No, no one can",
-        "Yes, a wolf",
-        "Yes, a thief",
-        "Yes, a king"
-      ],
+      "choices": ["No, no one can", "Yes, a wolf", "Yes, a thief", "Yes, a king"],
       "answerIndex": 0,
       "highlight": "no one will snatch them out of My hand",
       "section": 2
@@ -133,12 +113,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say about Himself and the Father?",
-      "choices": [
-        "They are one",
-        "They are far apart",
-        "They are strangers",
-        "They are tired"
-      ],
+      "choices": ["They are one", "They are far apart", "They are strangers", "They are tired"],
       "answerIndex": 0,
       "highlight": "I and the Father are one.",
       "section": 2

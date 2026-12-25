@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus say He is from?",
-      "choices": [
-        "Above",
-        "Below",
-        "Egypt",
-        "The sea"
-      ],
+      "choices": ["Above", "Below", "Egypt", "The sea"],
       "answerIndex": 0,
       "highlight": "I am from above",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders ask Jesus?",
-      "choices": [
-        "Who are You?",
-        "How old are You?",
-        "Where is Your coat?",
-        "What is for supper?"
-      ],
+      "choices": ["Who are You?", "How old are You?", "Where is Your coat?", "What is for supper?"],
       "answerIndex": 0,
       "highlight": "They asked Him, “Who are You?”",
       "section": 1
@@ -85,10 +75,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus said He belongs to this world.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "I do not belong to this world",
       "section": 1
@@ -98,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who taught Jesus what to say?",
-      "choices": [
-        "His Father",
-        "The leaders",
-        "John",
-        "Nicodemus"
-      ],
+      "choices": ["His Father", "The leaders", "John", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "I say only what My Father taught Me",
       "section": 2
@@ -128,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did many people do while Jesus was speaking?",
-      "choices": [
-        "They believed in Him",
-        "They went home",
-        "They fell asleep",
-        "They laughed"
-      ],
+      "choices": ["They believed in Him", "They went home", "They fell asleep", "They laughed"],
       "answerIndex": 0,
       "highlight": "many people believed in Him",
       "section": 2

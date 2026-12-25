@@ -72,12 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who was sick?",
-      "choices": [
-        "Lazarus",
-        "Martha",
-        "Peter",
-        "Philip"
-      ],
+      "choices": ["Lazarus", "Martha", "Peter", "Philip"],
       "answerIndex": 0,
       "highlight": "A man named Lazarus was sick",
       "section": 1
@@ -87,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who were the sisters of Lazarus?",
-      "choices": [
-        "Mary and Martha",
-        "Ruth and Naomi",
-        "Leah and Rachel",
-        "Anna and Eve"
-      ],
+      "choices": ["Mary and Martha", "Ruth and Naomi", "Leah and Rachel", "Anna and Eve"],
       "answerIndex": 0,
       "highlight": "her sister Martha",
       "section": 1
@@ -117,12 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long did Jesus stay where He was?",
-      "choices": [
-        "Two more days",
-        "One hour",
-        "A year",
-        "Forty days"
-      ],
+      "choices": ["Two more days", "One hour", "A year", "Forty days"],
       "answerIndex": 0,
       "highlight": "He stayed where He was for two more days",
       "section": 2

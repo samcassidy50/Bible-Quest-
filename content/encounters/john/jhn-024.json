@@ -73,12 +73,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who does the Father love and show everything?",
-      "choices": [
-        "The Son",
-        "The leaders",
-        "Moses",
-        "The angels"
-      ],
+      "choices": ["The Son", "The leaders", "Moses", "The angels"],
       "answerIndex": 0,
       "highlight": "The Father loves the Son and shows Him everything He does",
       "section": 1
@@ -88,12 +83,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who has been given all the judging?",
-      "choices": [
-        "The Son",
-        "The king",
-        "The priests",
-        "The crowd"
-      ],
+      "choices": ["The Son", "The king", "The priests", "The crowd"],
       "answerIndex": 0,
       "highlight": "He has given all the judging to the Son",
       "section": 1
@@ -103,12 +93,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What has the person passed from, if he hears and believes?",
-      "choices": [
-        "Death to life",
-        "Day to night",
-        "Land to sea",
-        "Town to town"
-      ],
+      "choices": ["Death to life", "Day to night", "Land to sea", "Town to town"],
       "answerIndex": 0,
       "highlight": "He has passed from death to life",
       "section": 2
@@ -118,12 +103,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose voice will the dead hear?",
-      "choices": [
-        "The Son of God’s",
-        "A lion’s",
-        "A shepherd’s",
-        "The king’s"
-      ],
+      "choices": ["The Son of God’s", "A lion’s", "A shepherd’s", "The king’s"],
       "answerIndex": 0,
       "highlight": "The dead will hear the voice of the Son of God",
       "section": 2
@@ -133,12 +113,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who will hear His voice?",
-      "choices": [
-        "Everyone in the tombs",
-        "Only two people",
-        "Only the rich",
-        "No one"
-      ],
+      "choices": ["Everyone in the tombs", "Only two people", "Only the rich", "No one"],
       "answerIndex": 0,
       "highlight": "everyone in the tombs will hear His voice",
       "section": 2

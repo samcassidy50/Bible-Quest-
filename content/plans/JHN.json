@@ -102,9 +102,7 @@
       "title": "The Woman at the Well",
       "passage": "JHN 4:11-18",
       "summary": "The woman asks for Jesus’s water. He knows all about her life, and He is still kind enough to talk with her.",
-      "flags": [
-        "grown-up"
-      ]
+      "flags": ["grown-up"]
     },
     {
       "id": "jhn-018",
@@ -201,9 +199,7 @@
       "title": "A Hard Teaching",
       "passage": "JHN 6:52-59",
       "summary": "Jesus gives a hard teaching about His body and blood. Whoever feeds on Him will live because of Him.",
-      "flags": [
-        "grown-up"
-      ]
+      "flags": ["grown-up"]
     },
     {
       "id": "jhn-034",
@@ -252,9 +248,7 @@
       "title": "The First Stone",
       "passage": "JHN 8:1-11",
       "summary": "People want to throw stones at a woman who did wrong. Jesus stops them, does not condemn her, and tells her to leave her sin.",
-      "flags": [
-        "hard"
-      ]
+      "flags": ["hard"]
     },
     {
       "id": "jhn-042",
@@ -279,18 +273,14 @@
       "title": "Whose Children?",
       "passage": "JHN 8:39-47",
       "summary": "Jesus tells people who want to kill Him that they are copying the devil, the father of lies. God’s children listen to God.",
-      "flags": [
-        "hard"
-      ]
+      "flags": ["hard"]
     },
     {
       "id": "jhn-046",
       "title": "Before Abraham, I Am",
       "passage": "JHN 8:48-59",
       "summary": "People insult Jesus. He says that He was there before Abraham: “I AM.”",
-      "flags": [
-        "grown-up"
-      ]
+      "flags": ["grown-up"]
     },
     {
       "id": "jhn-047",
@@ -381,9 +371,7 @@
       "title": "The Plot",
       "passage": "JHN 11:45-57",
       "summary": "Many believe in Jesus, but the leaders are afraid and plan to kill Him.",
-      "flags": [
-        "grown-up"
-      ]
+      "flags": ["grown-up"]
     },
     {
       "id": "jhn-062",
@@ -420,6 +408,228 @@
       "title": "I Came to Save",
       "passage": "JHN 12:44-50",
       "summary": "Jesus has come as a light into the world, not to judge it but to save it."
+    },
+    {
+      "id": "jhn-068",
+      "title": "Washing Their Feet",
+      "passage": "JHN 13:1-11",
+      "summary": "At supper Jesus gets up and washes His disciples’ feet, even though He is their Lord."
+    },
+    {
+      "id": "jhn-069",
+      "title": "Do As I Have Done",
+      "passage": "JHN 13:12-20",
+      "summary": "Jesus tells His disciples to serve each other just as He has served them."
+    },
+    {
+      "id": "jhn-070",
+      "title": "And It Was Night",
+      "passage": "JHN 13:21-30",
+      "summary": "Jesus knows that one of His friends will hand Him over. Judas goes out into the night.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-071",
+      "title": "A New Commandment",
+      "passage": "JHN 13:31-38",
+      "summary": "Jesus gives a new commandment: love each other. Peter promises to follow Him, but Jesus knows he will fail."
+    },
+    {
+      "id": "jhn-072",
+      "title": "The Way, Truth and Life",
+      "passage": "JHN 14:1-7",
+      "summary": "Jesus tells His friends not to be troubled. He is the way to the Father, and He will come back for them."
+    },
+    {
+      "id": "jhn-073",
+      "title": "Show Us the Father",
+      "passage": "JHN 14:8-14",
+      "summary": "Philip asks to see the Father. Jesus says that whoever has seen Him has seen the Father."
+    },
+    {
+      "id": "jhn-074",
+      "title": "Another Helper",
+      "passage": "JHN 14:15-24",
+      "summary": "Jesus promises a Helper, the Spirit of truth, who will be with His friends forever."
+    },
+    {
+      "id": "jhn-075",
+      "title": "My Peace I Give You",
+      "passage": "JHN 14:25-31",
+      "summary": "The Holy Spirit will teach them and remind them. Jesus gives them His own peace."
+    },
+    {
+      "id": "jhn-076",
+      "title": "The True Vine",
+      "passage": "JHN 15:1-8",
+      "summary": "Jesus is the vine and His friends are the branches. Branches that stay joined to Him grow much fruit."
+    },
+    {
+      "id": "jhn-077",
+      "title": "Love One Another",
+      "passage": "JHN 15:9-17",
+      "summary": "Jesus calls His disciples friends. The greatest love is to give up your life for your friends."
+    },
+    {
+      "id": "jhn-078",
+      "title": "When the World Hates You",
+      "passage": "JHN 15:18-27",
+      "summary": "Jesus warns that some people will hate His friends, as they hated Him. The Helper will speak for Him.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-079",
+      "title": "The Spirit of Truth",
+      "passage": "JHN 16:1-11",
+      "summary": "Jesus tells His friends that hard times are coming. He is going away so that the Helper can come.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-080",
+      "title": "Sorrow Turned to Joy",
+      "passage": "JHN 16:12-22",
+      "summary": "Jesus says that His friends will be sad for a little while, but then they will see Him and be full of joy."
+    },
+    {
+      "id": "jhn-081",
+      "title": "I Have Overcome the World",
+      "passage": "JHN 16:23-33",
+      "summary": "Jesus tells His friends to ask the Father in His name. There will be trouble, but He has beaten the world."
+    },
+    {
+      "id": "jhn-082",
+      "title": "Jesus Prays",
+      "passage": "JHN 17:1-8",
+      "summary": "Jesus looks up to heaven and prays. Eternal life is knowing the only true God, and Jesus whom He sent."
+    },
+    {
+      "id": "jhn-083",
+      "title": "Keep Them Safe",
+      "passage": "JHN 17:9-19",
+      "summary": "Jesus prays for His friends. He asks His Father to keep them safe from the evil one."
+    },
+    {
+      "id": "jhn-084",
+      "title": "That They May Be One",
+      "passage": "JHN 17:20-26",
+      "summary": "Jesus prays for everyone who will ever believe in Him, and asks that they may all be one."
+    },
+    {
+      "id": "jhn-085",
+      "title": "Torches in the Garden",
+      "passage": "JHN 18:1-11",
+      "summary": "Judas brings soldiers to the garden at night. Jesus steps forward to protect His friends and tells Peter to put away his sword.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-086",
+      "title": "Peter by the Fire",
+      "passage": "JHN 18:12-18",
+      "summary": "Jesus is tied up and taken away. Peter follows, but by the fire he says that he does not know Him."
+    },
+    {
+      "id": "jhn-087",
+      "title": "Before the Rooster Crows",
+      "passage": "JHN 18:19-27",
+      "summary": "Jesus answers bravely and truthfully. Peter says two more times that he does not know Him, and the rooster crows.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-088",
+      "title": "What Is Truth?",
+      "passage": "JHN 18:28-40",
+      "summary": "Pilate asks Jesus if He is a king. Jesus says that His kingdom is not of this world.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-089",
+      "title": "A Crown of Thorns",
+      "passage": "JHN 19:1-7",
+      "summary": "The soldiers hurt Jesus and make fun of Him. Pilate says again that He has done nothing wrong.",
+      "flags": ["hard"]
+    },
+    {
+      "id": "jhn-090",
+      "title": "Pilate Decides",
+      "passage": "JHN 19:8-16",
+      "summary": "Pilate is afraid. He wants to let Jesus go, but he gives in to the shouting.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-091",
+      "title": "The Cross",
+      "passage": "JHN 19:17-24",
+      "summary": "Jesus carries His cross to Golgotha and is crucified. The sign above Him says that He is the King of the Jews.",
+      "flags": ["hard"]
+    },
+    {
+      "id": "jhn-092",
+      "title": "It Is Finished",
+      "passage": "JHN 19:25-30",
+      "summary": "Jesus makes sure that His mother is cared for. Then He says, “It is finished!” and gives up His spirit.",
+      "flags": ["hard"]
+    },
+    {
+      "id": "jhn-093",
+      "title": "Blood and Water",
+      "passage": "JHN 19:31-37",
+      "summary": "The soldiers see that Jesus has died. None of His bones are broken, just as the Scriptures said.",
+      "flags": ["hard"]
+    },
+    {
+      "id": "jhn-094",
+      "title": "Laid in the Tomb",
+      "passage": "JHN 19:38-42",
+      "summary": "Joseph and Nicodemus bravely bury Jesus with care in a new tomb in a garden.",
+      "flags": ["grown-up"]
+    },
+    {
+      "id": "jhn-095",
+      "title": "The Empty Tomb",
+      "passage": "JHN 20:1-10",
+      "summary": "Mary Magdalene finds the stone moved away. Peter and another disciple run to look, and the tomb is empty."
+    },
+    {
+      "id": "jhn-096",
+      "title": "Mary!",
+      "passage": "JHN 20:11-18",
+      "summary": "Mary is crying by the tomb when Jesus says her name. He is alive!"
+    },
+    {
+      "id": "jhn-097",
+      "title": "Peace Be with You",
+      "passage": "JHN 20:19-23",
+      "summary": "The disciples hide behind locked doors. Jesus comes and stands among them and gives them peace."
+    },
+    {
+      "id": "jhn-098",
+      "title": "Thomas Believes",
+      "passage": "JHN 20:24-31",
+      "summary": "Thomas will not believe until he sees. Jesus comes to him, and Thomas says, “My Lord and my God!”"
+    },
+    {
+      "id": "jhn-099",
+      "title": "Nets Full of Fish",
+      "passage": "JHN 21:1-6",
+      "summary": "The disciples fish all night and catch nothing. A man on the beach tells them where to throw the net."
+    },
+    {
+      "id": "jhn-100",
+      "title": "Breakfast on the Shore",
+      "passage": "JHN 21:7-14",
+      "summary": "Peter jumps into the sea to reach Jesus. Jesus has breakfast ready on the beach."
+    },
+    {
+      "id": "jhn-101",
+      "title": "Do You Love Me?",
+      "passage": "JHN 21:15-19",
+      "summary": "Jesus asks Peter three times, “Do you love Me?” He gives Peter important work: feed My sheep."
+    },
+    {
+      "id": "jhn-102",
+      "title": "Follow Me",
+      "passage": "JHN 21:20-25",
+      "summary": "Peter asks about another disciple. Jesus says, “You follow Me.” The whole world could not hold all the books about what Jesus did."
     }
   ],
   "skipped": []

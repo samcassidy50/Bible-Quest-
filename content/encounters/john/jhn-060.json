@@ -78,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was in front of the tomb?",
-      "choices": [
-        "A stone",
-        "A tree",
-        "A gate",
-        "A lamp"
-      ],
+      "choices": ["A stone", "A tree", "A gate", "A lamp"],
       "answerIndex": 0,
       "highlight": "a cave with a stone in front of it",
       "section": 1
@@ -93,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say Martha would see if she believed?",
-      "choices": [
-        "God’s glory",
-        "A big feast",
-        "A new house",
-        "A star"
-      ],
+      "choices": ["God’s glory", "A big feast", "A new house", "A star"],
       "answerIndex": 0,
       "highlight": "you would see God’s glory",
       "section": 1
@@ -108,12 +98,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus thank the Father for?",
-      "choices": [
-        "Listening to Him",
-        "The bread",
-        "The sun",
-        "The stone"
-      ],
+      "choices": ["Listening to Him", "The bread", "The sun", "The stone"],
       "answerIndex": 0,
       "highlight": "Father, thank You for listening to Me",
       "section": 2
@@ -138,12 +123,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus call out?",
-      "choices": [
-        "Lazarus, come out!",
-        "Goodbye, Lazarus!",
-        "Roll the stone back!",
-        "Run away!"
-      ],
+      "choices": ["Lazarus, come out!", "Goodbye, Lazarus!", "Roll the stone back!", "Run away!"],
       "answerIndex": 0,
       "highlight": "Lazarus, come out!",
       "section": 3
@@ -153,12 +133,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What happened then?",
-      "choices": [
-        "The dead man came out",
-        "Nothing",
-        "It began to rain",
-        "The people slept"
-      ],
+      "choices": ["The dead man came out", "Nothing", "It began to rain", "The people slept"],
       "answerIndex": 0,
       "highlight": "The dead man came out",
       "section": 3
@@ -168,12 +143,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was Lazarus wrapped in?",
-      "choices": [
-        "Strips of cloth",
-        "Leaves",
-        "Gold",
-        "A net"
-      ],
+      "choices": ["Strips of cloth", "Leaves", "Gold", "A net"],
       "answerIndex": 0,
       "highlight": "wrapped in strips of cloth",
       "section": 3

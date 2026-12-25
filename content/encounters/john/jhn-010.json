@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders ask Jesus for?",
-      "choices": [
-        "A sign",
-        "A song",
-        "Some money",
-        "A meal"
-      ],
+      "choices": ["A sign", "A song", "Some money", "A meal"],
       "answerIndex": 0,
       "highlight": "What sign, what miracle, will You show us",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "In how many days did Jesus say He would raise it up?",
-      "choices": [
-        "Three",
-        "Seven",
-        "Forty",
-        "One"
-      ],
+      "choices": ["Three", "Seven", "Forty", "One"],
       "answerIndex": 0,
       "highlight": "in three days I will raise it up",
       "section": 1
@@ -85,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long did the temple take to build?",
-      "choices": [
-        "Forty-six years",
-        "Three days",
-        "One year",
-        "Ten years"
-      ],
+      "choices": ["Forty-six years", "Three days", "One year", "Ten years"],
       "answerIndex": 0,
       "highlight": "It took forty-six years to build this temple!",
       "section": 1
@@ -100,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What temple was Jesus really talking about?",
-      "choices": [
-        "His own body",
-        "A house in Cana",
-        "The king’s palace",
-        "A tent"
-      ],
+      "choices": ["His own body", "A house in Cana", "The king’s palace", "A tent"],
       "answerIndex": 0,
       "highlight": "was His own body",
       "section": 2
@@ -130,10 +110,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus knew what was in people’s hearts.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "He knew what was in their hearts",
       "section": 2

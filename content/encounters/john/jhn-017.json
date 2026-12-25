@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the woman say about the well?",
-      "choices": [
-        "It is deep",
-        "It is dry",
-        "It is new",
-        "It is tiny"
-      ],
+      "choices": ["It is deep", "It is dry", "It is new", "It is tiny"],
       "answerIndex": 0,
       "highlight": "the well is deep",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will the water Jesus gives become?",
-      "choices": [
-        "A spring inside him",
-        "A big river",
-        "Rain",
-        "A block of ice"
-      ],
+      "choices": ["A spring inside him", "A big river", "Rain", "A block of ice"],
       "answerIndex": 0,
       "highlight": "a spring of water inside him",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Jesus tell the woman to call?",
-      "choices": [
-        "Her husband",
-        "Her sister",
-        "The disciples",
-        "A soldier"
-      ],
+      "choices": ["Her husband", "Her sister", "The disciples", "A soldier"],
       "answerIndex": 0,
       "highlight": "Go and call your husband",
       "section": 2
@@ -115,10 +100,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus said that what the woman told Him was true.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "What you said is true.",
       "section": 2
@@ -128,10 +110,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "The woman said, “I have a husband.”",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "I have no husband",
       "section": 2

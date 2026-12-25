@@ -1,0 +1,134 @@
+{
+  "id": "jhn-100",
+  "title": "Breakfast on the Shore",
+  "passage": "JHN 21:7-14",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "7-8",
+      "foe": {
+        "id": "hang-back-tide",
+        "name": "Hang-Back Tide",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a8ab0",
+        "size": 0.9,
+        "sprite": "surf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Lord"
+        },
+        {
+          "word": "sea"
+        }
+      ]
+    },
+    {
+      "verses": "9-11",
+      "foe": {
+        "id": "snap-the-net",
+        "name": "Snap-the-Net",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a70a0",
+        "size": 0.9500000000000001,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "coals"
+        },
+        {
+          "word": "one hundred fifty-three"
+        }
+      ]
+    },
+    {
+      "verses": "12-14",
+      "foe": {
+        "id": "not-welcome-here",
+        "name": "Not-Welcome-Here",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "breakfast"
+        },
+        {
+          "word": "bread"
+        },
+        {
+          "word": "third time"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-100-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter do when he heard that it was the Lord?",
+      "choices": ["He jumped into the sea", "He hid", "He went to sleep", "He rowed away"],
+      "answerIndex": 0,
+      "highlight": "jumped into the sea",
+      "section": 1
+    },
+    {
+      "id": "jhn-100-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the other disciples pull behind the boat?",
+      "choices": ["The net full of fish", "A rock", "Another boat", "A tree"],
+      "answerIndex": 0,
+      "highlight": "pulling the net full of fish",
+      "section": 1
+    },
+    {
+      "id": "jhn-100-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was cooking on the fire?",
+      "choices": ["Fish", "Soup", "Eggs", "Lamb"],
+      "answerIndex": 0,
+      "highlight": "Fish was cooking on it",
+      "section": 2
+    },
+    {
+      "id": "jhn-100-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many big fish were in the net?",
+      "choices": ["One hundred fifty-three", "Twelve", "Five", "Forty"],
+      "answerIndex": 0,
+      "highlight": "one hundred fifty-three of them",
+      "section": 2
+    },
+    {
+      "id": "jhn-100-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus invite them to do?",
+      "choices": ["Come and eat breakfast", "Fish again", "Go home", "Wash the boat"],
+      "answerIndex": 0,
+      "highlight": "Come and eat breakfast!",
+      "section": 3
+    },
+    {
+      "id": "jhn-100-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus give them?",
+      "choices": ["Bread and fish", "Grapes and wine", "Gold", "New nets"],
+      "answerIndex": 0,
+      "highlight": "took the bread and gave it to them, and the fish too",
+      "section": 3
+    }
+  ]
+}

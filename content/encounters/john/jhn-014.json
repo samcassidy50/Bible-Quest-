@@ -87,12 +87,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did John’s disciples say everyone was going to?",
-      "choices": [
-        "Jesus",
-        "Moses",
-        "The king",
-        "Andrew"
-      ],
+      "choices": ["Jesus", "Moses", "The king", "Andrew"],
       "answerIndex": 0,
       "highlight": "everyone is going to Him!",
       "section": 1
@@ -102,12 +97,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where does John say all that we have comes from?",
-      "choices": [
-        "Heaven",
-        "The market",
-        "The river",
-        "The king"
-      ],
+      "choices": ["Heaven", "The market", "The river", "The king"],
       "answerIndex": 0,
       "highlight": "what is given to him from heaven",
       "section": 2
@@ -117,12 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "John said he was sent where?",
-      "choices": [
-        "Ahead of the Messiah",
-        "Back to school",
-        "Across the sea",
-        "Into a palace"
-      ],
+      "choices": ["Ahead of the Messiah", "Back to school", "Across the sea", "Into a palace"],
       "answerIndex": 0,
       "highlight": "I was sent ahead of Him",
       "section": 2
@@ -132,12 +117,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How does the bridegroom’s friend feel when he hears his voice?",
-      "choices": [
-        "Full of joy",
-        "Very cross",
-        "Sleepy",
-        "Afraid"
-      ],
+      "choices": ["Full of joy", "Very cross", "Sleepy", "Afraid"],
       "answerIndex": 0,
       "highlight": "he is full of joy when he hears the bridegroom’s voice",
       "section": 3
@@ -147,12 +127,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did John say must become greater?",
-      "choices": [
-        "Jesus",
-        "John",
-        "The Pharisees",
-        "The disciples"
-      ],
+      "choices": ["Jesus", "John", "The Pharisees", "The disciples"],
       "answerIndex": 0,
       "highlight": "He must become greater",
       "section": 3

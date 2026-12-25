@@ -78,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did many disciples say about the teaching?",
-      "choices": [
-        "It was hard",
-        "It was funny",
-        "It was too short",
-        "It was sung"
-      ],
+      "choices": ["It was hard", "It was funny", "It was too short", "It was sung"],
       "answerIndex": 0,
       "highlight": "This is a hard teaching!",
       "section": 1
@@ -93,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who gives life?",
-      "choices": [
-        "The Spirit",
-        "The sea",
-        "The bread seller",
-        "The wind"
-      ],
+      "choices": ["The Spirit", "The sea", "The bread seller", "The wind"],
       "answerIndex": 0,
       "highlight": "The Spirit gives life",
       "section": 1
@@ -108,12 +98,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did many disciples do after this?",
-      "choices": [
-        "They turned back",
-        "They built a boat",
-        "They ate bread",
-        "They sang"
-      ],
+      "choices": ["They turned back", "They built a boat", "They ate bread", "They sang"],
       "answerIndex": 0,
       "highlight": "many of His disciples turned back",
       "section": 2
@@ -138,12 +123,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Peter say Jesus has?",
-      "choices": [
-        "The words of eternal life",
-        "A lot of gold",
-        "The best boat",
-        "A big army"
-      ],
+      "choices": ["The words of eternal life", "A lot of gold", "The best boat", "A big army"],
       "answerIndex": 0,
       "highlight": "You have the words of eternal life",
       "section": 3
@@ -153,12 +133,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How many had Jesus chosen?",
-      "choices": [
-        "Twelve",
-        "Two",
-        "Seven",
-        "Forty"
-      ],
+      "choices": ["Twelve", "Two", "Seven", "Forty"],
       "answerIndex": 0,
       "highlight": "all twelve of you",
       "section": 3

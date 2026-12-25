@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was by the Sheep Gate?",
-      "choices": [
-        "A pool",
-        "A palace",
-        "A mountain",
-        "A market"
-      ],
+      "choices": ["A pool", "A palace", "A mountain", "A market"],
       "answerIndex": 0,
       "highlight": "by the Sheep Gate, there is a pool",
       "section": 1
@@ -90,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What were the sick people waiting for?",
-      "choices": [
-        "The water to move",
-        "The sun to set",
-        "A boat",
-        "Some bread"
-      ],
+      "choices": ["The water to move", "The sun to set", "A boat", "Some bread"],
       "answerIndex": 0,
       "highlight": "They were waiting for the water to move",
       "section": 1
@@ -105,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long had the man been sick?",
-      "choices": [
-        "Thirty-eight years",
-        "Three days",
-        "One year",
-        "Ten weeks"
-      ],
+      "choices": ["Thirty-eight years", "Three days", "One year", "Ten weeks"],
       "answerIndex": 0,
       "highlight": "sick for thirty-eight years",
       "section": 2
@@ -135,12 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tell the man to pick up?",
-      "choices": [
-        "His mat",
-        "A stone",
-        "His net",
-        "A basket"
-      ],
+      "choices": ["His mat", "A stone", "His net", "A basket"],
       "answerIndex": 0,
       "highlight": "Pick up your mat and walk",
       "section": 3
@@ -150,12 +130,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What happened right away?",
-      "choices": [
-        "The man was well",
-        "It rained",
-        "He fell asleep",
-        "The pool dried up"
-      ],
+      "choices": ["The man was well", "It rained", "He fell asleep", "The pool dried up"],
       "answerIndex": 0,
       "highlight": "Right away the man was well",
       "section": 3

@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose disciples did the leaders say they were?",
-      "choices": [
-        "Moses’s",
-        "Jesus’s",
-        "John’s",
-        "Abraham’s"
-      ],
+      "choices": ["Moses’s", "Jesus’s", "John’s", "Abraham’s"],
       "answerIndex": 0,
       "highlight": "We are disciples of Moses!",
       "section": 1
@@ -85,10 +80,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "The leaders were kind to the man.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "They were rude to him",
       "section": 1

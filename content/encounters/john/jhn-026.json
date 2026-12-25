@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Jesus say the Scriptures are about?",
-      "choices": [
-        "Him",
-        "The leaders",
-        "Pharaoh",
-        "The stars"
-      ],
+      "choices": ["Him", "The leaders", "Pharaoh", "The stars"],
       "answerIndex": 0,
       "highlight": "those Scriptures are about Me!",
       "section": 1
@@ -97,12 +92,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "In whose name did Jesus come?",
-      "choices": [
-        "His Father’s",
-        "His own",
-        "Moses’s",
-        "The king’s"
-      ],
+      "choices": ["His Father’s", "His own", "Moses’s", "The king’s"],
       "answerIndex": 0,
       "highlight": "I have come in My Father’s name",
       "section": 2
@@ -112,12 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who wrote about Jesus?",
-      "choices": [
-        "Moses",
-        "Pharaoh",
-        "Noah",
-        "Nicodemus"
-      ],
+      "choices": ["Moses", "Pharaoh", "Noah", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "he wrote about Me",
       "section": 2
@@ -127,12 +112,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose praise should they have looked for?",
-      "choices": [
-        "God’s",
-        "Each other’s",
-        "The king’s",
-        "Their neighbors’"
-      ],
+      "choices": ["God’s", "Each other’s", "The king’s", "Their neighbors’"],
       "answerIndex": 0,
       "highlight": "the praise that comes from the only God",
       "section": 2

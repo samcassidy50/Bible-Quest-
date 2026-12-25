@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did the people say their father was?",
-      "choices": [
-        "Abraham",
-        "Moses",
-        "David",
-        "Noah"
-      ],
+      "choices": ["Abraham", "Moses", "David", "Noah"],
       "answerIndex": 0,
       "highlight": "Our father is Abraham.",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What had Jesus told them?",
-      "choices": [
-        "The truth He heard from God",
-        "A secret code",
-        "A funny story",
-        "His dream"
-      ],
+      "choices": ["The truth He heard from God", "A secret code", "A funny story", "His dream"],
       "answerIndex": 0,
       "highlight": "told you the truth I heard from God",
       "section": 1
@@ -85,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What would they do if God were their Father?",
-      "choices": [
-        "Love Jesus",
-        "Run away",
-        "Build a tower",
-        "Sell sheep"
-      ],
+      "choices": ["Love Jesus", "Run away", "Build a tower", "Sell sheep"],
       "answerIndex": 0,
       "highlight": "If God were your Father, you would love Me",
       "section": 1
@@ -100,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who is the father of lies?",
-      "choices": [
-        "The devil",
-        "Abraham",
-        "Jacob",
-        "Nicodemus"
-      ],
+      "choices": ["The devil", "Abraham", "Jacob", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "he is a liar and the father of lies",
       "section": 2
@@ -115,10 +95,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "There is a lot of truth in the devil.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "there is no truth in him",
       "section": 2
@@ -128,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does whoever belongs to God do?",
-      "choices": [
-        "Listens to what God says",
-        "Shouts loudly",
-        "Hides",
-        "Makes money"
-      ],
+      "choices": ["Listens to what God says", "Shouts loudly", "Hides", "Makes money"],
       "answerIndex": 0,
       "highlight": "Whoever belongs to God listens to what God says",
       "section": 2

@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long did Jesus stay with the Samaritans?",
-      "choices": [
-        "Two days",
-        "One hour",
-        "A year",
-        "Forty days"
-      ],
+      "choices": ["Two days", "One hour", "A year", "Forty days"],
       "answerIndex": 0,
       "highlight": "He stayed there two days",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the people call Jesus?",
-      "choices": [
-        "The Savior of the world",
-        "The king of Egypt",
-        "The good farmer",
-        "A stranger"
-      ],
+      "choices": ["The Savior of the world", "The king of Egypt", "The good farmer", "A stranger"],
       "answerIndex": 0,
       "highlight": "the Savior of the world",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus go next?",
-      "choices": [
-        "Galilee",
-        "Egypt",
-        "Babel",
-        "Rome"
-      ],
+      "choices": ["Galilee", "Egypt", "Babel", "Rome"],
       "answerIndex": 0,
       "highlight": "He left there and went to Galilee",
       "section": 2
@@ -115,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where is a prophet not honored?",
-      "choices": [
-        "In his own land",
-        "On the sea",
-        "In the temple",
-        "In Samaria"
-      ],
+      "choices": ["In his own land", "On the sea", "In the temple", "In Samaria"],
       "answerIndex": 0,
       "highlight": "a prophet is not honored in his own land",
       "section": 2
@@ -130,10 +110,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "The people in Galilee welcomed Jesus.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "the people there welcomed Him",
       "section": 2

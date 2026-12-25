@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He was going to do?",
-      "choices": [
-        "Wake Lazarus up",
-        "Buy bread",
-        "Rest",
-        "Go fishing"
-      ],
+      "choices": ["Wake Lazarus up", "Buy bread", "Rest", "Go fishing"],
       "answerIndex": 0,
       "highlight": "I am going there to wake him up",
       "section": 1
@@ -67,12 +62,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the disciples think Lazarus was doing?",
-      "choices": [
-        "Only sleeping",
-        "Traveling",
-        "Cooking",
-        "Hiding"
-      ],
+      "choices": ["Only sleeping", "Traveling", "Cooking", "Hiding"],
       "answerIndex": 0,
       "highlight": "they thought He meant that he was only sleeping",
       "section": 1
@@ -82,12 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus call Lazarus?",
-      "choices": [
-        "Our friend",
-        "Our king",
-        "A stranger",
-        "A servant"
-      ],
+      "choices": ["Our friend", "Our king", "A stranger", "A servant"],
       "answerIndex": 0,
       "highlight": "Our friend Lazarus",
       "section": 1
@@ -97,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tell them plainly?",
-      "choices": [
-        "Lazarus is dead",
-        "Lazarus is well",
-        "Lazarus is lost",
-        "Lazarus is coming"
-      ],
+      "choices": ["Lazarus is dead", "Lazarus is well", "Lazarus is lost", "Lazarus is coming"],
       "answerIndex": 0,
       "highlight": "Lazarus is dead.",
       "section": 2
@@ -112,12 +92,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus want the disciples to do?",
-      "choices": [
-        "Believe",
-        "Go home",
-        "Hide",
-        "Cry"
-      ],
+      "choices": ["Believe", "Go home", "Hide", "Cry"],
       "answerIndex": 0,
       "highlight": "so that you may believe",
       "section": 2
@@ -127,12 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who said, “Let us go too”?",
-      "choices": [
-        "Thomas",
-        "Judas",
-        "Andrew",
-        "Nicodemus"
-      ],
+      "choices": ["Thomas", "Judas", "Andrew", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "Thomas, who was called Didymus",
       "section": 2

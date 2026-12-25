@@ -1,0 +1,122 @@
+{
+  "id": "jhn-074",
+  "title": "Another Helper",
+  "passage": "JHN 14:15-24",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "15-18",
+      "foe": {
+        "id": "all-alone-orphan-maker",
+        "name": "All-Alone Orphan-Maker",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Helper"
+        },
+        {
+          "word": "forever"
+        },
+        {
+          "word": "Spirit"
+        }
+      ]
+    },
+    {
+      "verses": "19-24",
+      "foe": {
+        "id": "say-but-dont-do",
+        "name": "Say-but-Don’t-Do",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7a8a",
+        "size": 1.4,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "live"
+        },
+        {
+          "word": "commands"
+        },
+        {
+          "word": "home"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-074-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will the Father give them?",
+      "choices": ["Another Helper", "A new king", "A guard", "A donkey"],
+      "answerIndex": 0,
+      "highlight": "He will give you another Helper",
+      "section": 1
+    },
+    {
+      "id": "jhn-074-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long will the Helper be with them?",
+      "choices": ["Forever", "One day", "A week", "Until winter"],
+      "answerIndex": 0,
+      "highlight": "who will be with you forever",
+      "section": 1
+    },
+    {
+      "id": "jhn-074-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said He would leave them like children with no parents.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "I will not leave you like children with no parents",
+      "section": 1
+    },
+    {
+      "id": "jhn-074-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why will the disciples live?",
+      "choices": [
+        "Because Jesus lives",
+        "Because they are strong",
+        "Because they are rich",
+        "Because they are young"
+      ],
+      "answerIndex": 0,
+      "highlight": "Because I live, you will live too",
+      "section": 2
+    },
+    {
+      "id": "jhn-074-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will anyone who loves Jesus do?",
+      "choices": ["Obey His word", "Forget His word", "Hide His word", "Sell His word"],
+      "answerIndex": 0,
+      "highlight": "If anyone loves Me, he will obey My word",
+      "section": 2
+    },
+    {
+      "id": "jhn-074-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will Jesus and the Father do with the person who loves Him?",
+      "choices": ["Make Their home with him", "Send him away", "Test him", "Forget him"],
+      "answerIndex": 0,
+      "highlight": "We will come and make Our home with him",
+      "section": 2
+    }
+  ]
+}

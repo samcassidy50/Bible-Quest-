@@ -1,0 +1,129 @@
+{
+  "id": "jhn-101",
+  "title": "Do You Love Me?",
+  "passage": "JHN 21:15-19",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "15-17",
+      "foe": {
+        "id": "too-ashamed",
+        "name": "Too-Ashamed",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "lambs"
+        },
+        {
+          "word": "sheep"
+        },
+        {
+          "word": "love"
+        }
+      ]
+    },
+    {
+      "verses": "18-19",
+      "foe": {
+        "id": "afraid-of-tomorrow",
+        "name": "Afraid-of-Tomorrow",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "glory"
+        },
+        {
+          "word": "Follow Me"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-101-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask Peter?",
+      "choices": ["Do you love Me?", "Are you hungry?", "Where is your net?", "Who are you?"],
+      "answerIndex": 0,
+      "highlight": "do you love Me?",
+      "section": 1
+    },
+    {
+      "id": "jhn-101-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many times did Jesus ask Peter this?",
+      "choices": ["Three", "One", "Seven", "Ten"],
+      "answerIndex": 0,
+      "highlight": "Jesus asked him a third time",
+      "section": 1
+    },
+    {
+      "id": "jhn-101-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell Peter to feed?",
+      "choices": ["His sheep", "The fish", "The crowd", "The birds"],
+      "answerIndex": 0,
+      "highlight": "Feed My sheep.",
+      "section": 1
+    },
+    {
+      "id": "jhn-101-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter say Jesus knows?",
+      "choices": ["Everything", "Nothing", "Only his name", "Only the sea"],
+      "answerIndex": 0,
+      "highlight": "Lord, You know everything",
+      "section": 1
+    },
+    {
+      "id": "jhn-101-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What two words did Jesus say to Peter at the end?",
+      "choices": ["Follow Me", "Go home", "Be quiet", "Sit down"],
+      "answerIndex": 0,
+      "highlight": "Follow Me.",
+      "section": 2
+    },
+    {
+      "id": "jhn-101-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "Jesus was showing that Peter’s death would do what?",
+      "choices": ["Bring glory to God", "Make people laugh", "Bring rain", "End the feast"],
+      "answerIndex": 0,
+      "highlight": "bring glory to God",
+      "section": 2
+    },
+    {
+      "id": "jhn-101-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter do for himself when he was young?",
+      "choices": [
+        "He dressed himself",
+        "He built a palace",
+        "He sailed to Rome",
+        "He taught kings"
+      ],
+      "answerIndex": 0,
+      "highlight": "when you were young, you dressed yourself",
+      "section": 2
+    }
+  ]
+}

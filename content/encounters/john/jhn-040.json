@@ -78,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "From which village would the Christ come?",
-      "choices": [
-        "Bethlehem",
-        "Cana",
-        "Babel",
-        "Sodom"
-      ],
+      "choices": ["Bethlehem", "Cana", "Babel", "Sodom"],
       "answerIndex": 0,
       "highlight": "He will come from Bethlehem",
       "section": 1
@@ -93,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What happened to the people because of Jesus?",
-      "choices": [
-        "They were divided",
-        "They fell asleep",
-        "They all agreed",
-        "They went fishing"
-      ],
+      "choices": ["They were divided", "They fell asleep", "They all agreed", "They went fishing"],
       "answerIndex": 0,
       "highlight": "the people were divided because of Him",
       "section": 1
@@ -138,12 +128,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who spoke up and asked the leaders to be fair?",
-      "choices": [
-        "Nicodemus",
-        "Andrew",
-        "Pharaoh",
-        "Philip"
-      ],
+      "choices": ["Nicodemus", "Andrew", "Pharaoh", "Philip"],
       "answerIndex": 0,
       "highlight": "Nicodemus was one of the leaders",
       "section": 3
@@ -153,12 +138,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Nicodemus say they should do before judging a man?",
-      "choices": [
-        "Listen to him",
-        "Send him away",
-        "Count his money",
-        "Ask the king"
-      ],
+      "choices": ["Listen to him", "Send him away", "Count his money", "Ask the king"],
       "answerIndex": 0,
       "highlight": "before we listen to him",
       "section": 3

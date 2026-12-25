@@ -73,12 +73,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose son did they say Jesus was?",
-      "choices": [
-        "Joseph’s",
-        "Andrew’s",
-        "Moses’s",
-        "Pharaoh’s"
-      ],
+      "choices": ["Joseph’s", "Andrew’s", "Moses’s", "Pharaoh’s"],
       "answerIndex": 0,
       "highlight": "Jesus, the son of Joseph",
       "section": 1
@@ -88,12 +83,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who has seen the Father?",
-      "choices": [
-        "The One who is from God",
-        "Every prophet",
-        "The whole crowd",
-        "Philip"
-      ],
+      "choices": ["The One who is from God", "Every prophet", "The whole crowd", "Philip"],
       "answerIndex": 0,
       "highlight": "except the One who is from God",
       "section": 1
@@ -103,12 +93,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does whoever believes in Jesus have?",
-      "choices": [
-        "Eternal life",
-        "A full basket",
-        "A boat",
-        "A new house"
-      ],
+      "choices": ["Eternal life", "A full basket", "A boat", "A new house"],
       "answerIndex": 0,
       "highlight": "whoever believes in Me has eternal life",
       "section": 2
@@ -118,12 +103,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus call Himself?",
-      "choices": [
-        "The living bread",
-        "The old manna",
-        "The good fish",
-        "The sweet honey"
-      ],
+      "choices": ["The living bread", "The old manna", "The good fish", "The sweet honey"],
       "answerIndex": 0,
       "highlight": "I am the living bread",
       "section": 2

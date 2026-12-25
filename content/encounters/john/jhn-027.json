@@ -90,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus sit with His disciples?",
-      "choices": [
-        "On the mountain",
-        "In a palace",
-        "In a boat",
-        "In the temple"
-      ],
+      "choices": ["On the mountain", "In a palace", "In a boat", "In the temple"],
       "answerIndex": 0,
       "highlight": "Jesus went up the mountain and sat there",
       "section": 1
@@ -105,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Jesus ask about buying bread?",
-      "choices": [
-        "Philip",
-        "The boy",
-        "Peter",
-        "Nicodemus"
-      ],
+      "choices": ["Philip", "The boy", "Peter", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "He said to Philip",
       "section": 2
@@ -120,10 +110,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus already knew what He was going to do.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "He already knew what He was going to do",
       "section": 2
@@ -133,12 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the boy have?",
-      "choices": [
-        "Five loaves and two fish",
-        "Ten apples",
-        "A pot of soup",
-        "One big fish"
-      ],
+      "choices": ["Five loaves and two fish", "Ten apples", "A pot of soup", "One big fish"],
       "answerIndex": 0,
       "highlight": "a boy with five barley loaves and two fish",
       "section": 3
@@ -148,12 +130,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who told Jesus about the boy?",
-      "choices": [
-        "Andrew",
-        "Moses",
-        "The boy’s mother",
-        "A soldier"
-      ],
+      "choices": ["Andrew", "Moses", "The boy’s mother", "A soldier"],
       "answerIndex": 0,
       "highlight": "Andrew, Simon Peter’s brother",
       "section": 3

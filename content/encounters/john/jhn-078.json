@@ -1,0 +1,152 @@
+{
+  "id": "jhn-078",
+  "title": "When the World Hates You",
+  "passage": "JHN 15:18-27",
+  "setting": "vineyard",
+  "sections": [
+    {
+      "verses": "18-21",
+      "foe": {
+        "id": "mean-words-mob",
+        "name": "Mean-Words Mob",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "world"
+        },
+        {
+          "word": "chose"
+        },
+        {
+          "word": "servant"
+        }
+      ]
+    },
+    {
+      "verses": "22-25",
+      "foe": {
+        "id": "no-reason-rage",
+        "name": "No-Reason Rage",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9500000000000001,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "works"
+        },
+        {
+          "word": "reason"
+        }
+      ]
+    },
+    {
+      "verses": "26-27",
+      "foe": {
+        "id": "swallow-your-words",
+        "name": "Swallow-Your-Words",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Helper"
+        },
+        {
+          "word": "truth"
+        },
+        {
+          "word": "beginning"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-078-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did the world hate first?",
+      "choices": ["Jesus", "Peter", "The farmer", "Moses"],
+      "answerIndex": 0,
+      "highlight": "remember that it hated Me first",
+      "section": 1
+    },
+    {
+      "id": "jhn-078-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why do the disciples not belong to the world?",
+      "choices": [
+        "Jesus chose them out of it",
+        "They are lost",
+        "They are too old",
+        "They live on a boat"
+      ],
+      "answerIndex": 0,
+      "highlight": "I chose you out of the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-078-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did they hate Jesus?",
+      "choices": [
+        "For no reason",
+        "Because He was late",
+        "Because He was loud",
+        "Because He was poor"
+      ],
+      "answerIndex": 0,
+      "highlight": "They hated Me for no reason.",
+      "section": 2
+    },
+    {
+      "id": "jhn-078-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus done among them?",
+      "choices": ["Works that no one else ever did", "Nothing", "Small jokes", "A dance"],
+      "answerIndex": 0,
+      "highlight": "I did works among them that no one else ever did",
+      "section": 2
+    },
+    {
+      "id": "jhn-078-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who will tell people about Jesus?",
+      "choices": ["The Helper", "The wind", "The Romans", "A drum"],
+      "answerIndex": 0,
+      "highlight": "He will tell people about Me",
+      "section": 3
+    },
+    {
+      "id": "jhn-078-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why can the disciples tell people about Jesus?",
+      "choices": [
+        "They have been with Him from the beginning",
+        "They can read",
+        "They are rich",
+        "They have a boat"
+      ],
+      "answerIndex": 0,
+      "highlight": "you have been with Me from the beginning",
+      "section": 3
+    }
+  ]
+}

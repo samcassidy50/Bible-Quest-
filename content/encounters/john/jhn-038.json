@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the people think they knew about Jesus?",
-      "choices": [
-        "Where He came from",
-        "What He ate",
-        "How old He was",
-        "His favorite song"
-      ],
+      "choices": ["Where He came from", "What He ate", "How old He was", "His favorite song"],
       "answerIndex": 0,
       "highlight": "we know where this man comes from",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Jesus say sent Him?",
-      "choices": [
-        "The One who is true",
-        "The leaders",
-        "The crowd",
-        "His brothers"
-      ],
+      "choices": ["The One who is true", "The leaders", "The crowd", "His brothers"],
       "answerIndex": 0,
       "highlight": "The One who sent Me is true",
       "section": 2
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Why did no one lay a hand on Jesus?",
-      "choices": [
-        "His time had not come yet",
-        "He was too fast",
-        "It was dark",
-        "He had guards"
-      ],
+      "choices": ["His time had not come yet", "He was too fast", "It was dark", "He had guards"],
       "answerIndex": 0,
       "highlight": "because His time had not come yet",
       "section": 2
@@ -130,10 +115,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Jesus said that He knows the One who sent Him.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 0,
       "highlight": "I know Him, because I am from Him",
       "section": 2

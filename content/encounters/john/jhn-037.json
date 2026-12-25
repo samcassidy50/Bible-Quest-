@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who gave the people the law?",
-      "choices": [
-        "Moses",
-        "Pharaoh",
-        "Philip",
-        "Noah"
-      ],
+      "choices": ["Moses", "Pharaoh", "Philip", "Noah"],
       "answerIndex": 0,
       "highlight": "Moses gave you the law",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say about the law and the people?",
-      "choices": [
-        "None of them obeyed it",
-        "They wrote it",
-        "It was lost",
-        "It was new"
-      ],
+      "choices": ["None of them obeyed it", "They wrote it", "It was lost", "It was new"],
       "answerIndex": 0,
       "highlight": "none of you obeys it",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How many works did Jesus say He did?",
-      "choices": [
-        "One",
-        "Ten",
-        "A hundred",
-        "None"
-      ],
+      "choices": ["One", "Ten", "A hundred", "None"],
       "answerIndex": 0,
       "highlight": "I did one work",
       "section": 1
@@ -103,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What had Jesus done on the Sabbath?",
-      "choices": [
-        "Made a man well",
-        "Built a house",
-        "Gone fishing",
-        "Sold doves"
-      ],
+      "choices": ["Made a man well", "Built a house", "Gone fishing", "Sold doves"],
       "answerIndex": 0,
       "highlight": "making a man completely well on the Sabbath",
       "section": 2
@@ -118,12 +98,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How should people not judge?",
-      "choices": [
-        "By the way things look",
-        "By what is right",
-        "With care",
-        "With love"
-      ],
+      "choices": ["By the way things look", "By what is right", "With care", "With love"],
       "answerIndex": 0,
       "highlight": "Do not judge by the way things look",
       "section": 2
@@ -133,12 +108,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How should people judge?",
-      "choices": [
-        "By what is right",
-        "By how loud someone is",
-        "By clothes",
-        "By money"
-      ],
+      "choices": ["By what is right", "By how loud someone is", "By clothes", "By money"],
       "answerIndex": 0,
       "highlight": "Judge by what is right",
       "section": 2

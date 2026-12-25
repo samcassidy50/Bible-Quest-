@@ -1,0 +1,122 @@
+{
+  "id": "jhn-072",
+  "title": "The Way, Truth and Life",
+  "passage": "JHN 14:1-7",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "no-room-gloom",
+        "name": "No-Room Gloom",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7080",
+        "size": 0.9,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "hearts"
+        },
+        {
+          "word": "homes"
+        },
+        {
+          "word": "place"
+        }
+      ]
+    },
+    {
+      "verses": "4-7",
+      "foe": {
+        "id": "lost-the-way",
+        "name": "Lost-the-Way",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "way"
+        },
+        {
+          "word": "truth"
+        },
+        {
+          "word": "life"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-072-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say not to let their hearts be?",
+      "choices": ["Troubled", "Happy", "Full", "Warm"],
+      "answerIndex": 0,
+      "highlight": "Do not let your hearts be troubled",
+      "section": 1
+    },
+    {
+      "id": "jhn-072-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is in the Father’s house?",
+      "choices": ["Many homes", "One small chair", "Locked doors", "Nothing"],
+      "answerIndex": 0,
+      "highlight": "There are many homes in My Father’s house",
+      "section": 1
+    },
+    {
+      "id": "jhn-072-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He was going to do?",
+      "choices": ["Get a place ready", "Buy a house", "Cross the sea", "Go to sleep"],
+      "answerIndex": 0,
+      "highlight": "I am going there to get a place ready for you",
+      "section": 1
+    },
+    {
+      "id": "jhn-072-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who said they did not know the way?",
+      "choices": ["Thomas", "Peter", "Judas", "Andrew"],
+      "answerIndex": 0,
+      "highlight": "Thomas said to Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-072-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The way, the truth and the life",
+        "The road to Rome",
+        "The strongest king",
+        "The first man"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the way, the truth and the life",
+      "section": 2
+    },
+    {
+      "id": "jhn-072-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How does anyone come to the Father?",
+      "choices": ["Through Jesus", "By being rich", "By being clever", "By boat"],
+      "answerIndex": 0,
+      "highlight": "No one comes to the Father except through Me",
+      "section": 2
+    }
+  ]
+}

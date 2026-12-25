@@ -73,12 +73,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Mary do when she saw Jesus?",
-      "choices": [
-        "She fell down at His feet",
-        "She ran away",
-        "She laughed",
-        "She hid"
-      ],
+      "choices": ["She fell down at His feet", "She ran away", "She laughed", "She hid"],
       "answerIndex": 0,
       "highlight": "she fell down at His feet",
       "section": 1
@@ -88,12 +83,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How did Mary go to Jesus?",
-      "choices": [
-        "Quickly",
-        "Slowly",
-        "Angrily",
-        "The next day"
-      ],
+      "choices": ["Quickly", "Slowly", "Angrily", "The next day"],
       "answerIndex": 0,
       "highlight": "she got up quickly and went to Him",
       "section": 1
@@ -103,12 +93,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus do when He saw them crying?",
-      "choices": [
-        "He wept",
-        "He left",
-        "He slept",
-        "He laughed"
-      ],
+      "choices": ["He wept", "He left", "He slept", "He laughed"],
       "answerIndex": 0,
       "highlight": "Jesus wept.",
       "section": 2
@@ -133,12 +118,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How did Jesus feel when He saw Mary crying?",
-      "choices": [
-        "Deeply upset and troubled",
-        "Bored",
-        "Proud",
-        "Sleepy"
-      ],
+      "choices": ["Deeply upset and troubled", "Bored", "Proud", "Sleepy"],
       "answerIndex": 0,
       "highlight": "He was deeply upset and troubled",
       "section": 2

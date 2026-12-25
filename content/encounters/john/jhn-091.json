@@ -1,0 +1,137 @@
+{
+  "id": "jhn-091",
+  "title": "The Cross",
+  "passage": "JHN 19:17-24",
+  "setting": "golgotha",
+  "sections": [
+    {
+      "verses": "17-18",
+      "foe": {
+        "id": "the-heavy-dark",
+        "name": "The Heavy Dark",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7080",
+        "size": 0.9,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "cross"
+        },
+        {
+          "word": "Golgotha"
+        },
+        {
+          "word": "middle"
+        }
+      ]
+    },
+    {
+      "verses": "19-22",
+      "foe": {
+        "id": "rub-it-out",
+        "name": "Rub-It-Out",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8a4a",
+        "size": 0.9500000000000001,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "sign"
+        },
+        {
+          "word": "KING"
+        },
+        {
+          "word": "Hebrew"
+        }
+      ]
+    },
+    {
+      "verses": "23-24",
+      "foe": {
+        "id": "all-is-lost",
+        "name": "All-Is-Lost",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "clothes"
+        },
+        {
+          "word": "Scripture"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-091-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus carry?",
+      "choices": ["His own cross", "A lamp", "A basket", "A sword"],
+      "answerIndex": 0,
+      "highlight": "carrying His own cross",
+      "section": 1
+    },
+    {
+      "id": "jhn-091-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many other men were crucified with Jesus?",
+      "choices": ["Two", "Ten", "None", "Twelve"],
+      "answerIndex": 0,
+      "highlight": "They crucified two other men with Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-091-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the sign say Jesus was?",
+      "choices": ["The King of the Jews", "A robber", "A teacher", "A soldier"],
+      "answerIndex": 0,
+      "highlight": "THE KING OF THE JEWS",
+      "section": 2
+    },
+    {
+      "id": "jhn-091-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "In how many languages was the sign written?",
+      "choices": ["Three", "One", "Two", "Ten"],
+      "answerIndex": 0,
+      "highlight": "written in Hebrew, Latin and Greek",
+      "section": 2
+    },
+    {
+      "id": "jhn-091-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the soldiers decide not to tear?",
+      "choices": ["His long shirt", "The sign", "A net", "A tent"],
+      "answerIndex": 0,
+      "highlight": "Let us not tear it",
+      "section": 3
+    },
+    {
+      "id": "jhn-091-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What came true when the soldiers shared out His clothes?",
+      "choices": ["The words of Scripture", "A dream", "A joke", "Pilate’s plan"],
+      "answerIndex": 0,
+      "highlight": "the words of Scripture came true",
+      "section": 3
+    }
+  ]
+}

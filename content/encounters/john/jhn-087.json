@@ -1,0 +1,116 @@
+{
+  "id": "jhn-087",
+  "title": "Before the Rooster Crows",
+  "passage": "JHN 18:19-27",
+  "setting": "courtyard",
+  "sections": [
+    {
+      "verses": "19-24",
+      "foe": {
+        "id": "twist-the-truth",
+        "name": "Twist-the-Truth",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "openly"
+        },
+        {
+          "word": "truth"
+        }
+      ]
+    },
+    {
+      "verses": "25-27",
+      "foe": {
+        "id": "shaking-knees",
+        "name": "Shaking-Knees",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "garden"
+        },
+        {
+          "word": "rooster"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-087-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Jesus say He had spoken?",
+      "choices": ["Openly", "In secret", "In riddles", "Quietly at night"],
+      "answerIndex": 0,
+      "highlight": "I spoke openly to the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-087-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus say they should ask?",
+      "choices": ["The people who heard Him", "The rooster", "The king", "Nobody"],
+      "answerIndex": 0,
+      "highlight": "Ask the people who heard Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-087-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus sent next?",
+      "choices": ["To Caiaphas", "To the sea", "To Cana", "To Bethany"],
+      "answerIndex": 0,
+      "highlight": "to Caiaphas the high priest",
+      "section": 1
+    },
+    {
+      "id": "jhn-087-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they ask Peter?",
+      "choices": [
+        "If he was one of Jesus’s disciples",
+        "If he was cold",
+        "If he had bread",
+        "If he was a guard"
+      ],
+      "answerIndex": 0,
+      "highlight": "Are you not one of His disciples too?",
+      "section": 2
+    },
+    {
+      "id": "jhn-087-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did a servant think he had seen Peter?",
+      "choices": ["In the garden", "In a boat", "At a wedding", "By a well"],
+      "answerIndex": 0,
+      "highlight": "Did I not see you with Him in the garden?",
+      "section": 2
+    },
+    {
+      "id": "jhn-087-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened right after Peter said it was not true?",
+      "choices": ["The rooster crowed", "The fire went out", "It rained", "The door shut"],
+      "answerIndex": 0,
+      "highlight": "Right then the rooster crowed",
+      "section": 2
+    }
+  ]
+}

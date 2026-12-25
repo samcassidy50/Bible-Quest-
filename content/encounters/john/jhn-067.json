@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who does whoever sees Jesus see?",
-      "choices": [
-        "The One who sent Him",
-        "A stranger",
-        "An angel",
-        "A king of Egypt"
-      ],
+      "choices": ["The One who sent Him", "A stranger", "An angel", "A king of Egypt"],
       "answerIndex": 0,
       "highlight": "Whoever sees Me sees the One who sent Me",
       "section": 1
@@ -70,12 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What has Jesus come into the world as?",
-      "choices": [
-        "A light",
-        "A storm",
-        "A soldier",
-        "A shadow"
-      ],
+      "choices": ["A light", "A storm", "A soldier", "A shadow"],
       "answerIndex": 0,
       "highlight": "I have come into the world as a light",
       "section": 1
@@ -115,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who told Jesus what to say?",
-      "choices": [
-        "The Father",
-        "Peter",
-        "The crowd",
-        "Isaiah"
-      ],
+      "choices": ["The Father", "Peter", "The crowd", "Isaiah"],
       "answerIndex": 0,
       "highlight": "The Father who sent Me told Me what to say",
       "section": 2
@@ -130,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What does the Father’s command give?",
-      "choices": [
-        "Eternal life",
-        "Money",
-        "A headache",
-        "A long road"
-      ],
+      "choices": ["Eternal life", "Money", "A headache", "A long road"],
       "answerIndex": 0,
       "highlight": "what He commands gives eternal life",
       "section": 2

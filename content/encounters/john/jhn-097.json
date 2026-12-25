@@ -1,0 +1,117 @@
+{
+  "id": "jhn-097",
+  "title": "Peace Be with You",
+  "passage": "JHN 20:19-23",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "19-20",
+      "foe": {
+        "id": "locked-door-fear",
+        "name": "Locked-Door Fear",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "doors"
+        },
+        {
+          "word": "Peace"
+        },
+        {
+          "word": "joy"
+        }
+      ]
+    },
+    {
+      "verses": "21-23",
+      "foe": {
+        "id": "hold-a-grudge",
+        "name": "Hold-a-Grudge",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#4a6a3a",
+        "size": 1.4,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "sending"
+        },
+        {
+          "word": "Holy Spirit"
+        },
+        {
+          "word": "forgive"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-097-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why were the doors locked?",
+      "choices": ["The disciples were afraid", "It was raining", "It was cold", "They were asleep"],
+      "answerIndex": 0,
+      "highlight": "because they were afraid of the Jewish leaders",
+      "section": 1
+    },
+    {
+      "id": "jhn-097-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say to them?",
+      "choices": ["Peace be with you!", "Where is Mary?", "Open the door!", "Go to sleep!"],
+      "answerIndex": 0,
+      "highlight": "Peace be with you!",
+      "section": 1
+    },
+    {
+      "id": "jhn-097-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus show them?",
+      "choices": ["His hands and His side", "A map", "A sword", "His sandals"],
+      "answerIndex": 0,
+      "highlight": "He showed them His hands and His side",
+      "section": 1
+    },
+    {
+      "id": "jhn-097-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He was doing, as the Father had sent Him?",
+      "choices": ["Sending them", "Leaving them", "Testing them", "Hiding them"],
+      "answerIndex": 0,
+      "highlight": "I am sending you",
+      "section": 2
+    },
+    {
+      "id": "jhn-097-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell them to receive?",
+      "choices": ["The Holy Spirit", "Gold", "New coats", "Bread"],
+      "answerIndex": 0,
+      "highlight": "Receive the Holy Spirit!",
+      "section": 2
+    },
+    {
+      "id": "jhn-097-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did the disciples feel when they saw the Lord?",
+      "choices": ["Full of joy", "Angry", "Bored", "Hungry"],
+      "answerIndex": 0,
+      "highlight": "The disciples were full of joy",
+      "section": 2
+    }
+  ]
+}

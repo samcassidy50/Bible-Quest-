@@ -1,0 +1,119 @@
+{
+  "id": "jhn-093",
+  "title": "Blood and Water",
+  "passage": "JHN 19:31-37",
+  "setting": "golgotha",
+  "sections": [
+    {
+      "verses": "31-34",
+      "foe": {
+        "id": "numb-heart-frost",
+        "name": "Numb-Heart Frost",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Sabbath"
+        },
+        {
+          "word": "water"
+        }
+      ]
+    },
+    {
+      "verses": "35-37",
+      "foe": {
+        "id": "it-never-happened",
+        "name": "It-Never-Happened",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "truth"
+        },
+        {
+          "word": "believe"
+        },
+        {
+          "word": "Scriptures"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-093-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was the next day?",
+      "choices": ["A special Sabbath", "A wedding", "Market day", "A birthday"],
+      "answerIndex": 0,
+      "highlight": "the next day was a special Sabbath",
+      "section": 1
+    },
+    {
+      "id": "jhn-093-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the soldiers not break Jesus’s legs?",
+      "choices": ["He was already dead", "They were tired", "It was dark", "Pilate stopped them"],
+      "answerIndex": 0,
+      "highlight": "they saw that He was already dead",
+      "section": 1
+    },
+    {
+      "id": "jhn-093-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What came out of Jesus’s side?",
+      "choices": ["Blood and water", "Light", "Oil", "Sand"],
+      "answerIndex": 0,
+      "highlight": "right away blood and water came out",
+      "section": 1
+    },
+    {
+      "id": "jhn-093-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why does the man tell what he saw?",
+      "choices": ["So that you may believe", "To be famous", "To earn money", "To scare people"],
+      "answerIndex": 0,
+      "highlight": "so that you may believe too",
+      "section": 2
+    },
+    {
+      "id": "jhn-093-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Scriptures say about His bones?",
+      "choices": [
+        "Not one will be broken",
+        "They are white",
+        "They are strong",
+        "They will be lost"
+      ],
+      "answerIndex": 0,
+      "highlight": "Not one of His bones will be broken.",
+      "section": 2
+    },
+    {
+      "id": "jhn-093-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The man who saw this tells the truth.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "what he says is true",
+      "section": 2
+    }
+  ]
+}

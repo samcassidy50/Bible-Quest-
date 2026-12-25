@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "When did Nicodemus come to Jesus?",
-      "choices": [
-        "At night",
-        "At noon",
-        "At breakfast",
-        "On his birthday"
-      ],
+      "choices": ["At night", "At noon", "At breakfast", "On his birthday"],
       "answerIndex": 0,
       "highlight": "He came to Jesus at night",
       "section": 1
@@ -82,10 +77,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "Nicodemus thought nobody had sent Jesus.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "we know that You have come from God",
       "section": 1
@@ -95,12 +87,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What must a person be born of to enter God’s kingdom?",
-      "choices": [
-        "Water and the Spirit",
-        "Gold and silver",
-        "Fire and wind",
-        "Sand and stone"
-      ],
+      "choices": ["Water and the Spirit", "Gold and silver", "Fire and wind", "Sand and stone"],
       "answerIndex": 0,
       "highlight": "born of water and the Spirit",
       "section": 2
@@ -110,12 +97,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus talk about that blows where it wants to?",
-      "choices": [
-        "The wind",
-        "A horn",
-        "A feather",
-        "The smoke"
-      ],
+      "choices": ["The wind", "A horn", "A feather", "The smoke"],
       "answerIndex": 0,
       "highlight": "The wind blows where it wants to",
       "section": 2
@@ -125,12 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "What do you hear, but not know where it comes from?",
-      "choices": [
-        "The wind",
-        "A drum",
-        "A sheep",
-        "A river"
-      ],
+      "choices": ["The wind", "A drum", "A sheep", "A river"],
       "answerIndex": 0,
       "highlight": "You hear its sound, but you do not know where it comes from",
       "section": 2

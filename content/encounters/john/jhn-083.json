@@ -1,0 +1,117 @@
+{
+  "id": "jhn-083",
+  "title": "Keep Them Safe",
+  "passage": "JHN 17:9-19",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "9-13",
+      "foe": {
+        "id": "nobody-prays-for-you",
+        "name": "Nobody-Prays-for-You",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Holy Father"
+        },
+        {
+          "word": "safe"
+        },
+        {
+          "word": "joy"
+        }
+      ]
+    },
+    {
+      "verses": "14-19",
+      "foe": {
+        "id": "evil-ones-snare",
+        "name": "Evil One’s Snare",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#5a8a3a",
+        "size": 1.4,
+        "sprite": "viper"
+      },
+      "orbs": [
+        {
+          "word": "truth"
+        },
+        {
+          "word": "holy"
+        },
+        {
+          "word": "sent"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-083-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was Jesus praying for?",
+      "choices": ["The people the Father gave Him", "The Romans", "The kings", "The fish"],
+      "answerIndex": 0,
+      "highlight": "for the people You gave Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-083-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask the Father to do?",
+      "choices": ["Keep them safe", "Make them rich", "Send them home", "Make them kings"],
+      "answerIndex": 0,
+      "highlight": "keep them safe by the power of Your name",
+      "section": 1
+    },
+    {
+      "id": "jhn-083-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus want them to be full of?",
+      "choices": ["His joy", "Bread", "Fear", "Water"],
+      "answerIndex": 0,
+      "highlight": "so that they may be full of My joy",
+      "section": 1
+    },
+    {
+      "id": "jhn-083-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask His Father to keep them safe from?",
+      "choices": ["The evil one", "The rain", "The dark sea", "The donkey"],
+      "answerIndex": 0,
+      "highlight": "I ask You to keep them safe from the evil one",
+      "section": 2
+    },
+    {
+      "id": "jhn-083-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is God’s word?",
+      "choices": ["Truth", "A secret", "A riddle", "A song"],
+      "answerIndex": 0,
+      "highlight": "Your word is truth",
+      "section": 2
+    },
+    {
+      "id": "jhn-083-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where has Jesus sent His friends?",
+      "choices": ["Into the world", "To the moon", "Back to bed", "To Pharaoh"],
+      "answerIndex": 0,
+      "highlight": "I have sent them into the world",
+      "section": 2
+    }
+  ]
+}

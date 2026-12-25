@@ -1,0 +1,122 @@
+{
+  "id": "jhn-094",
+  "title": "Laid in the Tomb",
+  "passage": "JHN 19:38-42",
+  "setting": "garden-tomb",
+  "sections": [
+    {
+      "verses": "38-39",
+      "foe": {
+        "id": "secret-keepers-fear",
+        "name": "Secret-Keeper’s Fear",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#3a2f4a",
+        "size": 0.9,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "Joseph"
+        },
+        {
+          "word": "Nicodemus"
+        },
+        {
+          "word": "spices"
+        }
+      ]
+    },
+    {
+      "verses": "40-42",
+      "foe": {
+        "id": "end-of-the-story",
+        "name": "End-of-the-Story",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "linen"
+        },
+        {
+          "word": "garden"
+        },
+        {
+          "word": "new tomb"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-094-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who asked Pilate for Jesus’s body?",
+      "choices": ["Joseph of Arimathea", "Peter", "Thomas", "Annas"],
+      "answerIndex": 0,
+      "highlight": "Joseph of Arimathea asked Pilate",
+      "section": 1
+    },
+    {
+      "id": "jhn-094-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Nicodemus bring?",
+      "choices": ["Sweet spices", "Bread", "Lamps", "A sword"],
+      "answerIndex": 0,
+      "highlight": "sweet spices called myrrh and aloes",
+      "section": 1
+    },
+    {
+      "id": "jhn-094-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why had Joseph kept it secret that he was a disciple?",
+      "choices": [
+        "He was afraid of the leaders",
+        "He forgot",
+        "He was shy of Peter",
+        "He was a guard"
+      ],
+      "answerIndex": 0,
+      "highlight": "because he was afraid of the Jewish leaders",
+      "section": 1
+    },
+    {
+      "id": "jhn-094-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they wrap Jesus’s body in?",
+      "choices": ["Linen cloth", "Leaves", "A net", "A purple robe"],
+      "answerIndex": 0,
+      "highlight": "in strips of linen cloth",
+      "section": 2
+    },
+    {
+      "id": "jhn-094-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was the new tomb?",
+      "choices": ["In a garden", "On a ship", "In the temple", "In the palace"],
+      "answerIndex": 0,
+      "highlight": "In the garden was a new tomb",
+      "section": 2
+    },
+    {
+      "id": "jhn-094-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Many people had been laid in that tomb before.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "where no one had ever been laid",
+      "section": 2
+    }
+  ]
+}

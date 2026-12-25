@@ -52,12 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who sent John?",
-      "choices": [
-        "God",
-        "A king",
-        "His brother",
-        "Moses"
-      ],
+      "choices": ["God", "A king", "His brother", "Moses"],
       "answerIndex": 0,
       "highlight": "God sent a man whose name was John",
       "section": 1
@@ -67,12 +62,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did John come to do?",
-      "choices": [
-        "Tell people about the light",
-        "Build a city",
-        "Be a king",
-        "Catch fish"
-      ],
+      "choices": ["Tell people about the light", "Build a city", "Be a king", "Catch fish"],
       "answerIndex": 0,
       "highlight": "He came to tell people about the light",
       "section": 1
@@ -82,10 +72,7 @@
       "type": "true_false",
       "difficulty": "easy",
       "prompt": "John himself was the light.",
-      "choices": [
-        "True",
-        "False"
-      ],
+      "choices": ["True", "False"],
       "answerIndex": 1,
       "highlight": "John was not the light",
       "section": 1
@@ -95,12 +82,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was made through the true light?",
-      "choices": [
-        "The world",
-        "Only one town",
-        "A boat",
-        "A crown"
-      ],
+      "choices": ["The world", "Only one town", "A boat", "A crown"],
       "answerIndex": 0,
       "highlight": "the world was made through Him",
       "section": 2
@@ -110,12 +92,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What do those who welcome Him become?",
-      "choices": [
-        "God’s children",
-        "Kings of the earth",
-        "Angels",
-        "Giants"
-      ],
+      "choices": ["God’s children", "Kings of the earth", "Angels", "Giants"],
       "answerIndex": 0,
       "highlight": "the right to become God’s children",
       "section": 2
@@ -125,12 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "How do people become God’s children?",
-      "choices": [
-        "They are born of God",
-        "They pay for it",
-        "They grow tall",
-        "They win a race"
-      ],
+      "choices": ["They are born of God", "They pay for it", "They grow tall", "They win a race"],
       "answerIndex": 0,
       "highlight": "They were born of God",
       "section": 2

@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will whoever follows Jesus not do?",
-      "choices": [
-        "Walk in the dark",
-        "Eat bread",
-        "Sing songs",
-        "Climb hills"
-      ],
+      "choices": ["Walk in the dark", "Eat bread", "Sing songs", "Climb hills"],
       "answerIndex": 0,
       "highlight": "Whoever follows Me will not walk in the dark",
       "section": 1
@@ -100,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who is with Jesus?",
-      "choices": [
-        "The Father who sent Him",
-        "The guards",
-        "No one",
-        "The king"
-      ],
+      "choices": ["The Father who sent Him", "The guards", "No one", "The king"],
       "answerIndex": 0,
       "highlight": "The Father who sent Me is with Me",
       "section": 2
@@ -115,12 +105,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "How many people must say the same thing for it to count as proof?",
-      "choices": [
-        "Two",
-        "Ten",
-        "Twelve",
-        "One hundred"
-      ],
+      "choices": ["Two", "Ten", "Twelve", "One hundred"],
       "answerIndex": 0,
       "highlight": "when two people say the same thing, it counts as proof",
       "section": 2

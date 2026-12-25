@@ -58,12 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus do when He heard the man was thrown out?",
-      "choices": [
-        "He found him",
-        "He went home",
-        "He was angry with him",
-        "He forgot him"
-      ],
+      "choices": ["He found him", "He went home", "He was angry with him", "He forgot him"],
       "answerIndex": 0,
       "highlight": "He found him and said",
       "section": 1
@@ -73,12 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the man say?",
-      "choices": [
-        "Lord, I believe!",
-        "I do not know You",
-        "Go away",
-        "I am hungry"
-      ],
+      "choices": ["Lord, I believe!", "I do not know You", "Go away", "I am hungry"],
       "answerIndex": 0,
       "highlight": "Lord, I believe!",
       "section": 1
@@ -88,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the man do then?",
-      "choices": [
-        "He worshiped Jesus",
-        "He ran away",
-        "He sat and begged",
-        "He went to sleep"
-      ],
+      "choices": ["He worshiped Jesus", "He ran away", "He sat and begged", "He went to sleep"],
       "answerIndex": 0,
       "highlight": "And he worshiped Him",
       "section": 1
@@ -133,12 +118,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "Why were they still guilty?",
-      "choices": [
-        "They said, “We can see”",
-        "They were blind",
-        "They were poor",
-        "They were late"
-      ],
+      "choices": ["They said, “We can see”", "They were blind", "They were poor", "They were late"],
       "answerIndex": 0,
       "highlight": "So you are still guilty",
       "section": 2

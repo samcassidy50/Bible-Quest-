@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders say the man should not carry?",
-      "choices": [
-        "His mat",
-        "His lunch",
-        "His lamp",
-        "His son"
-      ],
+      "choices": ["His mat", "His lunch", "His lamp", "His son"],
       "answerIndex": 0,
       "highlight": "The law does not let you carry your mat",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What is the Sabbath?",
-      "choices": [
-        "God’s day of rest",
-        "A kind of bread",
-        "A river",
-        "A song"
-      ],
+      "choices": ["God’s day of rest", "A kind of bread", "A river", "A song"],
       "answerIndex": 0,
       "highlight": "the Sabbath, God’s day of rest",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus find the man later?",
-      "choices": [
-        "In the temple",
-        "By the sea",
-        "On a hill",
-        "In a boat"
-      ],
+      "choices": ["In the temple", "By the sea", "On a hill", "In a boat"],
       "answerIndex": 0,
       "highlight": "Jesus found him in the temple",
       "section": 2
@@ -115,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say His Father is always doing?",
-      "choices": [
-        "Working",
-        "Sleeping",
-        "Hiding",
-        "Traveling"
-      ],
+      "choices": ["Working", "Sleeping", "Hiding", "Traveling"],
       "answerIndex": 0,
       "highlight": "My Father is always working",
       "section": 2
@@ -130,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Jesus call His own Father?",
-      "choices": [
-        "God",
-        "Moses",
-        "The king",
-        "A priest"
-      ],
+      "choices": ["God", "Moses", "The king", "A priest"],
       "answerIndex": 0,
       "highlight": "He also called God His own Father",
       "section": 2

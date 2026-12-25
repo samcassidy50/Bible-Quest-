@@ -70,12 +70,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was Nicodemus’s job?",
-      "choices": [
-        "A teacher",
-        "A fisherman",
-        "A farmer",
-        "A builder"
-      ],
+      "choices": ["A teacher", "A fisherman", "A farmer", "A builder"],
       "answerIndex": 0,
       "highlight": "You are the teacher of Israel",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He speaks about?",
-      "choices": [
-        "What He knows",
-        "What He dreams",
-        "What He guesses",
-        "What He reads"
-      ],
+      "choices": ["What He knows", "What He dreams", "What He guesses", "What He reads"],
       "answerIndex": 0,
       "highlight": "We speak about what We know",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Moses lift up in the wilderness?",
-      "choices": [
-        "A snake",
-        "A flag",
-        "A sheep",
-        "A lamp"
-      ],
+      "choices": ["A snake", "A flag", "A sheep", "A lamp"],
       "answerIndex": 0,
       "highlight": "Moses lifted up the snake in the wilderness",
       "section": 2
@@ -115,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who came down from heaven?",
-      "choices": [
-        "The Son of Man",
-        "Moses",
-        "Nicodemus",
-        "A dove"
-      ],
+      "choices": ["The Son of Man", "Moses", "Nicodemus", "A dove"],
       "answerIndex": 0,
       "highlight": "He is the Son of Man",
       "section": 2
@@ -130,12 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will everyone who believes in Him have?",
-      "choices": [
-        "Eternal life",
-        "A big house",
-        "A new coat",
-        "A long sleep"
-      ],
+      "choices": ["Eternal life", "A big house", "A new coat", "A long sleep"],
       "answerIndex": 0,
       "highlight": "will have eternal life",
       "section": 2

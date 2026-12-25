@@ -75,12 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long had the man been blind?",
-      "choices": [
-        "Since he was born",
-        "One day",
-        "A week",
-        "Since the feast"
-      ],
+      "choices": ["Since he was born", "One day", "A week", "Since the feast"],
       "answerIndex": 0,
       "highlight": "blind since he was born",
       "section": 1
@@ -105,12 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "When did Jesus say He must do the works?",
-      "choices": [
-        "While it is day",
-        "At midnight",
-        "In winter",
-        "Never"
-      ],
+      "choices": ["While it is day", "At midnight", "In winter", "Never"],
       "answerIndex": 0,
       "highlight": "while it is day",
       "section": 2
@@ -135,12 +125,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus put on the man’s eyes?",
-      "choices": [
-        "Mud",
-        "Oil",
-        "A cloth",
-        "Honey"
-      ],
+      "choices": ["Mud", "Oil", "A cloth", "Honey"],
       "answerIndex": 0,
       "highlight": "He put the mud on the blind man’s eyes",
       "section": 3
@@ -150,12 +135,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus tell the man to wash?",
-      "choices": [
-        "In the pool of Siloam",
-        "In the Jordan",
-        "In the sea",
-        "In a jar"
-      ],
+      "choices": ["In the pool of Siloam", "In the Jordan", "In the sea", "In a jar"],
       "answerIndex": 0,
       "highlight": "Go and wash in the pool of Siloam",
       "section": 3
@@ -165,12 +145,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What happened after he washed?",
-      "choices": [
-        "He could see",
-        "He fell asleep",
-        "He got lost",
-        "He was cold"
-      ],
+      "choices": ["He could see", "He fell asleep", "He got lost", "He was cold"],
       "answerIndex": 0,
       "highlight": "he came back able to see!",
       "section": 3

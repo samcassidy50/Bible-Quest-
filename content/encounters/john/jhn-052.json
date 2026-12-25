@@ -78,12 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who goes in by the gate?",
-      "choices": [
-        "The shepherd",
-        "The thief",
-        "The wolf",
-        "The stranger"
-      ],
+      "choices": ["The shepherd", "The thief", "The wolf", "The stranger"],
       "answerIndex": 0,
       "highlight": "The one who goes in by the gate is the shepherd",
       "section": 1
@@ -93,12 +88,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How does the shepherd call his own sheep?",
-      "choices": [
-        "By name",
-        "With a drum",
-        "With a whistle",
-        "He does not call them"
-      ],
+      "choices": ["By name", "With a drum", "With a whistle", "He does not call them"],
       "answerIndex": 0,
       "highlight": "He calls his own sheep by name",
       "section": 1
@@ -108,12 +98,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Why do the sheep follow the shepherd?",
-      "choices": [
-        "They know his voice",
-        "He has food",
-        "He pulls them",
-        "They are lost"
-      ],
+      "choices": ["They know his voice", "He has food", "He pulls them", "They are lost"],
       "answerIndex": 0,
       "highlight": "because they know his voice",
       "section": 2
@@ -123,12 +108,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will the sheep do when a stranger comes?",
-      "choices": [
-        "Run away",
-        "Follow him",
-        "Go to sleep",
-        "Sing"
-      ],
+      "choices": ["Run away", "Follow him", "Go to sleep", "Sing"],
       "answerIndex": 0,
       "highlight": "They will run away from him",
       "section": 2
@@ -138,12 +118,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He is?",
-      "choices": [
-        "The gate",
-        "The wall",
-        "The wolf",
-        "The field"
-      ],
+      "choices": ["The gate", "The wall", "The wolf", "The field"],
       "answerIndex": 0,
       "highlight": "I am the gate for the sheep",
       "section": 3
@@ -153,12 +128,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What will happen to whoever comes in through Jesus?",
-      "choices": [
-        "He will be saved",
-        "He will be lost",
-        "He will be tired",
-        "He will be poor"
-      ],
+      "choices": ["He will be saved", "He will be lost", "He will be tired", "He will be poor"],
       "answerIndex": 0,
       "highlight": "Whoever comes in through Me will be saved",
       "section": 3

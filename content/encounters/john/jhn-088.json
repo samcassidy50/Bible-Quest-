@@ -1,0 +1,157 @@
+{
+  "id": "jhn-088",
+  "title": "What Is Truth?",
+  "passage": "JHN 18:28-40",
+  "setting": "courtyard",
+  "sections": [
+    {
+      "verses": "28-32",
+      "foe": {
+        "id": "pass-the-blame",
+        "name": "Pass-the-Blame",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "palace"
+        },
+        {
+          "word": "Pilate"
+        }
+      ]
+    },
+    {
+      "verses": "33-37",
+      "foe": {
+        "id": "crown-and-sword",
+        "name": "Crown-and-Sword",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "kingdom"
+        },
+        {
+          "word": "king"
+        },
+        {
+          "word": "truth"
+        }
+      ]
+    },
+    {
+      "verses": "38-40",
+      "foe": {
+        "id": "truth-shrugger",
+        "name": "Truth-Shrugger",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "What is truth"
+        },
+        {
+          "word": "nothing wrong"
+        },
+        {
+          "word": "Barabbas"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-088-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was Pilate?",
+      "choices": ["The governor", "The high priest", "A fisherman", "A disciple"],
+      "answerIndex": 0,
+      "highlight": "Pilate, the governor",
+      "section": 1
+    },
+    {
+      "id": "jhn-088-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did they take Jesus to the palace?",
+      "choices": ["Early in the morning", "At noon", "At midnight", "After supper"],
+      "answerIndex": 0,
+      "highlight": "It was early in the morning",
+      "section": 1
+    },
+    {
+      "id": "jhn-088-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about His kingdom?",
+      "choices": [
+        "It is not part of this world",
+        "It is very small",
+        "It is in Rome",
+        "It is in Egypt"
+      ],
+      "answerIndex": 0,
+      "highlight": "My kingdom is not part of this world",
+      "section": 2
+    },
+    {
+      "id": "jhn-088-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus come into the world?",
+      "choices": ["To tell the truth", "To fight Rome", "To build a palace", "To be rich"],
+      "answerIndex": 0,
+      "highlight": "to tell the truth",
+      "section": 2
+    },
+    {
+      "id": "jhn-088-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Pilate say about Jesus?",
+      "choices": [
+        "He has done nothing wrong",
+        "He is a robber",
+        "He is a soldier",
+        "He must go home"
+      ],
+      "answerIndex": 0,
+      "highlight": "He has done nothing wrong",
+      "section": 3
+    },
+    {
+      "id": "jhn-088-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did the crowd ask Pilate to let go?",
+      "choices": ["Barabbas", "Jesus", "Peter", "Annas"],
+      "answerIndex": 0,
+      "highlight": "Give us Barabbas!",
+      "section": 3
+    },
+    {
+      "id": "jhn-088-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was Barabbas?",
+      "choices": ["A robber", "A king", "A priest", "A shepherd"],
+      "answerIndex": 0,
+      "highlight": "Barabbas was a robber",
+      "section": 3
+    }
+  ]
+}

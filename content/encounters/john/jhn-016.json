@@ -55,12 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Whose well did Jesus sit by?",
-      "choices": [
-        "Jacob’s",
-        "Noah’s",
-        "Pharaoh’s",
-        "Peter’s"
-      ],
+      "choices": ["Jacob’s", "Noah’s", "Pharaoh’s", "Peter’s"],
       "answerIndex": 0,
       "highlight": "Jacob’s well was there",
       "section": 1
@@ -85,12 +80,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Which land did Jesus go through?",
-      "choices": [
-        "Samaria",
-        "Egypt",
-        "Babel",
-        "Canaan"
-      ],
+      "choices": ["Samaria", "Egypt", "Babel", "Canaan"],
       "answerIndex": 0,
       "highlight": "go through the land of Samaria",
       "section": 1
@@ -100,12 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus ask the woman for?",
-      "choices": [
-        "A drink",
-        "Some bread",
-        "A bed",
-        "A donkey"
-      ],
+      "choices": ["A drink", "Some bread", "A bed", "A donkey"],
       "answerIndex": 0,
       "highlight": "Give Me a drink.",
       "section": 2
@@ -130,12 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He would have given her?",
-      "choices": [
-        "Living water",
-        "A gold ring",
-        "A new jar",
-        "A loaf"
-      ],
+      "choices": ["Living water", "A gold ring", "A new jar", "A loaf"],
       "answerIndex": 0,
       "highlight": "He would have given you living water",
       "section": 2

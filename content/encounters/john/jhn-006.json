@@ -85,12 +85,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say when they asked where He was staying?",
-      "choices": [
-        "Come and see",
-        "Go home",
-        "Ask John",
-        "Wait here"
-      ],
+      "choices": ["Come and see", "Go home", "Ask John", "Wait here"],
       "answerIndex": 0,
       "highlight": "Come and see.",
       "section": 1
@@ -100,12 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Andrew go and find first?",
-      "choices": [
-        "His brother Simon",
-        "The king",
-        "His mother",
-        "A priest"
-      ],
+      "choices": ["His brother Simon", "The king", "His mother", "A priest"],
       "answerIndex": 0,
       "highlight": "First Andrew found his brother Simon",
       "section": 2
@@ -130,12 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "What does the name Cephas mean?",
-      "choices": [
-        "Peter",
-        "John",
-        "Teacher",
-        "Fisherman"
-      ],
+      "choices": ["Peter", "John", "Teacher", "Fisherman"],
       "answerIndex": 0,
       "highlight": "That name means Peter",
       "section": 2
