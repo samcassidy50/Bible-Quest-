@@ -59,16 +59,17 @@ describe('rig foes (scripts/art/foe_rig/)', () => {
       expect(FOE_SPRITES).toContain(id);
       expect(rigFoe(id)).toBeUndefined();
       expect(isDraftFoe(id)).toBe(foe.status === 'draft');
-      // 8 columns by 4 rows; the chain snarl's smooth sheet has bigger cells, for its long whip.
-      const cell = id === 'chain-snarl' ? 288 : 128;
-      expect(pngSize(resolve(ROOT, `src/assets/foes/${id}.png`))).toEqual([cell * 8, cell * 4]);
+      // 8 columns by 4 rows of square cells: the smooth redraw, or the chain snarl's own sheet.
+      const file = id === 'chain-snarl' ? id : `${id}-smooth`;
+      const [width, height] = pngSize(resolve(ROOT, `src/assets/foes/${file}.png`));
+      expect(width).toBe(height! * 2);
     }
   });
 
   it('leaves other foes alone', () => {
-    expect(rigFoe('hissling')).toBeUndefined();
+    expect(rigFoe('stone-golem')).toBeUndefined();
     expect(rigFoe(undefined)).toBeUndefined();
-    expect(isDraftFoe('hissling')).toBe(false);
+    expect(isDraftFoe('stone-golem')).toBe(false);
     expect(rigFoeVoice('hissling')).toBe('foeAttack');
     expect(rigFoeVoice(undefined)).toBe('foeAttack');
   });

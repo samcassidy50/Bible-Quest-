@@ -6,7 +6,7 @@ editor) instead of SDXL img2img, so the pose and silhouette stay while the style
 Each cell is put on a grey background, blown up to 1024px and sent as image1 with the instruction.
 REF=<png> (environment) also sends that picture as image2, e.g. a frame you liked, so every frame
 copies its look ("draw it in the style of image 2"). CELL=512 reads a guide painted with --scale 4
-(default 128); START=<n> begins at frame n. NOTES=<json>
+(default 128); START=<n> begins at frame n; BG=r,g,b puts the cells on another colour. NOTES=<json>
 adds a per-frame sentence to the instruction: {"idle": {"2": "Keep the small lightning flicker."}}, since
 the model follows the words more than the picture and the guide frames differ. Frames are written to <out dir>/<row name>-<i>.png.
 
@@ -26,7 +26,7 @@ LIGHTNING = os.environ.get("LIGHTNING", "1") != "0"
 STEPS = int(os.environ.get("STEPS", "4" if LIGHTNING else "30"))
 CFG = 1.0 if LIGHTNING else 4.0
 ROW_NAMES = ["idle", "attack", "hurt", "death"]
-BG = (180, 179, 182)
+BG = tuple(int(v) for v in os.environ.get("BG", "180,179,182").split(","))
 COMFY = "C:/ComfyUI/ComfyUI_windows_portable/ComfyUI/"
 BASE = "http://127.0.0.1:8188"
 

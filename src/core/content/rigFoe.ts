@@ -29,17 +29,32 @@ export type RigFoeId = (typeof RIG_FOE_IDS)[number];
 export { RIG_FOE_IDS };
 
 /**
- * Foes painted by scripts/art/paint_foes.py and redrawn by SDXL img2img (scripts/art/comfy/): their
- * review status (the gallery tags drafts) and the synthesized voice they attack with. They are not
- * rig foes: their sheets are listed by hand in FoeSprite.ts.
+ * AI-drafted foes whose sheets are listed by hand in FoeSprite.ts: their review status (the gallery
+ * tags drafts) and, for those without their own recorded or default voice, the synthesized
+ * one they attack with.
  */
-export const PAINTED_FOES: Readonly<Record<string, Pick<RigFoe, 'status' | 'voice'>>> = {
-  'pecking-crow': { status: 'draft', voice: 'flyer' },
-  'empty-basket': { status: 'draft', voice: 'object' },
+export const PAINTED_FOES: Readonly<
+  Record<string, Pick<RigFoe, 'status'> & Partial<Pick<RigFoe, 'voice'>>>
+> = {
+  'pecking-crow': { status: 'approved', voice: 'flyer' },
+  'empty-basket': { status: 'approved', voice: 'object' },
   'chain-snarl': { status: 'draft', voice: 'object' },
+  'slime-blue': { status: 'approved' },
+  'slime-lava': { status: 'approved' },
+  'thorn-plant': { status: 'approved' },
+  'fire-spirit': { status: 'approved' },
+  hissling: { status: 'approved' },
+  viper: { status: 'approved' },
+  gust: { status: 'approved' },
+  wave: { status: 'approved' },
+  deluge: { status: 'approved' },
+  whirlwind: { status: 'approved' },
+  'grain-scarab': { status: 'approved' },
+  grabsack: { status: 'approved' },
+  'rock-rhino': { status: 'approved' },
 };
 
-function paintedFoe(id: string | undefined): Pick<RigFoe, 'status' | 'voice'> | undefined {
+function paintedFoe(id: string | undefined) {
   return id && id in PAINTED_FOES ? PAINTED_FOES[id] : undefined;
 }
 

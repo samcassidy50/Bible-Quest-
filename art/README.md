@@ -341,6 +341,30 @@ birds, perched, tree"`. Basket: strength 0.42 (0.5 dripped from the rim and dark
      Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
      `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
+## Smooth redraws of the other foes (2026-12-24)
+
+`viper`, `hissling`, `deluge`, `wave`, `whirlwind`, `gust`, `grabsack`, `rock-rhino`, `grain-scarab`,
+`famine-cow`, `pecking-crow`, `empty-basket`, `slime-blue`, `slime-lava`, `thorn-plant` and `fire-spirit`
+are now **smooth foes (AI-drafted, approved 2026-12-25)**: `src/assets/foes/<name>-smooth.png`, redrawn by
+Qwen-Image-Edit from their previous sheets, so each keeps its character and poses. The old PNGs stay; to
+switch one back, restore its import and entry in `FoeSprite.ts`. `famine-cow` keeps its rig numbers.
+
+`scripts/art/comfy/smooth_redraw.py` does all of it (`guide`, `render`, `build`; its `FOES` table holds
+each foe's description and which frames are redrawn). The guide is the old sheet upscaled and blurred;
+Qwen draws the look and the telling frames (seed 7, no `REF`; `famine-cow`'s colours are matched to its idle
+frame);
+code makes the idle motion, hurt flash and most deaths, and strips any ground shadow Qwen painted. Work
+files, `prompt.txt` and `notes.json` are in `art/foe-wip/<name>-qwen/`. Sheets are 2 pixels per painted
+pixel, to keep the memory of loading every sheet at boot down.
+
+`rock-rhino` and `grain-scarab` charge head down: their attack rows are not redrawn but posed in code
+from `idle-0.png` (`charge_poses.py`: head, legs and body turned as parts; re-measure its outlines if
+that frame is drawn again), and the game runs them at the hero (`charge` in `FoeSprite.ts`).
+
+`slime-lava` is the exception (2026-12-25): frames drawn one by one changed its shape and face, so
+`scripts/art/comfy/build_slime_lava.py` (run by `smooth_redraw.py build slime-lava`) animates one drawn
+body in code, with the flames from two idle frames and the lava pillars cut from `attack-4.png`.
+
 ## Rig foes (retired for new foes)
 
 New foes now follow the painted-then-SDXL route above (the `/new-foe` skill,

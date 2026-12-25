@@ -33,6 +33,8 @@ const DEAD_MS = 1000;
 const REPEAT_MS = 800;
 /** How far a foe walks toward the hero in move mode, in game pixels. */
 const WALK_PX = 90;
+/** How far a charging foe runs at the hero here, in game pixels. */
+const CHARGE_PX = 260;
 
 export class FoeGalleryScene extends Phaser.Scene {
   private index = 0;
@@ -120,7 +122,7 @@ export class FoeGalleryScene extends Phaser.Scene {
     }
     while (foe.active) {
       this.played(i, mode);
-      await foe.foeAct(mode);
+      await (mode === 'attack' ? this.attack(foe) : foe.foeAct(mode));
       if (!foe.active) return;
       if (mode === 'death') {
         foe.foeSprite?.setVisible(false);
@@ -131,6 +133,19 @@ export class FoeGalleryScene extends Phaser.Scene {
       }
       await wait(REPEAT_MS);
     }
+  }
+
+  /** One attack; a charging foe runs toward the hero and walks back, as in a fight. */
+  private async attack(foe: Fighter): Promise<void> {
+    if (!foe.foeSprite?.charges) return foe.foeAct('attack');
+    const home = foe.x;
+    await foe.foeCharge(Math.max(Math.min(home, 120), home - CHARGE_PX), () => {});
+    if (!foe.active) return;
+    foe.foeMove(1);
+    await new Promise<void>((r) =>
+      this.tweens.add({ targets: foe, x: home, duration: 600, onComplete: () => r() }),
+    );
+    if (foe.active) foe.foeStop();
   }
 
   private next(step = 1): void {
@@ -146,7 +161,7 @@ export class FoeGalleryScene extends Phaser.Scene {
       await wait(IDLE_MS);
       if (!foe.active) return;
       this.played(i, 'attack');
-      await foe.foeAct('attack');
+      await this.attack(foe);
       await wait(GAP_MS);
       if (!foe.active) return;
       this.played(i, 'hurt');

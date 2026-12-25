@@ -240,6 +240,36 @@ export class Fighter extends Phaser.GameObjects.Container {
   }
 
   /**
+   * A charging foe's attack: it lowers its head where it stands, runs to `toX` and strikes
+   * (calling `onImpact`), then tosses its horn. The caller walks it back.
+   */
+  async foeCharge(toX: number, onImpact: () => void): Promise<void> {
+    const foe = this.foeSprite;
+    if (!foe) return;
+    const hold = (frame: number, ms: number) => {
+      foe.attackFrames([frame]);
+      return new Promise<void>((resolve) =>
+        this.scene.tweens.addCounter({ duration: ms, onComplete: () => resolve() }),
+      );
+    };
+    foe.beginAttack();
+    await hold(1, 130);
+    await hold(2, 380);
+    foe.attackFrames([3, 4]);
+    await tweenAsync(this.scene, {
+      targets: this,
+      x: toX,
+      duration: Math.max(260, Math.abs(this.x - toX) * 0.55),
+      ease: 'Quad.in',
+    });
+    foe.attackFrames([5]);
+    onImpact();
+    await hold(5, 180);
+    await hold(6, 240);
+    foe.stop();
+  }
+
+  /**
    * A beam foe's whole turn: it crouches, floats up, fires a beam at `target` (calling `onImpact`
    * when the beam reaches it) and floats back down. Its shadow stays on the ground underneath.
    */

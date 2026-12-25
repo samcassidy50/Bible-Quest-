@@ -872,16 +872,21 @@ export class BattleScene extends Phaser.Scene {
       cry();
       await attacker.foeBeam({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
     } else {
-      attacker.foeMove(-1);
-      await tweenAsync(this, {
-        targets: attacker,
-        x: strikeX,
-        duration: Math.max(240, Math.abs(startX - strikeX) * 0.75),
-        ease: 'Sine.inOut',
-      });
-      attacker.foeStop();
-      cry();
-      await attacker.foeStrike(hit);
+      if (attacker.foeSprite?.charges) {
+        cry();
+        await attacker.foeCharge(strikeX, hit);
+      } else {
+        attacker.foeMove(-1);
+        await tweenAsync(this, {
+          targets: attacker,
+          x: strikeX,
+          duration: Math.max(240, Math.abs(startX - strikeX) * 0.75),
+          ease: 'Sine.inOut',
+        });
+        attacker.foeStop();
+        cry();
+        await attacker.foeStrike(hit);
+      }
       attacker.foeMove(1);
       await tweenAsync(this, {
         targets: attacker,
