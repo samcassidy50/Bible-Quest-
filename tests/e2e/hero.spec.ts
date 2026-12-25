@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { HERO_CLIP_NAMES } from '../../src/core/anim/heroClips';
-import { battle, heroTurn, snap, state, tap, waitFor, answer } from './helpers';
+import {
+  answer,
+  battle,
+  heroTurn,
+  loggedState,
+  logStates,
+  snap,
+  state,
+  tap,
+  waitFor,
+} from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -72,6 +82,7 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
 }) => {
   // Two whole battles and the revive prayer, each waited on for up to a minute.
   test.setTimeout(180_000);
+  await logStates(page);
   await page.goto(
     '/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1&specials=sword&energy=10',
   );
@@ -94,8 +105,12 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
   expect(anims[anims.length - 1]).toBe('die');
   await snap(page, test.info().outputPath('defeat.png'));
   // The hero prays: each phrase chimes, then the hero is healed.
-  await waitFor(page, 's.revive && s.revive.revived', 60_000);
-  sounds = (await state(page)).sounds;
+  // In fast mode this lasts about a second, less than a slow screenshot, so read it from the log.
+  const revived = 's.revive && s.revive.revived';
+  await expect
+    .poll(async () => !!(await loggedState(page, revived)), { timeout: 60_000 })
+    .toBe(true);
+  sounds = (await loggedState(page, revived, 'last'))!.sounds;
   const fell = sounds.lastIndexOf('defeat');
   expect(fell).toBeGreaterThan(-1);
   expect(sounds.slice(fell).filter((c) => c === 'calm')).toHaveLength(5);
