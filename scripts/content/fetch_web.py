@@ -27,12 +27,17 @@ from pathlib import Path
 URL = "https://ebible.org/Scriptures/eng-web_vpl.zip"
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "content" / "source" / "web"
+# eBible's file names some books differently from the game (BOOK_NAMES in src/core/content/bible.ts).
+EBIBLE_CODES = {
+    "SNG": "SOL", "EZK": "EZE", "JOL": "JOE", "NAM": "NAH", "MRK": "MAR", "JHN": "JOH",
+    "PHP": "PHI", "JAS": "JAM", "1JN": "1JO", "2JN": "2JO", "3JN": "3JO",
+}
 LINE = re.compile(r"^([A-Z0-9]{3}) (\d+):(\d+) (.+)$")
 
 
 def download() -> list[str]:
     print(f"Downloading {URL} ...")
-    req = urllib.request.Request(URL, headers={"User-Agent": "bible-quest-content-script"})
+    req = urllib.request.Request(URL, headers={"User-Agent": "python-content-script"})
     with urllib.request.urlopen(req, timeout=60) as res:
         data = res.read()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -65,7 +70,7 @@ def main() -> int:
         verses = []
         for raw in lines:
             m = LINE.match(raw.strip())
-            if m and m.group(1) == book and m.group(4).strip():
+            if m and m.group(1) == EBIBLE_CODES.get(book, book) and m.group(4).strip():
                 verses.append(f"{book} {int(m.group(2))}:{int(m.group(3))} {clean(m.group(4))}")
         if not verses:
             print(f"{book}: no verses found (check the book code)", file=sys.stderr)

@@ -17,7 +17,7 @@ by text in src/assets/narration/lines.json. Identical lines share one clip.
 Setup once (Kokoro needs Python 3.10–3.12 and eSpeak NG):
     brew install espeak-ng
     python3.12 -m venv .venv-narration
-    .venv-narration/bin/pip install "kokoro>=0.9,<1" soundfile
+    .venv-narration/bin/pip install "kokoro>=0.9,<1" "soundfile>=0.13"
 Run:
     .venv-narration/bin/python scripts/audio/narrate.py          # only new or changed verses
     .venv-narration/bin/python scripts/audio/narrate.py --all    # re-record everything
@@ -43,6 +43,9 @@ LINES_MANIFEST = OUT / "lines.json"
 VOICE = "af_bella"
 SPEED = 0.9  # matches NARRATION_RATE in src/services/narration.ts
 SAMPLE_RATE = 24000
+# 32 kbps mono MP3: speech stays clear, and two books of clips fit in the app's 150 MB budget
+# (docs/john-plan.md; samples to compare in docs/john-audio-samples/). After changing it, run --all.
+MP3 = {"format": "MP3", "bitrate_mode": "CONSTANT", "compression_level": 0.85}
 # eSpeak NG from Homebrew: the copy bundled with Kokoro's phonemizer has broken paths on macOS.
 ESPEAK_LIB = os.environ.get("ESPEAK_LIB", "/opt/homebrew/opt/espeak-ng/lib/libespeak-ng.dylib")
 ESPEAK_DATA = os.environ.get("ESPEAK_DATA", "/opt/homebrew/opt/espeak-ng/share/espeak-ng-data")
@@ -136,7 +139,7 @@ def main() -> None:
             manifest[ref] = prev
             continue
         audio = np.concatenate([a for _, _, a in pipe(text, voice=VOICE, speed=SPEED)])
-        sf.write(OUT / name, audio, SAMPLE_RATE, format="MP3")
+        sf.write(OUT / name, audio, SAMPLE_RATE, **MP3)
         manifest[ref] = {"file": name, "text": text, "ms": round(len(audio) / SAMPLE_RATE * 1000)}
         print(f"{ref}: {manifest[ref]['ms']} ms")
 
@@ -156,7 +159,7 @@ def main() -> None:
             lines[text] = prev
             continue
         audio = np.concatenate([a for _, _, a in pipe(text, voice=VOICE, speed=SPEED)])
-        sf.write(LINES_DIR / name, audio, SAMPLE_RATE, format="MP3")
+        sf.write(LINES_DIR / name, audio, SAMPLE_RATE, **MP3)
         lines[text] = {"file": name, "ms": round(len(audio) / SAMPLE_RATE * 1000)}
         print(f"{text}: {lines[text]['ms']} ms")
     for text, entry in old_lines.items():  # drop clips for lines no question reads any more
