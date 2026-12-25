@@ -7,8 +7,8 @@
     {
       "verses": "26-29",
       "foe": {
-        "id": "same-question-spin",
-        "name": "Same-Question Spin",
+        "id": "round-and-round",
+        "name": "Round-and-Round",
         "maxHp": 50,
         "attack": 13,
         "color": "#8a6a3a",

@@ -7,8 +7,8 @@
     {
       "verses": "1-3",
       "foe": {
-        "id": "whisper-at-the-table",
-        "name": "Whisper at the Table",
+        "id": "table-whisper",
+        "name": "Table Whisper",
         "maxHp": 50,
         "attack": 12,
         "color": "#3a2f4a",

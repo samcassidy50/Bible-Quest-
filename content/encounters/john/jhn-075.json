@@ -30,8 +30,8 @@
     {
       "verses": "28-31",
       "foe": {
-        "id": "dark-princes-shadow",
-        "name": "Dark Prince’s Shadow",
+        "id": "dark-prince",
+        "name": "Dark Prince",
         "maxHp": 80,
         "attack": 14,
         "color": "#5a8a3a",

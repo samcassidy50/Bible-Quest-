@@ -30,8 +30,8 @@
     {
       "verses": "41-42",
       "foe": {
-        "id": "prayers-fall-flat",
-        "name": "Prayers-Fall-Flat",
+        "id": "no-one-listens",
+        "name": "No-One-Listens",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a70a0",

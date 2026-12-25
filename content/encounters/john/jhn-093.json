@@ -27,8 +27,8 @@
     {
       "verses": "35-37",
       "foe": {
-        "id": "it-never-happened",
-        "name": "It-Never-Happened",
+        "id": "forgetful-fog",
+        "name": "Forgetful Fog",
         "maxHp": 80,
         "attack": 14,
         "color": "#c0a080",

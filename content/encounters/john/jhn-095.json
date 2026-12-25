@@ -7,8 +7,8 @@
     {
       "verses": "1-2",
       "foe": {
-        "id": "stolen-hope-thief",
-        "name": "Stolen-Hope Thief",
+        "id": "hope-thief",
+        "name": "Hope Thief",
         "maxHp": 50,
         "attack": 12,
         "color": "#c87030",

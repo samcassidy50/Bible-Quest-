@@ -7,8 +7,8 @@
     {
       "verses": "18-21",
       "foe": {
-        "id": "mean-words-muddle",
-        "name": "Mean-Words Muddle",
+        "id": "mean-words-crow",
+        "name": "Mean-Words Crow",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a7a8a",
@@ -50,8 +50,8 @@
     {
       "verses": "26-27",
       "foe": {
-        "id": "swallow-your-words",
-        "name": "Swallow-Your-Words",
+        "id": "hushing-shade",
+        "name": "Hushing Shade",
         "maxHp": 80,
         "attack": 13,
         "color": "#2a2434",

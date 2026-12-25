@@ -50,8 +50,8 @@
     {
       "verses": "68-71",
       "foe": {
-        "id": "turn-away-whisper",
-        "name": "Turn-Away Whisper",
+        "id": "turn-back-hiss",
+        "name": "Turn-Back Hiss",
         "maxHp": 80,
         "attack": 13,
         "color": "#3a2f4a",

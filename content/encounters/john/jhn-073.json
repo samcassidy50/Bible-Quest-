@@ -7,8 +7,8 @@
     {
       "verses": "8-11",
       "foe": {
-        "id": "just-one-more-look",
-        "name": "Just-One-More-Look",
+        "id": "one-more-look",
+        "name": "One-More-Look",
         "maxHp": 50,
         "attack": 13,
         "color": "#c87030",
@@ -30,8 +30,8 @@
     {
       "verses": "12-14",
       "foe": {
-        "id": "too-small-to-help",
-        "name": "Too-Small-to-Help",
+        "id": "youre-too-small",
+        "name": "You’re-Too-Small",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a4a3a",

@@ -7,8 +7,8 @@
     {
       "verses": "1-3",
       "foe": {
-        "id": "whose-fault-finger",
-        "name": "Whose-Fault Finger",
+        "id": "whose-fault-crow",
+        "name": "Whose-Fault Crow",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a7a8a",

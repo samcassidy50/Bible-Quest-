@@ -30,8 +30,8 @@
     {
       "verses": "26-30",
       "foe": {
-        "id": "night-at-the-door",
-        "name": "Night at the Door",
+        "id": "night-outside",
+        "name": "Night Outside",
         "maxHp": 80,
         "attack": 14,
         "color": "#2a2434",

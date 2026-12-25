@@ -30,8 +30,8 @@
     {
       "verses": "18-19",
       "foe": {
-        "id": "afraid-of-tomorrow",
-        "name": "Afraid-of-Tomorrow",
+        "id": "tomorrow-fear",
+        "name": "Tomorrow Fear",
         "maxHp": 80,
         "attack": 14,
         "color": "#c0a080",

@@ -7,8 +7,8 @@
     {
       "verses": "6-9",
       "foe": {
-        "id": "look-at-me-glimmer",
-        "name": "Look-at-Me Glimmer",
+        "id": "look-at-me-flame",
+        "name": "Look-at-Me Flame",
         "maxHp": 50,
         "attack": 13,
         "color": "#8a4a2a",

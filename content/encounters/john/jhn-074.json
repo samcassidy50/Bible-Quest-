@@ -7,8 +7,8 @@
     {
       "verses": "15-18",
       "foe": {
-        "id": "all-alone-orphan-maker",
-        "name": "All-Alone Orphan-Maker",
+        "id": "all-alone-shade",
+        "name": "All-Alone Shade",
         "maxHp": 50,
         "attack": 13,
         "color": "#2a2434",

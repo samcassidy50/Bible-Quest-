@@ -27,8 +27,8 @@
     {
       "verses": "16-19",
       "foe": {
-        "id": "little-while-riddle",
-        "name": "Little-While Riddle",
+        "id": "when-when-wisp",
+        "name": "When-When Wisp",
         "maxHp": 50,
         "attack": 12,
         "color": "#a8c0c8",

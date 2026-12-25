@@ -30,8 +30,8 @@
     {
       "verses": "35-37",
       "foe": {
-        "id": "sent-away-sadness",
-        "name": "Sent-Away Sadness",
+        "id": "sent-away-shade",
+        "name": "Sent-Away Shade",
         "maxHp": 50,
         "attack": 12,
         "color": "#2a2434",
@@ -50,8 +50,8 @@
     {
       "verses": "38-40",
       "foe": {
-        "id": "lost-for-good-gloom",
-        "name": "Lost-for-Good Gloom",
+        "id": "slipped-away",
+        "name": "Slipped Away",
         "maxHp": 80,
         "attack": 13,
         "color": "#6a7080",

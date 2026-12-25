@@ -30,8 +30,8 @@
     {
       "verses": "5-7",
       "foe": {
-        "id": "thirty-eight-year-sigh",
-        "name": "Thirty-Eight-Year Sigh",
+        "id": "worn-out-sigh",
+        "name": "Worn-Out Sigh",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a7080",

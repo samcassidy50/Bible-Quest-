@@ -30,8 +30,8 @@
     {
       "verses": "14-17",
       "foe": {
-        "id": "not-picked-pouter",
-        "name": "Not-Picked Pouter",
+        "id": "not-picked-pout",
+        "name": "Not-Picked Pout",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a8ac8",

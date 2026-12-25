@@ -7,8 +7,8 @@
     {
       "verses": "38-39",
       "foe": {
-        "id": "secret-keepers-fear",
-        "name": "Secret-Keeper’s Fear",
+        "id": "hush-up-hiss",
+        "name": "Hush-Up Hiss",
         "maxHp": 50,
         "attack": 13,
         "color": "#3a2f4a",

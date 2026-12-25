@@ -50,8 +50,8 @@
     {
       "verses": "50-53",
       "foe": {
-        "id": "wont-listen-wall",
-        "name": "Won’t-Listen Wall",
+        "id": "no-ears-wall",
+        "name": "No-Ears Wall",
         "maxHp": 80,
         "attack": 13,
         "color": "#6a4a3a",

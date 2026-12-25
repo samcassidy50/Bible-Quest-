@@ -7,8 +7,8 @@
     {
       "verses": "31-36",
       "foe": {
-        "id": "hard-heart-boulder",
-        "name": "Hard-Heart Boulder",
+        "id": "boulder-heart",
+        "name": "Boulder-Heart",
         "maxHp": 50,
         "attack": 13,
         "color": "#6a4a3a",
@@ -30,8 +30,8 @@
     {
       "verses": "37-42",
       "foe": {
-        "id": "seen-but-wont-say",
-        "name": "Seen-But-Won’t-Say",
+        "id": "head-shaker",
+        "name": "Head-Shaker",
         "maxHp": 80,
         "attack": 14,
         "color": "#2a2434",

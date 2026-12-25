@@ -7,8 +7,8 @@
     {
       "verses": "22-26",
       "foe": {
-        "id": "green-eyed-grumble",
-        "name": "Green-Eyed Grumble",
+        "id": "jealous-grumble",
+        "name": "Jealous Grumble",
         "maxHp": 50,
         "attack": 12,
         "color": "#c87030",

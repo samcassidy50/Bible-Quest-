@@ -7,8 +7,8 @@
     {
       "verses": "1-3",
       "foe": {
-        "id": "over-the-wall-sneak",
-        "name": "Over-the-Wall Sneak",
+        "id": "wall-sneak",
+        "name": "Wall Sneak",
         "maxHp": 50,
         "attack": 12,
         "color": "#c87030",

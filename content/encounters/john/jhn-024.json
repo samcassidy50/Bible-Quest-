@@ -30,8 +30,8 @@
     {
       "verses": "24-29",
       "foe": {
-        "id": "silence-of-the-tomb",
-        "name": "Silence of the Tomb",
+        "id": "tomb-silence",
+        "name": "Tomb Silence",
         "maxHp": 80,
         "attack": 14,
         "color": "#2a2434",

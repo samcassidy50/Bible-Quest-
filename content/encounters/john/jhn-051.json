@@ -30,8 +30,8 @@
     {
       "verses": "39-41",
       "foe": {
-        "id": "i-see-everything-eye",
-        "name": "I-See-Everything Eye",
+        "id": "know-all-eye",
+        "name": "Know-All Eye",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a7080",

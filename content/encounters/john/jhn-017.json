@@ -7,8 +7,8 @@
     {
       "verses": "11-15",
       "foe": {
-        "id": "never-enough-thirst",
-        "name": "Never-Enough Thirst",
+        "id": "endless-thirst",
+        "name": "Endless Thirst",
         "maxHp": 50,
         "attack": 13,
         "color": "#8a9a6a",
@@ -30,8 +30,8 @@
     {
       "verses": "16-18",
       "foe": {
-        "id": "hidden-hurt-shadow",
-        "name": "Hidden-Hurt Shadow",
+        "id": "hidden-hurt",
+        "name": "Hidden Hurt",
         "maxHp": 80,
         "attack": 14,
         "color": "#2a2434",

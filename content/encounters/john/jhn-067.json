@@ -27,8 +27,8 @@
     {
       "verses": "47-50",
       "foe": {
-        "id": "only-here-to-blame",
-        "name": "Only-Here-to-Blame",
+        "id": "blame-cloud",
+        "name": "Blame Cloud",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a7080",

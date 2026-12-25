@@ -30,8 +30,8 @@
     {
       "verses": "14-18",
       "foe": {
-        "id": "know-nothing-sneer",
-        "name": "Know-Nothing Sneer",
+        "id": "scholars-sneer",
+        "name": "Scholar’s Sneer",
         "maxHp": 80,
         "attack": 14,
         "color": "#6a7a8a",

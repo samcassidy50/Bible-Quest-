@@ -7,8 +7,8 @@
     {
       "verses": "11-13",
       "foe": {
-        "id": "gone-forever-gloom",
-        "name": "Gone-Forever Gloom",
+        "id": "goodbye-gloom",
+        "name": "Goodbye Gloom",
         "maxHp": 50,
         "attack": 12,
         "color": "#6a7080",
@@ -50,8 +50,8 @@
     {
       "verses": "17-18",
       "foe": {
-        "id": "who-would-believe-you",
-        "name": "Who-Would-Believe-You",
+        "id": "scoffing-crow",
+        "name": "Scoffing Crow",
         "maxHp": 80,
         "attack": 13,
         "color": "#6a7a8a",

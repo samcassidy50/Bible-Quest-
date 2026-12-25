@@ -7,8 +7,8 @@
     {
       "verses": "22-25",
       "foe": {
-        "id": "lost-the-trail-fog",
-        "name": "Lost-the-Trail Fog",
+        "id": "lost-trail-fog",
+        "name": "Lost-Trail Fog",
         "maxHp": 50,
         "attack": 13,
         "color": "#c0a080",
@@ -27,8 +27,8 @@
     {
       "verses": "26-29",
       "foe": {
-        "id": "tummy-first-troll",
-        "name": "Tummy-First Troll",
+        "id": "tummy-troll",
+        "name": "Tummy Troll",
         "maxHp": 80,
         "attack": 14,
         "color": "#c87030",

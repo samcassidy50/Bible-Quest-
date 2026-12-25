@@ -7,8 +7,8 @@
     {
       "verses": "8-12",
       "foe": {
-        "id": "cant-be-true-cuckoo",
-        "name": "Can’t-Be-True Cuckoo",
+        "id": "cant-be-cuckoo",
+        "name": "Can’t-Be Cuckoo",
         "maxHp": 50,
         "attack": 13,
         "color": "#a8c0c8",

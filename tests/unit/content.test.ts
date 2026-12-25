@@ -306,6 +306,11 @@ describe('content: the Gospel of John', () => {
     }
   });
 
+  it('keeps monster names short enough to fit beside the health numbers', () => {
+    for (const e of JOHN)
+      for (const foe of e.waves) expect(foe.name.length, foe.name).toBeLessThanOrEqual(16);
+  });
+
   it('never makes a person in the story the foe', () => {
     const people =
       /jesus|judas|pilate|peter|caiaphas|annas|barabbas|thomas|jew|priest|pharisee|soldier|leader/i;

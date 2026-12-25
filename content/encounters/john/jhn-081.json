@@ -7,8 +7,8 @@
     {
       "verses": "23-28",
       "foe": {
-        "id": "dont-bother-asking",
-        "name": "Don’t-Bother-Asking",
+        "id": "why-ask-blob",
+        "name": "Why-Ask Blob",
         "maxHp": 50,
         "attack": 13,
         "color": "#6a8ac8",

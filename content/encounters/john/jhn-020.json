@@ -7,8 +7,8 @@
     {
       "verses": "39-42",
       "foe": {
-        "id": "second-hand-shrug",
-        "name": "Second-Hand Shrug",
+        "id": "shrugging-blob",
+        "name": "Shrugging Blob",
         "maxHp": 50,
         "attack": 13,
         "color": "#6a8ac8",

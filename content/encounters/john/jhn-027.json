@@ -27,8 +27,8 @@
     {
       "verses": "5-7",
       "foe": {
-        "id": "not-enough-counter",
-        "name": "Not-Enough Counter",
+        "id": "not-enough-bug",
+        "name": "Not-Enough Bug",
         "maxHp": 50,
         "attack": 12,
         "color": "#5a4a3a",

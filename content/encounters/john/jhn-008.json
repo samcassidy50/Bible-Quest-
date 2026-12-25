@@ -47,8 +47,8 @@
     {
       "verses": "9-12",
       "foe": {
-        "id": "second-best-slime",
-        "name": "Second-Best Slime",
+        "id": "leftover-slime",
+        "name": "Leftover Slime",
         "maxHp": 80,
         "attack": 13,
         "color": "#c87030",
