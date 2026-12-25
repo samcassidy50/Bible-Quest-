@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ENCOUNTERS } from './content';
 import { snap, state, waitFor } from './helpers';
 
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 150_000 });
 
 /** Each environment variant (flood twice: storm and clearing) with the first passage set in it. */
 const ENVIRONMENTS = new Map<string, string>();
@@ -37,6 +37,21 @@ const VIEWER_ORDER = [
   'palace',
   'granary',
   'goshen',
+  'jordan',
+  'cana',
+  'temple',
+  'well',
+  'galilee',
+  'lake-storm',
+  'jerusalem',
+  'sheepfold',
+  'bethany',
+  'upper-room',
+  'vineyard',
+  'gethsemane',
+  'courtyard',
+  'golgotha',
+  'garden-tomb',
   'cave', // the Cave Run's, with no passage
 ];
 
@@ -74,6 +89,14 @@ const PAINTED: Record<string, string[]> = {
   palace: ['sky', 'far', 'mid', 'ground', 'landmark'],
   granary: ['sky', 'far', 'mid', 'ground', 'landmark'],
   goshen: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  temple: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  well: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  galilee: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  jerusalem: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  sheepfold: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  bethany: ['sky', 'far', 'mid', 'ground', 'landmark'],
+  'upper-room': ['sky', 'far', 'mid', 'ground', 'landmark'],
+  'garden-tomb': ['sky', 'far', 'mid', 'ground', 'landmark'],
 };
 
 test('backdrop viewer shows every environment with no text, tap for the next', async ({ page }) => {
