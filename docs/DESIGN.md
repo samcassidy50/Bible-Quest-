@@ -152,7 +152,9 @@ To keep combat age-appropriate and theologically careful, foes are **personified
 
   The Forge screen (scene key `forge`, `?scene=forge`): opened from a Forge button on the Equipment screen, which appears once the first recipe is found. A new recipe makes the map's Equipment button and then the Forge button pulse until the Forge is opened (`newRecipes`, saved as `recipesSeen`). The background (2026-12-18, revised the same day from an open-air forge) is a close-up of a smith's fire: one painted picture (`forge-hearth` in `paint_backdrops.py`: firebrick back wall, a heap of coals with fire in the cracks, an iron bar heating) scaled to cover the screen with the fire to the right of the book, and live flames, glow and rising sparks drawn over the coals in code (`src/scenes/menus/forgeFire.ts`). A recipe book on the left lists every recipe, one full-width row each: a found one shows its name, then its two ingredients' marks (dimmed while the hero lacks them); unfound ones are sealed "???" scrolls. Tapping one shows it in a panel above the fire with its two ingredients hovering in the heat; Forge drops them into the fire, which roars up three times (synthesized `anvil` clang, sparks) before the new blessing rises out of the flames. Tier II has a golden ring and star, tier III a double ring and two stars, a mix a split badge with both marks. Saved as `forged` (`forge-<n>` ← recipe and the two ids it used); a save can't forge what the rules don't allow.
 
-- A "Verse Journal" collects every passage completed, so players can reread it outside of battle.
+- **Story Cards (2026-12-26; replaced the Verse Journal):** each passage gives one collectable card on its first win, a pixel-art stained-glass window of its story. The collection (scene key `cards`, "Story Cards" on the map) is a stone wall of windows grouped by story, with a count of those earned. A window stays dark, with "???" on its plaque, until its passage is won, and lights up the first time the player sees it after that; until then the map's Story Cards button pulses. Three stars give it a gold frame. Tapping a lit window opens it large beside the full passage, which scrolls, so every won passage can be reread outside of battle.
+  - Cards are read from `completed`, so passages won before cards existed have theirs already. Only `cardsSeen` (windows seen lit) is saved. Rules: `core/progress/storyCards.ts`.
+  - Windows are painted by `scripts/art/paint_story_cards.py`, one scene file per passage, with the `/story-card` skill. A passage without a scene shows a plain patterned window. God is shown only as light. Every window is a draft until a human approves it.
 - **Passage map (2026-11-12):** passage select is an original parchment map of the Genesis 1–11 lands (The Deep, Eden, Ararat, Shinar), drawn in code. Only won and playable locations show; winning reveals the next one once (trail draws itself, the hero walks it). Drag to pan; tap a location for its card and Begin.
 - **Map art (2026-12-18):** each map is pixel art in the style of an old parchment map, painted by `scripts/art/paint_map.py` into `src/assets/map/` (aged paper with stains, folds and burnt edges; faded colour washes for forest, desert and fields; trees, peaks and buildings outlined in brown ink; water a pale wash with an ink coastline, hatching along the shore and small ink waves). The painter reads the stop positions from `worldMap.ts` and keeps its features off them. Stops are plain medallions with no glyph (art for them is still to be decided); Cave Run entrances are a painted cave mouth that glows until won; trails and region names are dark ink drawn by the game.
 - **Second map, Joseph in Egypt (2026-11-27):** opens once the Noah path is won (`gen-027`); a "To Egypt" signpost stands past the rainbow and a button switches maps. One trail of 44 passages (`gen-118`–`gen-168`) winding in two bands from Canaan to Goshen. Plan: `docs/joseph-map-plan.md`.
@@ -251,7 +253,7 @@ src/
     map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt)
     caveRun/               # Cave Run trials
     intro/IntroScene.ts    # guardian angel intro
-    menus/                 # hero select, hero name, character, equipment, forge, journal, settings
+    menus/                 # hero select, hero name, character, equipment, forge, story cards, settings
     hero/, angel/, backdrop/, fx/, ui/
     debug/                 # backdrop viewer, foe gallery, sound board
   core/                    # ★ PURE TypeScript: no Phaser, no Capacitor, fully unit-tested
@@ -454,7 +456,7 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### Phase 5: Progression and retention (≈2 weeks)
 
-- Save/load, stars, upgrades (including special attack and ultimate upgrades), Verse Journal. (Upgrades replaced by blessings on 2026-11-20, see §2.5.)
+- Save/load, stars, upgrades (including special attack and ultimate upgrades), Verse Journal. (Upgrades replaced by blessings on 2026-11-20, and the Journal by Story Cards on 2026-12-26, see §2.5.)
 - **Status (2026-12-17):** done. Saves (native Preferences / localStorage, validated and self-repairing), stars 1–3 by accuracy, the passage maps, blessings and the Forge (blessings replaced the upgrades, the Forge replaced Merge Stones, §2.5), Verse Journal, the hero's name and Character screen, and the Settings in §5. Dropped: the fast-answer timer bonus.
 - Settings: timer, text speed, difficulty.
 - **Exit:** a player can play for several sessions with persistent progress.

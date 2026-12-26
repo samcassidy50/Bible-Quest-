@@ -94,6 +94,8 @@ export const saveSchema = z.object({
     .catch([]),
   /** Recipes the player has seen at the Forge (newer ones make the Equipment and Forge buttons glow). */
   recipesSeen: z.array(z.string()).catch([]),
+  /** Story cards whose window the player has seen light up (core/progress/storyCards.ts). */
+  cardsSeen: z.array(z.string()).catch([]),
   /** Cave Run trials won (core/caveRun): wins per trial id. The first win gives its stones. */
   trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
   settings: z
@@ -158,6 +160,7 @@ export function newSave(): SaveData {
     runes: {},
     forged: [],
     recipesSeen: [],
+    cardsSeen: [],
     trials: {},
     settings: {},
   });

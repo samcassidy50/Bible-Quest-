@@ -38,9 +38,9 @@ test('a new player sees only the first location; tapping it opens its card, Begi
 
 test('map buttons still work when the map is scrolled', async ({ page }) => {
   await page.goto('/?scene=map&unlockAll=1&fast=1'); // centred on the far end, so scrolled
-  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.journal");
-  await tap(page, 'journal');
-  await waitFor(page, "s.scene === 'journal'");
+  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.cards");
+  await tap(page, 'cards');
+  await waitFor(page, "s.scene === 'cards'");
 });
 
 test('winning earns stars and reveals the next location once', async ({ page }) => {
@@ -138,24 +138,6 @@ test('runes: tap an item, then a rune to set it; swap when full; tap a set rune 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&freeze=1');
   await heroTurn(page);
   expect((await battle(page)).heroMaxHp).toBe(120); // Blessing of Life
-});
-
-test('the Verse Journal shows completed passages', async ({ page }) => {
-  const save = returningSave();
-  save.completed = {
-    'gen-001': { stars: 3, bestAccuracy: 1 },
-    'gen-003': { stars: 1, bestAccuracy: 0.4 },
-  };
-  await seedSave(page, save);
-  await page.goto('/?scene=journal');
-  await waitFor(page, "s.scene === 'journal' && s.journalOpen === 'gen-001'");
-  expect(Object.keys((await state(page)).targets)).toEqual([
-    'back',
-    'entry:gen-001',
-    'entry:gen-003',
-  ]);
-  await tap(page, 'entry:gen-003');
-  await waitFor(page, "s.journalOpen === 'gen-003'");
 });
 
 test('settings are saved; reset needs two taps and keeps settings', async ({ page }) => {
@@ -304,61 +286,6 @@ test('winning the end of the Noah path opens Joseph in Egypt: a signpost, then a
   await snap(page, test.info().outputPath('map-egypt.png'));
   await tap(page, 'mapSwitch');
   await waitFor(page, "s.scene === 'map' && s.mapId === 'genesis'");
-});
-
-/** A save with enough passages won that the journal's list takes more than one page. */
-function journalSave() {
-  const save = returningSave();
-  const ids = [
-    ...Array.from({ length: 11 }, (_, i) => i + 1),
-    ...Array.from({ length: 9 }, (_, i) => i + 19),
-    ...[118, 119, 120, 124, 125, 126, 127, 128, 129, 130, 154],
-  ].map((n) => `gen-${String(n).padStart(3, '0')}`);
-  for (const id of ids) save.completed[id] = { stars: 3, bestAccuracy: 1 };
-  return save;
-}
-
-test('the journal pages through many passages, and a long one scrolls on its page', async ({
-  page,
-}) => {
-  await seedSave(page, journalSave());
-  await page.goto('/?scene=journal&fast=1');
-  await waitFor(page, "s.scene === 'journal' && !!s.journalPage");
-  const first = (await state(page)).journalPage!;
-  expect(first.page).toBe(0);
-  expect(first.pages).toBeGreaterThan(1);
-  expect(Object.keys((await state(page)).targets)).not.toContain('entry:gen-154');
-  // Turn to the last page: the last passage won is there to reread.
-  for (let p = 1; p < first.pages; p++) {
-    await tap(page, 'journal:next');
-    await waitFor(page, `s.scene === 'journal' && s.journalPage.page === ${p}`);
-  }
-  await waitFor(page, "!!s.targets['entry:gen-154']");
-  await tap(page, 'entry:gen-154');
-  await waitFor(page, "s.journalOpen === 'gen-154' && s.journalScrollable");
-  // Dragging up on the page scrolls the passage down.
-  const box = (await page.locator('#game canvas').boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.7);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 8 });
-  await page.mouse.up();
-  await waitFor(page, 's.journalScrolled > 0');
-  await snap(page, test.info().outputPath('journal-last-page.png'));
-});
-
-test('the journal opens on its first page again after going back to the map', async ({ page }) => {
-  // Phaser hands a scene the data it was last started with; the journal must not reopen on the
-  // page it was turned to.
-  await seedSave(page, journalSave());
-  await page.goto('/?scene=journal&fast=1');
-  await waitFor(page, "s.scene === 'journal' && !!s.targets['journal:next']");
-  await tap(page, 'journal:next');
-  await waitFor(page, "s.scene === 'journal' && s.journalPage.page === 1");
-  await tap(page, 'back');
-  await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.journal");
-  await tap(page, 'journal');
-  await waitFor(page, "s.scene === 'journal' && !!s.journalPage");
-  expect((await state(page)).journalPage!.page).toBe(0);
 });
 
 test('blessings of the same kind share one row with a count', async ({ page }) => {

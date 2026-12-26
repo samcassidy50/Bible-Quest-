@@ -170,20 +170,30 @@ export interface TestState {
   mapChoosing: boolean;
   /** Map: the Equipment button glows for a new Forge recipe. */
   mapEquipmentGlow: boolean;
+  /** Map: the Story Cards button glows for a window not yet seen lit. */
+  mapCardsGlow: boolean;
   /** Backdrop viewer: the environment on screen. */
   backdrop: string | null;
   /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
   backdropPainted: string[];
   /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
   backdropTweens: number;
-  /** Verse Journal: the passage currently shown. */
-  journalOpen: string | null;
-  /** Journal: the passage list's page (0-based) and page count, when there is a list. */
-  journalPage: { page: number; pages: number } | null;
-  /** Journal: the open passage is taller than its page and scrolls. */
-  journalScrollable: boolean;
-  /** Journal: how far (px) the open passage has been scrolled down. */
-  journalScrolled: number;
+  /** Story Cards: the card opened large, or null on the wall of windows. */
+  cardOpen: string | null;
+  /** Story Cards: the page of the wall on screen (0-based), its windows, and how many are lit in all. */
+  cards: {
+    page: number;
+    pages: number;
+    earned: number;
+    total: number;
+    shown: { id: string; lit: boolean; gold: boolean; painted: boolean }[];
+    /** Windows lighting up for the first time on this page. */
+    fresh: string[];
+  } | null;
+  /** Story Cards: the open passage is taller than its page and scrolls. */
+  cardScrollable: boolean;
+  /** Story Cards: how far (px) the open passage has been scrolled down. */
+  cardScrolled: number;
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
   foeGallery: {
     encounter: string;
@@ -293,13 +303,14 @@ let state: TestState = {
   mapCardText: [],
   mapChoosing: false,
   mapEquipmentGlow: false,
+  mapCardsGlow: false,
   backdrop: null,
   backdropPainted: [],
   backdropTweens: 0,
-  journalOpen: null,
-  journalPage: null,
-  journalScrollable: false,
-  journalScrolled: 0,
+  cardOpen: null,
+  cards: null,
+  cardScrollable: false,
+  cardScrolled: 0,
   foeGallery: null,
   heroSkin: null,
   heroBladeGlow: false,
