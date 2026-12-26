@@ -15,7 +15,8 @@ def scene() -> Win:
     palace(w, 124)
     figure(w, 16, 70, 'dan', .64, 'open', arms=((-5, 46), None), look=3)
     figure(w, 88, 70, 'levi', .64, 'open', arms=(None, (5, 46)), look=-3)
-    figure(w, 52, 62, 'benjamin', .8, 'smile', arms=((-22, 14), (22, 14)))
+    figure(w, 52, 42, 'joseph-egypt', .78, arms=((-26, 36), (26, 36)))
+    figure(w, 52, 80, 'benjamin', .62, 'open', arms=((-19, 16), (19, 16)))
     table(w, 52, 112, 100, 34)
     for x in (16, 88):
         w.add(ell(x, 110, 9, 3.4), 'd8d0c0', fine=1.0)

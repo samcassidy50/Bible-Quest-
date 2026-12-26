@@ -1,38 +1,31 @@
 """gen-009 The Tricky Serpent"""
 
+from ..animals import *
 from ..glass import *
 from ..nature import *
 from ..people import *
+from ..props import *
 
-IDEA = 'The serpent winds round the tree, and a hand reaches for the fruit.'
-STATUS = 'draft'  # 'approved' once the user has said yes to this window
+IDEA = '“Did God really say…?” The serpent whispers to the woman from the tree.'
+STATUS = 'approved'
 
 
 def scene() -> Win:
-    w = Win((60, 58, 82))
-    w.add(arch(), ['7a5aa8', '5a4a9a', '9a6ab0', '4a3f8a'], shards(34, 11))
-    w.add(under((-4, 126), (24, 120), (52, 124), (80, 120), (108, 126)), DARK_LEAVES, shards(70, 9))
-    trunk(w, 42, 30, 142, 9)
-    w.add(ell(48, 20, 44, 20) | ell(14, 34, 18, 14) | ell(88, 34, 18, 13), DARK_LEAVES, shards(110, 21))
-    # The serpent: three coils round the trunk, then its head beside the fruit.
+    w = Win((38, 60, 85))
+    w.add(arch(), ['c9a4d8', '9a6ab0', 'f0b8a8', '7a5aa8'], rays(30, 84, 20, (40, 62)), pick=lambda c: c % 1000 + c // 1000)
+    w.add(ell(52, 14, 50, 18) | ell(90, 30, 20, 14), DARK_LEAVES, shards(120, 21))
+    w.add(blob((92, 150), (90, 100), (92, 60), (84, 36), (110, 30), (110, 150)), BARK, Y // 13)
+    w.add(poly(smooth([(110, 46), (84, 42), (52, 38), (30, 26)], False) + smooth([(28, 20), (52, 31), (84, 33), (110, 34)], False)), BARK, X // 15)
+    for x, y in ((32, 38), (56, 47)):
+        w.dot(stroke(1.2, (x, y - 13), (x, y - 5)), '7a4a26')
+        berry(w, x, y, 'f04a3a', 5.5)
     skin = ['9ccc3c', 'c8dc4a', '6faa34']
-    for y in (124, 102, 80):
-        w.add(blob((22, y + 6), (24, y - 3), (42, y - 4), (60, y - 10), (64, y - 4), (60, y + 3), (42, y + 9), (28, y + 12)), skin, (X + 4) // 9)
-    w.add(blob((56, 74), (62, 66), (58, 56), (46, 52), (44, 44), (54, 42), (66, 48), (72, 60), (68, 74), (60, 80)), skin, Y // 8)
-    w.add(blob((52, 40), (42, 38), (32, 43), (26, 50), (34, 55), (46, 55), (55, 50)), 'c8dc4a', var=.02)
-    w.dot(ell(40, 45, 2.4, 2.4), 'fff6c8')
-    w.dot(ell(40, 45, .8, 2), '7a1f1f')
-    w.dot(stroke(1, (28.5, 51), (33, 52.2), (39, 51)), '3a4a1a')
-    for y in (50.6, 54.2):
-        w.dot(stroke(1, (27, 52), (21, 52.4), (17.5, y)), 'e8372f')
-    # The fruit, and the woman's hand.
-    w.dot(stroke(1.2, (82, 44), (82.6, 50), (82, 56.5)), '7a4a26')
-    w.add(ell(82, 64, 8.5, 8.5), 'f04a3a')
-    w.dot(ell(79, 61, 2, 2), 'ffd8c8')
-    arm = CAST['eve']['skin']
-    w.add(blob((112, 122), (100, 102), (90, 90), (80, 90), (82, 100), (92, 116), (104, 134)), arm, var=.02)
-    for x0, y0, x1, y1 in ((79, 92, 71, 78), (84, 90, 80, 75), (89, 91, 90, 77)):
-        dx, dy = (3.4, 0) if x0 < 88 else (3.2, 1)
-        w.add(blob((x0 - dx, y0), (x1 - dx, y1), (x1 + dx, y1), (x0 + dx, y0 + dy)), arm, var=.02)
-    w.add(blob((76, 91), (84, 87), (93, 90), (95, 100), (88, 106), (80, 102)), arm, var=.02)
+    w.add(blob((86, 30), (80, 40), (84, 56), (92, 70), (88, 80), (78, 78), (76, 70), (69, 72), (70, 84), (84, 89), (98, 82), (100, 66), (92, 52), (92, 38), (96, 28)), skin, Y // 8)
+    w.add(blob((82, 82), (74, 90), (64, 90), (58, 84), (60, 77), (70, 71), (80, 73)), 'c8dc4a', var=.02)
+    w.dot(ell(69, 78, 2.3, 2.3), 'fff6c8')
+    w.dot(ell(68.4, 78, .8, 2), '7a1f1f')
+    for y in (83, 87):
+        w.dot(stroke(1, (60, 85), (55, 85.4), (52, y)), 'e8372f')
+    figure(w, 30, 80, 'eve', 1.05, 'flat', arms=(None, None), look=3)
+    w.add(under((-4, 122), (14, 117), (32, 124), (52, 119), (72, 125), (90, 119), (108, 124)), DARK_LEAVES, shards(120, 6))
     return w
