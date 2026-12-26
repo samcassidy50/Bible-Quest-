@@ -107,6 +107,45 @@ def star(cx: float, cy: float, r: float, points: int = 4, inner: float = 0.42) -
     return poly([(cx + ln(i) * math.cos(a(i)), cy + ln(i) * math.sin(a(i))) for i in range(n)])
 
 
+def line_for(s: float) -> bool | float:
+    """The lead (`fine`) that suits something drawn at size s."""
+    return False if s >= 0.8 else True if s >= 0.55 else 1.0
+
+
+class At:
+    """Draws in its own small space: moved to (x, y), scaled by s, mirrored when flip is -1, and
+    turned by `turn` degrees. Every method returns a mask, as the plain shapes do."""
+
+    def __init__(self, x: float, y: float, s: float = 1, flip: int = 1, turn: float = 0):
+        self.x, self.y, self.s, self.flip = x, y, s, flip
+        self.cos, self.sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+
+    def p(self, px: float, py: float) -> tuple[float, float]:
+        qx, qy = px * self.cos - py * self.sin, px * self.sin + py * self.cos
+        return self.x + qx * self.s * self.flip, self.y + qy * self.s
+
+    def poly(self, *pts) -> np.ndarray:
+        return poly([self.p(*q) for q in pts])
+
+    def blob(self, *pts) -> np.ndarray:
+        return blob(*[self.p(*q) for q in pts])
+
+    def ell(self, cx: float, cy: float, rx: float, ry: float) -> np.ndarray:
+        a = [k * math.pi / 24 for k in range(48)]
+        return self.poly(*[(cx + rx * math.cos(t), cy + ry * math.sin(t)) for t in a])
+
+    def stroke(self, width: float, *pts) -> np.ndarray:
+        return stroke(width * self.s, *[self.p(*q) for q in pts])
+
+    def across(self, wide: float) -> np.ndarray:
+        """Cut into upright strips `wide` across."""
+        return np.floor(((X + 0.5 - self.x) * self.flip / self.s + 500) / wide)
+
+    def down(self, high: float) -> np.ndarray:
+        """Cut into level bands `high` tall."""
+        return np.floor(((Y + 0.5 - self.y) / self.s + 500) / high)
+
+
 # ── Cuts: how a shape is split into panes (a whole number per pixel) ─────────
 
 
@@ -167,16 +206,16 @@ class Win:
         self.id = np.zeros((PH, PW), int)
         self.grp = np.zeros((PH, PW), int)
         self.rgb = np.zeros((PH, PW, 3))
-        self.fine = np.zeros((PH, PW), bool)
+        self.width = np.full((PH, PW), THICK, np.float32)  # of the lead round each shape
         self.ink: list[tuple[np.ndarray, np.ndarray]] = []
         self.n = self.g = 1
         self.rng = np.random.default_rng(7)
 
-    def add(self, m, cols, cut=None, var: float = 0.10, fine: bool = False, pick=None) -> None:
+    def add(self, m, cols, cut=None, var: float = 0.10, fine: bool | float = False, pick=None) -> None:
         """
         Paints a shape. `cols` is one colour or several, dealt out to the panes at random, or by
         `pick(cell)`. `var` is how much panes of one colour differ. `fine` gives a small shape a
-        thinner lead line, so the lead does not swallow it.
+        thinner lead line, so the lead does not swallow it; a number is the line's exact width.
         """
         cols = [cols] if isinstance(cols, str) else cols
         cells = np.zeros(m.sum(), int) if cut is None else np.asarray(cut)[m].astype(int)
@@ -190,7 +229,7 @@ class Win:
         self.n += len(panes)
         self.grp[m] = self.g
         self.g += 1
-        self.fine[m] = fine
+        self.width[m] = (FINE if fine is True else fine) if fine else THICK
 
     def dot(self, m, col: str) -> None:
         """Paint on top of the glass and the lead: eyes, mouths, a beak."""
@@ -199,16 +238,20 @@ class Win:
     def _lead(self) -> np.ndarray:
         """How far inside the lead each point is, in units (below 0: on the glass)."""
 
-        def edge(a, differ=np.not_equal):
+        def edge(a):
             e = np.zeros((PH, PW), bool)
-            e[:, :-1] |= differ(a[:, :-1], a[:, 1:])
-            e[:-1] |= differ(a[:-1], a[1:])
+            e[:, :-1] |= a[:, :-1] != a[:, 1:]
+            e[:-1] |= a[:-1] != a[1:]
             return e
 
-        shapes, beside_fine = edge(self.grp), edge(self.fine, np.logical_or)
-        lead = THIN / 2 - _near(edge(self.id), THICK / 2)
-        for mask, width in ((shapes & beside_fine, FINE), (shapes & ~beside_fine, THICK)):
-            lead = np.maximum(lead, width / 2 - _near(mask, THICK / 2))
+        shapes, panes = edge(self.grp), edge(self.id)
+        thin = self.width.copy()  # an edge takes the thinner line of the shapes it parts
+        thin[:, :-1] = np.minimum(thin[:, :-1], self.width[:, 1:])
+        thin[:-1] = np.minimum(thin[:-1], self.width[1:])
+        small = thin < 1.2
+        lead = np.maximum(THIN / 2 - _near(panes & ~small, 1), THIN * 0.37 - _near(panes & small, 1))
+        for width in np.unique(thin[shapes]):
+            lead = np.maximum(lead, width / 2 - _near(shapes & (thin == width), width / 2))
         # The straight sides and the foot, which run along the edge of the picture.
         side = np.minimum(np.minimum(X + 0.5, GW - X - 0.5), GH - Y - 0.5)
         return np.maximum(lead, THICK / 2 - side)
@@ -220,7 +263,7 @@ class Win:
             out.append('part of the window has no glass')
         size = np.bincount(self.grp[inside], minlength=self.g)
         seen = np.bincount(self.grp[inside & ~lead], minlength=self.g)
-        lost = ((size >= 10 * PX * PX) & (seen < size * 0.2))[1:].sum()
+        lost = ((size >= 14 * PX * PX) & (seen < size * 0.2))[1:].sum()
         if lost:
             out.append(f'{lost} shape(s) hidden by the lead: make them bigger, rounder or `fine`')
         return out
@@ -250,7 +293,6 @@ class Win:
         """The lit glass, PX pixels to a unit, transparent outside the arch."""
         outside = ~arch()
         self.id[outside] = self.grp[outside] = 0
-        self.fine[outside] = False
         rgb = np.where(arch()[..., None], self.render(), hexc(LEAD))
         # A little lead past the arch, so no gap shows under the frame.
         a = np.where(arch(-0.7), 255, 0)

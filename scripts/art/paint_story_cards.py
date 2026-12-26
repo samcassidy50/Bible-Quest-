@@ -6,14 +6,14 @@ Paints the story cards: a smooth stained-glass window per passage (docs/DESIGN.m
     python3 scripts/art/paint_story_cards.py gen-024 --preview   # one window, and a picture to check it
     python3 scripts/art/paint_story_cards.py --preview           # everything, and art/story-cards.png
     python3 scripts/art/paint_story_cards.py --list              # which passages still need a window
-    python3 scripts/art/paint_story_cards.py gen-001 --options   # options A, B, C: art/story-card-options.png
+    python3 scripts/art/paint_story_cards.py gen-001 gen-002 --options   # a sheet of their options A, B, C
 
 Writes src/assets/cards/<id>.webp, plus frame, frame-gold, plain (the pattern shown for a passage
 with no scene yet) and wall.png, the one piece of pixel art. Never edit those by hand. Each scene is
 scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill.
 The other options for a passage are scripts/art/story_cards/options/<id>_<letter>.py; the letter with
-no file there is the one in scenes/ (A until the user picks). They are only drawn on the options
-sheet and never reach the game.
+no file there is the one in scenes/. They are only drawn on the sheets in art/story-card-options/
+and never reach the game.
 Needs Pillow and numpy.
 """
 
@@ -23,6 +23,7 @@ import argparse
 import importlib
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -36,7 +37,7 @@ OUT = ROOT / 'src' / 'assets' / 'cards'
 SCENES = ROOT / 'scripts' / 'art' / 'story_cards' / 'scenes'
 CHECK = ROOT / 'art' / 'story-cards-check.png'  # not committed
 OPTIONS = SCENES.parent / 'options'
-OPTION_SHEET = ROOT / 'art' / 'story-card-options.png'
+OPTION_SHEETS = ROOT / 'art' / 'story-card-options'
 SHEET = ROOT / 'art' / 'story-cards.png'
 # Pixels to a window unit in the game's files: ART_SCALE in src/scenes/menus/cardArt.ts. An open
 # card fills exactly this many canvas pixels, so more would only make the download bigger.
@@ -95,30 +96,39 @@ def sheet(ims: list[Image.Image]) -> Image.Image:
     return im
 
 
+def paint(path: str) -> tuple[Image.Image, list[str]]:
+    win = importlib.import_module(f'story_cards.{path}').scene()
+    return win.image(), win.problems()
+
+
 def options(ids: list[str], enc: dict[str, dict]) -> bool:
     """One row per passage: A, B and C large, then the three at collection size."""
-    w, h, big, small = W, H, 4, 1.5
+    big, small = 4, 1.5
     font, name = ImageFont.load_default(size=44), ImageFont.load_default(size=34)
-    row = h * big + 120
-    im = Image.new('RGB', (3 * (w * big + 40) + 3 * (round(w * small) + 20) + 60, len(ids) * row), '#2a2833')
-    draw, ok = ImageDraw.Draw(im), True
-    for r, i in enumerate(ids):
-        mod, y = i.replace('-', '_'), r * row + 90
-        draw.text((40, r * row + 26), f'{i[4:].lstrip("0")}. {enc[i]["title"]}', '#ffffff', font=name)
-        for k, letter in enumerate('ABC'):
-            variant = f'{mod}_{letter.lower()}'
-            path = f'options.{variant}' if (OPTIONS / f'{variant}.py').exists() else f'scenes.{mod}'
-            win = importlib.import_module(f'story_cards.{path}').scene()
-            for p in win.problems():
+    row = H * big + 120
+    im = Image.new('RGB', (3 * (W * big + 40) + 3 * (round(W * small) + 20) + 60, len(ids) * row), '#2a2833')
+    draw, ok, paths = ImageDraw.Draw(im), True, []
+    for i in ids:
+        for letter in 'abc':
+            variant = f'{i.replace("-", "_")}_{letter}'
+            paths.append(f'options.{variant}' if (OPTIONS / f'{variant}.py').exists() else f'scenes.{variant[:-2]}')
+    with ProcessPoolExecutor() as pool:
+        for n, (pane, problems) in enumerate(pool.map(paint, paths)):
+            i, k, y = ids[n // 3], n % 3, n // 3 * row + 90
+            if k == 0:
+                draw.text((40, y - 64), f'{i[4:].lstrip("0")}. {enc[i]["title"]}', '#ffffff', font=name)
+            for p in problems:
                 ok = False
-                print(f'{i} {letter}: {p}')
-            f = framed(win.image())
-            for scale, x, yy in ((big, 40 + k * (w * big + 40), y), (small, 60 + 3 * (w * big + 40) + k * (round(w * small) + 20), y + 200)):
+                print(f'{i} {"ABC"[k]}: {p}')
+            f = framed(pane)
+            for scale, x, yy in ((big, 40 + k * (W * big + 40), y), (small, 60 + 3 * (W * big + 40) + k * (round(W * small) + 20), y + 200)):
                 s = sized(f, scale)
                 im.paste(s, (x, yy), s)
-                draw.text((x, yy - (0 if scale == big else 54)), letter, '#ffd447', font=font)
-    im.save(OPTION_SHEET, optimize=True)
-    print(f'look at {OPTION_SHEET.relative_to(ROOT)}')
+                draw.text((x, yy - (0 if scale == big else 54)), 'ABC'[k], '#ffd447', font=font)
+    OPTION_SHEETS.mkdir(exist_ok=True)
+    out = OPTION_SHEETS / (f'{ids[0]}-to-{ids[-1][4:]}.png' if len(ids) > 1 else f'{ids[0]}.png')
+    im.save(out, optimize=True)
+    print(f'look at {out.relative_to(ROOT)}')
     return ok
 
 

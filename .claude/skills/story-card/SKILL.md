@@ -43,17 +43,24 @@ B and C, for every passage**, show them all together, then stop: the user picks,
 
 Copy the closest scene file and change it, keeping `IDEA` and `STATUS`.
 
-- Option A: `scenes/gen_024.py`, `STATUS = 'draft'`. The game shows it until the user picks.
-- Options B and C: `options/gen_024_b.py` and `options/gen_024_c.py`, `STATUS = 'option'`. They are
-  only drawn on the options sheet and never reach the game.
+- `options/gen_024_a.py`, `_b.py` and `_c.py`, `STATUS = 'option'`. They are only drawn on the options
+  sheet and never reach the game; until the user picks, the game shows the plain window. (Some early
+  passages have their option A in `scenes/` as a `draft`, which the game does show.)
 
 - The glass is 104 x 150 units, y down, and fractions are fine. The point of the arch is at x 52; corners above y 60 are
   cut off, so keep faces and stars between x 15 and 90 there.
 - Paint back to front with `w.add(mask, colours, cut)`.
   Shapes: `arch poly blob under ell star`. Cuts: `shards rays waves bricks`, or any whole-number
   expression such as `X // 9`.
-- People: `head(w, cx, cy, who, mood)`, `eyes`, `mouth`, `coat` (Joseph's robe).
-- Plants: `trunk crown berry flower leaf` in `nature.py`.
+- `At(x, y, s, flip, turn)` draws in its own small space, so a shape can be resized and mirrored.
+- People (`people.py`): `figure(w, x, y, who, s, mood, tall, arms, look)` is a whole person in a robe,
+  posed by where the hands are; also `head`, `bowing`, `crowd`, `arm`, `eyes`, `mouth`.
+- Animals (`animals.py`): `sheep goat cow donkey camel lion elephant giraffe bird`.
+- Buildings and props (`props.py`): `ark tent house pyramid palm column wall sack jar cup ear sheaf
+  basket altar cart bag coin flame cloud rain bolt bars`, the ground (`hills`, `sea`) and God's light
+  (`light`, a beam; `glory`, round). Add to these rather than drawing the same thing twice.
+- Plants (`nature.py`): `trunk crown berry flower leaf`.
+- `rays` draws a black knot where its lines meet: put that point outside the window or cover it.
 - `w.dot(mask, colour)` paints over the lead: eyes, beaks, small marks. Draw marks with `ell` and
   `stroke(width, *points)` (a curved line: mouths, stalks, veins).
 - Never test `X ==` or `Y ==`: that paints a jagged sliver. In a cut use `//` once, at the end, and
@@ -70,7 +77,7 @@ Copy the closest scene file and change it, keeping `IDEA` and `STATUS`.
 python3 scripts/art/paint_story_cards.py gen-024 gen-025 --options   # no ids: all that have options
 ```
 
-Look at `art/story-card-options.png` yourself: a row per passage, large and at collection size. For
+Look at the sheet in `art/story-card-options/` yourself: a row per passage, large and at collection size. For
 one window gold and unlit, run it with `gen-024 --preview` (`art/story-cards-check.png`). Ask:
 
 - Would a child who read the passage name the story **from the small one**?
@@ -82,14 +89,14 @@ Fix every "hidden by the lead" warning. Expect two or three rounds.
 
 ## 5. Show the options, then stop
 
-Commit, then send the user `art/story-card-options.png` with the `IDEA` of each option, and wait for
+Commit, then send the user the sheet with the `IDEA` of each option, and wait for
 a choice per passage ("1 B, 2 A..."). They may also ask for changes or a new option.
 
 ## 6. After the user picks
 
-For each passage, move the chosen file to `scenes/<id>.py` (A is there already), set
+For each passage, move the chosen file to `scenes/<id>.py` (an early option A is there already), set
 `STATUS = 'approved'`, and fix the "option B" in its first line. Ask whether to keep or drop the
-others; to keep them, leave them in `options/` (A goes there too, as `<id>_a.py`). Then:
+others; to keep them, leave them in `options/` (an unchosen A from `scenes/` goes there too, as `<id>_a.py`). Then:
 
 1. `python3 scripts/art/paint_story_cards.py --preview` repaints everything and the sheet
    `art/story-cards.png`.
