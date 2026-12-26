@@ -1,34 +1,24 @@
 """gen-024 The Raven and the Dove"""
 
-import numpy as np
-
+from ..animals import *
 from ..glass import *
+from ..nature import *
 from ..people import *
+from ..props import *
 
-IDEA = 'The dove comes back to Noah with a fresh olive leaf.'
-STATUS = 'draft'  # 'approved' once the user has said yes to this window
+IDEA = 'The ark comes to rest on the mountains, and the water goes down.'
+STATUS = 'approved'
 
 
 def scene() -> Win:
-    w = Win((84, 40, 92))
-    w.add(arch(), ['5fb4dc', 'f9c74f', '8fd0e6', 'fbe3a0'], rays(84, 122, 22, (64, 92)), pick=lambda c: c % 1000 + c//1000)
-    w.add(under((-4, 114), (30, 110), (70, 114), (108, 110)), ['1d6fae', '2486c2', '185a96', '3aa0cf'], waves(8, 2, 38, 22))
-    # Ark: hull, house, roof.
-    hull = blob((-10, 88), (30, 88), (70, 86), (98, 76), (92, 98), (78, 116), (40, 122), (-10, 122))
-    w.add(poly([(-5, 40), (57, 40), (57, 88), (-5, 88)]), ['c98d4a', 'b87a3c', 'd69c58'], X//11)
-    w.add(poly([(-5, 24), (40, 24), (60, 42), (-5, 42)]), ['b8402f', 'd0523a', 'a03428'], (Y//9)*50 + (X + (Y//9)*6)//15)
-    w.add(blob((14, 88), (13, 58), (20, 48), (34, 44), (48, 48), (55, 58), (54, 88)) & (Y < 87), ['ffd447', 'f7b733'], X//14)
-    figure(w, 35, 51, 'noah', .8, arms=(None, None), look=2)
-    w.add(hull, ['9a5a2c', 'b06c36', '8a4e26', 'c07c40'], np.floor((Y+.06*X)/9).astype(int)*50 + (X + np.floor((Y+.06*X)/9)*13)//30)
-    # Arm held out, palm up.
-    w.add(blob((44, 80), (54, 74), (66, 70), (70, 75), (68, 80), (56, 86), (46, 88)), ['3d8ad6', '2b6fc2'], (X-40)//16)
-    w.add(blob((68, 70), (74, 67), (80, 66), (80, 70), (75, 75), (69, 77)), CAST['noah']['skin'], var=.02)
-    # Dove with the olive leaf.
-    w.add(blob((84, 44), (82, 34), (86, 22), (91, 32), (93, 45)), ['cfdcec', 'dfe8f4'], Y//10)
-    w.add(blob((67, 49), (72, 43), (79, 44), (87, 48), (97, 56), (90, 60), (78, 58), (70, 54)), 'ffffff')
-    w.add(blob((76, 48), (70, 38), (66, 24), (74, 26), (82, 34), (88, 47), (82, 53)), ['ffffff', 'e6eef8', 'd3e0f0'], (Y+X/3)//8)
-    w.dot(poly([(68, 46), (61, 50), (68, 52)]), 'f58a1f')
-    w.dot(ell(72, 49.6, 1.2, 1.2), '17121f')
-    for p in (((63, 51), (58, 51), (53, 57), (59, 59)), ((64, 52), (69, 57), (67, 65), (62, 60))):
-        w.add(blob(*p), '5fb648')
+    w = Win((52, 40, 95))
+    w.add(arch(), ['ffd88a', 'bfe9f5', 'fff0b8', '8fd3ec'], rays(52, 56, 26, (40,)), pick=lambda c: c % 1000 + c // 1000)
+    w.add(poly([(-8, 122), (16, 80), (32, 98), (20, 130)]) | poly([(112, 122), (90, 76), (72, 100), (86, 130)]), ['8a94b8', '9aa4c8', '7a84a8'], shards(90, 4))
+    w.add(poly([(-10, 136), (30, 82), (40, 76), (66, 76), (76, 84), (114, 136)]), ['8a7a94', '9a8aa4', '7a6a86', 'a898b0'], shards(70, 9))
+    ark(w, 52, 80, .74)
+    for x, y in ((24, 104), (82, 106), (50, 100)):
+        leaf(w, x, y, -6, -11, '5fb648')
+        leaf(w, x, y, 7, -10, '78c24f')
+    sea(w, 122, high=8)
+    bird(w, 19, 60, .5, 1)
     return w

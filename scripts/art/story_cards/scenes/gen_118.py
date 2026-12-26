@@ -8,7 +8,7 @@ from ..glass import *
 from ..people import *
 
 IDEA = 'Joseph in his robe of many colours; sun, moon, eleven stars and the bundles of grain bow to him.'
-STATUS = 'draft'  # 'approved' once the user has said yes to this window
+STATUS = 'approved'
 
 
 def scene() -> Win:
