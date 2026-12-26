@@ -57,7 +57,7 @@ Copy the closest scene file and change it, keeping `IDEA` and `STATUS`.
   posed by where the hands are; also `head`, `bowing`, `crowd`, `arm`, `eyes`, `mouth`.
 - Animals (`animals.py`): `sheep goat cow donkey camel lion elephant giraffe bird`.
 - Buildings and props (`props.py`): `ark tent house pyramid palm column wall sack jar cup ear sheaf
-  basket altar cart bag coin flame cloud rain bolt bars`, the ground (`hills`, `sea`) and God's light
+basket altar cart bag coin flame cloud rain bolt bars`, the ground (`hills`, `sea`) and God's light
   (`light`, a beam; `glory`, round). Add to these rather than drawing the same thing twice.
 - Plants (`nature.py`): `trunk crown berry flower leaf`.
 - `rays` draws a black knot where its lines meet: put that point outside the window or cover it.

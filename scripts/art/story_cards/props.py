@@ -60,6 +60,15 @@ def ark(w: Win, x: float, y: float, s: float = 1, door: bool = False, turn: floa
         w.add(t.poly((-10, -8), (10, -8), (17, 9), (-17, 9)), ['c98d4a', 'b87a3c'], t.down(5), fine=True)
 
 
+def rainbow(w: Win, x: float, y: float, r: float, band: float = 5.5, turn: float = 0, below: bool = False) -> None:
+    """r is the outer edge. `below`: a whole ring, not only the half above y."""
+    d = np.hypot(X + 0.5 - x, Y + 0.5 - y)
+    cols = ['e8372f', 'f58a1f', 'ffd447', '4fb04a', '2f86d8', '8a48b0']
+    m = (d < r) & (d > r - band * 6) & ((Y + 0.5 < y) | below)
+    a = np.floor((np.arctan2(Y + 0.5 - y, X + 0.5 - x) / math.pi + 1 + turn) * 9)
+    w.add(m, cols, np.floor((r - d) / band) + 10 * a, pick=lambda c: c % 10, var=0.06)
+
+
 def hills(w: Win, top: float, cols, seed: int = 9, n: int = 50, swing: float = 6, phase: float = 0) -> None:
     pts = [(x, top + swing * math.sin(x / 17 + phase)) for x in range(-6, 113, 14)]
     w.add(under(*pts), list(cols), shards(n, seed))

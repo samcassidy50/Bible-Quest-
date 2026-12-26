@@ -30,6 +30,12 @@ CAST: dict[str, dict] = {
     'shem': dict(skin='b9774a', shade='a9683f', hair=BROWN, beard=BROWN, robe=['3f9b4a', '54b060'], sash='f7d98a'),
     'ham': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['d8752a', 'e8883a'], sash='5a3320'),
     'japheth': dict(skin='c98757', shade='b97749', hair=['7a4a26', '8f5a2e'], beard=['7a4a26'], robe=['c23a3a', 'd4504a'], sash='f7d98a'),
+    'wife-1': dict(skin='b9774a', shade='a9683f', hair=BLACK, long=True, robe=['2fa08c', '40b49e'], sash='f7d98a'),
+    'wife-2': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, long=True, robe=['e8a030', 'f0b044'], sash='c23a3a', hat='cloth', hatcol=['fff0c8', 'f0deb0'], band='c23a3a'),
+    'wife-3': dict(skin='c98757', shade='b97749', hair=['7a4a26', '8f5a2e'], long=True, robe=['7a6ac8', '8c7cd8'], sash='f7d98a'),
+    'child-1': dict(skin='b9774a', shade='a9683f', hair=BROWN, robe=['f0b040', 'f7c05a'], sash='c23a3a'),
+    'child-2': dict(skin='c98757', shade='b97749', hair=BROWN, long=True, robe=['e86a6a', 'f07c7c'], sash='fff0c8'),
+    'child-3': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, robe=['4fa0d8', '64b0e4'], sash='fff0c8'),
     # Sodom
     'lot': dict(skin='b9774a', shade='a9683f', hair=GREY, beard=['a8a29a', 'b9b3ac'], robe=['4a8a6a', '5a9c7a'], cloak=['8a5a34', '9c6a40'], sash='e8c878'),
     'lot-wife': dict(skin='c98757', shade='b97749', hair=BROWN, long=True, robe=['8a5ab0', '9a6ac0'], sash='e8c878', hat='cloth', hatcol=['cdb4e4', 'bda0d8'], band='8a5ab0'),
