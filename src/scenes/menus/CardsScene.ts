@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ENCOUNTERS } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import {
+  cardNeighbours,
   cardPages,
   firstPage,
   markCardsSeen,
@@ -10,6 +11,7 @@ import {
   type StoryCard,
 } from '../../core/progress/storyCards';
 import { progress } from '../../services/progress';
+import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
@@ -52,7 +54,7 @@ type Targets = Record<string, { x: number; y: number }>;
  * Story Cards (docs/DESIGN.md §2.5): a stone wall of stained-glass windows, one per passage,
  * grouped by story. A window is dark until its passage is won and lights up the first time the
  * player sees it after that; three stars give it a gold frame. Tapping a lit window opens it large
- * beside the full passage, to read again. Rules live in core/progress/storyCards.ts.
+ * beside the full passage, to read again, with arrows on to the next won passage. Rules live in core/progress/storyCards.ts.
  */
 export class CardsScene extends Phaser.Scene {
   /** Which page of the wall is shown (0-based); null picks the first with a new card. */
@@ -74,13 +76,22 @@ export class CardsScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadCardArt(this);
+    if (this.isOpen()) loadCardArt(this, [this.open!]);
+    else
+      loadCardArt(
+        this,
+        this.shownPage().cards.map((c) => c.id),
+      );
   }
 
   create(): void {
     useNearestFilterForWall(this.textures);
-    if (this.open && this.open in progress.save.completed) this.showCard(this.open);
+    if (this.isOpen()) this.showCard(this.open!);
     else this.showWall();
+  }
+
+  private isOpen(): boolean {
+    return !!this.open && this.open in progress.save.completed;
   }
 
   private stoneWall = (): void => {
@@ -96,11 +107,8 @@ export class CardsScene extends Phaser.Scene {
     const { insets, back } = menuFrame(this, 'Story Cards', 'map', undefined, this.stoneWall);
     const targets: Targets = { back: center(back) };
     const save = progress.save;
-    const side = Math.max(insets.left, insets.right) + SIDE;
-    const cols = Math.max(2, Math.floor((W - 2 * side) / CELL_W));
-    const pages = cardPages(save, IDS, cols * ROWS);
-    const page = Phaser.Math.Clamp(this.page ?? firstPage(save, pages), 0, pages.length - 1);
-    const { names, cards } = pages[page]!;
+    const { cols, pages } = this.wallPages();
+    const { page, names, cards } = this.shownPage();
     const earned = IDS.filter((id) => id in save.completed).length;
 
     this.add
@@ -153,6 +161,26 @@ export class CardsScene extends Phaser.Scene {
         fresh,
       },
     });
+  }
+
+  /** The wall's pages, as many windows to each as fit across this screen. */
+  private wallPages() {
+    const W = this.scale.gameSize.width;
+    const insets = toGameInsets(readSafeAreaInsets(), W, this.scale.displaySize.width);
+    const side = Math.max(insets.left, insets.right) + SIDE;
+    const cols = Math.max(2, Math.floor((W - 2 * side) / CELL_W));
+    return { cols, pages: cardPages(progress.save, IDS, cols * ROWS) };
+  }
+
+  /** The page on screen: the one turned to, or the first with a new card. */
+  private shownPage() {
+    const { pages } = this.wallPages();
+    const page = Phaser.Math.Clamp(
+      this.page ?? firstPage(progress.save, pages),
+      0,
+      pages.length - 1,
+    );
+    return { page, ...pages[page]! };
   }
 
   /** One window with its stars and plaque; returns where to tap it. */
@@ -261,7 +289,34 @@ export class CardsScene extends Phaser.Scene {
     const card = storyCard(progress.save, id);
     const h = H - insets.bottom - 24 - TOP;
     const windowW = WINDOW_W * LARGE;
-    cardWindow(this, insets.left + 36 + windowW / 2, TOP + h / 2, LARGE, card);
+    const windowX = insets.left + 36 + windowW / 2;
+    cardWindow(this, windowX, TOP + (WINDOW_H * LARGE) / 2, LARGE, card);
+
+    // Under the window: on to the won passage before or after this one.
+    const targets: Targets = { back: center(back) };
+    const near = cardNeighbours(progress.save, IDS, id);
+    const under = h - WINDOW_H * LARGE;
+    const step = (label: string, to: string | null, side: number) => {
+      if (!to) return null;
+      const { pages } = this.wallPages();
+      // Back then returns to the page of the wall that holds the card on screen.
+      const page = pages.findIndex((p) => p.cards.some((c) => c.id === to));
+      return center(
+        new Button(this, windowX + side * 90, TOP + h - under / 2 + 6, {
+          width: 130,
+          height: Math.min(64, under - 16),
+          radius: 20,
+          label,
+          fontSize: 26,
+          fill: BACK_FILL,
+          onTap: () => this.scene.restart({ page, open: to }),
+        }),
+      );
+    };
+    const prev = step('◀', near.prev, -1);
+    const next = step('▶', near.next, 1);
+    if (prev) targets['card:prev'] = prev;
+    if (next) targets['card:next'] = next;
 
     const x = insets.left + 36 + windowW + 32;
     const w = W - insets.right - 24 - x;
@@ -303,7 +358,7 @@ export class CardsScene extends Phaser.Scene {
       () => this.scroll,
       (s) => updateTestState({ cardScrolled: scrolled(s) }),
     );
-    this.publish({ back: center(back) }, { cardOpen: id, cardScrollable: scrolls(this.scroll) });
+    this.publish(targets, { cardOpen: id, cardScrollable: scrolls(this.scroll) });
   }
 
   private frozen(): boolean {

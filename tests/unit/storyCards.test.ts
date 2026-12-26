@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS } from '../../src/content';
 import { loadSave, newSave, type SaveData } from '../../src/core/progress/progress';
 import {
+  cardNeighbours,
   cardPages,
   firstPage,
   markCardsSeen,
   newCards,
   storyCard,
   storyGroups,
+  windowPicture,
 } from '../../src/core/progress/storyCards';
 
 const BUILT = ENCOUNTERS.map((e) => e.id);
@@ -75,6 +77,22 @@ describe('story cards', () => {
     const save = loadSave(JSON.stringify(old));
     expect(storyCard(save, 'gen-001').gold).toBe(true);
     expect(newCards(save, BUILT)).toEqual(['gen-001']);
+  });
+
+  it('steps from one won passage to the next, past dark ones and across stories', () => {
+    const save = won({ 'gen-001': 3, 'gen-003': 1, 'gen-019': 2 });
+    expect(cardNeighbours(save, BUILT, 'gen-001')).toEqual({ prev: null, next: 'gen-003' });
+    expect(cardNeighbours(save, BUILT, 'gen-003')).toEqual({ prev: 'gen-001', next: 'gen-019' });
+    expect(cardNeighbours(save, BUILT, 'gen-019')).toEqual({ prev: 'gen-003', next: null });
+    expect(cardNeighbours(save, BUILT, 'gen-002')).toEqual({ prev: null, next: null });
+  });
+
+  it('shows the plain window for a passage added before its own is painted', () => {
+    const files = readdirSync('src/assets/cards').map((f) => f.replace(/\.\w+$/, ''));
+    const painted = new Set(files);
+    expect(painted.has('plain')).toBe(true);
+    expect(windowPicture('gen-001', painted)).toBe('gen-001');
+    expect(windowPicture('exo-001', painted)).toBe('plain');
   });
 
   it('has a scene script for each painted window, each for a built passage', () => {

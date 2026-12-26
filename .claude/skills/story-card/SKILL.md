@@ -48,8 +48,7 @@ B and C, for every passage**, show them all together, then stop: the user picks,
 Copy the closest scene file and change it, keeping `IDEA` and `STATUS`.
 
 - `options/gen_024_a.py`, `_b.py` and `_c.py`, `STATUS = 'option'`. They are only drawn on the options
-  sheet and never reach the game; until the user picks, the game shows the plain window. (Some early
-  passages have their option A in `scenes/` as a `draft`, which the game does show.)
+  sheet and never reach the game; until the user picks, the game shows the plain window.
 
 - The glass is 104 x 150 units, y down, and fractions are fine. The point of the arch is at x 52; corners above y 60 are
   cut off, so keep faces and stars between x 15 and 90 there.
@@ -98,9 +97,9 @@ a choice per passage ("1 B, 2 A..."). They may also ask for changes or a new opt
 
 ## 6. After the user picks
 
-For each passage, move the chosen file to `scenes/<id>.py` (an early option A is there already), set
+For each passage, move the chosen file to `scenes/<id>.py`, set
 `STATUS = 'approved'`, and fix the "option B" in its first line. Ask whether to keep or drop the
-others; to keep them, leave them in `options/` (an unchosen A from `scenes/` goes there too, as `<id>_a.py`). Then:
+others; to keep them, leave them in `options/`. Then:
 
 1. `python3 scripts/art/paint_story_cards.py --preview` repaints everything and the sheet
    `art/story-cards.png`.

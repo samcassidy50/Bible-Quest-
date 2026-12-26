@@ -49,6 +49,33 @@ test('a lit window opens its passage to read again; a dark one stays shut', asyn
   await waitFor(page, "s.scene === 'cards' && !!s.cards && s.cardOpen === null");
 });
 
+test('arrows on an open card read on through the won passages', async ({ page }) => {
+  await seedSave(page, saveWith({ 'gen-001': 3, 'gen-003': 1, 'gen-154': 2 }));
+  await page.goto('/?scene=cards&fast=1');
+  await waitFor(page, "s.scene === 'cards' && !!s.cards");
+  await tap(page, 'card:gen-001');
+  await waitFor(page, "s.cardOpen === 'gen-001' && !!s.targets['card:next']");
+  expect((await state(page)).targets['card:prev']).toBeUndefined();
+  await tap(page, 'card:next');
+  await waitFor(page, "s.cardOpen === 'gen-003'");
+  await tap(page, 'card:next');
+  await waitFor(page, "s.cardOpen === 'gen-154' && !s.targets['card:next']");
+  // Back opens the wall where this card hangs.
+  await tap(page, 'back');
+  await waitFor(page, "!!s.cards && !!s.targets['card:gen-154']");
+});
+
+test('a save from before story cards still loads, with its windows lit', async ({ page }) => {
+  const save = saveWith({ 'gen-001': 3, 'gen-020': 1 }) as Partial<ReturnType<typeof saveWith>>;
+  delete save.cardsSeen;
+  await seedSave(page, save as ReturnType<typeof saveWith>);
+  await page.goto('/?scene=cards&fast=1');
+  await waitFor(page, "s.scene === 'cards' && !!s.cards");
+  const wall = (await state(page)).cards!;
+  expect(wall.earned).toBe(2);
+  expect(wall.fresh).toContain('gen-001');
+});
+
 test('the wall turns page by page, keeps its page, and a long passage scrolls', async ({
   page,
 }) => {

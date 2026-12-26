@@ -63,6 +63,26 @@ export function cardPages(save: SaveData, built: readonly string[], perPage: num
   return pages;
 }
 
+/** The won passages just before and after this one on the wall, to read on from card to card. */
+export function cardNeighbours(
+  save: SaveData,
+  built: readonly string[],
+  id: string,
+): { prev: string | null; next: string | null } {
+  const lit = storyGroups(built)
+    .flatMap((g) => g.ids)
+    .filter((c) => c in save.completed);
+  const at = lit.indexOf(id);
+  return at < 0
+    ? { prev: null, next: null }
+    : { prev: lit[at - 1] ?? null, next: lit[at + 1] ?? null };
+}
+
+/** The picture of a passage's window: its own once painted, the plain pattern until then. */
+export function windowPicture(id: string, painted: { has(name: string): boolean }): string {
+  return painted.has(id) ? id : 'plain';
+}
+
 /** Cards earned but not yet seen lit, in the order of `built`. */
 export function newCards(save: SaveData, built: readonly string[]): string[] {
   return built.filter((id) => id in save.completed && !save.cardsSeen.includes(id));

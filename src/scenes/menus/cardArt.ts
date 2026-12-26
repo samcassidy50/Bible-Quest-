@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { windowPicture } from '../../core/progress/storyCards';
 
 /**
  * Story-card windows, smooth stained glass painted by scripts/art/paint_story_cards.py: the glass of each passage
@@ -32,9 +33,14 @@ const ART_SCALE = 3;
 /** Tint of a window that has not been earned: glass with no light behind it. */
 const UNLIT = 0x3a3e5c;
 
-export function loadCardArt(scene: Phaser.Scene): void {
-  for (const [name, url] of URLS)
-    if (!scene.textures.exists(key(name))) scene.load.image(key(name), url);
+const SHARED = ['wall', 'plain', 'frame', 'frame-gold'];
+
+/** Loads the windows of these passages only: all of them at once would keep the wall waiting. */
+export function loadCardArt(scene: Phaser.Scene, ids: readonly string[]): void {
+  for (const name of [...SHARED, ...ids]) {
+    const url = URLS.get(name);
+    if (url && !scene.textures.exists(key(name))) scene.load.image(key(name), url);
+  }
 }
 
 /** Only the stone is pixel art. The windows keep the game's default smooth (linear) filter. */
@@ -59,7 +65,7 @@ export function cardWindow(
   scale: number,
   card: { id: string; lit: boolean; gold: boolean },
 ): CardWindow {
-  const texture = key(isPainted(card.id) ? card.id : 'plain');
+  const texture = key(windowPicture(card.id, URLS));
   const dark = scene.add.image(0, 0, texture).setTint(UNLIT);
   const glass = scene.add.image(0, 0, texture).setVisible(card.lit);
   const frame = scene.add.image(0, 0, key(card.gold ? 'frame-gold' : 'frame'));
