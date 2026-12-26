@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "Under the sea: a great turtle swims up through the light among fish of every kind."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

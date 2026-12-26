@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "Fruit with seeds inside: one ripe fruit cut open on its branch, with wheat and flowers below."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "The waters split apart: a great curl of water above, another below, and the new sky opening between."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

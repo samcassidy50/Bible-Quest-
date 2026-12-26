@@ -11,8 +11,9 @@ Paints the story cards: a pixel stained-glass window per passage (docs/DESIGN.md
 Writes src/assets/cards/<id>.png, plus frame, frame-gold, plain (the pattern shown for a passage
 with no scene yet) and wall. Never edit those PNGs by hand. Each scene is
 scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill.
-Options still waiting for a choice are scripts/art/story_cards/options/<id>_b.py and _c.py (A is the
-file in scenes/); they are only drawn on the options sheet and never reach the game.
+The other options for a passage are scripts/art/story_cards/options/<id>_<letter>.py; the letter with
+no file there is the one in scenes/ (A until the user picks). They are only drawn on the options
+sheet and never reach the game.
 Needs Pillow and numpy.
 """
 
@@ -90,7 +91,9 @@ def options(ids: list[str], enc: dict[str, dict]) -> bool:
     for r, i in enumerate(ids):
         mod, y = i.replace('-', '_'), r * row + 90
         draw.text((40, r * row + 26), f'{i[4:].lstrip("0")}. {enc[i]["title"]}', '#ffffff', font=name)
-        for k, (letter, path) in enumerate((('A', f'scenes.{mod}'), ('B', f'options.{mod}_b'), ('C', f'options.{mod}_c'))):
+        for k, letter in enumerate('ABC'):
+            variant = f'{mod}_{letter.lower()}'
+            path = f'options.{variant}' if (OPTIONS / f'{variant}.py').exists() else f'scenes.{mod}'
             win = importlib.import_module(f'story_cards.{path}').scene()
             for p in win.problems():
                 ok = False
@@ -114,7 +117,7 @@ def main() -> int:
     args = ap.parse_args()
     enc, have = built(), painted()
     if args.options:
-        ids = args.ids or sorted({p.stem[:-2].replace('_', '-') for p in OPTIONS.glob('*_b.py')})
+        ids = args.ids or sorted({p.stem[:-2].replace('_', '-') for p in OPTIONS.glob('*_[abc].py')})
         return 0 if options(ids, enc) else 2
     if args.list:
         for i, e in enc.items():

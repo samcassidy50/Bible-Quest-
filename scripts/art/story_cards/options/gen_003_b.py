@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "A round of the year: sun, moon and stars in the middle, the four seasons round them."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

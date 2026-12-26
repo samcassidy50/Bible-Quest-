@@ -3,7 +3,7 @@
 from ..glass import *
 
 IDEA = 'Water above, sky between, then dry land with fruit trees and the sea below.'
-STATUS = 'draft'  # 'approved' once the user has said yes to this window
+STATUS = 'approved'
 
 
 def scene() -> Win:

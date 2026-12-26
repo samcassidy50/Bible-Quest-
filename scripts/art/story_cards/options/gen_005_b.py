@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "Hand in hand, seen from behind, the man and woman look out over everything they are given to care for."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

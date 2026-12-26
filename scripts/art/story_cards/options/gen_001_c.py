@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "There was evening, and there was morning: the first dawn following the evening over the deep."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:

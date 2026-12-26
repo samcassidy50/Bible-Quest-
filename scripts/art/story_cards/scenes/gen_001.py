@@ -7,7 +7,7 @@ import numpy as np
 from ..glass import *
 
 IDEA = 'Light bursts over the dark, deep waters. The light is God’s work, so there is no sun yet.'
-STATUS = 'draft'  # 'approved' once the user has said yes to this window
+STATUS = 'approved'
 
 
 def scene() -> Win:

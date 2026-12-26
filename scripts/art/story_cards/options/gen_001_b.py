@@ -9,7 +9,7 @@ from ..nature import *
 from ..people import *
 
 IDEA = "The light sets itself apart: darkness drawn back on both sides like heavy curtains."
-STATUS = 'option'  # one of the three the user chooses from
+STATUS = 'option'  # not chosen; kept in case the user wants it
 
 
 def scene() -> Win:
