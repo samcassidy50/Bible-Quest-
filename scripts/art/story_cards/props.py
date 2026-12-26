@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from .glass import At, Win, X, Y, bricks, ell, line_for, poly, rays, shards, smooth, stroke, under, waves
+from .glass import At, Win, X, Y, bricks, ell, line_for, poly, rays, shards, smooth, star, stroke, under, waves
 
 SAND = ['f0cf8a', 'e6c076', 'f7dc9e']
 STONE = ['b8ac98', 'a89c88', 'c8bca8']
@@ -237,4 +237,138 @@ def rope(pts, width: float = 2.4):
     return stroke(width, *smooth(pts, False, 4))
 
 
-__all__ = [n for n, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__] + ['SAND', 'STONE', 'WATER', 'GOLD']
+def night(w: Win, x: float = 52, y: float = 60, n: int = 12, seed: int = 1, low: float = 80, cols=('1f2468', '2b2f86', '3a2f86', '24409a')) -> None:
+    """A starry sky behind everything, its panes fanning out from (x, y)."""
+    w.add(np.ones_like(X, bool), list(cols), rays(x, y, 18, (34, 54)))
+    r = np.random.default_rng(seed)
+    for k in range(n):
+        w.dot(star(8 + 88 * (k + r.uniform(0.1, 0.9)) / n, r.uniform(12, low), r.uniform(2, 3.4)), 'fff0a0')
+
+
+def day(w: Win, x: float, y: float, cols=('bfe9f5', 'fff3cf', '8fd3ec', 'ffe9a0'), rings=(46, 74), n: int = 26) -> None:
+    """A bright sky fanning out from (x, y), in turns of colour."""
+    w.add(np.ones_like(X, bool), list(cols), rays(x, y, n, rings), pick=lambda c: c % 1000 + c // 1000)
+    if y > 0:  # a disc of light over the point where the lines meet
+        w.add(ell(x, y, n * 0.34, n * 0.34), 'fffdf0')
+
+
+DAWN = ('ffd88a', 'f7b08a', 'fff0b8', 'e89aa0')
+GOLDEN = ('ffd88a', 'ffe9b0', 'f7c06a', 'fff3cf')
+
+
+def palace(w: Win, floor: float = 118, cols=('f0d8a0', 'e8cc8c', 'f7e4b4'), tiles=('b8704a', 'a86040', 'c88058'), top: float = 24) -> None:
+    """An Egyptian room: pale blocks, a painted border and a tiled floor."""
+    wall(w, cols, 14, 30)
+    band(w, top, top + 6, ['2b8fb8', 'f7c04a', 'c23a3a', 'f7c04a'], 7)
+    w.add(under((-4, floor), (108, floor)), list(tiles), rays(52, floor - 40, 34, (52, 64)))
+
+
+def prison(w: Win, x: float = 52, y: float = 34, floor: float = 118, beam: float | None = None) -> None:
+    """A stone cell with a small barred window at (x, y); `beam`: light falls from it to that x."""
+    wall(w, ('5a5870', '4e4c64', '68667e'), 13, 24)
+    w.add(under((-4, floor), (108, floor)), ['4a4458', '3e3a4c', '56506a'], bricks(10, 28))
+    if beam is not None:
+        w.add(poly([(x - 9, y + 8), (x + 9, y + 8), (beam + 26, floor + 14), (beam - 26, floor + 14)]), ['ffe98a', 'fff3c0', 'ffd86a'], rays(x, y - 26, 60), pick=lambda c: c)
+    w.add(poly([(x - 11, y - 11), (x + 11, y - 11), (x + 11, y + 10), (x - 11, y + 10)]), 'fff3c0')
+    bars(w, x - 4, x + 4, y - 11, y + 10, 2)
+
+
+def bubble(w: Win, x: float, y: float, rx: float, ry: float, to, cols='fffdf0') -> None:
+    """What someone says or dreams: a round pane with its tail pointing at `to`."""
+    a = math.atan2(to[1] - y, to[0] - x)
+    c, s = math.cos(a + math.pi / 2) * 4, math.sin(a + math.pi / 2) * 4
+    m = ell(x, y, rx, ry) | poly([(x + c, y + s), (x - c, y - s), to])
+    w.add(m, cols, None, var=0.03, fine=True)
+
+
+def tower(w: Win, x: float, base: float, top: float, r: float, up: float, steps: int = 6, done: bool = False) -> None:
+    """The tower of Babel: r wide each side at the foot, `up` at the top."""
+    h = (base - top) / steps
+    for k in range(steps):
+        a = r + (up - r) * k / steps
+        y = base - k * h
+        m = poly([(x - a, y), (x - a * 0.93, y - h), (x + a * 0.93, y - h), (x + a, y)])
+        if k == steps - 1 and not done:
+            m &= ~poly([(x + a * 0.2, y - h - 1), (x + a * 0.2, y - h * 0.5), (x + a * 0.65, y - h * 0.5), (x + a * 0.65, y - h * 0.15), (x + a * 2, y - h * 0.15), (x + a * 2, y - h - 1)])
+        w.add(m, ['d8945a', 'c8804a', 'e4a86a', 'b8703c'], bricks(h / 2, 10), fine=True)
+        for q in range(-(k % 2 + 1), k % 2 + 2, 2) if a > 16 else (0,):
+            w.add(ell(x + q * a * 0.36, y - h * 0.4, 2.6, h * 0.27), '4a2a28', fine=1.0)
+
+
+def torch(w: Win, x: float, y: float, s: float = 0.6) -> None:
+    w.add(stroke(2.6, (x, y), (x, y + 34 * s)), '7a4a26', fine=1.0)
+    flame(w, x, y + 2, s * 0.62)
+
+
+def table(w: Win, x: float, y: float, wide: float, high: float = 20, cols=('b06c36', 'c07c40')) -> None:
+    """(x, y) is the middle of the table top."""
+    for k in (-1, 1):
+        w.add(poly([(x + k * wide * 0.4 - 3, y), (x + k * wide * 0.4 + 3, y), (x + k * wide * 0.4 + 3, y + high), (x + k * wide * 0.4 - 3, y + high)]), cols[0], fine=True)
+    w.add(poly([(x - wide / 2, y), (x + wide / 2, y), (x + wide / 2, y + 6), (x - wide / 2, y + 6)]), list(cols), X // 15, fine=True)
+
+
+def bread(w: Win, x: float, y: float, r: float = 6) -> None:
+    w.add(ell(x, y, r, r * 0.6), 'e8b060', fine=1.0)
+    for k in (-0.4, 0, 0.4):
+        w.dot(stroke(0.8, (x + k * r - 0.8, y + r * 0.2), (x + k * r + 0.8, y - r * 0.25)), 'a8702e')
+
+
+def key(w: Win, x: float, y: float, s: float = 1, turn: float = 0, col: str = 'f7c04a') -> None:
+    t = At(x, y, s, 1, turn)
+    w.add(t.ell(0, 0, 5, 5) & ~t.ell(0, 0, 1.6, 1.6) | t.stroke(3, (0, 4), (0, 19)) | t.stroke(2.6, (0, 13), (5, 13)) | t.stroke(2.6, (0, 18), (6, 18)), col, fine=1.0)
+
+
+def scroll(w: Win, x: float, y: float, s: float = 1, turn: float = 0) -> None:
+    t = At(x, y, s, 1, turn)
+    w.add(t.poly((-11, -7), (11, -7), (11, 7), (-11, 7)), 'fff3cf', fine=1.0)
+    for k in (-3, 0, 3):
+        w.dot(t.stroke(0.9, (-7, k), (7, k)), '8a6a4a')
+    for k in (-12, 12):
+        w.add(t.stroke(4, (k, -8), (k, 8)), 'd8a860', fine=1.0)
+
+
+def granary(w: Win, x: float, y: float, s: float = 1, cols=('f0d8a8', 'e4c890', 'f7e4bc')) -> None:
+    """A domed storehouse for grain."""
+    t = At(x, y, s)
+    w.add(t.blob((-18, 0), (-19, -20), (-14, -38), (0, -48), (14, -38), (19, -20), (18, 0)), list(cols), bricks(9 * s, 13 * s), fine=line_for(s))
+    w.add(t.poly((-5, -30), (5, -30), (5, -20), (-5, -20)), '5a3a2c', fine=1.0)
+    w.add(t.poly((-6, -12), (6, -12), (6, 0), (-6, 0)), '8a5a34', fine=1.0)
+
+
+def throne(w: Win, x: float, y: float, s: float = 1) -> None:
+    """The high back of Pharaoh's throne; (x, y) is where the head's centre of whoever sits there goes."""
+    t = At(x, y, s)
+    w.add(t.blob((-24, 92), (-24, -14), (-14, -28), (0, -33), (14, -28), (24, -14), (24, 92), (24, 120), (-24, 120)) & (Y + 0.5 < y + 94 * s), [GOLD, 'e8a83c'], rays(x, y, 24), fine=line_for(s))
+    w.add(t.blob((-18, 92), (-18, -11), (-10, -22), (0, -26), (10, -22), (18, -11), (18, 92), (18, 120), (-18, 120)) & (Y + 0.5 < y + 94 * s), ['2b5fa8', '3570bc'], t.down(12), fine=line_for(s))
+    for k in (-1, 1):
+        w.add(t.poly((k * 20, 44), (k * 29, 44), (k * 29, 92), (k * 20, 92)), GOLD, fine=1.0)
+
+
+def grapes(w: Win, x: float, y: float, s: float = 1, col: str = '8a48b0') -> None:
+    """A bunch hanging from (x, y)."""
+    for row, n in enumerate((3, 4, 3, 2, 1)):
+        for k in range(n):
+            cx, cy = x + (k - (n - 1) / 2) * 5.6 * s, y + (4 + row * 5) * s
+            w.add(ell(cx, cy, 3.4 * s, 3.4 * s), col, fine=1.0)
+            w.dot(ell(cx - s, cy - s, 0.9 * s, 0.9 * s), 'e0c0f4')
+
+
+def chariot(w: Win, x: float, y: float, s: float = 1, face: int = 1) -> None:
+    """Whoever rides stands behind it: draw them first."""
+    t = At(x, y, s, face)
+    w.add(t.stroke(3, (10, -14), (46, -22)), '8a5a34', fine=1.0)
+    w.add(t.blob((-18, -12), (-18, -26), (-10, -34), (6, -40), (16, -40), (18, -12)), [GOLD, 'e8a83c', 'ffd86a'], t.across(8), fine=1.0)
+    w.add(t.stroke(3.4, (-17, -20), (0, -23), (18, -24)), 'c23a3a', fine=1.0)
+    cx, cy = t.p(-1, -11)
+    w.add(t.ell(-1, -11, 11, 11), ['c23a3a', 'd8504a'], rays(cx, cy, 6), fine=1.0)
+    w.add(t.ell(-1, -11, 3, 3), GOLD, fine=1.0)
+
+
+def reeds(w: Win, x: float, y: float, s: float = 1) -> None:
+    for a, ln in ((-14, 24), (0, 30), (13, 22)):
+        t = At(x, y, s, 1, a)
+        w.add(t.stroke(2.6, (0, 0), (0, -ln)), '3f8a3a', fine=1.0)
+        w.add(t.blob((0, -ln + 2), (-5, -ln - 6), (0, -ln - 9), (5, -ln - 6)), '8ac04a', fine=1.0)
+
+
+__all__ = [n for n, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__] + ['SAND', 'STONE', 'WATER', 'GOLD', 'DAWN', 'GOLDEN']

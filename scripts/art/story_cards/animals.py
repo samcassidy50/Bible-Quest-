@@ -90,6 +90,21 @@ def camel(w: Win, x: float, y: float, s: float = 0.6, face: int = 1, load=None, 
         w.add(t.blob((-13, -44), (-7, -58), (0, -65), (7, -58), (13, -44), (10, -30), (-10, -30)), list(load), t.down(8), pick=lambda c: c, fine=1.0)
 
 
+def horse(w: Win, x: float, y: float, s: float = 0.6, face: int = 1, cols=('f4efe6', 'e4dccf', 'ffffff'), mane: str = '8a5a34') -> None:
+    t = At(x, y, s, face)
+    fine = line_for(s)
+    for k in (-15, -8, 11, 18):
+        w.add(t.poly((k - 3, -20), (k + 3, -20), (k + 2.4, 0), (k - 2.4, 0)), cols[1], fine=1.0)
+    w.add(t.stroke(5, (-20, -34), (-28, -28), (-27, -14)), mane, fine=1.0)
+    w.add(t.blob((-22, -34), (-10, -40), (10, -38), (21, -34), (22, -22), (10, -16), (-12, -16), (-22, -22)), list(cols), t.across(12), fine=fine)
+    w.add(t.blob((8, -34), (16, -54), (22, -62), (29, -58), (28, -48), (23, -30), (16, -24)), cols[0], fine=fine)
+    w.add(t.stroke(5, (20, -64), (13, -54), (7, -38)), mane, fine=1.0)
+    w.add(t.blob((20, -64), (27, -65), (36, -56), (41, -48), (38, -43), (31, -46), (23, -51)), cols[2], fine=fine)
+    w.add(t.poly((21, -63), (22, -71), (27, -64)), cols[1], fine=1.0)
+    w.dot(t.stroke(1.4, (31, -60), (32, -46)), 'c23a3a')
+    _eye(w, t, 28, -58)
+
+
 def lion(w: Win, x: float, y: float, s: float = 0.6, face: int = 1) -> None:
     t = At(x, y, s, face)
     fine = s < 0.8
@@ -150,4 +165,4 @@ def bird(w: Win, x: float, y: float, s: float = 0.5, face: int = 1, cols=('fffff
 RAVEN = ('2a2a3c', '3a3a52', '24243a')
 
 
-__all__ = ['sheep', 'goat', 'cow', 'donkey', 'camel', 'lion', 'elephant', 'giraffe', 'bird', 'RAVEN', 'X', 'Y']
+__all__ = ['sheep', 'goat', 'cow', 'donkey', 'camel', 'horse', 'lion', 'elephant', 'giraffe', 'bird', 'RAVEN', 'X', 'Y']

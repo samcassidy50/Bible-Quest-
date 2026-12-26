@@ -43,6 +43,15 @@ CAST: dict[str, dict] = {
     'daughter-2': dict(skin='c98757', shade='b97749', hair=['5a3320', '6b3f26'], long=True, robe=['f0b040', 'f7c05a'], sash='fff0c8'),
     'angel-1': dict(skin='b9774a', shade='a9683f', hair=BROWN, robe=['fffaf0', 'f4ead0'], sash='f7c04a'),
     'angel-2': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, robe=['f4f7ff', 'dfe8fb'], sash='7ab8e8'),
+    'young-man-1': dict(skin='c98757', shade='b97749', hair=BROWN, robe=['c8742c', 'd8843c'], sash='5a3320'),
+    'young-man-2': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, robe=['4a5a8c', '5a6a9c'], sash='e8c878'),
+    'salt': dict(lip='9aa6bc', skin='e4e9f2', shade='ccd4e4', hair=['f4f7fc', 'dde4f0'], long=True, robe=['ffffff', 'e4eaf4'], hat='cloth', hatcol=['f8fafe', 'dde4f0'], band='ccd6e6'),
+    'abraham': dict(skin='c08050', shade='b07244', hair=WHITE, beard=['f4f1ea', 'e2e0dc'], robe=['b04a34', 'c05a40'], cloak=['e8d8b0', 'd8c89c'], sash='5a3320', hat='cloth', hatcol=['f4ecd8', 'e4dac0'], band='b04a34'),
+    # Babel
+    'builder-1': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['d8752a', 'e8883a'], sash='5a3320'),
+    'builder-2': dict(skin='c98757', shade='b97749', hair=BROWN, long=True, robe=['8a5ab0', '9a6ac0'], sash='f7d98a'),
+    'builder-3': dict(skin='b9774a', shade='a9683f', hair=['7a4a26', '8f5a2e'], beard=['7a4a26'], robe=['2f8f5a', '40a06a'], sash='f7d98a'),
+    'builder-4': dict(skin='c08050', shade='b07244', hair=GREY, long=True, robe=['2b6fc2', '3d8ad6'], sash='f7c04a', hat='cloth', hatcol=['bcd8f0', 'a4c8e8'], band='1f4f8c'),
     # Jacob's family. The robe of many colours is Joseph's until his brothers take it (Genesis 37:23).
     'joseph': dict(skin='c98757', shade='b97749', hair=['3a2418', '4a2f1f', '5a3320'], robe=['d8342e', 'f7b733', '2b6fc2', '3f9b4a', '8a48b0', 'f58a1f'], coat=True),
     'joseph-tunic': dict(skin='c98757', shade='b97749', hair=['3a2418', '4a2f1f', '5a3320'], robe=['e8dcc0', 'd8c8a4'], sash='a8743c'),
@@ -54,6 +63,10 @@ CAST: dict[str, dict] = {
     'judah': dict(skin='b9774a', shade='a9683f', hair=['5a3320', '6b3f26'], beard=['5a3320', '6b3f26'], robe=['1f7a8c', '2f8c9c'], sash='f7c04a', hat='cloth', hatcol=['f0c870', 'e0b45c'], band='1f5a6c'),
     'dan': dict(skin='c98757', shade='b97749', hair=BROWN, beard=BROWN, robe=['c88a30', 'd89a40'], sash='5a3320', hat='cloth', hatcol=['f0dca8', 'e0cc94'], band='8a5a1c'),
     'gad': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['7a5a48', '8a6a56'], sash='d8a860'),
+    'naphtali': dict(skin='c98757', shade='b97749', hair=['7a4a26', '8f5a2e'], beard=['7a4a26'], robe=['8a9a3a', '9aaa4a'], sash='5a3320'),
+    'asher': dict(skin='b9774a', shade='a9683f', hair=BLACK, beard=BLACK, robe=['a84a7c', 'b85a8c'], sash='f0dca8', hat='cloth', hatcol=['e8b8d0', 'd8a4c0'], band='7a2f58'),
+    'issachar': dict(skin='9a5f3a', shade='8a5230', hair=BROWN, beard=BROWN, robe=['3a7a5a', '4a8a6a'], sash='f0dca8', hat='cloth', hatcol=['b8dcc4', 'a4ccb2'], band='1f5a3c'),
+    'zebulun': dict(skin='c98757', shade='b97749', hair=BROWN, beard=BROWN, robe=['3a5ab0', '4a6ac0'], sash='e8c878'),
     'benjamin': dict(skin='c98757', shade='b97749', hair=['6b3f26', '7a4a2e'], robe=['4fb0a0', '64c0b0'], sash='f0a040'),
     'manasseh': dict(skin='b9774a', shade='a9683f', hair=WIG, robe=['ffffff', 'eef2f8'], sash='c23a3a', collar=['f7c04a', 'c23a3a']),
     'ephraim': dict(skin='c98757', shade='b97749', hair=BLACK, robe=['ffffff', 'eef2f8'], sash='3f9b4a', collar=['f7c04a', '3f9b4a']),
@@ -65,12 +78,18 @@ CAST: dict[str, dict] = {
     'cupbearer': dict(skin='b9774a', shade='a9683f', hair=WIG, robe=['f0e4ff', 'dccaf4'], sash='8a3ab0', hat='wig', collar=['8a3ab0', 'f7c04a']),
     'baker': dict(skin='c98757', shade='b97749', hair=BLACK, beard=BLACK, robe=['f7e0b0', 'e8cc94'], sash='a8642c', hat='cap', hatcol=['ffffff', 'eee6d8']),
     'pharaoh': dict(skin='a56a40', shade='955c34', hair=WIG, robe=['fffaf0', 'f4ead0'], sash='f7c04a', hat='nemes', hatcol=['f7c04a', '2b5fa8'], collar=['2b5fa8', 'f7c04a', 'c23a3a'], pharaoh=True),
+    'asenath': dict(skin='a56a40', shade='955c34', hair=WIG, long=True, robe=['ffe8b8', 'f7d898'], sash='2fa8a0', collar=['2fa8a0', 'f7c04a', 'c23a3a']),
+    'wise-man-1': dict(skin='a56a40', shade='955c34', hair=GREY, beard=['a8a29a', 'b9b3ac'], robe=['3a3a78', '4a4a8c'], sash='f7c04a', hat='cap', hatcol=['3a3a78', '4a4a8c']),
+    'wise-man-2': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['6a2f5a', '7a3a68'], sash='f7c04a', hat='cap', hatcol=['6a2f5a', '7a3a68']),
     'steward': dict(skin='a56a40', shade='955c34', hair=WIG, robe=['e0f0ec', 'c8e0da'], sash='2f8a7a', hat='wig', collar=['2f8a7a', 'f7c04a']),
     'egyptian': dict(skin='9a5f3a', shade='8a5230', hair=WIG, robe=['f4e8d0', 'e4d4b4'], sash='c88a30', hat='wig'),
     'egyptian-wife': dict(skin='b9774a', shade='a9683f', hair=WIG, long=True, robe=['f4e8d0', 'e4d4b4'], sash='2f8a7a', collar=['2f8a7a']),
 }
 # The older brothers, who may stand in a group without being named.
 BROTHERS = ['reuben', 'simeon', 'levi', 'judah', 'dan', 'gad']
+
+# The ten who went to Egypt the first time.
+TEN = ['reuben', 'simeon', 'levi', 'judah', 'dan', 'naphtali', 'gad', 'asher', 'issachar', 'zebulun']
 
 
 def eyes(w: Win, cx: float, cy: float, gap: float = 4.5, s: float = 1, shut: bool = False) -> None:
@@ -133,7 +152,7 @@ def head(w: Win, cx: float, cy: float, who: str, mood: str = 'smile', s: float =
     if p.get('pharaoh'):
         add(t.poly((-2, 12), (2, 12), (2.6, 21), (-2.6, 21)), 'f7c04a')
     dark = beard and sum(int(beard[0][i : i + 2], 16) for i in (0, 2, 4)) < 330
-    mouth(w, fx, cy + (9 if beard else 7) * s, mood, 'f0c2a0' if dark else 'a3392f', s)
+    mouth(w, fx, cy + (9 if beard else 7) * s, mood, p.get('lip') or ('f0c2a0' if dark else 'a3392f'), s)
 
 
 def coat(w: Win, m: np.ndarray, who: str = 'joseph', band: float = 9, start: int = 0, along=None, fine: bool | float = False) -> None:
@@ -201,10 +220,35 @@ def bowing(w: Win, x: float, y: float, who: str, s: float = 0.6, face: int = 1) 
     w.add(t.stroke(9, (13, -15), (22, -4), (36, -3)), cols[-1], fine=fine)
 
 
+def back(w: Win, x: float, y: float, who: str, s: float = 0.6, tall: float = 88) -> None:
+    """Someone seen from behind."""
+    p = CAST[who]
+    t = At(x, y, s)
+    fine = line_for(s)
+    w.add(t.blob((-7, 14), (0, 13), (7, 14), (17, 24), (19, 45), (21, tall), (-21, tall), (-19, 45), (-17, 24)), p.get('cloak') or p['robe'], t.across(13), fine=fine)
+    w.add(t.blob((-14, -4), (-9, -17), (0, -20), (9, -17), (14, -4), (12, 13), (0, 17), (-12, 13)), p.get('hatcol') or p['hair'], t.across(9), fine=fine)
+
+
+def empty_coat(w: Win, x: float, y: float, s: float = 1, turn: float = 0) -> None:
+    """Joseph's robe with nobody in it, held up or lying down; (x, y) is the neck."""
+    t = At(x, y, s, 1, turn)
+    m = t.blob((-6, 0), (0, 4), (6, 0), (16, 4), (32, 22), (25, 31), (14, 21), (16, 40), (20, 66), (0, 69), (-20, 66), (-16, 40), (-14, 21), (-25, 31), (-32, 22), (-16, 4))
+    coat(w, m, 'joseph', 1, along=t.down(9 if s > .5 else 11) + 100, fine=line_for(s))
+
+
+def hug(w: Win, x: float, y: float, who: str, other: str, s: float = 0.8, k: int = 1, mood: str = 'smile', other_mood: str = 'smile', shut: bool = True, drop: float = 4, gap: float = 25) -> None:
+    """`who`, at (x, y), holds `other`, who is on the right (k = 1) or left, with the head `drop` lower."""
+    figure(w, x + k * gap * s, y + drop, other, s, other_mood, arms=(None, None), look=-3 * k, shut=shut)
+    hands = (None, (30, 40)) if k > 0 else ((-30, 40), None)
+    figure(w, x, y, who, s, mood, arms=(None, None), look=3 * k, shut=shut)
+    arm(w, At(x, y, s), CAST[who], k * 8, hands[1] if k > 0 else hands[0], k, line_for(s))
+    arm(w, At(x + k * gap * s, y + drop, s), CAST[other], k * 11, (-k * 16, 48), k, line_for(s))
+
+
 def crowd(w: Win, spots, s: float = 0.4, mood: str = 'smile', **k) -> None:
     """Several figures, back to front: spots are (x, y, who)."""
     for x, y, who in sorted(spots, key=lambda q: q[1]):
         figure(w, x, y, who, s, mood, **k)
 
 
-__all__ = ['CAST', 'BROTHERS', 'eyes', 'mouth', 'head', 'coat', 'figure', 'bowing', 'crowd', 'arm', 'GW', 'GH']
+__all__ = ['CAST', 'BROTHERS', 'eyes', 'mouth', 'head', 'coat', 'figure', 'bowing', 'back', 'empty_coat', 'hug', 'TEN', 'crowd', 'arm', 'GW', 'GH']
