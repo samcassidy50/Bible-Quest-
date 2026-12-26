@@ -201,6 +201,7 @@ def arm(w: Win, t: At, p: dict, sx: float, hand, k: int, fine: bool | float) -> 
         w.add(sleeve, cols, np.floor(np.hypot(X - t.x - sx * t.s, Y - t.y - 20 * t.s) / (8 * t.s)), var=0.05, pick=lambda c: c + 4, fine=fine)
     else:
         w.add(sleeve, p.get('sleeve') or cols[-1], fine=fine)
+    w.add(t.ell(hx, hy, 4, 4), p['skin'], var=0.02, fine=fine)
 
 
 def bowing(w: Win, x: float, y: float, who: str, s: float = 0.6, face: int = 1) -> None:
@@ -236,11 +237,11 @@ def empty_coat(w: Win, x: float, y: float, s: float = 1, turn: float = 0) -> Non
     coat(w, m, 'joseph', 1, along=t.down(9 if s > .5 else 11) + 100, fine=line_for(s))
 
 
-def hug(w: Win, x: float, y: float, who: str, other: str, s: float = 0.8, k: int = 1, mood: str = 'smile', other_mood: str = 'smile', shut: bool = True, drop: float = 4, gap: float = 25) -> None:
+def hug(w: Win, x: float, y: float, who: str, other: str, s: float = 0.8, k: int = 1, mood: str = 'smile', other_mood: str = 'smile', shut: bool = True, drop: float = 4, gap: float = 25, tall: float = 88) -> None:
     """`who`, at (x, y), holds `other`, who is on the right (k = 1) or left, with the head `drop` lower."""
-    figure(w, x + k * gap * s, y + drop, other, s, other_mood, arms=(None, None), look=-3 * k, shut=shut)
+    figure(w, x + k * gap * s, y + drop, other, s, other_mood, tall, arms=(None, None), look=-3 * k, shut=shut)
     hands = (None, (30, 40)) if k > 0 else ((-30, 40), None)
-    figure(w, x, y, who, s, mood, arms=(None, None), look=3 * k, shut=shut)
+    figure(w, x, y, who, s, mood, tall, arms=(None, None), look=3 * k, shut=shut)
     arm(w, At(x, y, s), CAST[who], k * 8, hands[1] if k > 0 else hands[0], k, line_for(s))
     arm(w, At(x + k * gap * s, y + drop, s), CAST[other], k * 11, (-k * 16, 48), k, line_for(s))
 
