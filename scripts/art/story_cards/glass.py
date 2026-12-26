@@ -1,11 +1,13 @@
 """
-Pixel stained glass: the engine behind the story cards (docs/DESIGN.md §2.5).
+Smooth stained glass: the engine behind the story cards (docs/DESIGN.md §2.5).
 
-A window is GW x GH pixels with a round-pointed top. A scene paints shapes back to front with
+A window is GW x GH units with a round-pointed top. A scene paints shapes back to front with
 `Win.add(mask, colours, cut)`: `cut` splits the shape into panes, and each pane gets one of the
-colours. The engine then draws the lead (2-3 px round each shape, 1 px between panes of one shape),
-the light falling through, the bevels and the sparkle. All coordinates are window pixels, y down.
-Needs Pillow and numpy.
+colours. The engine then draws the lead (thick round each shape, thin between the panes of one
+shape) and the light falling through. All coordinates are window units, y down, fractions welcome.
+Cuts split along whole numbers, so divide with `/` inside a cut and `//` only once, at the end, or
+the line comes out as steps. Masks and cuts are worked out at PX pixels to a unit, so compare X and Y with ranges, never `==`:
+draw marks with `ell` and `stroke`. Needs Pillow and numpy.
 """
 
 from __future__ import annotations
@@ -13,13 +15,23 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
-GW, GH = 104, 150  # the glass
+GW, GH = 104, 150  # the glass, in units
+PX = 8  # painted pixels to a unit; the painter shrinks the result for the game
+PW, PH = GW * PX, GH * PX
 SPRING, RISE = 64, 62  # where the arch starts to curve, and how high it rises
 RING = 6  # width of the frame round the glass
-LEAD = '17121f'
-Y, X = np.mgrid[0:GH, 0:GW]
+LEAD = '1b1730'
+THICK, FINE, THIN = 2.1, 1.35, 0.95  # lead round shapes, round `fine` shapes, and between panes
+
+
+def _grid(w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
+    y, x = np.mgrid[0 : h * PX, 0 : w * PX].astype(np.float32)
+    return (y + 0.5) / PX - 0.5, (x + 0.5) / PX - 0.5
+
+
+Y, X = _grid(GW, GH)  # a point's position is (X + 0.5, Y + 0.5)
 
 
 def hexc(s: str) -> np.ndarray:
@@ -38,17 +50,17 @@ def arch(inset: float = 0.0, ox: int = 0, oy: int = 0, yy=Y, xx=X) -> np.ndarray
     return np.where(y < SPRING, top, side) & (y <= GH - inset) & (y > min(0, inset))
 
 
-def _raster(draw, limit: int) -> np.ndarray:
-    im = Image.new('L', (GW * 4, GH * 4))
+def _raster(draw) -> np.ndarray:
+    im = Image.new('L', (PW, PH))
     draw(ImageDraw.Draw(im))
-    return np.array(im.resize((GW, GH), Image.BOX)) > limit
+    return np.array(im) > 127
 
 
 def poly(pts) -> np.ndarray:
-    return _raster(lambda d: d.polygon([(x * 4, y * 4) for x, y in pts], fill=255), 127)
+    return _raster(lambda d: d.polygon([(x * PX, y * PX) for x, y in pts], fill=255))
 
 
-def smooth(pts, closed: bool = True, k: int = 8) -> list[tuple[float, float]]:
+def smooth(pts, closed: bool = True, k: int = 24) -> list[tuple[float, float]]:
     """A curve through the points."""
     n, out = len(pts), []
     at = lambda j: np.array(pts[j % n] if closed else pts[min(max(j, 0), n - 1)], float)
@@ -64,6 +76,19 @@ def smooth(pts, closed: bool = True, k: int = 8) -> list[tuple[float, float]]:
 def blob(*pts) -> np.ndarray:
     """A smooth closed shape through the points."""
     return poly(smooth(list(pts)))
+
+
+def stroke(width: float, *pts) -> np.ndarray:
+    """A smooth line through the points with round ends: mouths, stalks, veins."""
+
+    def draw(d):
+        rad = width * PX / 2
+        line = [(x * PX, y * PX) for x, y in smooth(list(pts), False)]
+        d.line(line, fill=255, width=round(rad * 2))
+        for x, y in line:
+            d.ellipse((x - rad, y - rad, x + rad, y + rad), fill=255)
+
+    return _raster(draw)
 
 
 def under(*pts) -> np.ndarray:
@@ -87,8 +112,13 @@ def star(cx: float, cy: float, r: float, points: int = 4, inner: float = 0.42) -
 
 def shards(n: int, seed: int) -> np.ndarray:
     """About n crazy-paving panes over the whole window."""
-    p = np.random.default_rng(seed).uniform((-4, -4), (GW + 4, GH + 4), (n, 2))
-    return np.argmin([(X - a) ** 2 + (Y - b) ** 2 for a, b in p], 0)
+    p = np.random.default_rng(seed).uniform((-4, -4), (GW + 4, GH + 4), (n, 2)).astype(np.float32)
+    best, near = np.full((PH, PW), np.inf, np.float32), np.zeros((PH, PW), int)
+    for i, (a, b) in enumerate(p):
+        d = (X - a) ** 2 + (Y - b) ** 2
+        m = d < best
+        best[m], near[m] = d[m], i
+    return near
 
 
 def rays(cx: float, cy: float, n: int, rings=(), off: float = 0.0) -> np.ndarray:
@@ -112,14 +142,32 @@ def bricks(h: float, w: float, tilt: float = 0.0) -> np.ndarray:
 # ── The window ───────────────────────────────────────────────────────────────
 
 
+def _near(edge: np.ndarray, reach: float) -> np.ndarray:
+    """Distance to the nearest marked pixel, in units; past `reach` it is only known to be far."""
+    n = math.ceil(reach * PX) + 2
+    d = np.where(edge, 0, np.float32(1e6)).astype(np.float32)
+    for ax in (0, 1):  # an exact distance, one axis at a time
+        pad = np.pad(d, [(n, n) if a == ax else (0, 0) for a in (0, 1)], constant_values=1e6)
+        size, best = d.shape[ax], d
+        for k in range(-n, n + 1):
+            best = np.minimum(best, np.take(pad, range(n + k, n + k + size), ax) + k * k)
+        d = best
+    return np.sqrt(d) / PX
+
+
+def _cover(d: np.ndarray) -> np.ndarray:
+    """How much of a pixel is filled, from how far inside the edge it is (units)."""
+    return np.clip(d * PX + 0.5, 0, 1)[..., None]
+
+
 class Win:
     def __init__(self, light: tuple[float, float, float]):
         """`light` is (x, y, reach): where the light comes through strongest."""
         self.light = light
-        self.id = np.zeros((GH, GW), int)
-        self.grp = np.zeros((GH, GW), int)
-        self.rgb = np.zeros((GH, GW, 3))
-        self.fine = np.zeros((GH, GW), bool)
+        self.id = np.zeros((PH, PW), int)
+        self.grp = np.zeros((PH, PW), int)
+        self.rgb = np.zeros((PH, PW, 3))
+        self.fine = np.zeros((PH, PW), bool)
         self.ink: list[tuple[np.ndarray, np.ndarray]] = []
         self.n = self.g = 1
         self.rng = np.random.default_rng(7)
@@ -128,16 +176,18 @@ class Win:
         """
         Paints a shape. `cols` is one colour or several, dealt out to the panes at random, or by
         `pick(cell)`. `var` is how much panes of one colour differ. `fine` gives a small shape a
-        1 px lead line, so the lead does not swallow it.
+        thinner lead line, so the lead does not swallow it.
         """
         cols = [cols] if isinstance(cols, str) else cols
-        cut = np.zeros((GH, GW), int) if cut is None else cut
-        for c in np.unique(cut[m]):
-            mm = m & (cut == c)
+        cells = np.zeros(m.sum(), int) if cut is None else np.asarray(cut)[m].astype(int)
+        panes, which = np.unique(cells, return_inverse=True)
+        rgb = np.zeros((len(panes), 3))
+        for k, c in enumerate(panes):
             i = pick(int(c)) % len(cols) if pick else self.rng.integers(len(cols))
-            self.rgb[mm] = hexc(cols[i]) * (1 + self.rng.uniform(-var, var))
-            self.id[mm] = self.n
-            self.n += 1
+            rgb[k] = hexc(cols[i]) * (1 + self.rng.uniform(-var, var))
+        self.rgb[m] = rgb[which]
+        self.id[m] = self.n + which
+        self.n += len(panes)
         self.grp[m] = self.g
         self.g += 1
         self.fine[m] = fine
@@ -147,56 +197,63 @@ class Win:
         self.ink.append((m, hexc(col)))
 
     def _lead(self) -> np.ndarray:
-        def edge(a):
-            e = np.zeros((GH, GW), bool)
-            e[:, :-1] |= a[:, :-1] != a[:, 1:]
-            e[:-1] |= a[:-1] != a[1:]
+        """How far inside the lead each point is, in units (below 0: on the glass)."""
+
+        def edge(a, differ=np.not_equal):
+            e = np.zeros((PH, PW), bool)
+            e[:, :-1] |= differ(a[:, :-1], a[:, 1:])
+            e[:-1] |= differ(a[:-1], a[1:])
             return e
 
-        big = edge(self.grp) & ~self.fine
-        thick = big.copy()
-        thick[:, 1:] |= big[:, :-1]
-        thick[1:] |= big[:-1]
-        return edge(self.id) | (thick & ~self.fine)
+        shapes, beside_fine = edge(self.grp), edge(self.fine, np.logical_or)
+        lead = THIN / 2 - _near(edge(self.id), THICK / 2)
+        for mask, width in ((shapes & beside_fine, FINE), (shapes & ~beside_fine, THICK)):
+            lead = np.maximum(lead, width / 2 - _near(mask, THICK / 2))
+        # The straight sides and the foot, which run along the edge of the picture.
+        side = np.minimum(np.minimum(X + 0.5, GW - X - 0.5), GH - Y - 0.5)
+        return np.maximum(lead, THICK / 2 - side)
 
     def problems(self) -> list[str]:
         """Shapes the lead has swallowed, and glass left unpainted."""
-        lead, inside, out = self._lead(), arch(1), []
+        lead, inside, out = self._lead() > 0, arch(1), []
         if (inside & (self.id == 0)).any():
             out.append('part of the window has no glass')
-        lost = 0
-        for i in range(1, self.g):
-            shape = (self.grp == i) & inside
-            size, seen = shape.sum(), (shape & ~lead).sum()
-            if size >= 10 and seen < size * 0.2:
-                lost += 1
+        size = np.bincount(self.grp[inside], minlength=self.g)
+        seen = np.bincount(self.grp[inside & ~lead], minlength=self.g)
+        lost = ((size >= 10 * PX * PX) & (seen < size * 0.2))[1:].sum()
         if lost:
             out.append(f'{lost} shape(s) hidden by the lead: make them bigger, rounder or `fine`')
         return out
 
+    def _slope(self) -> np.ndarray:
+        """-1 to 1 across each pane, every pane in its own direction."""
+        i = self.id.ravel()
+        size = np.maximum(np.bincount(i), 1)
+        mx, my = (np.bincount(i, a.ravel()) / size for a in (X, Y))
+        turn = np.random.default_rng(4).uniform(0, 2 * math.pi, len(size))
+        across = (X - mx[self.id]) * np.cos(turn)[self.id] + (Y - my[self.id]) * np.sin(turn)[self.id]
+        return np.clip(across / np.sqrt(size)[self.id] * PX * 1.4, -1, 1)
+
     def render(self) -> np.ndarray:
-        lead, img = self._lead(), self.rgb.copy()
         lx, ly, reach = self.light
-        g = np.clip(1.22 - np.hypot(X - lx, Y - ly) / reach * 0.62, 0.62, 1.25)
-        g = np.round((g + (((X + Y) % 2) - 0.5) * 0.05) * 14) / 14  # dithered bands of light
-        img *= g[..., None]
-        near = lambda d, ax: np.roll(lead, d, ax)
-        hi = (near(1, 0) | near(1, 1)) & ~lead
-        lo = (near(-1, 0) | near(-1, 1)) & ~lead & ~hi
-        img[hi] = img[hi] * 0.8 + 255 * 0.2
-        img[lo] *= 0.82
-        speck = self.rng.random((GH, GW)) < 0.035
-        img[speck] = img[speck] * 0.86 + 255 * 0.14
-        img[lead] = hexc(LEAD)
-        img[lead & ~near(1, 0) & (g > 1)] = hexc('2c2436')
+        glow = np.clip(1.12 - np.hypot(X - lx, Y - ly) / reach * 0.38, 0.74, 1.12)
+        img = np.clip(self.rgb * 1.04, 0, 255) * glow[..., None] + self._slope()[..., None] * 9
+        k = _cover(self._lead())
+        img = img * (1 - k) + hexc(LEAD) * k
         for m, c in self.ink:
-            img[m] = c
+            soft = Image.fromarray(np.where(m, 255, 0).astype('uint8')).filter(ImageFilter.GaussianBlur(1))
+            a = (np.asarray(soft) / 255)[..., None]
+            img = img * (1 - a) + c * a
         return np.clip(img, 0, 255)
 
     def image(self) -> Image.Image:
-        """The lit glass, transparent outside the arch."""
-        a = np.where(arch(), 255, 0)
-        rgb = np.where(arch(1)[..., None], self.render(), hexc(LEAD))
+        """The lit glass, PX pixels to a unit, transparent outside the arch."""
+        outside = ~arch()
+        self.id[outside] = self.grp[outside] = 0
+        self.fine[outside] = False
+        rgb = np.where(arch()[..., None], self.render(), hexc(LEAD))
+        # A little lead past the arch, so no gap shows under the frame.
+        a = np.where(arch(-0.7), 255, 0)
         return Image.fromarray(np.dstack([rgb, a]).astype('uint8'), 'RGBA')
 
 
@@ -205,25 +262,28 @@ class Win:
 
 def frame(gold: bool) -> Image.Image:
     """The moulding round the glass (RING wider on every side), with an empty middle."""
-    h, w = GH + 2 * RING, GW + 2 * RING
-    yy, xx = np.mgrid[0:h, 0:w]
-    a = lambda k: arch(-k, RING, RING, yy, xx)
-    c = np.zeros((h, w, 4))
-    trim = ['3a2a18', 'f6d365', 'c98f2b', '8a5a1c'] if gold else ['2b2836', 'b9b5c6', '918da2', '5d5970']
-    for k, col in zip((6, 5, 3.6, 2), trim):
-        c[a(k)] = [*hexc(col), 255]
-    c[a(1)] = [*hexc(LEAD), 255]
-    c[a(0)] = 0
+    w, h = GW + 2 * RING, GH + 2 * RING
+    yy, xx = _grid(w, h)
+    d = _near(arch(0, RING, RING, yy, xx), RING)
+    d = np.where(d > 0, d, -_near(~arch(0, RING, RING, yy, xx), 1))  # below 0: over the glass
+    # Colour bands from the glass outwards, each up to this distance.
+    trim = ((1.2, LEAD), (3.6, 'c98f2b'), (5.2, 'f6d365'), (RING, '8a5a1c')) if gold else ((1.2, LEAD), (3.6, '8f8ba6'), (RING, 'c3c0d4'))
+    rgb = np.zeros((h * PX, w * PX, 3)) + hexc(trim[-1][1])
+    for far, col in reversed(trim[:-1]):
+        k = _cover(far - d)
+        rgb = rgb * (1 - k) + hexc(col) * k
+    a = _cover(RING - 0.1 - d) * _cover(d + 0.4)
     if gold:  # studs at the point, the shoulders and the foot
-        for x, y in ((w // 2, 5), (3, RING + SPRING), (w - 4, RING + SPRING), (5, h - 6), (w - 6, h - 6)):
-            d = abs(xx - x) + abs(yy - y)
-            for r, col in ((5, '3a2a18'), (4, 'c98f2b'), (2, 'fff0a8')):
-                c[d <= r] = [*hexc(col), 255]
-    return Image.fromarray(c.astype('uint8'), 'RGBA')
+        for x, y in ((w / 2, 4), (3.6, RING + SPRING), (w - 3.6, RING + SPRING), (4.6, h - 4.6), (w - 4.6, h - 4.6)):
+            for size, col, up in ((3.5, '3a2a18', 0), (2.8, 'e0a93a', 0), (1.3, 'fff0a8', 0.6)):
+                k = _cover(size - np.hypot(xx + 0.5 - x + up, yy + 0.5 - y + up))
+                rgb = rgb * (1 - k) + hexc(col) * k
+                a = np.maximum(a, k)
+    return Image.fromarray(np.dstack([rgb, a * 255]).astype('uint8'), 'RGBA')
 
 
 def wall() -> Image.Image:
-    """A tile of the stone wall the windows sit in; it repeats both ways."""
+    """A tile of the stone wall the windows sit in; it repeats both ways. Pixel art, like the rest of the game."""
     w, h = 160, 96
     yy, xx = np.mgrid[0:h, 0:w]
     r = np.random.default_rng(5)
@@ -241,7 +301,7 @@ def wall() -> Image.Image:
 def plain() -> Win:
     """The patterned window of a passage whose scene is not painted yet."""
     w = Win((52, 40, 110))
-    a, b = (X + Y + 1) // 17, (X - Y + 170) // 17
+    a, b = (X + Y + 2) // 17, (X - Y + 170) // 17
     cols = ['a9c7d8', 'c9d9c0', 'e6d9a6', 'b7b8dc']
     w.add(arch(), cols, a * 100 + b, var=0.06, pick=lambda c: c // 100 + c % 100 * 3)
     border = arch() & ~arch(11)

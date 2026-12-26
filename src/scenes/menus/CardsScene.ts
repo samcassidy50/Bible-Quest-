@@ -21,7 +21,7 @@ import {
   cardWindow,
   isPainted,
   loadCardArt,
-  useNearestFilterForCards,
+  useNearestFilterForWall,
   WALL_TEXTURE,
   WINDOW_H,
   WINDOW_W,
@@ -29,7 +29,7 @@ import {
 import { BACK_FILL, center, menuFrame } from './menuFrame';
 
 const IDS = ENCOUNTERS.map((e) => e.id);
-/** Design pixels per painted pixel: on the wall, and for the open card. */
+/** Design pixels per window unit: on the wall, and for the open card. */
 const SMALL = 1.5;
 const LARGE = 3;
 const ROWS = 2;
@@ -78,7 +78,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   create(): void {
-    useNearestFilterForCards(this.textures);
+    useNearestFilterForWall(this.textures);
     if (this.open && this.open in progress.save.completed) this.showCard(this.open);
     else this.showWall();
   }

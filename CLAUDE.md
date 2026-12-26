@@ -87,7 +87,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Story cards
 
-- Each passage gives a stained-glass window on its first win (`?scene=cards`, docs/DESIGN.md §2.5). Windows are pixel art painted by `python3 scripts/art/paint_story_cards.py [id…] [--preview] [--list]` (needs Pillow and numpy) into `src/assets/cards/`; never edit those PNGs by hand. One scene file per passage in `scripts/art/story_cards/scenes/`; recurring people keep their colours from `CAST` in `people.py`.
+- Each passage gives a stained-glass window on its first win (`?scene=cards`, docs/DESIGN.md §2.5). Windows are **smooth** stained glass (the one part of the game that is not pixel art; the stone wall behind them still is) painted by `python3 scripts/art/paint_story_cards.py [id…] [--preview] [--list]` (needs Pillow and numpy) into `src/assets/cards/` as WebP; never edit those by hand. One scene file per passage in `scripts/art/story_cards/scenes/`; recurring people keep their colours from `CAST` in `people.py`.
 - **New windows use the `/story-card` skill:** three options per passage (A in `scenes/`, B and C in `options/`, compared with `--options` on `art/story-card-options.png`), and the user picks. God is shown only as light, never as a person. Scenes stay `STATUS = 'draft'` until a human approves them. A passage without a scene shows the plain window, so nothing breaks while it waits.
 
 ## Sound

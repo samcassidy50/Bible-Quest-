@@ -26,7 +26,7 @@ def scene() -> Win:
         w.add(ell(27 + 6 * math.cos(a), 27 + 6 * math.sin(a), 4.6, 4.6), 'fff0f6', fine=True)
     w.add(ell(27, 27, 3, 3), 'ffd447', fine=True)
     leaf(w, 71, 36, 16, -18, '2f7f3f')
-    w.dot((abs(X + .5 - 71 + (Y + .5 - 36) * 16 / 18) < .8) & (Y > 21) & (Y < 33), 'a8d957')
+    w.dot(stroke(.9, (74, 32.6), (84, 21.4)), 'a8d957')
     for k in range(3):
         a = k * math.pi / 3 + math.pi / 2
         c, s = math.cos(a), math.sin(a)
@@ -36,8 +36,7 @@ def scene() -> Win:
     pts = [(0, -13), (3, -6), (10, -8), (7, -1), (12, 4), (4, 5), (0, 8), (-4, 5), (-12, 4), (-7, -1), (-10, -8), (-3, -6)]
     w.add(poly([(86 + x * .97 + y * .26, 129 + y * .97 - x * .26) for x, y in pts]), ['b03a24'], fine=True)
     for x, y in ((-3, 13), (-9, -1), (8, -3), (2, -9)):
-        for t in np.linspace(0, 1, 14):
-            w.dot((X == int(87 + x * t)) & (Y == int(130 + y * t)), '6b1f1a' if (x, y) == (-3, 13) else 'f0913a')
+        w.dot(stroke(.9, (87, 130), (87 + x, 130 + y)), '6b1f1a' if (x, y) == (-3, 13) else 'f0913a')
     # the medallion
     w.add(ell(cx, cy, 42, 42), ['f7c04a', 'e0a030'], rays(cx, cy, 24), pick=lambda c: c)
     w.add(ell(cx, cy, 37, 37), ['1f2468', '2b2f86', '27307a', '35308a'], rays(cx, cy, 14, (25,), .03))

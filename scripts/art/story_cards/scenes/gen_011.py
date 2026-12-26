@@ -25,7 +25,7 @@ def scene() -> Win:
     for pts in ([(-4, 146), (10, 130), (26, 134), (40, 146)], [(34, 148), (48, 134), (64, 138), (76, 149)], [(64, 144), (80, 134), (94, 138), (108, 130)]):
         line = smooth(pts, False)
         w.add(poly(line + [(x, y + 4) for x, y in reversed(line)]), '7f9a4a', fine=True)
-        for i in range(3, len(line) - 2, 5):
+        for i in range(9, len(line) - 6, 15):
             x, y = line[i]
             w.dot(poly([(x - 2, y + 1), (x + 2, y + 1), (x + 1, y - 5)]), 'c8d88a')
     for x, y in ((12, 116), (90, 112), (56, 126)):

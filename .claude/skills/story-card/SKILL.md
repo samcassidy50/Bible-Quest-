@@ -1,13 +1,16 @@
 ---
 name: story-card
-description: Paint a Bible Quest story card, the pixel stained-glass window a passage gives on its first win (scripts/art/story_cards/). Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
+description: Paint a Bible Quest story card, the smooth stained-glass window a passage gives on its first win (scripts/art/story_cards/). Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
 ---
 
 # Story card
 
 Every passage has one window. A scene file, `scripts/art/story_cards/scenes/gen_024.py`, describes
 it with shapes; the engine (`glass.py`) adds the lead lines, light and bevels. Nobody draws by
-hand, and the PNGs in `src/assets/cards/` are never edited.
+hand, and the files in `src/assets/cards/` are never edited.
+
+The finish is **smooth** glass, chosen by the user: clean curves and thin dark lead, no pixels. Only
+the stone wall behind the windows is pixel art, like everything else in the game.
 
 A passage with no scene shows a plain patterned window, so cards can come in small batches.
 Work on **about 5 passages at a time** and only those the user asked for. Paint **three options, A,
@@ -44,16 +47,19 @@ Copy the closest scene file and change it, keeping `IDEA` and `STATUS`.
 - Options B and C: `options/gen_024_b.py` and `options/gen_024_c.py`, `STATUS = 'option'`. They are
   only drawn on the options sheet and never reach the game.
 
-- The glass is 104 x 150 pixels, y down. The point of the arch is at x 52; corners above y 60 are
+- The glass is 104 x 150 units, y down, and fractions are fine. The point of the arch is at x 52; corners above y 60 are
   cut off, so keep faces and stars between x 15 and 90 there.
 - Paint back to front with `w.add(mask, colours, cut)`.
   Shapes: `arch poly blob under ell star`. Cuts: `shards rays waves bricks`, or any whole-number
   expression such as `X // 9`.
 - People: `head(w, cx, cy, who, mood)`, `eyes`, `mouth`, `coat` (Joseph's robe).
 - Plants: `trunk crown berry flower leaf` in `nature.py`.
-- `w.dot(mask, colour)` paints over the lead: eyes, beaks, small marks.
-- **The lead eats small things.** A shape needs to be at least 7 pixels across, with no thin points.
-  Use `fine=True` for small shapes, and `dot` for anything under 5 pixels.
+- `w.dot(mask, colour)` paints over the lead: eyes, beaks, small marks. Draw marks with `ell` and
+  `stroke(width, *points)` (a curved line: mouths, stalks, veins).
+- Never test `X ==` or `Y ==`: that paints a jagged sliver. In a cut use `//` once, at the end, and
+  `/` inside it, or the line comes out as steps.
+- **The lead eats small things.** A shape needs to be at least 7 units across, with no thin points.
+  Use `fine=True` for small shapes, and `dot` for anything under 5 units.
 - Big flat panes: a background in 15 to 45 pieces, a robe in 2 to 8. Strong light against dark
   shows the figure; do not put brown on brown.
 - `Win((x, y, reach))` puts the light where the story's hope is.
@@ -90,4 +96,4 @@ others; to keep them, leave them in `options/` (A goes there too, as `<id>_a.py`
 2. Look at it in the game: `npm run dev`, then `/?scene=cards` (`&freeze=1` for screenshots; dark
    windows light up only for passages the save has won).
 3. `npm run lint && npm run typecheck && npm run test:coverage`, and the `storyCards` e2e test.
-4. Commit scene files, PNGs and the sheet together.
+4. Commit scene files, WebPs and the sheet together.

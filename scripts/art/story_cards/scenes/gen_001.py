@@ -18,7 +18,7 @@ def scene() -> Win:
     far = np.hypot(X+.5-cx, Y+.5-cy)
     w.add(arch() & (far > 50), ['35236e', '4a2f8f', '293a8c'], rc)
     w.add(arch() & (far > 70), ['1d1a52', '271f62', '1b2a66'], rc)
-    star = np.zeros((GH, GW), bool)
+    star = arch() & False
     for i in range(4):
         a = i*math.pi/2
         L = 44

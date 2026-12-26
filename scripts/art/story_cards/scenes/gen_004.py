@@ -19,9 +19,9 @@ def scene() -> Win:
     # bird
     w.add(poly([(40, 21), (28, 17), (29, 23), (26, 27), (38, 28)]), '1f58a6')
     w.add(blob((36, 22), (48, 18), (58, 14), (65, 17), (62, 24), (50, 29), (39, 28)), '3d8ad6')
-    w.add(poly([(65, 16), (72, 18), (65, 21)]), 'f7a823', fine=True)
+    w.add(poly([(64, 14.5), (73.5, 18.5), (64, 22)]), 'f7a823', fine=True)
     w.add(blob((55, 19), (47, 18), (39, 9), (47, 8), (55, 12)), ['5aa6e4', '2b6fc2'], (X + Y) // 13)
-    w.dot(ell(61.5, 17.5, 1.1, 1.1), '17121f')
+    w.dot(ell(60.5, 17.8, 1.1, 1.1), '17121f')
     # lion
     cx, cy = 57, 64
     w.add(blob((37, 134), (36, 104), (44, 84), (70, 84), (79, 104), (80, 134)), ['e0a040', 'd4923a', 'eab050'], (X - 36) // 15)
@@ -34,8 +34,9 @@ def scene() -> Win:
     w.add(ell(cx, cy, 18, 19), 'f0b650', var=.02)
     w.add(ell(cx, cy + 9, 9.5, 7.5), 'fbe3b0', var=.02, fine=True)
     w.dot(poly([(cx - 4, cy + 3), (cx + 4, cy + 3), (cx, cy + 7.5)]), '5a2a1c')
-    w.dot((abs(X + .5 - cx) < 1) & (Y >= cy + 7) & (Y <= cy + 10), '5a2a1c')
-    w.dot((Y == cy + 11) & (abs(X - cx) <= 3) | (Y == cy + 10) & (abs(abs(X - cx) - 4) < 1), '5a2a1c')
+    w.dot(stroke(1, (cx, cy + 7), (cx, cy + 10.4)), '5a2a1c')
+    for s in (-1, 1):
+        w.dot(stroke(1, (cx, cy + 10.4), (cx + s * 2.6, cy + 12), (cx + s * 5, cy + 10.3)), '5a2a1c')
     for s in (-1, 1):
         w.dot(ell(cx + s * 8, cy - 4, 2.2, 2.6), '2a1a16')
         w.dot(ell(cx + s * 8 - .6, cy - 5, .8, .8), 'ffffff')

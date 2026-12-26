@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Paints the story cards: a pixel stained-glass window per passage (docs/DESIGN.md §2.5).
+Paints the story cards: a smooth stained-glass window per passage (docs/DESIGN.md §2.5).
 
     python3 scripts/art/paint_story_cards.py                     # every window, and the shared pieces
     python3 scripts/art/paint_story_cards.py gen-024 --preview   # one window, and a picture to check it
@@ -8,8 +8,8 @@ Paints the story cards: a pixel stained-glass window per passage (docs/DESIGN.md
     python3 scripts/art/paint_story_cards.py --list              # which passages still need a window
     python3 scripts/art/paint_story_cards.py gen-001 --options   # options A, B, C: art/story-card-options.png
 
-Writes src/assets/cards/<id>.png, plus frame, frame-gold, plain (the pattern shown for a passage
-with no scene yet) and wall. Never edit those PNGs by hand. Each scene is
+Writes src/assets/cards/<id>.webp, plus frame, frame-gold, plain (the pattern shown for a passage
+with no scene yet) and wall.png, the one piece of pixel art. Never edit those by hand. Each scene is
 scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill.
 The other options for a passage are scripts/art/story_cards/options/<id>_<letter>.py; the letter with
 no file there is the one in scenes/ (A until the user picks). They are only drawn on the options
@@ -38,6 +38,10 @@ CHECK = ROOT / 'art' / 'story-cards-check.png'  # not committed
 OPTIONS = SCENES.parent / 'options'
 OPTION_SHEET = ROOT / 'art' / 'story-card-options.png'
 SHEET = ROOT / 'art' / 'story-cards.png'
+# Pixels to a window unit in the game's files: ART_SCALE in src/scenes/menus/cardArt.ts. An open
+# card fills exactly this many canvas pixels, so more would only make the download bigger.
+GAME = 3
+W, H = glass.GW + 2 * glass.RING, glass.GH + 2 * glass.RING  # a framed window, in units
 
 
 def painted() -> list[str]:
@@ -49,25 +53,35 @@ def built() -> dict[str, dict]:
     return {e['id']: e for e in (json.loads(f.read_text(encoding='utf-8')) for f in files)}
 
 
+def sized(im: Image.Image, scale: float) -> Image.Image:
+    """A painted piece at `scale` pixels to a unit."""
+    return im.resize((round(im.width * scale / glass.PX), round(im.height * scale / glass.PX)), Image.LANCZOS)
+
+
+def save(im: Image.Image, name: str, lossless: bool = False) -> None:
+    sized(im, GAME).save(OUT / f'{name}.webp', quality=88, method=6, lossless=lossless, exact=True)
+
+
 def framed(pane: Image.Image, gold: bool = False, lit: bool = True) -> Image.Image:
     f = glass.frame(gold)
     if not lit:  # the same multiply tint as UNLIT in src/scenes/menus/CardsScene.ts
         r, g, b, a = pane.split()
         pane = Image.merge('RGBA', [c.point(lambda v, t=t: v * t // 255) for c, t in zip((r, g, b), (0x3A, 0x3E, 0x5C))] + [a])
-    f.alpha_composite(pane, (glass.RING, glass.RING))
-    return f
+    under = Image.new('RGBA', f.size)
+    under.paste(pane, (glass.RING * glass.PX, glass.RING * glass.PX))
+    return Image.alpha_composite(under, f)
 
 
 def check(ims: list[Image.Image]) -> Image.Image:
     """Each window large, then at collection size, gold and unlit."""
-    w, h = glass.GW + 12, glass.GH + 12
+    w, h = W, H
     im = Image.new('RGB', (len(ims) * (w * 5 + 20) + 20, h * 5 + round(h * 1.5) + 60), '#2a2833')
     for i, p in enumerate(ims):
         x = 20 + i * (w * 5 + 20)
-        big = framed(p).resize((w * 5, h * 5), Image.NEAREST)
+        big = sized(framed(p), 5)
         im.paste(big, (x, 20), big)
         for j, kw in enumerate(({}, {'gold': True}, {'lit': False})):
-            s = framed(p, **kw).resize((round(w * 1.5), round(h * 1.5)), Image.NEAREST)
+            s = sized(framed(p, **kw), 1.5)
             im.paste(s, (x + j * (s.width + 14), h * 5 + 40), s)
     return im
 
@@ -76,14 +90,14 @@ def sheet(ims: list[Image.Image]) -> Image.Image:
     w, h, cols = (glass.GW + 24) * 2, (glass.GH + 24) * 2, 8
     im = Image.new('RGB', (min(cols, len(ims)) * w, -(-len(ims) // cols) * h), '#2a2833')
     for i, p in enumerate(ims):
-        s = framed(p).resize(((glass.GW + 12) * 2, (glass.GH + 12) * 2), Image.NEAREST)
+        s = sized(framed(p), 2)
         im.paste(s, ((i % cols) * w + 12, (i // cols) * h + 12), s)
     return im
 
 
 def options(ids: list[str], enc: dict[str, dict]) -> bool:
     """One row per passage: A, B and C large, then the three at collection size."""
-    w, h, big, small = glass.GW + 12, glass.GH + 12, 4, 1.5
+    w, h, big, small = W, H, 4, 1.5
     font, name = ImageFont.load_default(size=44), ImageFont.load_default(size=34)
     row = h * big + 120
     im = Image.new('RGB', (3 * (w * big + 40) + 3 * (round(w * small) + 20) + 60, len(ids) * row), '#2a2833')
@@ -100,7 +114,7 @@ def options(ids: list[str], enc: dict[str, dict]) -> bool:
                 print(f'{i} {letter}: {p}')
             f = framed(win.image())
             for scale, x, yy in ((big, 40 + k * (w * big + 40), y), (small, 60 + 3 * (w * big + 40) + k * (round(w * small) + 20), y + 200)):
-                s = f.resize((round(w * scale), round(h * scale)), Image.NEAREST)
+                s = sized(f, scale)
                 im.paste(s, (x, yy), s)
                 draw.text((x, yy - (0 if scale == big else 54)), letter, '#ffd447', font=font)
     im.save(OPTION_SHEET, optimize=True)
@@ -137,14 +151,14 @@ def main() -> int:
             ok = False
             print(f'{i}: {p}')
         ims.append(win.image())
-        ims[-1].save(OUT / f'{i}.png', optimize=True)
+        save(ims[-1], i)
         print(f'painted {i}')
     if not args.ids:
-        glass.frame(False).save(OUT / 'frame.png', optimize=True)
-        glass.frame(True).save(OUT / 'frame-gold.png', optimize=True)
+        save(glass.frame(False), 'frame', lossless=True)
+        save(glass.frame(True), 'frame-gold', lossless=True)
         glass.wall().save(OUT / 'wall.png', optimize=True)
         ims.append(glass.plain().image())
-        ims[-1].save(OUT / 'plain.png', optimize=True)
+        save(ims[-1], 'plain')
     if args.preview:
         if args.ids:
             check(ims).save(CHECK)

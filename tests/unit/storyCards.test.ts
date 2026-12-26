@@ -78,10 +78,10 @@ describe('story cards', () => {
   });
 
   it('has a scene script for each painted window, each for a built passage', () => {
-    const painted = readdirSync('src/assets/cards').filter((f) => /-\d+\.png$/.test(f));
+    const painted = readdirSync('src/assets/cards').filter((f) => /-\d+\.webp$/.test(f));
     expect(painted.length).toBeGreaterThan(0);
     for (const f of painted) {
-      const id = f.replace('.png', '');
+      const id = f.replace('.webp', '');
       expect(BUILT).toContain(id);
       expect(existsSync(`scripts/art/story_cards/scenes/${id.replace('-', '_')}.py`)).toBe(true);
     }

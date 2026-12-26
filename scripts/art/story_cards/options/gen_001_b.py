@@ -27,5 +27,5 @@ def scene() -> Win:
         fx = lambda x: x if side == 1 else GW - x
         for (top, waist, foot), cols in zip(((47, 35, 7), (32, 23, 0), (18, 12, -8)), dark):
             edge = smooth([(top, -6), (top - 1, 28), (waist, 68), (foot + 9, 100), (foot + 3, 124), (foot + 10, 142)], False)
-            w.add(poly([(fx(-8), -6)] + [(fx(x), y) for x, y in edge] + [(fx(-8), 142)]), cols, (Y + (X if side == 1 else GW - X) // 2) // 27)
+            w.add(poly([(fx(-8), -6)] + [(fx(x), y) for x, y in edge] + [(fx(-8), 142)]), cols, (Y + (X if side == 1 else GW - X) / 2) // 27)
     return w

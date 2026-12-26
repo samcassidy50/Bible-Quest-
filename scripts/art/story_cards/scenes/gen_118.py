@@ -16,7 +16,7 @@ def scene() -> Win:
     cx, cy = 52, 62
     w.add(arch(), ['1f2468', '2b2f86', '3a2f86', '24409a'], rays(cx, 62, 18, (34, 52)))
     # Sun, moon and eleven stars.
-    w.add(star(17, 58, 12, 10, .67), 'f58a1f')
+    w.add(star(17, 58, 12.5, 10, .67), 'f58a1f', fine=True)
     w.add(ell(17, 58, 7, 7), 'ffe04d', fine=True)
     w.add(ell(87, 58, 10, 10) & ~ell(82.5, 54.5, 8.5, 8.5), 'f4f1dc')
     for i in range(11):

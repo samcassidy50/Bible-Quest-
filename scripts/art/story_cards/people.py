@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .glass import GH, GW, Win, X, Y, blob, ell
+from .glass import GH, GW, Win, X, Y, blob, ell, stroke
 
 # skin: face; shade: neck; hair (and beard, when they have one); robe: main colours.
 CAST: dict[str, dict] = {
@@ -22,18 +22,15 @@ CAST: dict[str, dict] = {
 
 def eyes(w: Win, cx: float, cy: float, gap: float = 4.5) -> None:
     for s in (-1, 1):
-        ex = int(cx + s * gap)
-        w.dot((X >= ex - 1) & (X <= ex) & (Y >= cy - 3) & (Y <= cy - 1), '2a1a16')
-        w.dot((X == ex - 1) & (Y == int(cy - 3)), 'ffffff')
+        x, y = cx + s * gap, cy - 1.4
+        w.dot(ell(x, y, 1.35, 1.8), '2a1a16')
+        w.dot(ell(x - 0.45, y - 0.75, 0.5, 0.5), 'ffffff')
 
 
 def mouth(w: Win, cx: float, y: float, mood: str = 'smile', col: str = 'a3392f') -> None:
     """mood: smile, sad or flat."""
-    c, y = int(cx), int(y)
-    m = (Y == y) & (abs(X - c) <= 2)
-    if mood != 'flat':
-        m |= (Y == y + (-1 if mood == 'smile' else 1)) & (abs(X - c) == 3)
-    w.dot(m, col)
+    bend = {'smile': 1, 'sad': -1, 'flat': 0}[mood]
+    w.dot(stroke(1.05, (cx - 3.4, y + 0.5 - bend), (cx, y + 0.5 + bend * 0.8), (cx + 3.4, y + 0.5 - bend)), col)
 
 
 def head(w: Win, cx: float, cy: float, who: str, mood: str = 'smile') -> None:
@@ -58,8 +55,8 @@ def head(w: Win, cx: float, cy: float, who: str, mood: str = 'smile') -> None:
 
 def coat(w: Win, m: np.ndarray, who: str = 'joseph', band: int = 9, start: int = 0, along=None) -> None:
     """Joseph's robe of many colours: one jewel colour to each band."""
-    d = along if along is not None else Y + (X - 52) ** 2 // 90
-    w.add(m, CAST[who]['robe'], d.astype(int) // band, var=0.05, pick=lambda c: c + start)
+    d = along if along is not None else Y + (X - 52) ** 2 / 90
+    w.add(m, CAST[who]['robe'], np.floor(d / band), var=0.05, pick=lambda c: c + start)
 
 
 __all__ = ['CAST', 'eyes', 'mouth', 'head', 'coat', 'GW', 'GH']
