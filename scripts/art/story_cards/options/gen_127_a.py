@@ -15,5 +15,5 @@ def scene() -> Win:
     prison(w, 30, 32, beam=30)
     figure(w, 58, 78, 'cupbearer', .72, 'sad', arms=((-5, 46), (5, 46)))
     figure(w, 86, 80, 'baker', .72, 'sad', arms=((-5, 46), (5, 46)))
-    figure(w, 25, 68, 'joseph-tunic', .8, 'open', arms=((-6, 46), (22, 30)), look=2)
+    figure(w, 25, 68, 'joseph-servant', .8, 'open', arms=((-6, 46), (22, 30)), look=2)
     return w

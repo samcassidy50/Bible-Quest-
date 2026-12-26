@@ -21,7 +21,7 @@ def scene() -> Win:
     hills(w, 86, ['a3d656', '86c74a', '6db442'], 17, 60, 2)
     cow(w, 26, 114, .62, -1)
     cow(w, 80, 112, .58)
-    figure(w, 53, 84, 'joseph-egypt', .58, arms=((-16, 34), (16, 34)))
+    figure(w, 53, 84, 'joseph-servant', .58, arms=((-16, 34), (16, 34)))
     w.add(under((-4, 128), (52, 126), (108, 128)), ['c98d2f', 'dba53e', 'b87a26'], X // 13)
     for k, x in enumerate((8, 20, 32, 44, 60, 72, 84, 96)):
         ear(w, x, 152, .6, (k % 3 - 1) * 5, rows=4, long=16 + k % 2 * 6)

@@ -18,6 +18,6 @@ def scene() -> Win:
         y = 92 + k * 12
         w.add(poly([(28 - k * 7, y), (94 + k * 5, y), (94 + k * 5, y + 13), (28 - k * 7, y + 13)]), ['8a88a0', '7a7890', '9a98b0'], (X + k * 9) // 24)
     figure(w, 72, 42, 'steward', .58, arms=((-14, 44), (18, 4)))
-    figure(w, 46, 66, 'joseph-tunic', .74, 'open', arms=((-14, 40), (22, 14)), look=2)
+    figure(w, 46, 66, 'joseph-servant', .74, 'open', arms=((-14, 40), (22, 14)), look=2)
     figure(w, 86, 84, 'jailer', .66, arms=((-20, 26), (6, 46)), look=-2)
     return w

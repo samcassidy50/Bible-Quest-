@@ -19,6 +19,8 @@ WIG = ['1d1a2c', '2a2640']
 # skin: face; shade: neck; hair (and beard, when they have one); robe: main colours.
 # For `figure`: sash and cloak colours; hat: cloth, nemes (Pharaoh), wig (Egyptians), cap or crown;
 # hatcol and band: the hat's colours; collar: an Egyptian's wide gold collar.
+# A list for the sash makes it wide and striped, with a band over the shoulder: only Joseph has one.
+STRIPES = ['d8342e', 'f7b733', '2b6fc2', '3f9b4a', '8a48b0', 'f58a1f']
 CAST: dict[str, dict] = {
     'adam': dict(skin='b9774a', shade='a9683f', hair=['3a2418', '4a2f1f'], beard=['3a2418'], robe=['a9683f']),
     'eve': dict(skin='c98757', shade='b97749', hair=['5a3320', '6b3f26'], long=True, robe=['b97749']),
@@ -55,7 +57,10 @@ CAST: dict[str, dict] = {
     # Jacob's family. The robe of many colours is Joseph's until his brothers take it (Genesis 37:23).
     'joseph': dict(skin='c98757', shade='b97749', hair=['3a2418', '4a2f1f', '5a3320'], robe=['d8342e', 'f7b733', '2b6fc2', '3f9b4a', '8a48b0', 'f58a1f'], coat=True),
     'joseph-tunic': dict(skin='c98757', shade='b97749', hair=['3a2418', '4a2f1f', '5a3320'], robe=['e8dcc0', 'd8c8a4'], sash='a8743c'),
-    'joseph-egypt': dict(skin='c98757', shade='b97749', hair=WIG, robe=['ffffff', 'eef2f8'], sash='2b6fc2', hat='wig', collar=['f7c04a', '2b8fb8', 'f7c04a']),
+    # In Egypt he always wears a sash in the colours of his lost robe. His hair stays brown until he
+    # shaves and changes his clothes to stand before Pharaoh (Genesis 41:14).
+    'joseph-servant': dict(skin='c98757', shade='b97749', hair=['3a2418', '4a2f1f', '5a3320'], robe=['e8dcc0', 'd8c8a4'], sash=STRIPES),
+    'joseph-egypt': dict(skin='c98757', shade='b97749', hair=WIG, robe=['ffffff', 'eef2f8'], sash=STRIPES, hat='wig', collar=['f7c04a', '2b8fb8', 'f7c04a']),
     'jacob': dict(skin='c08050', shade='b07244', hair=WHITE, beard=['f4f1ea', 'e2e0dc'], robe=['7a4a8c', '8a5a9c'], cloak=['c8a060', 'b89050'], sash='f0dca8', hat='cloth', hatcol=['f0e4c8', 'e0d0ac'], band='7a4a8c'),
     'reuben': dict(skin='b9774a', shade='a9683f', hair=BROWN, beard=BROWN, robe=['b03a34', 'c04a40'], sash='e8c878', hat='cloth', hatcol=['d87a5a', 'c86a4c'], band='5a2420'),
     'simeon': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['5a6a34', '6a7a40'], sash='c8a060', hat='cloth', hatcol=['a8b070', '98a060'], band='3a4420'),
@@ -72,17 +77,17 @@ CAST: dict[str, dict] = {
     'ephraim': dict(skin='c98757', shade='b97749', hair=BLACK, robe=['ffffff', 'eef2f8'], sash='3f9b4a', collar=['f7c04a', '3f9b4a']),
     # Traders and Egyptians
     'trader': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['6a3a8c', '7a4a9c'], cloak=['d8a040', 'c89030'], sash='e8504a', hat='cloth', hatcol=['fff0d0', 'f0dcb0'], band='c23a3a'),
-    'potiphar': dict(skin='a56a40', shade='955c34', hair=WIG, robe=['fff6e0', 'f0e2c0'], sash='c23a3a', hat='wig', collar=['c23a3a', 'f7c04a']),
+    'potiphar': dict(skin='a56a40', shade='955c34', hair=BLACK, beard=BLACK, robe=['e8a08a', 'd88c78'], sash='c23a3a', hat='cap', hatcol=['c23a3a', 'd8504a'], collar=['c23a3a', 'f7c04a']),
     'potiphar-wife': dict(skin='b9774a', shade='a9683f', hair=WIG, long=True, robe=['e0508c', 'ec649c'], sash='f7c04a', collar=['f7c04a', '2fa8a0']),
-    'jailer': dict(skin='9a5f3a', shade='8a5230', hair=WIG, robe=['b8a888', 'a89878'], sash='5a3a2a', hat='wig'),
-    'cupbearer': dict(skin='b9774a', shade='a9683f', hair=WIG, robe=['f0e4ff', 'dccaf4'], sash='8a3ab0', hat='wig', collar=['8a3ab0', 'f7c04a']),
+    'jailer': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['b8a888', 'a89878'], sash='5a3a2a'),
+    'cupbearer': dict(skin='b9774a', shade='a9683f', hair=BLACK, beard=BLACK, robe=['f0e4ff', 'dccaf4'], sash='8a3ab0', hat='cap', hatcol=['8a3ab0', '9a4ac0'], collar=['8a3ab0', 'f7c04a']),
     'baker': dict(skin='c98757', shade='b97749', hair=BLACK, beard=BLACK, robe=['f7e0b0', 'e8cc94'], sash='a8642c', hat='cap', hatcol=['ffffff', 'eee6d8']),
     'pharaoh': dict(skin='a56a40', shade='955c34', hair=WIG, robe=['fffaf0', 'f4ead0'], sash='f7c04a', hat='nemes', hatcol=['f7c04a', '2b5fa8'], collar=['2b5fa8', 'f7c04a', 'c23a3a'], pharaoh=True),
     'asenath': dict(skin='a56a40', shade='955c34', hair=WIG, long=True, robe=['ffe8b8', 'f7d898'], sash='2fa8a0', collar=['2fa8a0', 'f7c04a', 'c23a3a']),
     'wise-man-1': dict(skin='a56a40', shade='955c34', hair=GREY, beard=['a8a29a', 'b9b3ac'], robe=['3a3a78', '4a4a8c'], sash='f7c04a', hat='cap', hatcol=['3a3a78', '4a4a8c']),
     'wise-man-2': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['6a2f5a', '7a3a68'], sash='f7c04a', hat='cap', hatcol=['6a2f5a', '7a3a68']),
-    'steward': dict(skin='a56a40', shade='955c34', hair=WIG, robe=['e0f0ec', 'c8e0da'], sash='2f8a7a', hat='wig', collar=['2f8a7a', 'f7c04a']),
-    'egyptian': dict(skin='9a5f3a', shade='8a5230', hair=WIG, robe=['f4e8d0', 'e4d4b4'], sash='c88a30', hat='wig'),
+    'steward': dict(skin='a56a40', shade='955c34', hair=BLACK, robe=['e0f0ec', 'c8e0da'], sash='2f8a7a', hat='cloth', hatcol=['a8dcd0', '8accc0'], band='2f8a7a', collar=['2f8a7a', 'f7c04a']),
+    'egyptian': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, robe=['f4e8d0', 'e4d4b4'], sash='c88a30'),
     'egyptian-wife': dict(skin='b9774a', shade='a9683f', hair=WIG, long=True, robe=['f4e8d0', 'e4d4b4'], sash='2f8a7a', collar=['2f8a7a']),
 }
 # The older brothers, who may stand in a group without being named.
@@ -183,7 +188,11 @@ def figure(w: Win, x: float, y: float, who: str, s: float = 0.6, mood: str = 'sm
         for i, col in enumerate(p['collar']):
             k = 1 - i / n * 0.75
             w.add(t.ell(0, 21, 16.5 * k * wide, 14 * k) & robe, col, fine=1.0)
-    if p.get('sash') and tall > 56:
+    if isinstance(p.get('sash'), list):
+        w.add(t.stroke(6.5, (-13, 26), (0, 40), (17 * wide, 53)) & robe, p['sash'], t.across(5.5), var=0.03, pick=lambda c: c, fine=fine and 1.0)
+        if tall > 56:
+            w.add(t.poly((-17 * wide, 49), (17 * wide, 49), (17.7 * wide, 58), (-17.7 * wide, 58)) & robe, p['sash'], t.across(5.5), var=0.03, pick=lambda c: c, fine=fine and 1.0)
+    elif p.get('sash') and tall > 56:
         w.add(t.poly((-17 * wide, 50), (17 * wide, 50), (17.5 * wide, 56), (-17.5 * wide, 56)) & robe, p['sash'], fine=fine and 1.0)
     head(w, x, y, who, mood, s, look, shut, hat)
     for k, hand in zip((-1, 1), arms):
@@ -213,7 +222,8 @@ def bowing(w: Win, x: float, y: float, who: str, s: float = 0.6, face: int = 1) 
     cols = p.get('cloak') or p['robe']
     w.add(t.blob((-24, 0), (-25, -14), (-14, -27), (2, -27), (17, -17), (22, -4), (18, 0)), p['robe'], t.across(13), fine=fine)
     if p.get('sash'):
-        w.add(t.stroke(4, (-8, -27), (-5, -14), (-8, -1)), p['sash'], fine=fine and 1.0)
+        many = isinstance(p['sash'], list)
+        w.add(t.stroke(7 if many else 4, (-8, -27), (-5, -14), (-8, -1)), p['sash'], t.down(5) if many else None, pick=(lambda c: c) if many else None, fine=fine and 1.0)
     w.add(t.ell(43, -2.5, 4.5, 3), p['skin'], fine=fine)
     w.add(t.ell(27, -11, 10, 10), p.get('hatcol') or p['hair'], t.across(8), fine=fine)
     if p.get('band'):

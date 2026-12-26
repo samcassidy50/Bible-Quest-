@@ -22,6 +22,6 @@ def scene() -> Win:
     cup(w, 88, 113, .5, (GOLD, 'd8982c', 'ffe27a'), 'c22a4a')
     for x, c in ((78, 'e8372f'), (74, '8a48b0')):
         berry(w, x, 108, c, 3.6)
-    figure(w, 25, 74, 'joseph-egypt', .78, arms=((-14, 44), (12, 40)), look=2)
+    figure(w, 25, 74, 'joseph-servant', .78, arms=((-14, 44), (12, 40)), look=2)
     scroll(w, 26, 107, .95)
     return w

@@ -18,6 +18,6 @@ def scene() -> Win:
     figure(w, 90, 82, 'young-man-2', .58, 'smile', arms=(None, None), look=-2)
     bars(w, 62, 98, 44, 130, 4, '9aa0b4')
     w.add(poly([(58, 42), (108, 42), (108, 48), (58, 48)]) | poly([(58, 126), (108, 126), (108, 132), (58, 132)]), '7a8094', fine=True)
-    figure(w, 32, 70, 'joseph-tunic', .82, arms=((-12, 48), (18, 44)), look=2)
+    figure(w, 32, 70, 'joseph-servant', .82, arms=((-12, 48), (18, 44)), look=2)
     basket(w, 36, 112, 1)
     return w

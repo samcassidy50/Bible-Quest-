@@ -11,8 +11,8 @@ STATUS = 'option'  # one of the three the user chooses from
 
 
 def scene() -> Win:
-    w = Win((52, 40, 95))
-    day(w, 52, 56, ('bfe9f5', 'fff3cf', '8fd3ec', 'ffe9a0'), (34, 56))
+    w = Win((82, 34, 95))
+    day(w, 82, 34, ('bfe9f5', 'fff3cf', '8fd3ec', 'ffe9a0'), (34, 56))
     hills(w, 74, ['b8c866', 'a3b856', 'c8d878'], 17, 60, 4)
     sheep(w, 20, 82, .42)
     sheep(w, 86, 80, .42, -1)

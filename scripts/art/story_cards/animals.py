@@ -105,7 +105,8 @@ def horse(w: Win, x: float, y: float, s: float = 0.6, face: int = 1, cols=('f4ef
     _eye(w, t, 28, -58)
 
 
-def lion(w: Win, x: float, y: float, s: float = 0.6, face: int = 1) -> None:
+def lion(w: Win, x: float, y: float, s: float = 0.6, face: int = 1, mane: bool = True) -> None:
+    """A lion, or a lioness without the mane."""
     t = At(x, y, s, face)
     fine = s < 0.8
     w.add(t.stroke(2.4, (-20, -26), (-30, -30), (-32, -42)), 'd4923a', fine=1.0)
@@ -115,7 +116,11 @@ def lion(w: Win, x: float, y: float, s: float = 0.6, face: int = 1) -> None:
     w.add(t.blob((-23, -28), (-8, -34), (14, -34), (22, -20), (14, -10), (-16, -10)), ['e0a040', 'eab050'], t.across(14), fine=fine)
     out = [(20 + (16 if k % 2 else 13) * math.cos(k * math.pi / 11), -34 + (16 if k % 2 else 13) * math.sin(k * math.pi / 11)) for k in range(22)]
     cx, cy = t.p(20, -34)
-    w.add(t.blob(*out), ['a8501f', 'c4662a'], rays(cx, cy, 11), fine=fine)
+    if mane:
+        w.add(t.blob(*out), ['a8501f', 'c4662a'], rays(cx, cy, 11), fine=fine)
+    else:
+        for k in (-1, 1):
+            w.add(t.ell(20 + k * 7, -42, 3.6, 3.8), 'e0a040', fine=1.0)
     w.add(t.ell(20, -34, 9, 9.5), 'f0b650', var=0.02, fine=1.0)
     for k in (-1, 1):
         _eye(w, t, 20 + k * 3.6, -36)

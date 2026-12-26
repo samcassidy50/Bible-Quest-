@@ -18,5 +18,5 @@ def scene() -> Win:
     w.add(poly([(56, 122), (106, 122), (106, 154), (30, 154)]), ['ffe98a', 'ffd86a'], rays(84, 20, 34))
     bars(w, 58, 64, 24, 124, 2, '9aa0b4')
     figure(w, 80, 66, 'cupbearer', .78, 'smile', arms=((-6, 46), (18, 0)), look=-2)
-    figure(w, 30, 72, 'joseph-tunic', .8, 'sad', arms=((8, 34), (22, 30)), look=2)
+    figure(w, 30, 72, 'joseph-servant', .8, 'sad', arms=((8, 34), (22, 30)), look=2)
     return w

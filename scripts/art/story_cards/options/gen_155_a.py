@@ -12,7 +12,7 @@ STATUS = 'option'  # one of the three the user chooses from
 
 def scene() -> Win:
     w = Win((52, 60, 90))
-    day(w, 52, 40, GOLDEN, (36, 60))
+    day(w, 78, 28, GOLDEN, (36, 60))
     hills(w, 92, ['a3d656', '86c74a', '6db442'], 17, 60, 3)
     chariot(w, 13, 112, .8, 1)
     hug(w, 39, 62, 'joseph-egypt', 'jacob', 1.0, 1, drop=4)

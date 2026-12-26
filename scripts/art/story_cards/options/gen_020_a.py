@@ -21,5 +21,5 @@ def scene() -> Win:
         giraffe(w, c(35), 86, .56, f)
         sheep(w, c(13), 62, .5, f)
         elephant(w, c(25), 115, .62, f)
-        lion(w, c(26), 142, .66, f)
+        lion(w, c(26), 142, .66, f, mane=k < 0)
     return w

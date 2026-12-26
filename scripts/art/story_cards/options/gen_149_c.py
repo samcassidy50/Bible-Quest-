@@ -26,7 +26,7 @@ def scene() -> Win:
     w.add(m & blob((16, 110), (36, 110), (38, 150), (14, 150)), '3c2434', fine=True)
     figure(w, 26, 124, 'joseph-tunic', .42, 'sad', tall=30)
     m = ring(78, 84, 20, ['5a5870', '4e4c64', '68667e'], bricks(9, 13))
-    figure(w, 78, 82, 'joseph-tunic', .46, 'flat', tall=30)
+    figure(w, 78, 82, 'joseph-servant', .46, 'flat', tall=30)
     for x in (65, 74, 83, 92):
         w.add(m & (np.abs(X + .5 - x) < 1.3), '9aa0b4', fine=1.0)
     m = ring(52, 36, 24, ['ffe9b0', 'ffd88a', 'fff3cf'], rays(52, 36, 18))

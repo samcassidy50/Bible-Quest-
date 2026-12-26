@@ -16,7 +16,7 @@ def scene() -> Win:
     light(w, 46, -4, 124, 60)
     column(w, 9, 34, 122, 11)
     column(w, 95, 34, 122, 11)
-    figure(w, 38, 66, 'joseph-egypt', .82, arms=((-6, 46), (20, 24)), look=2)
+    figure(w, 38, 66, 'joseph-servant', .82, arms=((-6, 46), (20, 24)), look=2)
     figure(w, 74, 68, 'potiphar', .8, arms=((-22, 24), (6, 46)), look=-2)
     key(w, 56, 80, .95, 15)
     return w

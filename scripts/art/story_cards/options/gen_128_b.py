@@ -19,6 +19,6 @@ def scene() -> Win:
         grapes(w, x, 27, .74)
         leaf(w, x, 27, -7, -3, '3f9b4a')
         leaf(w, x, 27, 7, -3, '5fb648')
-    figure(w, 28, 80, 'joseph-tunic', .76, 'smile', arms=((-6, 46), (18, 32)), look=2)
+    figure(w, 28, 80, 'joseph-servant', .76, 'smile', arms=((-6, 46), (18, 32)), look=2)
     figure(w, 78, 84, 'cupbearer', .74, 'open', arms=((-20, 14), (6, 46)), look=-2)
     return w

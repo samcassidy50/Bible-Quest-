@@ -14,7 +14,7 @@ def scene() -> Win:
     w = Win((52, 40, 92))
     wall(w, ('5a5870', '4e4c64', '68667e'), 13, 24)
     light(w, 52, -4, 150, 86, 7)
-    figure(w, 52, 58, 'joseph-tunic', .9, 'open', arms=((-10, 46), (18, -12)))
+    figure(w, 52, 58, 'joseph-servant', .9, 'open', arms=((-10, 46), (18, -12)))
     figure(w, 18, 88, 'cupbearer', .66, 'open', arms=(None, (6, 40)), look=2)
     figure(w, 87, 90, 'baker', .66, 'open', arms=((-6, 40), None), look=-2)
     return w

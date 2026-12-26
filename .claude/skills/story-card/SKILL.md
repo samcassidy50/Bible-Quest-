@@ -35,6 +35,10 @@ B and C, for every passage**, show them all together, then stop: the user picks,
   stars, seven cows), and no sun, moon or stars before the fourth day (Genesis 1:14).
 - Nothing gory or frightening. For a hard passage, show the moment before or after, or the help
   God gives.
+- No round light or sun disc right behind a head: it reads as a halo. Use a beam from above
+  (`light`), or put the sun to one side.
+- Joseph in Egypt always wears the striped sash (`STRIPES`, only his). `joseph-servant` (brown hair)
+  until Genesis 41:14, `joseph-egypt` (black wig) after he stands before Pharaoh.
 - People look the same on every card. Take colours from `CAST` in `people.py`; add a new person
   there first, with clothes that differ from everyone they appear beside. Skin is brown.
 - No words in the glass.

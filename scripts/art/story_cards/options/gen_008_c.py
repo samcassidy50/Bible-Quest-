@@ -13,7 +13,7 @@ STATUS = 'option'  # one of the three the user chooses from
 def scene() -> Win:
     w = Win((74, 44, 95))
     w.add(arch(), ['f7a8b0', 'ffd08a', 'f58fa8', 'ffe2a8'], rays(74, 50, 24, (30, 56)), pick=lambda c: c % 1000 + c // 1000)
-    glory(w, 74, 62, 27, 18)
+    light(w, 74, -4, 150, 60)
     hills(w, 98, ['86c74a', '6db442', 'a3d656'], 17, 60)
     trunk(w, 8, 20, 124, 6)
     w.add(ell(10, 26, 30, 20) | ell(34, 16, 16, 10), LEAVES, shards(120, 4))

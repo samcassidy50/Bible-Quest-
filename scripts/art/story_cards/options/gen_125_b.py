@@ -15,5 +15,5 @@ def scene() -> Win:
     w.add(arch(), ['6a2f5a', '7a3a68', '5a264c', '8a4676'], rays(40, 62, 20, (44, 66)))
     light(w, 38, -4, 156, 78)
     figure(w, 82, 78, 'potiphar-wife', .72, 'smile', arms=((-20, 30), (6, 46)), look=-2)
-    figure(w, 38, 60, 'joseph-egypt', .96, 'flat', arms=((-7, 48), (25, 12)), look=-1)
+    figure(w, 38, 60, 'joseph-servant', .96, 'flat', arms=((-7, 48), (25, 12)), look=-1)
     return w
