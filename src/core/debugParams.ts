@@ -35,6 +35,8 @@ export interface DebugParams {
   encounter?: string;
   seed?: number;
   autoAnswer?: 'correct' | 'wrong';
+  /** `?autoBlock=perfect`: every foe attack is met by a tapped block of this grade. */
+  autoBlock?: 'good' | 'perfect';
   /** Specials unlocked without collecting orbs, e.g. `?specials=sword,shield`. */
   specials?: SpecialId[];
   /** Starting Faith meter, e.g. `?faith=5` to test the ultimate. */
@@ -106,6 +108,9 @@ export function parseDebugParams(search: string): DebugParams {
 
   const auto = p.get('autoAnswer');
   if (auto === 'correct' || auto === 'wrong') result.autoAnswer = auto;
+
+  const block = p.get('autoBlock');
+  if (block === 'good' || block === 'perfect') result.autoBlock = block;
 
   const specials = p.get('specials');
   if (specials !== null) {

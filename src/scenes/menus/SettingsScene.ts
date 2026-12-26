@@ -45,6 +45,7 @@ const SOUND: Toggle[] = [
 const PLAY: Toggle[] = [
   flag('autoCollect', 'Auto-collect orbs', 'Orbs collect themselves (easier to play)'),
   flag('timer', 'Question timer', '20 seconds per question; running out counts as wrong'),
+  flag('easyBlock', 'Easy blocking', 'Tap any time while the ring is up to block'),
   flag('caveSlow', 'Cave Run: slow mode', 'No time limit on Cave Run questions'),
   ...(TEST_HOOKS_ENABLED
     ? [

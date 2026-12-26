@@ -6,6 +6,9 @@ import { FONT_UI, stopTweensOnDestroy } from '../util';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
 
+/** How long a placeholder foe lunges before its blow lands. */
+const PLACEHOLDER_STRIKE_MS = 180;
+
 /**
  * A combatant on the field. The hero is the pixel-art sprite (scenes/hero/HeroSprite.ts);
  * foes with a `sprite` use FoeSprite, the rest are placeholder shapes until their sprites land.
@@ -158,6 +161,11 @@ export class Fighter extends Phaser.GameObjects.Container {
     this.idle();
   }
 
+  /** How long after `foeStrike` starts its blow lands. */
+  get strikeMs(): number {
+    return this.foeSprite?.impactMs ?? PLACEHOLDER_STRIKE_MS;
+  }
+
   /**
    * Plays a foe's attack and calls `onImpact` on the frame where the blow lands (once, and at
    * the latest when the attack ends). Placeholder foes lunge a little and land halfway.
@@ -179,7 +187,7 @@ export class Fighter extends Phaser.GameObjects.Container {
         this.scene.tweens.add({
           targets: this.figure,
           x: -40,
-          duration: 180,
+          duration: PLACEHOLDER_STRIKE_MS,
           yoyo: true,
           ease: 'Quad.in',
           onYoyo: land,

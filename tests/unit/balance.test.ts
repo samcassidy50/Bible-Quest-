@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pickAction, simulateBattle, winRate } from '../../src/core/battle/simulate';
+import type { BlockGrade } from '../../src/core/battle/block';
 import { BattleEngine } from '../../src/core/battle/BattleEngine';
 import type { SpecialId } from '../../src/core/battle/types';
 import { createRng } from '../../src/core/rng';
@@ -66,6 +67,25 @@ describe('balance: real encounters (no orbs)', () => {
     console.info(`[balance] ${e.id} 60%: ${pct(r60)}  90%: ${pct(r90)}`);
     expect(r60).toBeGreaterThanOrEqual(0.8);
     expect(r90).toBeGreaterThanOrEqual(0.98);
+  });
+});
+
+describe('balance: tap to block', () => {
+  const average = (accuracy: number, guard: BlockGrade) =>
+    ENCOUNTERS.reduce(
+      (sum, e) =>
+        sum +
+        winRate({ hero: HERO_BASE, waves: e.waves, unlockedSpecials: [] }, accuracy, 200, guard),
+      0,
+    ) / ENCOUNTERS.length;
+
+  it('helps a struggling player', () => {
+    expect(average(0.3, 'good')).toBeGreaterThan(average(0.3, 'none'));
+    expect(average(0.3, 'perfect')).toBeGreaterThan(average(0.3, 'good'));
+  });
+
+  it('never replaces the questions: perfect blocks with every answer wrong rarely win', () => {
+    expect(average(0, 'perfect')).toBeLessThan(0.1);
   });
 });
 

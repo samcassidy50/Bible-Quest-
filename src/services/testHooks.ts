@@ -24,6 +24,10 @@ export interface BattleTestState {
   target: 'front' | 'back';
   faith: number;
   blocks: number;
+  /** The tap-to-block ring is up and waiting for its one tap (target `block`). */
+  blockRing: boolean;
+  /** How each foe attack was met by tapping this fight, oldest first (not those the Shield took). */
+  guards: string[];
   available: string[];
   /** Owned specials the hero can afford right now. */
   unlocked: string[];

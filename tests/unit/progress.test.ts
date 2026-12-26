@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isUnlocked,
   loadSave,
+  markBlockLearned,
   markHeard,
   ownedArmor,
   ownedTrialRewards,
@@ -79,6 +80,7 @@ describe('save data', () => {
       autoCollect: false,
       timer: false,
       caveSlow: false,
+      easyBlock: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
@@ -157,12 +159,21 @@ describe('save data', () => {
       autoCollect: true,
       timer: false,
       caveSlow: false,
+      easyBlock: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
       hero: null,
       heroName: null,
     });
+  });
+
+  it('remembers the first tapped block until progress is reset', () => {
+    expect(newSave().blockLearned).toBe(false);
+    const s = markBlockLearned(newSave());
+    expect(s.blockLearned).toBe(true);
+    expect(markBlockLearned(s)).toBe(s);
+    expect(resetProgress(s).blockLearned).toBe(false);
   });
 
   it('marks verses heard once, and reset keeps settings', () => {

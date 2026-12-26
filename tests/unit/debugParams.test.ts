@@ -55,6 +55,12 @@ describe('parseDebugParams: battle params', () => {
     expect(parseDebugParams('?specials=').specials).toEqual([]);
   });
 
+  it('parses autoBlock grades only', () => {
+    expect(parseDebugParams('?autoBlock=perfect').autoBlock).toBe('perfect');
+    expect(parseDebugParams('?autoBlock=good').autoBlock).toBe('good');
+    expect(parseDebugParams('?autoBlock=none').autoBlock).toBeUndefined();
+  });
+
   it('parses faith as a small integer only', () => {
     expect(parseDebugParams('?faith=5').faith).toBe(5);
     expect(parseDebugParams('?faith=abc').faith).toBeUndefined();

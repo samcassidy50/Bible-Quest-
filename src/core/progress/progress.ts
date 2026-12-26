@@ -66,6 +66,8 @@ export const saveSchema = z.object({
   seenOnMap: z.array(z.string()).catch([]),
   /** The guardian angel's intro has played (docs/intro-script.md). */
   introSeen: z.boolean().catch(false),
+  /** The player has blocked by tapping, so foes stop waiting longer with the "Tap to block!" hint. */
+  blockLearned: z.boolean().catch(false),
   /**
    * Blessings set in each item's slots. Saves from before blessings had `upgrades` instead; that field
    * is dropped on load (zod strips unknown keys) and the stars stay as the passage scores.
@@ -107,6 +109,8 @@ export const saveSchema = z.object({
       timer: z.boolean().catch(false),
       /** Cave Run: obstacles stop and wait while a question is up (no time limit). */
       caveSlow: z.boolean().catch(false),
+      /** Any tap while the block ring is up softens the blow (core/battle/block.ts). */
+      easyBlock: z.boolean().catch(false),
       /**
        * Questions are read aloud, and so is each answer the player taps; a separate Confirm button
        * locks the answer in (for players still learning to read).
@@ -136,6 +140,7 @@ export const saveSchema = z.object({
       autoCollect: false,
       timer: false,
       caveSlow: false,
+      easyBlock: false,
       readQuestions: true,
       quickTest: false,
       unlockAll: false,
@@ -253,6 +258,10 @@ export function resetProgress(save: SaveData): SaveData {
 export function markSeenOnMap(save: SaveData, ids: readonly string[]): SaveData {
   const add = ids.filter((id) => !save.seenOnMap.includes(id));
   return add.length === 0 ? save : { ...save, seenOnMap: [...save.seenOnMap, ...add] };
+}
+
+export function markBlockLearned(save: SaveData): SaveData {
+  return save.blockLearned ? save : { ...save, blockLearned: true };
 }
 
 export function markIntroSeen(save: SaveData): SaveData {

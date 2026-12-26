@@ -1,4 +1,5 @@
 import type { Rng } from '../rng';
+import { softenDamage, type BlockGrade } from './block';
 import { TUNING } from './tuning';
 import {
   BATTLE_SPECIAL_IDS,
@@ -250,10 +251,18 @@ export class BattleEngine {
     return this.finishHeroAction(result);
   }
 
-  /** Runs the foe's turn: absorbed by a shield block, otherwise damages the hero. */
-  enemyTurn(): EnemyTurnResult {
+  /** Which foe attacks on the next enemy turn: a pair takes turns. */
+  get nextAttacker(): 'front' | 'back' {
+    return this._back && this._attacks % 2 === 1 ? 'back' : 'front';
+  }
+
+  /**
+   * Runs the foe's turn: absorbed by a shield block, otherwise damages the hero. `guard` is how
+   * well the player's tap was timed; it softens the blow and is not needed while a block is up.
+   */
+  enemyTurn(guard: BlockGrade = 'none'): EnemyTurnResult {
     this.expectPhase('ENEMY_TURN');
-    const attacker = this._back && this._attacks % 2 === 1 ? 'back' : 'front';
+    const attacker = this.nextAttacker;
     const foe = attacker === 'back' ? (this._back as FoeSpec) : this._front;
     this._attacks++;
     const result: EnemyTurnResult = {
@@ -261,6 +270,7 @@ export class BattleEngine {
       attacker,
       damage: 0,
       blocked: false,
+      guard: 'none',
       defeat: false,
     };
 
@@ -268,7 +278,8 @@ export class BattleEngine {
       this._blocks--;
       result.blocked = true;
     } else {
-      result.damage = this.roll(foe.attack);
+      result.guard = guard;
+      result.damage = softenDamage(this.roll(foe.attack), guard);
       this._heroHp = Math.max(0, this._heroHp - result.damage);
     }
 

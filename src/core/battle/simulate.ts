@@ -1,4 +1,5 @@
 import { createRng } from '../rng';
+import type { BlockGrade } from './block';
 import { BattleEngine } from './BattleEngine';
 import type { ActionId, BattleConfig } from './types';
 
@@ -21,22 +22,33 @@ export interface SimResult {
   heroHpLeft: number;
 }
 
-export function simulateBattle(config: BattleConfig, accuracy: number, seed: number): SimResult {
+/** `guard`: how well every foe attack is blocked by tapping (none by default). */
+export function simulateBattle(
+  config: BattleConfig,
+  accuracy: number,
+  seed: number,
+  guard: BlockGrade = 'none',
+): SimResult {
   const engine = new BattleEngine(config, createRng(seed));
   const answers = createRng(seed ^ 0x9e3779b9); // separate stream so answers don't shift damage rolls
   engine.start();
-  for (let guard = 0; guard < 500 && !engine.isOver; guard++) {
+  for (let step = 0; step < 500 && !engine.isOver; step++) {
     if (engine.phase === 'HERO_CHOOSE') {
       if (engine.choose(pickAction(engine)) === null) engine.answer(answers.next() < accuracy);
     } else {
-      engine.enemyTurn();
+      engine.enemyTurn(guard);
     }
   }
   return { victory: engine.phase === 'VICTORY', turns: engine.turn, heroHpLeft: engine.heroHp };
 }
 
-export function winRate(config: BattleConfig, accuracy: number, runs: number): number {
+export function winRate(
+  config: BattleConfig,
+  accuracy: number,
+  runs: number,
+  guard: BlockGrade = 'none',
+): number {
   let wins = 0;
-  for (let i = 0; i < runs; i++) if (simulateBattle(config, accuracy, i + 1).victory) wins++;
+  for (let i = 0; i < runs; i++) if (simulateBattle(config, accuracy, i + 1, guard).victory) wins++;
   return wins / runs;
 }

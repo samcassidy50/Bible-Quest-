@@ -389,6 +389,11 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     return this.sheet.impact ?? Math.round(this.sheet.frames.attack * 0.6);
   }
 
+  /** How long after the attack starts its blow lands. */
+  get impactMs(): number {
+    return (this.naturalMs('attack') / this.sheet.frames.attack) * this.impactFrame;
+  }
+
   /** Default length of a state played once. */
   naturalMs(anim: Exclude<FoeAnim, 'idle'>): number {
     return Math.max(400, this.sheet.frames[anim] * 70);

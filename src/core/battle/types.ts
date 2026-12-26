@@ -1,3 +1,5 @@
+import type { BlockGrade } from './block';
+
 /** The four pieces of armor the hero earns along the map. */
 export const SPECIAL_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
 export type SpecialId = (typeof SPECIAL_IDS)[number];
@@ -84,8 +86,11 @@ export interface EnemyTurnResult {
   foeId: string;
   /** Which foe of a pair attacked (always 'front' for a single foe). */
   attacker: 'front' | 'back';
-  /** Damage dealt to the hero after blocks. */
+  /** Damage dealt to the hero after blocks (Shield or a well-timed tap). */
   damage: number;
+  /** The Shield (or a Blessing of Guarding) absorbed the whole attack. */
   blocked: boolean;
+  /** How well the player's tap softened the blow; 'none' when the Shield took it. */
+  guard: BlockGrade;
   defeat: boolean;
 }
