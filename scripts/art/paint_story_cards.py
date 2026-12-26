@@ -6,10 +6,13 @@ Paints the story cards: a pixel stained-glass window per passage (docs/DESIGN.md
     python3 scripts/art/paint_story_cards.py gen-024 --preview   # one window, and a picture to check it
     python3 scripts/art/paint_story_cards.py --preview           # everything, and art/story-cards.png
     python3 scripts/art/paint_story_cards.py --list              # which passages still need a window
+    python3 scripts/art/paint_story_cards.py gen-001 --options   # options A, B, C: art/story-card-options.png
 
 Writes src/assets/cards/<id>.png, plus frame, frame-gold, plain (the pattern shown for a passage
 with no scene yet) and wall. Never edit those PNGs by hand. Each scene is
 scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill.
+Options still waiting for a choice are scripts/art/story_cards/options/<id>_b.py and _c.py (A is the
+file in scenes/); they are only drawn on the options sheet and never reach the game.
 Needs Pillow and numpy.
 """
 
@@ -21,7 +24,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts' / 'art'))
@@ -31,6 +34,8 @@ from story_cards import glass  # noqa: E402
 OUT = ROOT / 'src' / 'assets' / 'cards'
 SCENES = ROOT / 'scripts' / 'art' / 'story_cards' / 'scenes'
 CHECK = ROOT / 'art' / 'story-cards-check.png'  # not committed
+OPTIONS = SCENES.parent / 'options'
+OPTION_SHEET = ROOT / 'art' / 'story-card-options.png'
 SHEET = ROOT / 'art' / 'story-cards.png'
 
 
@@ -75,13 +80,42 @@ def sheet(ims: list[Image.Image]) -> Image.Image:
     return im
 
 
+def options(ids: list[str], enc: dict[str, dict]) -> bool:
+    """One row per passage: A, B and C large, then the three at collection size."""
+    w, h, big, small = glass.GW + 12, glass.GH + 12, 4, 1.5
+    font, name = ImageFont.load_default(size=44), ImageFont.load_default(size=34)
+    row = h * big + 120
+    im = Image.new('RGB', (3 * (w * big + 40) + 3 * (round(w * small) + 20) + 60, len(ids) * row), '#2a2833')
+    draw, ok = ImageDraw.Draw(im), True
+    for r, i in enumerate(ids):
+        mod, y = i.replace('-', '_'), r * row + 90
+        draw.text((40, r * row + 26), f'{i[4:].lstrip("0")}. {enc[i]["title"]}', '#ffffff', font=name)
+        for k, (letter, path) in enumerate((('A', f'scenes.{mod}'), ('B', f'options.{mod}_b'), ('C', f'options.{mod}_c'))):
+            win = importlib.import_module(f'story_cards.{path}').scene()
+            for p in win.problems():
+                ok = False
+                print(f'{i} {letter}: {p}')
+            f = framed(win.image())
+            for scale, x, yy in ((big, 40 + k * (w * big + 40), y), (small, 60 + 3 * (w * big + 40) + k * (round(w * small) + 20), y + 200)):
+                s = f.resize((round(w * scale), round(h * scale)), Image.NEAREST)
+                im.paste(s, (x, yy), s)
+                draw.text((x, yy - (0 if scale == big else 54)), letter, '#ffd447', font=font)
+    im.save(OPTION_SHEET, optimize=True)
+    print(f'look at {OPTION_SHEET.relative_to(ROOT)}')
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('ids', nargs='*')
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--options', action='store_true')
     args = ap.parse_args()
     enc, have = built(), painted()
+    if args.options:
+        ids = args.ids or sorted({p.stem[:-2].replace('_', '-') for p in OPTIONS.glob('*_b.py')})
+        return 0 if options(ids, enc) else 2
     if args.list:
         for i, e in enc.items():
             mark = importlib.import_module(f'story_cards.scenes.{i.replace("-", "_")}').STATUS if i in have else '-'
