@@ -170,7 +170,7 @@ re-run it.
   the painted foes. Needs human review.
 
 - `thunder-cloud-heavy` (`src/assets/foes/thunder-cloud-heavy.webp`, 2026-12-28) is the thunder
-  cloud's charging turn and heavy attack, **AI-drafted, needs human review**. Recipe:
+  cloud's charging turn and heavy attack, **AI-drafted, approved 2026-12-28**. Recipe:
   1. `art/foe-wip/thunder-cloud-heavy/body.png` is `storm-cloud-qwen/idle-0.png` with the rain and
      background noise removed (largest shape kept, laid on flat grey 180,179,182).
   2. `CELL=1024 gen_qwen_edit.py body.png <dir>/charge 0 1 7 "$(cat prompt-charge.txt)"`, and the same
@@ -180,7 +180,7 @@ re-run it.
      The giant bolt, dark sky and ground rings are drawn by the game (`src/scenes/fx/heavyFx.ts`).
 - The other `<foe>-heavy.webp` sheets (rock-rhino, grain-scarab, wave, deluge, viper, fire-spirit,
   shade-wisp, surf-wisp, slime-lava, whirlwind, storm-wisp, squall, gust, wind-wisp; 2026-12-28) are
-  **AI-drafted, needs human review**. `scripts/art/comfy/heavy_poses.py render` has local
+  **AI-drafted, approved 2026-12-28**. `scripts/art/comfy/heavy_poses.py render` has local
   Qwen-Image-Edit redraw two to four of each foe's own frames as key poses (prompts in the script)
   into `art/foe-wip/<foe>-heavy/`, then its charging pose once more with a pained face (`hurt.png`,
   for the thunder cloud too); `build_heavy.py` cuts them out, matches their size to the ordinary
