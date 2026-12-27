@@ -24,6 +24,7 @@ import { QuestionDeck } from '../../core/quiz/QuestionDeck';
 import { createRng, type Rng } from '../../core/rng';
 import { shuffleChoices } from '../../core/quiz/shuffleChoices';
 import { ENCOUNTERS, getEncounter, nextEncounter, RUNE_SOURCES } from '../../content';
+import { loadHeavySheets } from './FoeSprite';
 import { childrenOf } from '../../core/map/worldMap';
 import { sectionQuestions } from '../../core/content/types';
 import { ownedArmor } from '../../core/progress/progress';
@@ -145,6 +146,20 @@ export class BattleScene extends Phaser.Scene {
     super('battle');
   }
 
+  private currentEncounter(): Encounter {
+    return getEncounter(
+      (this.registry.get('encounterId') as string | undefined) ??
+        (this.registry.get('debug') as DebugParams).encounter,
+    );
+  }
+
+  preload(): void {
+    loadHeavySheets(
+      this,
+      this.currentEncounter().waves.flatMap((w) => [w.sprite, w.partner?.sprite]),
+    );
+  }
+
   create(): void {
     // Scene instances are reused on restart, so reset all per-fight state here.
     this.gift = null;
@@ -171,9 +186,7 @@ export class BattleScene extends Phaser.Scene {
     this.spoken = [];
 
     this.debug = this.registry.get('debug') as DebugParams;
-    this.encounter = getEncounter(
-      (this.registry.get('encounterId') as string | undefined) ?? this.debug.encounter,
-    );
+    this.encounter = this.currentEncounter();
     const attempt = (this.registry.get('attempt') as number | undefined) ?? 0;
     const seed = ((this.registry.get('seed') as number) + attempt) >>> 0;
     const rng = createRng(seed);
@@ -936,6 +949,7 @@ export class BattleScene extends Phaser.Scene {
     if (res.move === 'charge') {
       sfx.play('foeCharge');
       await attacker.foePowerUp();
+      this.placeFoeBar(); // clear of a body that has swelled up
       this.sync();
       return;
     }
@@ -975,7 +989,15 @@ export class BattleScene extends Phaser.Scene {
       }
       this.sync();
     };
-    if (attacker.foeSprite?.beamOffset) {
+    if (strike && attacker.foeSprite?.hasHeavy) {
+      // Its health bar steps aside, so nothing hides the attack.
+      const bar = attacker === this.back && this.backBar ? this.backBar : this.foeBar;
+      this.tweens.add({ targets: bar, alpha: 0, duration: 180 });
+      cry();
+      await attacker.foeHeavy({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
+      this.placeFoeBar();
+      this.tweens.add({ targets: bar, alpha: 1, duration: 180 });
+    } else if (attacker.foeSprite?.beamOffset) {
       cry();
       await attacker.foeBeam({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
     } else {

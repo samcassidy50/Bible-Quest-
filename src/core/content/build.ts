@@ -45,7 +45,7 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
       reference: formatReference(parsePassage(sub)),
       verses: resolvePassage(bible, sub),
       // The passage's last foe is its boss.
-      foe: { ...toFoe(sec.foe), ...(i === f.sections.length - 1 ? { boss: true } : {}) },
+      foe: toFoe(sec.foe, i === f.sections.length - 1),
       orbs: sec.orbs,
     };
   });
@@ -81,11 +81,12 @@ type RawFoe = { color: string; partner?: RawFoe; habit?: HabitId | 'none' } & Om
   'color' | 'partner' | 'habit'
 >;
 
-function toFoe({ partner, habit: named, ...w }: RawFoe): EncounterFoe {
-  const habit = habitFor(w.sprite, named);
+function toFoe({ partner, habit: named, ...w }: RawFoe, boss = false): EncounterFoe {
+  const habit = habitFor(w.sprite, named, boss);
   return {
     ...w,
     ...(habit ? { habit } : {}),
+    ...(boss ? { boss } : {}),
     color: parseInt(w.color.slice(1), 16),
     ...(partner ? { partner: toFoe(partner) } : {}),
   };

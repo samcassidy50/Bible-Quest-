@@ -169,6 +169,22 @@ re-run it.
   face inconsistent. Same layout as
   the painted foes. Needs human review.
 
+- `thunder-cloud-heavy` (`src/assets/foes/thunder-cloud-heavy.webp`, 2026-12-28) is the thunder
+  cloud's charging turn and heavy attack, **AI-drafted, needs human review**. Recipe:
+  1. `art/foe-wip/thunder-cloud-heavy/body.png` is `storm-cloud-qwen/idle-0.png` with the rain and
+     background noise removed (largest shape kept, laid on flat grey 180,179,182).
+  2. `CELL=1024 gen_qwen_edit.py body.png <dir>/charge 0 1 7 "$(cat prompt-charge.txt)"`, and the same
+     for `roar`: Qwen changes the face and leaves the body as it was.
+  3. `build_heavy_cloud.py <dir> src/assets/foes/thunder-cloud-heavy.webp` (ComfyUI's Python) lays both
+     faces on the one body and animates the swelling, the inner light and the crawling lightning.
+     The giant bolt, dark sky and ground rings are drawn by the game (`src/scenes/fx/heavyFx.ts`).
+- The other `<foe>-heavy.webp` sheets (rock-rhino, grain-scarab, wave, deluge, viper, fire-spirit,
+  shade-wisp, surf-wisp, slime-lava, whirlwind, storm-wisp, squall, gust, wind-wisp; 2026-12-28) are
+  **AI-drafted, needs human review**. `scripts/art/comfy/heavy_poses.py render` has local
+  Qwen-Image-Edit redraw two to four of each foe's own frames as key poses (prompts in the script)
+  into `art/foe-wip/<foe>-heavy/`; `build_heavy.py` cuts them out, matches their size to the ordinary
+  sheet, and adds the swelling, glow and sparks.
+
 - `squall` (`src/assets/foes/squall-smooth.png`, 2026-12-22) is a **smooth redraw of the painted
   squall, AI-drafted, needs human review**. Qwen redrew the body differently in every frame, so only
   one body is used and code moves it. Work files are in `art/foe-wip/squall-qwen/`. Recipe:

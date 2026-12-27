@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { FoeSpriteId } from '../../core/content/schema';
+import type { Tint } from '../fx/heavyFx';
 import { RIG_FOE_IDS, rigFoe, type RigFoeId } from '../../core/content/rigFoe';
 import slimeBlueUrl from '../../assets/foes/slime-blue-smooth.png';
 import slimeLavaUrl from '../../assets/foes/slime-lava-smooth.png';
@@ -11,6 +12,21 @@ import hisslingUrl from '../../assets/foes/hissling-smooth.png';
 import viperUrl from '../../assets/foes/viper-smooth.png';
 import gustUrl from '../../assets/foes/gust-smooth.png';
 import thunderCloudUrl from '../../assets/foes/thunder-cloud-smooth.png';
+import thunderCloudHeavyUrl from '../../assets/foes/thunder-cloud-heavy.webp';
+import rockRhinoHeavyUrl from '../../assets/foes/rock-rhino-heavy.webp';
+import grainScarabHeavyUrl from '../../assets/foes/grain-scarab-heavy.webp';
+import waveHeavyUrl from '../../assets/foes/wave-heavy.webp';
+import delugeHeavyUrl from '../../assets/foes/deluge-heavy.webp';
+import viperHeavyUrl from '../../assets/foes/viper-heavy.webp';
+import fireSpiritHeavyUrl from '../../assets/foes/fire-spirit-heavy.webp';
+import shadeWispHeavyUrl from '../../assets/foes/shade-wisp-heavy.webp';
+import surfWispHeavyUrl from '../../assets/foes/surf-wisp-heavy.webp';
+import slimeLavaHeavyUrl from '../../assets/foes/slime-lava-heavy.webp';
+import whirlwindHeavyUrl from '../../assets/foes/whirlwind-heavy.webp';
+import stormWispHeavyUrl from '../../assets/foes/storm-wisp-heavy.webp';
+import squallHeavyUrl from '../../assets/foes/squall-heavy.webp';
+import gustHeavyUrl from '../../assets/foes/gust-heavy.webp';
+import windWispHeavyUrl from '../../assets/foes/wind-wisp-heavy.webp';
 import famineCowUrl from '../../assets/foes/famine-cow-smooth.png';
 import waveUrl from '../../assets/foes/wave-smooth.png';
 import delugeUrl from '../../assets/foes/deluge-smooth.png';
@@ -89,7 +105,65 @@ interface Sheet {
    * finer sheet steps through the same sizes on screen as the pixel art it replaces.
    */
   detail?: number;
+  /**
+   * Its own art for a charging turn and the heavy attack on the turn after it. Without one, the foe
+   * trembles in a golden light and strikes with its ordinary attack.
+   */
+  heavy?: HeavySheet;
 }
+
+/**
+ * A second sheet at the same pixel size as the main one, 8 columns by 2 rows. Charge row: 0-3 gather
+ * strength once, 4-7 loop until its next turn. Heavy row: 0 crouch, 1 rear up, 2-4 the attack
+ * (looping), 5 easing off, 6 and 7 spent.
+ */
+interface HeavySheet {
+  url: string;
+  cell: number;
+  feet: { x: number; y: number };
+  /** Where the attack leaves the foe, in native pixels from its feet. */
+  mouth: { x: number; y: number };
+  /** How tall it stands once charged, in native pixels. */
+  tall: number;
+  style: HeavyStyle;
+  /** Its colour (default gold). */
+  tint?: Tint;
+}
+
+/**
+ * How a heavy attack goes (Fighter.foeHeavy). From a distance: a lightning `bolt`, a `gale` of wind
+ * or a `blast` (a ball of power). Up close: a head-down `ram`, a `leap`, or a wave's `crash`.
+ */
+export type HeavyStyle = 'bolt' | 'gale' | 'blast' | 'ram' | 'leap' | 'crash';
+
+const GOLD: Tint = { glow: '255,226,150', line: 0xffdc78 };
+const EMBER: Tint = { glow: '255,150,60', line: 0xff9a3c };
+const VIOLET: Tint = { glow: '190,110,255', line: 0xa050ff };
+const AQUA: Tint = { glow: '110,225,255', line: 0x6fd8ff };
+const WIND: Tint = { glow: '200,240,255', line: 0xa9dcf5 };
+
+/** Heavy sheets built by scripts/art/comfy/build_heavy.py, whose cells have room added all round. */
+function heavy(
+  url: string,
+  base: Pick<Sheet, 'cell' | 'feet'>,
+  style: HeavyStyle,
+  tint: Tint,
+  tall: number,
+  mouth: [number, number] = [0, 0],
+): HeavySheet {
+  return {
+    url,
+    cell: base.cell + 80,
+    feet: { x: base.feet.x + 40, y: base.feet.y + 64 },
+    mouth: { x: mouth[0], y: mouth[1] },
+    tall,
+    style,
+    tint,
+  };
+}
+const HEAVY_COLS = 8;
+/** How long the foe takes to gather its strength, in ms. */
+const GATHER_MS = 900;
 
 /**
  * Original foes painted by scripts/art/paint_foes.py: every sheet has the same layout, with the
@@ -194,6 +268,15 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     bodyHeight: 184,
     shadow: 128,
     front: 72,
+    // AI-drafted faces on the same body (scripts/art/comfy/build_heavy_cloud.py).
+    heavy: {
+      url: thunderCloudHeavyUrl,
+      cell: 352,
+      feet: { x: 176, y: 320 },
+      mouth: { x: -17, y: -76 },
+      tall: 201,
+      style: 'bolt',
+    },
   },
   wave: { ...smooth(waveUrl, 128, [64, 120], { bodyHeight: 54, shadow: 60, front: 26 }), ...GLIDE },
   deluge: {
@@ -425,11 +508,40 @@ SHEETS['famine-cow'] = {
   gait: cow.gait,
 };
 
+/** Charging and heavy-attack sheets built from each foe's own poses: url, style, colour, and where it leaves them. */
+const HEAVY: Partial<
+  Record<
+    FoeSpriteId,
+    [url: string, style: HeavyStyle, tint: Tint, tall: number, mouth?: [number, number]]
+  >
+> = {
+  'rock-rhino': [rockRhinoHeavyUrl, 'ram', EMBER, 152],
+  'grain-scarab': [grainScarabHeavyUrl, 'ram', GOLD, 129],
+  wave: [waveHeavyUrl, 'crash', AQUA, 135],
+  deluge: [delugeHeavyUrl, 'crash', AQUA, 201],
+  viper: [viperHeavyUrl, 'leap', EMBER, 188],
+  'fire-spirit': [fireSpiritHeavyUrl, 'leap', EMBER, 127],
+  'shade-wisp': [shadeWispHeavyUrl, 'blast', VIOLET, 254, [-62, -140]],
+  'surf-wisp': [surfWispHeavyUrl, 'blast', AQUA, 238, [-95, -115]],
+  'slime-lava': [slimeLavaHeavyUrl, 'blast', EMBER, 162, [-105, -75]],
+  whirlwind: [whirlwindHeavyUrl, 'bolt', GOLD, 202, [-17, -80]],
+  'storm-wisp': [stormWispHeavyUrl, 'bolt', GOLD, 274, [-24, -145]],
+  squall: [squallHeavyUrl, 'gale', WIND, 140, [-10, -76]],
+  gust: [gustHeavyUrl, 'gale', WIND, 164, [-14, -90]],
+  'wind-wisp': [windWispHeavyUrl, 'gale', WIND, 253, [-4, -120]],
+};
+for (const [id, [url, style, tint, tall, mouth]] of Object.entries(HEAVY)) {
+  const sheet = SHEETS[id as FoeSpriteId];
+  sheet.heavy = heavy(url, sheet, style, tint, tall, mouth);
+}
+
 /** A finisher's sheet kept for comparison, e.g. `frames` for a foe whose game sheet is `parts`. */
 export type FoeVariant = 'parts' | 'frames';
 
 const textureKey = (id: FoeSpriteId, variant?: FoeVariant) =>
   variant ? `foe-${id}@${variant}` : `foe-${id}`;
+
+const heavyKey = (id: FoeSpriteId) => `foe-${id}-heavy`;
 
 function variantUrl(id: FoeSpriteId, variant: FoeVariant): string | undefined {
   return VARIANT_URLS[`../../assets/foes/variants/${id}@${variant}.png`];
@@ -442,6 +554,28 @@ export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
     for (const v of rigFoe(id)?.variants ?? []) {
       const url = variantUrl(id, v);
       if (url) load.spritesheet(textureKey(id, v), url, size);
+    }
+  }
+}
+
+/**
+ * Loads the heavy-attack sheets of these foes and drops the others: together they are too big to
+ * keep in a phone's memory. Call from a scene's `preload`.
+ */
+export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId | undefined>): void {
+  const wanted = new Set(ids);
+  for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
+    const sheet = SHEETS[id].heavy;
+    if (!sheet) continue;
+    const key = heavyKey(id);
+    if (!wanted.has(id)) {
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+    } else if (!scene.textures.exists(key)) {
+      const size = { frameWidth: sheet.cell, frameHeight: sheet.cell };
+      scene.load.spritesheet(key, sheet.url, size);
+      scene.load.once(`filecomplete-spritesheet-${key}`, () =>
+        scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR),
+      );
     }
   }
 }
@@ -468,7 +602,7 @@ export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager
  */
 export class FoeSprite extends Phaser.GameObjects.Container {
   /** States played so far, oldest first (for tests); `move` marks each walk across the field. */
-  readonly history: (FoeAnim | 'move')[] = [];
+  readonly history: (FoeAnim | 'move' | 'charge' | 'heavy')[] = [];
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly sheet: Sheet;
   private readonly pixelScale: number;
@@ -476,9 +610,18 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   private bounce?: Phaser.Tweens.Tween;
   private looping = false;
   private dead = false;
+  /** Holding its gathered strength: it rests in the charge loop instead of the idle one. */
+  private charged = false;
+  private readonly texture: string;
 
-  constructor(scene: Phaser.Scene, id: FoeSpriteId, size: number, variant?: FoeVariant) {
+  constructor(
+    scene: Phaser.Scene,
+    private readonly id: FoeSpriteId,
+    size: number,
+    variant?: FoeVariant,
+  ) {
     super(scene, 0, 0);
+    this.texture = textureKey(id, variant);
     this.sheet = SHEETS[id];
     // Whole-number scale keeps the pixels even; bosses (size > 1) are a step bigger.
     this.pixelScale = Math.round(this.sheet.scale * Math.max(1, size)) / (this.sheet.detail ?? 1);
@@ -491,7 +634,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
       0.3,
     );
     this.sprite = scene.add
-      .sprite(0, 0, textureKey(id, variant), 0)
+      .sprite(0, 0, this.texture, 0)
       .setOrigin(this.sheet.feet.x / this.sheet.cell, this.sheet.feet.y / this.sheet.cell)
       .setScale(this.pixelScale);
     this.add([shadow, this.sprite]);
@@ -511,6 +654,57 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   get beamOffset(): { x: number; y: number } | undefined {
     const b = this.sheet.beam;
     return b && { x: b.x * this.pixelScale, y: b.y * this.pixelScale };
+  }
+
+  /** Whether it has its own art for charging and for the heavy attack that follows. */
+  get hasHeavy(): boolean {
+    return this.sheet.heavy !== undefined && this.scene.textures.exists(heavyKey(this.id));
+  }
+
+  get heavyStyle(): HeavyStyle | undefined {
+    return this.sheet.heavy?.style;
+  }
+
+  /** The colour of its gathered strength. */
+  get tint(): Tint {
+    return this.sheet.heavy?.tint ?? GOLD;
+  }
+
+  /** Whether it glides above the ground rather than standing on it. */
+  get floats(): boolean {
+    return this.sheet.gait === 'glide';
+  }
+
+  /** Where its heavy attack leaves it, in screen px from its feet. */
+  get heavyOffset(): { x: number; y: number } {
+    const m = this.sheet.heavy?.mouth ?? { x: 0, y: 0 };
+    return { x: m.x * this.pixelScale, y: m.y * this.pixelScale };
+  }
+
+  /** Gathers its strength once, then holds it in a loop until `beginHeavy()`. */
+  powerUp(): Promise<void> {
+    if (this.dead || !this.hasHeavy) return Promise.resolve();
+    this.history.push('charge');
+    this.charged = true;
+    return new Promise((resolve) => {
+      this.step('charge', [0, 1, 2, 3], GATHER_MS / 4, false, () => {
+        if (this.looping) this.idle();
+        else this.showHeavy('charge', 4);
+        resolve();
+      });
+    });
+  }
+
+  /** Lets its gathered strength go: from here the scene poses it with `heavyFrames()`. */
+  beginHeavy(): void {
+    this.history.push('heavy');
+    this.charged = false;
+  }
+
+  /** Shows these frames of the heavy attack in turn, over and over until the next call. */
+  heavyFrames(frames: number[], frameMs = 90): void {
+    if (this.dead) return;
+    this.step('heavy', frames, frameMs, true);
   }
 
   /** Whether its attack is a head-down charge across the field. */
@@ -563,13 +757,16 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   }
 
   get bodyHeight(): number {
-    return this.sheet.bodyHeight * this.pixelScale;
+    const tall = this.charged ? this.sheet.heavy?.tall : undefined;
+    return (tall ?? this.sheet.bodyHeight) * this.pixelScale;
   }
 
   /** Starts the idle loop (and returns to it after other states). */
   idle(): void {
     this.looping = true;
-    if (!this.dead) this.run('idle', 110, true);
+    if (this.dead) return;
+    if (this.charged) this.step('charge', [4, 5, 6, 7], 110, true);
+    else this.run('idle', 110, true);
   }
 
   /**
@@ -618,7 +815,10 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   /** Plays a state once over `ms` (default: a natural pace). Resolves when it ends. */
   play(anim: Exclude<FoeAnim, 'idle'>, ms?: number, onFrame?: (k: number) => void): Promise<void> {
     if (this.dead) return Promise.resolve();
-    if (anim === 'death') this.dead = true;
+    if (anim === 'death') {
+      this.dead = true;
+      this.charged = false;
+    }
     this.history.push(anim);
     return new Promise((resolve) => {
       this.run(anim, (ms ?? this.naturalMs(anim)) / this.sheet.frames[anim], false, onFrame, () => {
@@ -641,12 +841,49 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   private face(dir: 1 | -1): void {
     const flip = dir === 1;
     if (this.sprite.flipX === flip) return;
-    const fx = this.sheet.feet.x / this.sheet.cell;
+    const fx = this.sprite.flipX ? 1 - this.sprite.originX : this.sprite.originX;
     this.sprite.setFlipX(flip).setOrigin(flip ? 1 - fx : fx, this.sprite.originY);
   }
 
   private show(anim: FoeAnim, k: number): void {
+    this.useSheet(this.texture, this.sheet);
     this.sprite.setFrame(ROWS.indexOf(anim) * this.sheet.cols + k);
+  }
+
+  private showHeavy(row: 'charge' | 'heavy', k: number): void {
+    this.useSheet(heavyKey(this.id), this.sheet.heavy!);
+    this.sprite.setFrame((row === 'charge' ? 0 : HEAVY_COLS) + k);
+  }
+
+  /** Swaps between the main and the heavy sheet, keeping the feet where they are. */
+  private useSheet(key: string, { cell, feet }: Pick<Sheet, 'cell' | 'feet'>): void {
+    if (this.sprite.texture.key === key) return;
+    const fx = feet.x / cell;
+    this.sprite.setTexture(key).setOrigin(this.sprite.flipX ? 1 - fx : fx, feet.y / cell);
+  }
+
+  /** Steps through frames of the heavy sheet, once or over and over. */
+  private step(
+    row: 'charge' | 'heavy',
+    frames: number[],
+    frameMs: number,
+    loop: boolean,
+    done?: () => void,
+  ): void {
+    this.stepper?.remove();
+    this.showHeavy(row, frames[0]!);
+    if (loop && frames.length < 2) return;
+    this.stepper = this.scene.tweens.addCounter({
+      from: 0,
+      to: frames.length,
+      duration: frames.length * frameMs,
+      repeat: loop ? -1 : 0,
+      onUpdate: (tween) => {
+        const k = Math.min(frames.length - 1, Math.floor(tween.getValue() ?? 0));
+        this.showHeavy(row, frames[k]!);
+      },
+      onComplete: () => done?.(),
+    });
   }
 
   private run(

@@ -1,6 +1,6 @@
 # Spec: foe habits
 
-Status: **draft for review** (2026-12-27). Release 1 (Storm and Fire) is built; Release 2 is not. All player-facing text is a draft until a human reviews it.
+Status: **draft for review** (2026-12-27). Release 1 (Storm and Fire) is built; Release 2 is not. Since 2026-12-28 the heaviest foes of other families **charge and strike** as well: rock rhino, stone golem, grain scarab, wave, deluge and surf wisp always, shade wisp and viper only as bosses. For those foes this replaces the heal, shell or steal planned below. All player-facing text is a draft until a human reviews it.
 
 ## Problem Statement
 

@@ -118,6 +118,7 @@ To keep combat age-appropriate and theologically careful, foes are **personified
 - **Storm: charge, then strike.** A turn gathering strength (no attack), then a hit at 1.5×. These foes have 1.45× health, so they take 3 right answers.
 - **Fire: burn.** A hit at 0.6× that keeps burning after each of the hero's next two actions, also into the passage's next fight. It never takes the last point of health.
 - **Bosses** (each passage's last foe) of these families have 1.3× health (4 right answers) and add a charge and strike to their habit; a storm boss strikes at 1.8×.
+- **Heavy hitters** outside those families also charge, then strike, in the same way: rock rhino, stone golem, grain scarab, wave, deluge and surf wisp always; shade wisp and viper only as bosses. Each has its own charging pose and heavy attack: a ram, a breaking wave, a leap or a ball of power.
 
 One Shield block stops a whole hit and anything that comes with it. A card explains each habit the first time it is met (draft text in `scenes/battle/moveInfo.ts`). An encounter can override a foe's habit with `habit` (`charge`, `burn` or `none`). Rules are in `core/battle/habits.ts` and numbers in `TUNING.habits`. The other families are plain hitters until Release 2 of `docs/foe-habits-spec.md`.
 

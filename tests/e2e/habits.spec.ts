@@ -1,17 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { battle, heroTurn, playTurn, snap, state, tap, waitFor } from './helpers';
+import { battle, closeCard, heroTurn, playTurn, snap, state, tap, waitFor } from './helpers';
 
 // Foe habits (docs/foe-habits-spec.md): gen-008 has storm foes, gen-006 fire foes.
 test.describe.configure({ timeout: 90_000 });
 
 const ARMED = 'specials=sword,shield&energy=10&freeze=1&fast=1&narration=off';
-
-/** Waits for a habit card, then closes it. */
-async function closeCard(page: Parameters<typeof tap>[0], title: string): Promise<void> {
-  await waitFor(page, `s.battle && s.battle.habitCard === '${title}'`);
-  await tap(page, 'habit-continue');
-  await heroTurn(page);
-}
 
 test('a storm foe shows its charge, then a strike that the Shield stops', async ({ page }) => {
   await page.goto(`/?scene=battle&encounter=gen-008&seed=5&${ARMED}`);
@@ -55,4 +48,36 @@ test('without the Shield the same foe just hits, with no card', async ({ page })
   await page.goto('/?scene=battle&encounter=gen-008&seed=5&specials=sword&freeze=1&fast=1');
   await heroTurn(page);
   expect(await battle(page)).toMatchObject({ nextMove: 'hit', habitCard: null });
+});
+
+test('the thunder cloud charges in its own art, holds it, then lands its heavy attack', async ({
+  page,
+}) => {
+  await page.goto(`/?scene=battle&encounter=gen-168&seed=5&${ARMED}`);
+  await closeCard(page, 'Big Strike!');
+  await playTurn(page, 'attack', false);
+  await waitFor(page, "!s.busy && s.battle.nextMove === 'strike'");
+  let b = await battle(page);
+  expect(b.heroHp).toBe(b.heroMaxHp);
+  expect(b.foeAnims).toContain('charge');
+  expect(b.foeAnims).not.toContain('heavy');
+  await snap(page, test.info().outputPath('cloud-charged.png'));
+
+  await playTurn(page, 'attack', false);
+  await waitFor(page, "!s.busy && s.battle.nextMove === 'charge'");
+  b = await battle(page);
+  expect(b.foeAnims).toContain('heavy');
+  expect(b.heroHp).toBeLessThan(b.heroMaxHp);
+});
+
+test('a wave charges too, and one Shield block stops its crash', async ({ page }) => {
+  await page.goto(`/?scene=battle&encounter=gen-023&seed=5&${ARMED}`);
+  await closeCard(page, 'Big Strike!');
+  await playTurn(page, 'attack', false);
+  await waitFor(page, "!s.busy && s.battle.nextMove === 'strike'");
+  await playTurn(page, 'shield', false);
+  await waitFor(page, "!s.busy && s.battle.nextMove === 'charge'");
+  const b = await battle(page);
+  expect(b.foeAnims).toEqual(expect.arrayContaining(['charge', 'heavy']));
+  expect(b.heroHp).toBe(b.heroMaxHp);
 });

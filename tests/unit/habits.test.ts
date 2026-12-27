@@ -200,6 +200,16 @@ describe('families', () => {
     expect(habitFor('gust', 'none')).toBeUndefined();
     expect(habitFor('shade-wisp', 'burn')).toBe('burn');
   });
+
+  it('make the big bruisers charge, and shadows and vipers only as bosses', () => {
+    for (const s of ['rock-rhino', 'grain-scarab', 'wave', 'deluge', 'surf-wisp'] as const)
+      expect(habitFor(s), s).toBe('charge');
+    for (const s of ['shade-wisp', 'viper'] as const) {
+      expect(habitFor(s), s).toBeUndefined();
+      expect(habitFor(s, undefined, true), s).toBe('charge');
+    }
+    expect(habitFor('hissling', undefined, true)).toBeUndefined();
+  });
 });
 
 describe('habit cards', () => {

@@ -4,7 +4,19 @@ import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
 import { FONT_UI, stopTweensOnDestroy, tweenAsync } from '../util';
 import { addGlow, GOLD_RGB } from '../fx/light';
+import {
+  darkenSky,
+  gale,
+  gatherSparks,
+  groundBlast,
+  lightningStrike,
+  powerBlast,
+  rushTrail,
+  splash,
+  type Point,
+} from '../fx/heavyFx';
 import type { FoeSpriteId } from '../../core/content/schema';
+import { FOE_FAMILY } from '../../core/content/foeFamilies';
 import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
 
 /** Layers of the beam, outside in: width in px and colour. */
@@ -306,6 +318,129 @@ export class Fighter extends Phaser.GameObjects.Container {
     await lift(0, 500);
   }
 
+  /**
+   * A charged foe's heavy attack: it crouches as the sky darkens, lets go in its own style (calling
+   * `onImpact` as the blow lands on `target`), then goes back to its spot.
+   */
+  async foeHeavy(target: Point, onImpact: () => void): Promise<void> {
+    const foe = this.foeSprite;
+    const style = foe?.heavyStyle;
+    if (!foe || !style) return;
+    foe.beginHeavy();
+    foe.heavyFrames([0]);
+    const lightBack = darkenSky(this.scene, 500);
+    await this.pause(200);
+    if (style === 'ram' || style === 'leap' || style === 'crash')
+      await this.heavyRush(foe, target, style, onImpact, lightBack);
+    else await this.heavyShot(foe, target, style, onImpact, lightBack);
+    foe.stop();
+  }
+
+  private pause(ms: number): Promise<void> {
+    return new Promise((resolve) =>
+      this.scene.tweens.addCounter({ duration: ms, onComplete: () => resolve() }),
+    );
+  }
+
+  /** Moves the drawn body (and its light) to `x`, `up` px off the ground; its shadow stays below. */
+  private async fly(x: number, up: number, duration: number, ease = 'Sine.inOut'): Promise<void> {
+    const moves = [
+      tweenAsync(this.scene, { targets: this, x, duration, ease }),
+      tweenAsync(this.scene, { targets: this.foeSprite!.art, y: -up, duration, ease }),
+    ];
+    if (this.aura)
+      moves.push(
+        tweenAsync(this.scene, { targets: this.aura, y: this.auraY - up, duration, ease }),
+      );
+    await Promise.all(moves);
+  }
+
+  /** The heavy attack from a distance: it rises, then looses a bolt, a gale or a ball of power. */
+  private async heavyShot(
+    foe: FoeSprite,
+    target: Point,
+    style: 'bolt' | 'gale' | 'blast',
+    onImpact: () => void,
+    lightBack: () => void,
+  ): Promise<void> {
+    const home = this.x;
+    foe.heavyFrames([1]);
+    // As high as fits under the fight's progress bar: it must stay in full view.
+    const most = style === 'bolt' ? 150 : 40;
+    const height = foe.floats
+      ? Phaser.Math.Clamp(this.y - this.figureHeight * 1.12 - 70, 20, most)
+      : 0;
+    await this.fly(Math.min(home, target.x + 330 + foe.frontReach * 0.5), height, 480);
+    const mouth = foe.heavyOffset;
+    const from = { x: this.x + mouth.x, y: this.y - height + mouth.y };
+    const roar = () => foe.heavyFrames([2, 3, 4], 80);
+    if (style === 'blast') {
+      await powerBlast(this.scene, from, target, this.y, foe.tint, roar, onImpact);
+    } else {
+      await this.pause(220); // hangs there for a moment before it lets go
+      roar();
+      const shoot = style === 'bolt' ? lightningStrike : gale;
+      await shoot(this.scene, from, target, this.y, foe.tint, onImpact);
+    }
+    foe.heavyFrames([5]);
+    lightBack();
+    await this.pause(140);
+    foe.heavyFrames([6]);
+    await this.pause(160);
+    foe.heavyFrames([7]);
+    await this.fly(home, 0, 560);
+  }
+
+  /** The heavy attack at close quarters: a ram, a leap onto the hero, or a wave breaking over them. */
+  private async heavyRush(
+    foe: FoeSprite,
+    target: Point,
+    style: 'ram' | 'leap' | 'crash',
+    onImpact: () => void,
+    lightBack: () => void,
+  ): Promise<void> {
+    const home = this.x;
+    const toX = Math.min(home, target.x + this.attackDistance * (style === 'crash' ? 0.8 : 0.9));
+    foe.heavyFrames([1]);
+    await this.fly(home + 46, 0, 380); // draws back
+    await this.pause(160);
+    const ms = Math.max(260, Math.abs(this.x - toX) * 0.6);
+    foe.heavyFrames([2, 3], 70);
+    const fiery = this.spriteId && FOE_FAMILY[this.spriteId] === 'fire';
+    const trail = style === 'crash' ? 0xd8f4ff : fiery ? foe.tint.line : undefined;
+    rushTrail(this.scene, this.x, toX, this.y, this.figureHeight, ms, foe.tint, trail);
+    if (style === 'leap') {
+      const mid = (this.x + toX) / 2;
+      await this.fly(mid, 90, ms * 0.55, 'Sine.out');
+      await this.fly(toX, 0, ms * 0.45, 'Quad.in');
+    } else {
+      // A wave swells as it comes.
+      if (style === 'crash')
+        this.scene.tweens.add({ targets: this.figure, scale: 1.55, duration: ms, ease: 'Quad.in' });
+      await this.fly(toX, 0, ms, 'Quad.in');
+    }
+    foe.heavyFrames([4]);
+    if (style === 'crash') splash(this.scene, target.x + 30, this.y, foe.tint);
+    groundBlast(this.scene, target.x + 20, target.y, this.y, foe.tint);
+    onImpact();
+    await this.pause(260);
+    foe.heavyFrames([5]);
+    lightBack();
+    if (style === 'crash')
+      this.scene.tweens.add({ targets: this.figure, scale: 1, duration: 420, ease: 'Sine.out' });
+    await this.pause(260);
+    foe.heavyFrames([6]);
+    await this.pause(160);
+    foe.heavyFrames([7]);
+    this.foeMove(1);
+    await tweenAsync(this.scene, {
+      targets: this,
+      x: home,
+      duration: Math.max(300, Math.abs(home - toX) * 0.85),
+      ease: 'Sine.inOut',
+    });
+  }
+
   get foeAnimHistory(): string[] {
     return this.foeSprite ? [...this.foeSprite.history] : [];
   }
@@ -333,13 +468,21 @@ export class Fighter extends Phaser.GameObjects.Container {
     this.shieldBubble?.setVisible(blocks > 0);
   }
 
-  /** A foe gathers its strength: it trembles while a golden light grows around it, and stays. */
+  /**
+   * A foe gathers its strength while a golden light grows around it, and holds it until its next
+   * turn: in its own charging art, or trembling if it has none.
+   */
   async foePowerUp(): Promise<void> {
     this.setCharged(true);
     if (this.aura) {
       const alpha = this.aura.alpha;
       this.aura.setAlpha(0);
       this.scene.tweens.add({ targets: this.aura, alpha, duration: 600 });
+    }
+    if (this.foeSprite?.hasHeavy) {
+      gatherSparks(this.scene, this.x, this.y + this.auraY, 900, this.foeSprite.tint);
+      await this.foeSprite.powerUp();
+      return;
     }
     await tweenAsync(this.scene, {
       targets: this.figure,
@@ -351,13 +494,20 @@ export class Fighter extends Phaser.GameObjects.Container {
     this.figure.x = 0;
   }
 
+  /** The middle of the drawn body, higher up for a foe that floats. */
+  private get auraY(): number {
+    return -this.figureHeight * (this.foeSprite?.floats ? 0.62 : 0.5);
+  }
+
   /** Shows or drops the light around a foe that is ready to strike. */
   setCharged(charged: boolean): void {
     this.aura?.destroy();
     this.aura = undefined;
     if (!charged) return;
     const size = Math.max(260, this.figureHeight * 2);
-    this.aura = addGlow(this.scene, 0, -this.figureHeight / 2, size, 0.75, { rgb: GOLD_RGB });
+    this.aura = addGlow(this.scene, 0, this.auraY, size, 0.75, {
+      rgb: this.foeSprite?.hasHeavy ? this.foeSprite.tint.glow : GOLD_RGB,
+    });
     this.addAt(this.aura, 0);
   }
 

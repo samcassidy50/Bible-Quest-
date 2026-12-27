@@ -6,6 +6,8 @@ import { ENCOUNTERS } from './content';
 import {
   battle,
   heroTurn,
+  loggedState,
+  logStates,
   playTurn,
   returningSave,
   seedSave,
@@ -98,13 +100,16 @@ test('the reading uses the recorded voice for every verse, timed by the clips', 
 
 test('every verse of the passage is read before the battle starts', async ({ page }) => {
   // The first reading of gen-007: Genesis 2:8–9.
+  await logStates(page);
   await page.goto('/?scene=scripture&encounter=gen-007&seed=1&fast=1');
   await waitFor(page, "s.scripture && s.scripture.encounter === 'gen-007'");
   const s0 = await scripture(page);
   expect(s0.verseRefs).toEqual(['2:8', '2:9']);
   expect(s0.spokenRefs.length).toBeLessThan(2);
   // The first word starts in the middle of the screen, where the spoken word stays.
-  expect(Math.abs(s0.tickerX - (await state(page)).gameWidth / 2)).toBeLessThan(60);
+  // Read from the log: by the time the page is asked, the text may have moved on.
+  const first = (await loggedState(page, "s.scripture && s.scripture.encounter === 'gen-007'"))!;
+  expect(Math.abs(first.scripture!.tickerX - first.gameWidth / 2)).toBeLessThan(60);
 
   // The moment the hero heads into the fight, the whole passage has been read, in order.
   await waitFor(page, 's.scripture && s.scripture.finishing', 60_000);

@@ -39,11 +39,26 @@ export const FOE_FAMILY: Record<FoeSpriteId, FoeFamily> = {
 /** Release 1 has the storm and fire habits; the other families are plain hitters for now. */
 const FAMILY_HABIT: Partial<Record<FoeFamily, HabitId>> = { storm: 'charge', fire: 'burn' };
 
-/** A foe's habit: the one its encounter names (`none` for a plain hitter), else its family's. */
+/** Heavy hitters outside the storm family: they gather their strength, then strike hard. */
+const HEAVY_HITTERS: ReadonlySet<FoeSpriteId> = new Set<FoeSpriteId>([
+  'rock-rhino',
+  'stone-golem',
+  'grain-scarab',
+  'wave',
+  'deluge',
+  'surf-wisp',
+]);
+/** These are heavy hitters only as a passage's boss; elsewhere they stay plain, for a rest. */
+const HEAVY_BOSSES: ReadonlySet<FoeSpriteId> = new Set<FoeSpriteId>(['shade-wisp', 'viper']);
+
+/** A foe's habit: the one its encounter names (`none` for a plain hitter), else its look's. */
 export function habitFor(
   sprite: FoeSpriteId | undefined,
   override?: HabitId | 'none',
+  boss = false,
 ): HabitId | undefined {
   if (override) return override === 'none' ? undefined : override;
-  return sprite && FAMILY_HABIT[FOE_FAMILY[sprite]];
+  if (!sprite) return undefined;
+  if (HEAVY_HITTERS.has(sprite) || (boss && HEAVY_BOSSES.has(sprite))) return 'charge';
+  return FAMILY_HABIT[FOE_FAMILY[sprite]];
 }

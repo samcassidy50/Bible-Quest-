@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ENCOUNTERS } from './content';
 import {
   battle,
+  closeCard,
   heroTurn,
   loggedState,
   logStates,
@@ -79,7 +80,8 @@ test('tapping through a fight: question card, specials and the ultimate', async 
   // Ultimate: no question, big hit, Faith resets.
   const foeHp = b.foeHp;
   await playTurn(page, 'ultimate');
-  await heroTurn(page);
+  // The next foe is the passage's boss, which charges: a card explains it first.
+  await closeCard(page, 'Big Strike!');
   b = await battle(page);
   expect(b.faith).toBe(0);
   expect(b.foeHp < foeHp || b.wave > 0).toBe(true);
