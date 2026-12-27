@@ -3,6 +3,7 @@ import type { HeroClipName } from '../../core/anim/heroClips';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
 import { FONT_UI, stopTweensOnDestroy, tweenAsync } from '../util';
+import { addGlow, GOLD_RGB } from '../fx/light';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
 
@@ -59,6 +60,8 @@ export class Fighter extends Phaser.GameObjects.Container {
   readonly rig?: HeroSprite;
   readonly foeSprite?: FoeSprite;
   private shieldBubble?: Phaser.GameObjects.Arc;
+  /** The light a foe gathers while it charges, until it strikes. */
+  private aura?: Phaser.GameObjects.Image;
   private stunText?: Phaser.GameObjects.Text;
   /** The figure's own height scale: a placeholder's idle pulse always breathes from here. */
   private baseScaleY = 1;
@@ -328,6 +331,34 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.addAt(this.shieldBubble, 0);
     }
     this.shieldBubble?.setVisible(blocks > 0);
+  }
+
+  /** A foe gathers its strength: it trembles while a golden light grows around it, and stays. */
+  async foePowerUp(): Promise<void> {
+    this.setCharged(true);
+    if (this.aura) {
+      const alpha = this.aura.alpha;
+      this.aura.setAlpha(0);
+      this.scene.tweens.add({ targets: this.aura, alpha, duration: 600 });
+    }
+    await tweenAsync(this.scene, {
+      targets: this.figure,
+      x: 7,
+      duration: 45,
+      yoyo: true,
+      repeat: 7,
+    });
+    this.figure.x = 0;
+  }
+
+  /** Shows or drops the light around a foe that is ready to strike. */
+  setCharged(charged: boolean): void {
+    this.aura?.destroy();
+    this.aura = undefined;
+    if (!charged) return;
+    const size = Math.max(260, this.figureHeight * 2);
+    this.aura = addGlow(this.scene, 0, -this.figureHeight / 2, size, 0.75, { rgb: GOLD_RGB });
+    this.addAt(this.aura, 0);
   }
 
   setStunned(stunned: boolean): void {

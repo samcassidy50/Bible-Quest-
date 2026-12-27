@@ -15,7 +15,7 @@ export class HpBar extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     x: number,
     y: number,
-    private readonly widthPx: number,
+    readonly widthPx: number,
     private readonly color: number,
     name: string,
     private max: number,

@@ -249,6 +249,57 @@ export const SFX = {
       },
     ],
   },
+  /** A foe gathering strength: a low rumble that climbs. */
+  foeCharge: {
+    layers: [
+      {
+        wave: 'triangle',
+        freq: 90,
+        freqEnd: 260,
+        dur: 0.6,
+        attack: 0.2,
+        release: 0.15,
+        volume: 0.4,
+      },
+      {
+        wave: 'noise',
+        dur: 0.6,
+        attack: 0.35,
+        release: 0.12,
+        lowpass: 400,
+        lowpassEnd: 2200,
+        volume: 0.28,
+      },
+    ],
+  },
+  /** The strike after a charge landing: a deep thud with a crack on top. */
+  foeStrike: {
+    layers: [
+      {
+        wave: 'sine',
+        freq: 130,
+        freqEnd: 45,
+        dur: 0.4,
+        attack: 0.002,
+        release: 0.25,
+        volume: 0.75,
+      },
+      { wave: 'noise', dur: 0.22, attack: 0.001, release: 0.18, lowpass: 1600, volume: 0.45 },
+    ],
+  },
+  /** Burning: a short crackle. */
+  burn: {
+    layers: [0, 0.07, 0.12, 0.2].map((delay) => ({
+      wave: 'noise' as const,
+      dur: 0.07,
+      attack: 0.002,
+      release: 0.05,
+      highpass: 900,
+      lowpass: 4200,
+      volume: 0.28,
+      delay,
+    })),
+  },
   hurt: {
     layers: [
       {

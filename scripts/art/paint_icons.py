@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Paints the small battle icons (action buttons and the energy bolt) as pixel art. Original
+Paints the small battle icons (action buttons, the energy bolt and the foes' next moves) as pixel art. Original
 designs, deterministic.
 
     python3 scripts/art/paint_icons.py            # writes src/assets/items/icons.png
@@ -14,6 +14,7 @@ game shows them at whole-number scales. Needs Pillow.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -27,7 +28,8 @@ OUT = ROOT / 'src' / 'assets' / 'items' / 'icons.png'
 PREVIEW = ROOT / 'art' / 'icons-preview.png'
 
 S = 20
-ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy']
+ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy',
+         'move-hit', 'move-burn', 'move-charge', 'move-strike']
 
 STEEL = [hexc(c) for c in ('ffffff', 'dfe6ee', 'a9b4c2', '6e7a8a')]
 SPIRIT = [hexc(c) for c in ('ffffff', 'd4f1ff', '8fd0f5', '4a9bd6')]
@@ -38,6 +40,11 @@ RUBY = [hexc(c) for c in ('ffc2d6', 'e8517f', 'b22e5a', '7a1a3a')]
 BOLT = [hexc(c) for c in ('fffbe0', 'ffd94a', 'f2a51e', 'c9780f')]
 WING = [hexc(c) for c in ('ffffff', 'f8f4e8', 'ddd4bf', 'b4a587')]
 SPARK = hexc('fff6c2')
+CLAW = [hexc(c) for c in ('ffffff', 'f3ead6', 'cdbfa4', '9a8a70')]
+FIRE = [hexc(c) for c in ('ffb347', 'f2641e', 'c93a12', '8a1f0c')]
+EMBER = [hexc(c) for c in ('fffbe0', 'ffe066', 'ffc23d', 'f79a1e')]
+WIND = [hexc(c) for c in ('ffffff', 'c9ecff', '7cc4ee', '3f86bd')]
+BURST = [hexc(c) for c in ('ff9a8a', 'e23b3b', 'a81f2c', '6e1220')]
 
 
 class IconCanvas(Canvas):
@@ -172,12 +179,64 @@ def energy() -> Image.Image:
     return c.image()
 
 
+def move_hit() -> Image.Image:
+    """A plain hit: three claw marks."""
+    c = IconCanvas()
+    for dx in (0, 5, 10):
+        c.paint(polygon([(6 + dx, 2), (8 + dx, 3), (5 + dx, 12), (1 + dx, 18), (2 + dx, 11)]), CLAW, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_burn() -> Image.Image:
+    """A burning hit: a flame with a bright heart."""
+    c = IconCanvas()
+    outer = union(ellipse(10, 13, 6.5, 6), polygon([(3.5, 13), (5, 6), (8, 9), (10, 1), (14, 7), (15, 5), (16.5, 13)]))
+    c.paint(outer, FIRE)
+    inner = union(ellipse(10, 15, 3.5, 3.5), polygon([(6.5, 15), (10, 7), (13.5, 15)]))
+    c.paint(inner, EMBER, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_charge() -> Image.Image:
+    """Gathering strength: a swirl winding in to a bright centre."""
+    c = IconCanvas()
+    path: set[tuple[int, int]] = set()
+    for i in range(0, 260):
+        t = i / 259
+        a = -math.pi / 2 + t * math.pi * 3.6
+        r = 8.4 * (1 - t) + 1.2 * t
+        x, y = 10 + math.cos(a) * r, 10 + math.sin(a) * r
+        path |= {(int(x), int(y)), (int(x - 0.8), int(y))} if t < 0.8 else {(int(x), int(y))}
+    c.paint({p for p in path if 0 < p[0] < S - 1 and 0 < p[1] < S - 1}, WIND, edge=False)
+    c.dot([(9, 9), (10, 9), (9, 10), (10, 10)], BOLT[1])
+    c.outline()
+    return c.image()
+
+
+def move_strike() -> Image.Image:
+    """A big strike: a spiky burst with a warning mark."""
+    c = IconCanvas()
+    pts = []
+    for i in range(16):
+        a = -math.pi / 2 + i * math.pi / 8
+        r = 9.4 if i % 2 == 0 else 5.8
+        pts.append((10 + math.cos(a) * r, 10 + math.sin(a) * r))
+    c.paint(polygon(pts), BURST, edge=False)
+    c.dot([(x, y) for x in (9, 10) for y in range(5, 11)] + [(x, y) for x in (9, 10) for y in (13, 14)], SPARK)
+    c.outline()
+    return c.image()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--preview', action='store_true')
     args = ap.parse_args()
     painters = {'attack': attack, 'sword': sword, 'shield': shield, 'breastplate': breastplate,
-                'sandals': sandals, 'ultimate': helmet, 'energy': energy}
+                'sandals': sandals, 'ultimate': helmet, 'energy': energy,
+                'move-hit': move_hit, 'move-burn': move_burn, 'move-charge': move_charge,
+                'move-strike': move_strike}
     sheet = Image.new('RGBA', (S * len(ORDER), S), (0, 0, 0, 0))
     for i, name in enumerate(ORDER):
         sheet.paste(painters[name](), (i * S, 0))

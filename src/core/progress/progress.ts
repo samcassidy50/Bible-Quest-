@@ -66,6 +66,8 @@ export const saveSchema = z.object({
   seenOnMap: z.array(z.string()).catch([]),
   /** The guardian angel's intro has played (docs/intro-script.md). */
   introSeen: z.boolean().catch(false),
+  /** Foe habits whose card has been shown (core/battle/habits.ts). */
+  habitsSeen: z.array(z.string()).catch([]),
   /**
    * Blessings set in each item's slots. Saves from before blessings had `upgrades` instead; that field
    * is dropped on load (zod strips unknown keys) and the stars stay as the passage scores.
@@ -260,6 +262,12 @@ export function markSeenOnMap(save: SaveData, ids: readonly string[]): SaveData 
 
 export function markIntroSeen(save: SaveData): SaveData {
   return save.introSeen ? save : { ...save, introSeen: true };
+}
+
+/** Records that these foe habits have been explained, so each card shows only once. */
+export function markHabitsSeen(save: SaveData, habits: readonly string[]): SaveData {
+  const add = habits.filter((h) => !save.habitsSeen.includes(h));
+  return add.length === 0 ? save : { ...save, habitsSeen: [...save.habitsSeen, ...add] };
 }
 
 /**

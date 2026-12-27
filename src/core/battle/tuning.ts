@@ -25,6 +25,22 @@ export const TUNING = {
   energy: { max: 10, cost: { sword: 3, shield: 2 } },
 
   /**
+   * Foe habits (core/battle/habits.ts). A strike lands hard because the turn spent charging
+   * does nothing; a burning hit is weaker, and its ticks make up the rest. Set so win rates stay
+   * where they were without habits. Health is a multiple of the foe's own: enough that a normal charging foe takes 3 right answers and a boss
+   * with a strike 4, so the player sees what they do.
+   */
+  habits: {
+    strike: 1.5,
+    stormBossStrike: 1.8,
+    burnHit: 0.6,
+    burnTick: 0.2,
+    burnTicks: 2,
+    chargeHealth: 1.45,
+    bossHealth: 1.3,
+  },
+
+  /**
    * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each
    * question may take (the time bar); how long the hero runs up to each obstacle; and how long a
    * clear or a miss plays. One miss ends the run (a free retry follows). `stones`: what the

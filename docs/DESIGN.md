@@ -83,7 +83,7 @@ The target _layout and feel_ is the screenshot the project started from: a side-
   5. **Wrong:** the action's **base** version: Attack does 1× damage and a special has its weaker effect. The correct answer is shown with the relevant phrase of the verse highlighted. Learning comes first, so there is no extra punishment.
   6. _Optional, setting-controlled:_ a timer (off by default, 20 s when on; running out counts as wrong). There is no bonus for answering fast.
 - **Faith meter:** +1 for each correct answer, plus a +1 bonus for 3 correct in a row. Wrong answers don't drain it. At 5 it is full and the **Faith Ultimate** is ready (§2.6). The meter carries across waves within a fight and resets after each fight.
-- **Enemy turn:** the foe attacks on simple timing; damage is fixed per foe with light variance.
+- **Enemy turn:** the foe makes its next move, shown on the hero's turn as a badge beside its health bar (tap it for what it means). Most foes just hit, with fixed damage per foe and light variance; some have a habit (§2.4).
 - **Pairs and targeting:** some waves have two foes; tapping the back foe targets it, and a sweep can hit both. When the front one falls, the back one steps up.
 - **Leaving:** a ✕ Leave button (top right) pauses the fight and asks before going back to the map.
 - **Lose state:** if hero HP reaches 0, the hero falls, the HUD fades and the camera zooms in on the hero. The screen goes black except for a dim beam of light from the sky onto the hero. The player prays the start of the Lord's Prayer (Matthew 6:9-10, retold in `core/content/prayer.ts`), tapping once for each phrase; the beam brightens with each one. Then the hero rises at full life ("Full of life again!") and the screen fades to the map. There is no permanent loss: nothing is saved on a defeat, and the next try at the passage rolls differently.
@@ -112,6 +112,14 @@ To keep combat age-appropriate and theologically careful, foes are **personified
 **Foe review (2026-11-26):** every fight's foe was checked against the verses read before it, and foes that clashed with the passage were swapped, using only the existing sprites for now: no thorns or wild beasts before the Fall (Eden has Lazy Oozes and a Whisper of Want; the animals' creation has formless waters), no storms after the rain stops (receding waters and a restless wind while waiting for the dove, puddles as the earth dries), the violence of Gen 6 as a Strife Spark and a Raging Shadow, and Babel as Kiln Sparks ("bake them hard in the fire"), a Babble Gust and a Pride Brute. Purpose-made art (brick golems, a babble imp, fog, mud, a slug and others) is a possible later step.
 
 **Tone (decided 2026-12-18):** personified obstacles, chaos and feelings are the right tone. Tears and grief are never the foe themselves (crying for joy or at a death is not wrong): the foe is the obstacle around them, such as despair, fear or bitterness. Several foe sheets were restyled or replaced on 2026-12-10 (bats became shade wisps, slimes became stone golems), and the Joseph arc's feelings are still drawn with borrowed weather and slime sheets; `docs/new-foes-plan.md` plans 14 original foes for them (the grabsack, for greed, is built).
+
+**Habits (2026-12-27):** every foe look belongs to a family (`core/content/foeFamilies.ts`), and a family always fights the same way, so what a player learns once keeps helping. A habit switches on only once the hero owns the armor that answers it, and it only touches the fight, never the verses or questions. Built so far, both needing the Shield:
+
+- **Storm: charge, then strike.** A turn gathering strength (no attack), then a hit at 1.5×. These foes have 1.45× health, so they take 3 right answers.
+- **Fire: burn.** A hit at 0.6× that keeps burning after each of the hero's next two actions, also into the passage's next fight. It never takes the last point of health.
+- **Bosses** (each passage's last foe) of these families have 1.3× health (4 right answers) and add a charge and strike to their habit; a storm boss strikes at 1.8×.
+
+One Shield block stops a whole hit and anything that comes with it. A card explains each habit the first time it is met (draft text in `scenes/battle/moveInfo.ts`). An encounter can override a foe's habit with `habit` (`charge`, `burn` or `none`). Rules are in `core/battle/habits.ts` and numbers in `TUNING.habits`. The other families are plain hitters until Release 2 of `docs/foe-habits-spec.md`.
 
 ### 2.5 Progression (Phase 5+)
 
@@ -518,7 +526,7 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### 8.4 Balance simulation
 
-`tests/unit/balance.test.ts` runs 2,000 simulated passages per encounter at answer accuracies of 30%, 60%, and 90%. Targets (decided 2026-12-18): 60% accuracy wins at least 80% of the time, 90% accuracy at least 98%, and 30% more than 5%; at full accuracy each foe takes 2–3 hits. Struggling players can still win, so the game never blocks someone from moving on to the next passage.
+`tests/unit/balance.test.ts` runs 2,000 simulated passages per encounter at answer accuracies of 30%, 60%, and 90%. Targets (decided 2026-12-18): 60% accuracy wins at least 80% of the time, 90% accuracy at least 98%, and 30% more than 5%; at full accuracy each foe takes 2–3 hits. Passages with foe habits must meet the same targets in the hardest case (the Shield owned but no energy for it), where a charging foe takes 3 hits and a boss with a strike 4. Struggling players can still win, so the game never blocks someone from moving on to the next passage.
 
 ---
 
