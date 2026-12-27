@@ -11,9 +11,15 @@ const DEFAULTS = {
   autoCollect: false,
   unlockAll: false,
   oneShot: false,
+  habitsOff: false,
 };
 
 describe('parseDebugParams', () => {
+  it('?habits=off turns foe habits off', () => {
+    expect(parseDebugParams('?habits=off').habitsOff).toBe(true);
+    expect(parseDebugParams('?habits=on').habitsOff).toBe(false);
+  });
+
   it('returns safe defaults for an empty query', () => {
     expect(parseDebugParams('')).toEqual(DEFAULTS);
   });

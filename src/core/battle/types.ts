@@ -1,3 +1,5 @@
+import type { HabitId, MoveId } from './habits';
+
 /** The four pieces of armor the hero earns along the map. */
 export const SPECIAL_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
 export type SpecialId = (typeof SPECIAL_IDS)[number];
@@ -21,6 +23,10 @@ export interface FoeSpec {
   name: string;
   maxHp: number;
   attack: number;
+  /** What this foe does every time it is met (core/battle/habits.ts); none = it just hits. */
+  habit?: HabitId;
+  /** The passage's last foe: lasts longer and adds a charged strike to its habit. */
+  boss?: boolean;
   /**
    * A second foe fought in the same wave, standing behind this one. Hits land on the front foe
    * (the Sword and the ultimate sweep both); the two take turns attacking; when the front foe
@@ -41,6 +47,8 @@ export interface BattleConfig {
   ultimateUnlocked?: boolean;
   /** Faith meter at the start of the fight (debug `?faith=`); defaults to 0. */
   startingFaith?: number;
+  /** Debug `?habits=off`: every foe just hits. */
+  habitsOff?: boolean;
   /** Debug `?oneShot=1`: any hit that deals damage defeats the foe outright. */
   oneShot?: boolean;
   /** Blessings (core/battle/runes.ts), all optional: extra multiplier on hits after a right answer. */
@@ -75,6 +83,8 @@ export interface HeroActionResult {
   backDefeated: boolean;
   /** The front foe of a pair fell and the back one stepped up; the wave goes on. */
   steppedUp: boolean;
+  /** Damage the hero took from burning, after this action. */
+  burned: number;
   /** Set when the defeated foe was followed by a new wave. */
   nextWave: number | null;
   victory: boolean;
@@ -84,6 +94,10 @@ export interface EnemyTurnResult {
   foeId: string;
   /** Which foe of a pair attacked (always 'front' for a single foe). */
   attacker: 'front' | 'back';
+  /** What the foe did: a `charge` is not an attack, so it does no damage and uses no block. */
+  move: MoveId;
+  /** The hit set the hero burning. */
+  burning: boolean;
   /** Damage dealt to the hero after blocks. */
   damage: number;
   blocked: boolean;

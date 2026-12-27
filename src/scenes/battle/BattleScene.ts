@@ -3,12 +3,14 @@ import { BattleEngine } from '../../core/battle/BattleEngine';
 import {
   QUESTION_TIME_S,
   READING_SPEEDS,
+  markHabitsSeen,
   recordAsked,
   recordVictory,
 } from '../../core/progress/progress';
 import { createNarration, lineClip, type Narration, angelClip } from '../../services/narration';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
+import { habitsShown, type MoveId } from '../../core/battle/habits';
 import { pickAction } from '../../core/battle/simulate';
 import type {
   ActionId,
@@ -32,7 +34,10 @@ import { ActionBar } from './ActionBar';
 import { drawWaveBar } from './waveBar';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
+import { HabitCard } from './HabitCard';
 import { HpBar } from './HpBar';
+import { BADGE_GAP, MoveBadge } from './MoveBadge';
+import { HABIT_CARD, moveCard, type MoveCard } from './moveInfo';
 import { HeroHud, HUD_H } from './HeroHud';
 import { QuestionCard, type CardVoice } from './QuestionCard';
 import { BLESSING_CARD_MS, BlessingCard } from './BlessingCard';
@@ -99,6 +104,11 @@ export class BattleScene extends Phaser.Scene {
   /** Tap areas over a pair's two foes and the marker over the targeted one. */
   private targetZones: Phaser.GameObjects.Zone[] = [];
   private targetMarker?: Phaser.GameObjects.Text;
+  /** Each foe's next move, beside its health bar on the hero's turn. */
+  private moveBadge!: MoveBadge;
+  private backMoveBadge!: MoveBadge;
+  /** The open card that explains a foe's habit, and its title. */
+  private habitCard?: { card: HabitCard; title: string };
   private wavePips!: Phaser.GameObjects.Graphics;
   private actionBar!: ActionBar;
   private card?: QuestionCard;
@@ -145,6 +155,7 @@ export class BattleScene extends Phaser.Scene {
     this.blessing = null;
     this.winSettled = false;
     this.leaveConfirm = undefined;
+    this.habitCard = undefined;
     this.busy = true;
     this.reviving = false;
     this.question = null;
@@ -180,6 +191,7 @@ export class BattleScene extends Phaser.Scene {
         startingEnergy:
           this.debug.energy ?? (this.registry.get('collectedEnergy') as number | undefined) ?? 0,
         startingFaith: this.debug.faith,
+        habitsOff: this.debug.habitsOff,
         oneShot: this.debug.oneShot || quickTestOn(),
       },
       rng,
@@ -246,6 +258,9 @@ export class BattleScene extends Phaser.Scene {
       this.engine.foe.maxHp,
     );
     this.buildBack();
+    const explain = (move: MoveId) => void this.explainMove(move);
+    this.moveBadge = new MoveBadge(this, this.debug.freeze, explain);
+    this.backMoveBadge = new MoveBadge(this, this.debug.freeze, explain);
 
     this.heroHud = new HeroHud(this, this.engine.heroMaxHp, this.debug.freeze);
 
@@ -384,6 +399,62 @@ export class BattleScene extends Phaser.Scene {
       );
     }
     this.refreshTargeting();
+    this.refreshMoves();
+  }
+
+  /**
+   * Each foe's next move, on the hero's turn only. The front foe's badge sits left of its bar and
+   * the back foe's right of its own, so a pair's never meet.
+   */
+  private refreshMoves(): void {
+    this.moveBadge.setPosition(
+      this.foeBar.x - this.foeBar.widthPx / 2 - BADGE_GAP,
+      this.foeBar.y - 4,
+    );
+    if (this.backBar)
+      this.backMoveBadge.setPosition(
+        this.backBar.x + this.backBar.widthPx / 2 + BADGE_GAP,
+        this.backBar.y - 4,
+      );
+    const choosing = !this.busy && this.engine.phase === 'HERO_CHOOSE';
+    if (choosing) this.moveBadge.show(this.engine.nextMove);
+    else this.moveBadge.hide();
+    const back = this.engine.backNextMove;
+    if (choosing && back && this.backBar) this.backMoveBadge.show(back);
+    else this.backMoveBadge.hide();
+  }
+
+  /** Explains the habits of the foes on the field that the player has not met before. */
+  private async meetHabits(): Promise<void> {
+    const foes = [this.engine.foe, this.engine.backFoe].filter((f) => f !== null);
+    for (const habit of new Set(foes.flatMap(habitsShown))) {
+      if (progress.save.habitsSeen.includes(habit)) continue;
+      await this.showHabitCard(HABIT_CARD[habit]);
+      progress.update((s) => markHabitsSeen(s, [habit]));
+    }
+  }
+
+  /** The player tapped a next-move badge. */
+  private async explainMove(move: MoveId): Promise<void> {
+    if (this.busy || this.engine.phase !== 'HERO_CHOOSE') return;
+    this.setBusy(true);
+    await this.showHabitCard(moveCard(move));
+    this.setBusy(false);
+  }
+
+  /** Shows a habit card until the player closes it (by itself under ?autoAnswer). */
+  private async showHabitCard(info: MoveCard): Promise<void> {
+    let close = () => {};
+    const closed = new Promise<void>((resolve) => (close = resolve));
+    const card = new HabitCard(this, info, close);
+    await card.appear();
+    this.habitCard = { card, title: info.title };
+    this.sync();
+    if (this.debug.autoAnswer) this.time.delayedCall(300, close);
+    await closed;
+    this.habitCard = undefined;
+    this.sync();
+    await card.disappear();
   }
 
   /** Where numbers float up from over the foe, kept below the top HUD for tall foes. */
@@ -410,6 +481,7 @@ export class BattleScene extends Phaser.Scene {
     this.leaveButton.setPosition(W - ins.right - 24 - 65, ins.top + 41);
     this.leaveConfirm?.root.setPosition(W / 2, H / 2);
     this.card?.setPosition(W / 2, H / 2);
+    this.habitCard?.card.setPosition(W / 2, H / 2);
     this.result?.setPosition(W / 2, H / 2);
     this.blessingCard?.setPosition(W / 2, H / 2);
     this.stone?.setPosition(this.frontX, this.groundY);
@@ -501,12 +573,14 @@ export class BattleScene extends Phaser.Scene {
   private async intro(): Promise<void> {
     sfx.play('wave');
     await this.banner(`Wave 1 · ${this.engine.foe.name}`);
+    await this.meetHabits();
     this.setBusy(false);
   }
 
   private setBusy(busy: boolean): void {
     this.busy = busy;
     this.targetMarker?.setVisible(!busy);
+    this.refreshMoves();
     this.actionBar.refresh(this.engine, !busy && this.engine.phase === 'HERO_CHOOSE');
     this.sync();
     if (!busy && this.debug.autoAnswer && this.engine.phase === 'HERO_CHOOSE') {
@@ -689,7 +763,19 @@ export class BattleScene extends Phaser.Scene {
     updateTestState({ hitExplosions: this.explosions });
   }
 
+  /** The hero is burning: a tick of damage after the action, and one turn fewer on the flame. */
+  private async burnTick(damage: number): Promise<void> {
+    this.heroHud.setBurn(this.engine.burnTicks);
+    if (damage === 0) return;
+    sfx.play('burn');
+    this.floatText(this.hero.x, this.hero.y - 220, `-${damage}`, '#ff9a3d', 40);
+    this.heroHud.setHp(this.engine.heroHp);
+    this.sync();
+    await wait(this, 350);
+  }
+
   private async afterHero(res: HeroActionResult): Promise<void> {
+    await this.burnTick(res.burned);
     if (res.backDefeated) await this.backDefeated();
     if (res.steppedUp) await this.stepUp();
     if (res.victory) {
@@ -706,6 +792,7 @@ export class BattleScene extends Phaser.Scene {
       await this.hero.act('victory');
       await this.readNextSection();
       await this.spawnNextFoe();
+      await this.meetHabits();
       this.setBusy(false);
       return;
     }
@@ -713,6 +800,7 @@ export class BattleScene extends Phaser.Scene {
     const enemy = this.engine.enemyTurn();
     await this.playEnemy(enemy);
     if (enemy.defeat) {
+      this.heroHud.setBurn(0);
       await this.hero.act('die');
       await this.fallAndPray();
       return;
@@ -842,6 +930,13 @@ export class BattleScene extends Phaser.Scene {
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
     const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
+    if (res.move === 'charge') {
+      sfx.play('foeCharge');
+      await attacker.foeCharge();
+      this.sync();
+      return;
+    }
+    const strike = res.move === 'strike';
     const startX = attacker.x;
     const reach = Math.max(150, (attacker.foeSprite?.frontReach ?? 0) + 70);
     const strikeX = Math.min(startX, this.hero.x + reach);
@@ -857,6 +952,8 @@ export class BattleScene extends Phaser.Scene {
     if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
     else sfx.play(rigFoeVoice(attacker.spriteId), { vary: true });
     await attacker.foeStrike(() => {
+      attacker.setCharged(false);
+      if (strike) sfx.play('foeStrike');
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
         this.hero.setShield(this.engine.blocks);
@@ -865,9 +962,19 @@ export class BattleScene extends Phaser.Scene {
       } else {
         sfx.play('hurt', { vary: true });
         void this.hero.act('hurt');
-        this.cameras.main.shake(150, 0.006);
-        this.floatText(this.hero.x, this.hero.y - 220, `-${res.damage}`, '#ff6b6b', 48);
+        this.cameras.main.shake(strike ? 300 : 150, strike ? 0.014 : 0.006);
+        this.floatText(
+          this.hero.x,
+          this.hero.y - 220,
+          `-${res.damage}`,
+          '#ff6b6b',
+          strike ? 72 : 48,
+        );
         this.heroHud.setHp(this.engine.heroHp);
+        if (res.burning) {
+          sfx.play('burn');
+          this.heroHud.setBurn(this.engine.burnTicks);
+        }
       }
       this.sync();
     });
@@ -884,6 +991,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async foeDefeated(foe: Fighter = this.foe): Promise<void> {
     sfx.play('foeDefeat');
+    foe.setCharged(false);
     this.tweens.killTweensOf(foe.figure);
     if (foe.foeSprite) {
       // Sprite foes have their own defeat frames; when they end nothing is left: the last frame
@@ -1362,6 +1470,9 @@ export class BattleScene extends Phaser.Scene {
     this.card?.answerButtons.forEach((b, i) => (targets[`answer:${i}`] = center(b)));
     if (this.card?.continueButton) targets['continue'] = center(this.card.continueButton);
     if (this.card?.confirmButton) targets['confirm'] = center(this.card.confirmButton);
+    if (this.habitCard) targets['habit-continue'] = center(this.habitCard.card.button);
+    if (this.moveBadge.visible) targets['next-move'] = center(this.moveBadge);
+    if (this.backMoveBadge.visible) targets['next-move-back'] = center(this.backMoveBadge);
     if (this.targetZones.length === 2) {
       targets['foe:front'] = {
         x: Math.round(this.targetZones[0]!.x),
@@ -1409,6 +1520,11 @@ export class BattleScene extends Phaser.Scene {
         foeBarHp: this.foeBar.value,
         backFoeId: e.backFoe?.id ?? null,
         backFoeHp: e.backFoeHp,
+        nextMove: e.nextMove,
+        backNextMove: e.backNextMove,
+        moveBadges: [this.moveBadge, this.backMoveBadge].filter((b) => b.visible).length,
+        burnTicks: e.burnTicks,
+        habitCard: this.habitCard?.title ?? null,
         target: e.target,
         faith: e.faith,
         blocks: e.blocks,

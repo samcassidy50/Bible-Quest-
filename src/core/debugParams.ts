@@ -59,6 +59,8 @@ export interface DebugParams {
   hero?: 'boy' | 'girl';
   /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
   name?: string;
+  /** `?habits=off`: every foe just hits (no charges, burns or habit cards). */
+  habitsOff: boolean;
   fast: boolean;
   freeze: boolean;
   /** `?scene=foes&bakeoff=1`: show each rig foe once per finisher, side by side. */
@@ -81,6 +83,7 @@ export function parseDebugParams(search: string): DebugParams {
     autoCollect: flag('autoCollect'),
     unlockAll: flag('unlockAll'),
     oneShot: flag('oneShot'),
+    habitsOff: p.get('habits') === 'off',
   };
 
   const scene = p.get('scene');

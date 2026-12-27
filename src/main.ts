@@ -51,6 +51,7 @@ async function start(): Promise<void> {
         autoCollect: false,
         unlockAll: false,
         oneShot: false,
+        habitsOff: false,
       };
   const seed = debug.seed ?? randomSeed();
 

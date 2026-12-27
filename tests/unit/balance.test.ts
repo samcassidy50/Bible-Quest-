@@ -83,6 +83,41 @@ describe('balance: foes take 2–3 hits', () => {
   });
 });
 
+describe('balance: foe habits', () => {
+  // The hardest case: the hero owns the armor that switches the habits on, but has no energy for it.
+  const armed = (e: (typeof ENCOUNTERS)[number]) => ({
+    hero: HERO_BASE,
+    waves: e.waves,
+    unlockedSpecials: ['sword', 'shield'] as SpecialId[],
+  });
+  const withHabits = ENCOUNTERS.filter((e) => e.waves.some((w) => w.habit));
+
+  it.each(withHabits)('$id meets the targets with habits on', (e) => {
+    expect(winRate(armed(e), 0.6, RUNS)).toBeGreaterThanOrEqual(0.8);
+    expect(winRate(armed(e), 0.9, RUNS)).toBeGreaterThanOrEqual(0.98);
+    expect(winRate(armed(e), 0.3, RUNS)).toBeGreaterThan(0.05);
+  });
+
+  it('keeps the average difficulty where it was without habits', () => {
+    const mean = (habitsOff: boolean) =>
+      withHabits.reduce((sum, e) => sum + winRate({ ...armed(e), habitsOff }, 0.6, 500), 0) /
+      withHabits.length;
+    expect(Math.abs(mean(false) - mean(true))).toBeLessThan(0.05);
+  });
+
+  it('a charging foe takes 3 right answers, a boss with a strike 4, any other foe 2–3', () => {
+    for (const e of withHabits)
+      for (const w of e.waves)
+        for (let seed = 1; seed <= 30; seed++) {
+          const { turns } = simulateBattle({ ...armed(e), waves: [w] }, 1, seed);
+          const want = !w.habit ? [2, 3] : w.boss ? [4, 4] : w.habit === 'charge' ? [3, 3] : [2, 2];
+          if (w.partner) continue;
+          expect(turns, `${e.id} ${w.id}`).toBeGreaterThanOrEqual(want[0]!);
+          expect(turns, `${e.id} ${w.id}`).toBeLessThanOrEqual(want[1]!);
+        }
+  });
+});
+
 describe('auto-play policy', () => {
   it('prefers ultimate, then shield, sword, attack', () => {
     const e = new BattleEngine(oneWave({ unlockedSpecials: ALL, startingFaith: 5 }), createRng(1));

@@ -1,4 +1,5 @@
 import type { Rng } from '../rng';
+import { burnTick, moveOf, movePower, readyFoe, type MoveId } from './habits';
 import { TUNING } from './tuning';
 import {
   BATTLE_SPECIAL_IDS,
@@ -33,6 +34,14 @@ export class BattleEngine {
   private _backHp: number;
   /** Enemy turns taken this wave, so a pair alternates attackers. */
   private _attacks = 0;
+  /** Turns each foe has taken, for its place in its own cycle of moves. */
+  private _frontTurns = 0;
+  private _backTurns = 0;
+  /** Burning after a fire hit: ticks still to come, and the damage of each. */
+  private _burnTicks = 0;
+  private _burnDamage = 0;
+  /** The waves as they fight this hero (habits switched on or off by the armor owned). */
+  private readonly _waves: readonly FoeSpec[];
   /** Which foe of a pair single-target hits land on (the player taps a foe to choose). */
   private _target: 'front' | 'back' = 'front';
   private _faith: number;
@@ -53,7 +62,9 @@ export class BattleEngine {
     }
     this._unlocked = new Set(config.unlockedSpecials);
     this._heroHp = config.hero.maxHp;
-    const first = config.waves[0] as FoeSpec;
+    const armor = config.habitsOff ? new Set<SpecialId>() : this._unlocked;
+    this._waves = config.waves.map((w) => readyFoe(w, armor));
+    const first = this._waves[0] as FoeSpec;
     this._front = first;
     this._foeHp = first.maxHp;
     this._back = first.partner ?? null;
@@ -105,6 +116,18 @@ export class BattleEngine {
   }
   get backFoeHp(): number {
     return this._backHp;
+  }
+  /** What the front foe will do on its next turn. */
+  get nextMove(): MoveId {
+    return moveOf(this._front, this._frontTurns);
+  }
+  /** What the back foe of a pair will do on its next turn, while it stands. */
+  get backNextMove(): MoveId | null {
+    return this._back && moveOf(this._back, this._backTurns);
+  }
+  /** Burn ticks still to come, one after each hero action (0 = not burning). */
+  get burnTicks(): number {
+    return this._burnTicks;
   }
   /** The foe single-target hits land on; always 'front' unless a pair stands. */
   get target(): 'front' | 'back' {
@@ -250,30 +273,44 @@ export class BattleEngine {
     return this.finishHeroAction(result);
   }
 
-  /** Runs the foe's turn: absorbed by a shield block, otherwise damages the hero. */
+  /**
+   * Runs the foe's turn: its next move (core/battle/habits.ts). One shield block absorbs a whole
+   * hit and anything that comes with it; otherwise the hit damages the hero.
+   */
   enemyTurn(): EnemyTurnResult {
     this.expectPhase('ENEMY_TURN');
     const attacker = this._back && this._attacks % 2 === 1 ? 'back' : 'front';
     const foe = attacker === 'back' ? (this._back as FoeSpec) : this._front;
     this._attacks++;
+    const move = moveOf(foe, attacker === 'back' ? this._backTurns++ : this._frontTurns++);
     const result: EnemyTurnResult = {
       foeId: foe.id,
       attacker,
+      move,
+      burning: false,
       damage: 0,
       blocked: false,
       defeat: false,
     };
 
-    if (this._blocks > 0) {
+    if (move === 'charge') {
+      // Gathering strength: nothing to block.
+    } else if (this._blocks > 0) {
       this._blocks--;
       result.blocked = true;
     } else {
-      result.damage = this.roll(foe.attack);
+      result.damage = this.roll(foe.attack * movePower(foe, move));
       this._heroHp = Math.max(0, this._heroHp - result.damage);
+      if (move === 'burn' && this._heroHp > 0) {
+        result.burning = true;
+        this._burnTicks = TUNING.habits.burnTicks;
+        this._burnDamage = burnTick(foe);
+      }
     }
 
     if (this._heroHp === 0) {
       result.defeat = true;
+      this._burnTicks = 0;
       this._phase = 'DEFEAT';
     } else {
       this._phase = 'HERO_CHOOSE';
@@ -293,7 +330,24 @@ export class BattleEngine {
     return this.finishHeroAction(result);
   }
 
+  /** One tick of burning, which never takes the hero's last health. */
+  private burn(): number {
+    if (this._burnTicks === 0) return 0;
+    this._burnTicks--;
+    const damage = Math.min(this._burnDamage, this._heroHp - 1);
+    this._heroHp -= damage;
+    return damage;
+  }
+
   private finishHeroAction(result: HeroActionResult): HeroActionResult {
+    this.settleField(result);
+    if (result.victory) this._burnTicks = 0;
+    else result.burned = this.burn();
+    return result;
+  }
+
+  /** Takes fallen foes off the field and moves the battle on to whoever acts next. */
+  private settleField(result: HeroActionResult): void {
     this._turn++;
     if (this._back && this._backHp === 0) {
       this._back = null;
@@ -302,28 +356,31 @@ export class BattleEngine {
     }
     if (this._foeHp > 0) {
       this._phase = 'ENEMY_TURN';
-      return result;
+      return;
     }
     result.foeDefeated = true;
     if (this._back) {
       // The other foe of the pair steps up; the wave goes on.
       this._front = this._back;
       this._foeHp = this._backHp;
+      this._frontTurns = this._backTurns;
       this._back = null;
       this._backHp = 0;
       result.steppedUp = true;
       this._target = 'front';
       this._phase = 'ENEMY_TURN';
-      return result;
+      return;
     }
     if (this._waveIndex < this.config.waves.length - 1) {
       this._waveIndex++;
-      const next = this.config.waves[this._waveIndex] as FoeSpec;
+      const next = this._waves[this._waveIndex] as FoeSpec;
       this._front = next;
       this._foeHp = next.maxHp;
       this._back = next.partner ?? null;
       this._backHp = this._back?.maxHp ?? 0;
       this._attacks = 0;
+      this._frontTurns = 0;
+      this._backTurns = 0;
       this._target = 'front';
       result.nextWave = this._waveIndex;
       this._phase = 'HERO_CHOOSE';
@@ -331,7 +388,6 @@ export class BattleEngine {
       result.victory = true;
       this._phase = 'VICTORY';
     }
-    return result;
   }
 
   private updateFaith(correct: boolean): number {
@@ -396,6 +452,7 @@ export class BattleEngine {
       backDamage: 0,
       backDefeated: false,
       steppedUp: false,
+      burned: 0,
       nextWave: null,
       victory: false,
     };

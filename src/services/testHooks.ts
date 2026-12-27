@@ -20,6 +20,15 @@ export interface BattleTestState {
   /** The second foe of a pair while it stands (null for a single foe), and its HP. */
   backFoeId: string | null;
   backFoeHp: number;
+  /** What each standing foe will do on its next turn (core/battle/habits.ts). */
+  nextMove: string;
+  backNextMove: string | null;
+  /** Next-move badges showing right now. */
+  moveBadges: number;
+  /** Turns the hero will still burn for. */
+  burnTicks: number;
+  /** Title of the open habit card, or null. */
+  habitCard: string | null;
   /** Which foe of a pair single-target hits land on. */
   target: 'front' | 'back';
   faith: number;
