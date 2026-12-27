@@ -195,6 +195,15 @@ export class Fighter extends Phaser.GameObjects.Container {
 
   /** Plays a sprite foe's attack, hurt or death frames (no-op for placeholder foes). */
   foeAct(anim: Exclude<FoeAnim, 'idle'>, ms?: number): Promise<void> {
+    // A hit makes a charged foe's light gutter for a moment.
+    if (anim === 'hurt' && this.aura)
+      this.scene.tweens.add({
+        targets: this.aura,
+        alpha: { from: this.aura.alpha, to: 0.2 },
+        duration: 160,
+        yoyo: true,
+        hold: 160,
+      });
     return this.foeSprite ? this.foeSprite.play(anim, ms) : Promise.resolve();
   }
 

@@ -7,7 +7,7 @@ the face: <parts>/charge/idle-0.png grits its teeth, <parts>/roar/idle-0.png roa
 laid on <parts>/body.png, so no frame can drift, and code does the rest: the swelling, the shaking,
 the light inside and the lightning crawling over it (Qwen's own bolts are left out, as they stand still).
 
-Two rows of eight 352px cells, drawn at the scale of thunder-cloud-smooth.png with its feet at
+Three rows of eight 352px cells, drawn at the scale of thunder-cloud-smooth.png with its feet at
 (176, 320), so the game can swap between the sheets in place:
   row 0, charge: 0-3 gather once, 4-7 loop while the foe waits for its next turn
   row 1, heavy:  0-1 wind up, 2-5 roar (the bolt itself is drawn by the game), 6-7 spent
@@ -59,14 +59,16 @@ def with_face(picture, mask, extra):
     return np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8)
 
 
-charge, roar = load("charge/idle-0.png"), load("roar/idle-0.png")
+charge, roar, hurt = load("charge/idle-0.png"), load("roar/idle-0.png"), load("hurt.png")
 calm = with_face(body, np.zeros((1024, 1024)), 0)
 grit = with_face(charge, np.maximum(oval(420, 525, 150, 85, 22), oval(435, 622, 95, 60, 16)), 0)
 jaw = oval(470, 658, 118, 148, 10)   # the open mouth hangs below the cloud's edge
 jaw_a = blob(np.sqrt(((roar - BG) ** 2).sum(2)), 45) * (jaw > 0)
 howl = with_face(roar, np.maximum(oval(440, 505, 185, 115, 22), jaw), jaw_a)
 
-FACES = {k: Image.fromarray(v, "RGBA") for k, v in {"calm": calm, "grit": grit, "howl": howl}.items()}
+wince = with_face(hurt, np.maximum(oval(420, 525, 165, 95, 22), oval(435, 622, 125, 80, 16)), 0)
+
+FACES = {k: Image.fromarray(v, "RGBA") for k, v in {"calm": calm, "grit": grit, "howl": howl, "wince": wince}.items()}
 
 
 def place(im, sx, sy, dx, dy):
@@ -152,9 +154,19 @@ HEAVY = [
     frame("calm", 1.06, 0.88, dy=2),                                                   # spent
     frame("calm", 0.99, 0.98),
 ]
+HURT = [                                                                               # struck while charged
+    frame("wince", 1.18, 0.98, dx=8, light=0.7, arcs=3, seed=21),
+    frame("wince", 1.03, 1.14, dx=13, dy=-5, light=0.4, arcs=9, length=215, thick=13, seed=22),
+    frame("wince", 1.12, 1.03, dx=7, dy=-3, light=0.15),
+    frame("wince", 1.08, 1.07, dx=10, dy=-5, light=0.35, arcs=4, length=130, seed=23),
+    frame("wince", 1.11, 1.05, dx=5, dy=-4, light=0.2, arcs=2, length=110, seed=24),
+    frame("wince", 1.09, 1.08, dx=7, dy=-5, light=0.35, arcs=4, length=150, seed=25),
+    frame("grit", 1.13, 1.04, dx=2, dy=-4, light=0.45, arcs=5, seed=26),
+    frame("grit", 1.11, 1.12, dy=-5, light=0.6, arcs=7, length=195, seed=27),
+]
 
-sheet = Image.new("RGBA", (CELL * COLS, CELL * 2))
-for r, frames in enumerate([CHARGE, HEAVY]):
+sheet = Image.new("RGBA", (CELL * COLS, CELL * 3))
+for r, frames in enumerate([CHARGE, HEAVY, HURT]):
     for c, f in enumerate(frames):
         p = np.asarray(f).astype(float)
         a = p[..., 3:] / 255                                 # average premultiplied, or edges go dark

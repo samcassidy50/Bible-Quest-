@@ -61,8 +61,22 @@ FOES = {
 }
 
 
+# Struck while charged: drawn from the foe's own charging pose, so its light and outline carry over.
+SHUT = "its eyes are squeezed tightly shut in pain, as thick dark slanted creases, "
+HURT = {name: SHUT + "and its mouth is open in a pained yelp, showing teeth" for name in FOES}
+HURT.update({
+    "thunder-cloud": SHUT + "and its mouth is a wide pained grimace of gritted teeth",
+    "rock-rhino": "its eye is squeezed tightly shut in pain, as a thick dark crease, and its mouth is a small pained grimace of clenched teeth. Keep its long curved horn on its nose, glowing hot orange, exactly as it is",
+    "grain-scarab": "its big eye is squeezed tightly shut in pain, as a thick dark slanted crease with no yellow showing",
+    "viper": "its eye is squeezed tightly shut in pain, as a thick dark crease, and its mouth is open in a pained hiss",
+    "surf-wisp": SHUT + "and its mouth is open in a pained cry",
+    "slime-lava": "its two eyes are squeezed tightly shut in pain, as thick slanted glowing creases, and it has a small wobbly mouth of gritted teeth",
+})
+CLOUD = (GREY, "grumpy dark storm cloud monster")         # its other poses: build_heavy_cloud.py
+
+
 def prompt(name, change):
-    bg, what, _ = FOES[name]
+    bg, what = (FOES.get(name) or CLOUD)[:2]
     return (f"This is a {what}, a creature in a children's fantasy game. Keep the same creature: same pose, same outline, same "
             "size, same position, same colours, same painterly cartoon style with a clean dark outline. Change only this: "
             f"{change}. Draw it crisp and clean. Do not add anything around it. Plain flat {'grey' if bg == GREY else 'pink'} "
@@ -104,20 +118,27 @@ def source(name, row, frame, dest):
     out.convert("RGB").resize((1024, 1024), Image.LANCZOS).save(dest)
 
 
+def draw(d, src, pose, text):
+    subprocess.run([sys.executable, str(Path(__file__).with_name("gen_qwen_edit.py")), str(src), str(d / "tmp"), "0", "1",
+                    os.environ.get("SEED", "7"), text], env=dict(os.environ, CELL="1024"), check=True)
+    (d / "tmp/idle-0.png").replace(d / f"{pose}.png")
+
+
 def render(name):
     d = WIP / f"{name}-heavy"
     d.mkdir(parents=True, exist_ok=True)
-    for pose, (row, frame, change) in FOES[name][2].items():
+    for pose, (row, frame, change) in FOES[name][2].items() if name in FOES else ():
         if (d / f"{pose}.png").exists():
             continue
         src = d / f"src-{pose}.png"
         source(name, row, frame, src)
-        subprocess.run([sys.executable, str(Path(__file__).with_name("gen_qwen_edit.py")), str(src), str(d / "tmp"), "0", "1",
-                        os.environ.get("SEED", "7"), prompt(name, change)], env=dict(os.environ, CELL="1024"), check=True)
-        (d / "tmp/idle-0.png").replace(d / f"{pose}.png")
+        draw(d, src, pose, prompt(name, change))
+    if not (d / "hurt.png").exists():
+        charged = d / ("charge.png" if name in FOES else "charge/idle-0.png")
+        draw(d, charged, "hurt", prompt(name, HURT[name] + ". Keep all of its glowing light exactly as it is"))
 
 
 if __name__ == "__main__":
     assert sys.argv[1] == "render", __doc__
-    for foe in sys.argv[2:] or FOES:
+    for foe in sys.argv[2:] or HURT:
         render(foe)

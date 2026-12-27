@@ -182,7 +182,8 @@ re-run it.
   shade-wisp, surf-wisp, slime-lava, whirlwind, storm-wisp, squall, gust, wind-wisp; 2026-12-28) are
   **AI-drafted, needs human review**. `scripts/art/comfy/heavy_poses.py render` has local
   Qwen-Image-Edit redraw two to four of each foe's own frames as key poses (prompts in the script)
-  into `art/foe-wip/<foe>-heavy/`; `build_heavy.py` cuts them out, matches their size to the ordinary
+  into `art/foe-wip/<foe>-heavy/`, then its charging pose once more with a pained face (`hurt.png`,
+  for the thunder cloud too); `build_heavy.py` cuts them out, matches their size to the ordinary
   sheet, and adds the swelling, glow and sparks.
 
 - `squall` (`src/assets/foes/squall-smooth.png`, 2026-12-22) is a **smooth redraw of the painted

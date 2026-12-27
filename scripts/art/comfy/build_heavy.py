@@ -2,10 +2,11 @@
 
     python build_heavy.py [name…]     (ComfyUI's embedded Python: numpy, scipy; WIP=<dir> as there)
 
-Writes src/assets/foes/<name>-heavy.webp: 8 columns, two rows, the foe's own cell with 40px of room
+Writes src/assets/foes/<name>-heavy.webp: 8 columns, three rows, the foe's own cell with 40px of room
 added at each side, 64px above and 16px below (`heavy()` in FoeSprite.ts):
   row 0, charge: 0-3 gather strength once, 4-7 loop while the foe waits for its next turn
   row 1, heavy:  0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent
+  row 2, hurt:   struck while charged: 0-1 knocked back, 2-5 shaking as its light sputters, 6-7 it flares up again
 Every frame is one of the foe's drawn poses, squashed, stretched and shaken in code, with a glow
 round it and motes rising (or lightning crawling) over it. The bolt, blast, wind or splash itself is
 drawn by the game (src/scenes/fx/heavyFx.ts). Also writes <WIP>/<name>-heavy/sheet-preview.png."""
@@ -94,6 +95,13 @@ def lone(im):
     return Image.fromarray(a, "RGBA")
 
 
+def within(im, outline, room=7):
+    """Clears anything further than `room` px outside another pose: specks the model left behind."""
+    a = np.asarray(im).copy()
+    a[~ndi.binary_dilation(np.asarray(outline)[..., 3] > 110, iterations=room * SS)] = 0
+    return Image.fromarray(a, "RGBA")
+
+
 class Foe:
     def __init__(self, name):
         self.name, self.dir = name, WIP / f"{name}-heavy"
@@ -109,7 +117,13 @@ class Foe:
             made_from = cut(self.dir / f"src-{pose}.png", self.base * SS)
             if "run1" in FOES[name][2]:
                 drawn, made_from = lone(drawn), lone(made_from)
-            self.poses[pose] = self.seat(self.match(pose, drawn, made_from))
+            fitted = self.match(pose, drawn, made_from)
+            if pose == "charge":
+                charged = fitted
+            self.poses[pose] = self.seat(fitted)
+        # drawn from the charging pose, so it is matched to that pose as it ended up
+        hurt = self.match("hurt", cut(self.dir / "hurt.png", self.base * SS), charged)
+        self.poses["hurt"] = self.seat(within(hurt, charged))
 
     def match(self, pose, drawn, source):
         """Undoes any growth or drift the model added, so poses join up with the ordinary sheet."""
@@ -220,11 +234,21 @@ class Foe:
             f("calm", 1.05, 0.90),
             f("calm", 0.99, 0.98),
         ]
-        return charge, heavy
+        hurt = [
+            f("hurt", 1.10, 0.90, dx=8, lean=-0.12, glow=1.0, bright=0.7),
+            f("hurt", 0.96, 1.05, dx=12, lean=-0.17, glow=0.55, bright=0.2, sparks=n + 6, seed=21),
+            f("hurt", 1.05, 0.97, dx=7, lean=-0.10, glow=0.2),
+            f("hurt", 1.02, 1.00, dx=10, lean=-0.09, glow=0.4, sparks=n // 2, seed=22),
+            f("hurt", 1.05, 0.98, dx=5, lean=-0.05, glow=0.25),
+            f("hurt", 1.04, 1.02, dx=6, lean=-0.03, glow=0.5, sparks=n // 2, seed=23),
+            f("charge", 1.08, 0.98, dx=2, glow=0.7, bright=0.15, sparks=n, seed=24),
+            f("charge", 1.07, 1.10, glow=0.95, bright=0.4, sparks=n + 2, seed=25),
+        ]
+        return charge, heavy, hurt
 
     def build(self):
         c = self.cell
-        sheet = Image.new("RGBA", (c * 8, c * 2))
+        sheet = Image.new("RGBA", (c * 8, c * 3))
         for r, frames in enumerate(self.rows()):
             for i, fr in enumerate(frames):
                 small = fr.convert("RGBa").resize((c, c), Image.BOX).convert("RGBA")

@@ -158,16 +158,19 @@ export class FoeGalleryScene extends Phaser.Scene {
     if (foe.active) foe.foeStop();
   }
 
-  /** A charging turn, the wait for the hero's answer, then the heavy attack at where a hero stands. */
+  /** A charging turn, a hit while it is charged, then the heavy attack at where a hero stands. */
   private async heavy(foe: Fighter): Promise<void> {
     await foe.foePowerUp();
     await new Promise<void>((r) => this.time.delayedCall(GAP_MS, r));
     if (!foe.active) return;
-    if (foe.foeSprite?.hasHeavy)
+    if (foe.foeSprite?.hasHeavy) {
+      await foe.foeAct('hurt');
+      await new Promise<void>((r) => this.time.delayedCall(GAP_MS / 2, r));
+      if (!foe.active) return;
       await foe.foeHeavy({ x: Math.max(70, foe.x - CHARGE_PX), y: foe.y - 90 }, () =>
         foe.setCharged(false),
       );
-    else {
+    } else {
       foe.setCharged(false);
       await this.attack(foe);
     }

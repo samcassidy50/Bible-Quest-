@@ -67,6 +67,10 @@ test('the thunder cloud charges in its own art, holds it, then lands its heavy a
   await waitFor(page, "!s.busy && s.battle.nextMove === 'charge'");
   b = await battle(page);
   expect(b.foeAnims).toContain('heavy');
+  // Struck while it was charged, it flinched in its charged art and never dropped to the plain hurt.
+  const charge = b.foeAnims.indexOf('charge');
+  const between = b.foeAnims.slice(charge, b.foeAnims.indexOf('heavy'));
+  expect(between).toEqual(['charge', 'chargedHurt']);
   expect(b.heroHp).toBeLessThan(b.heroMaxHp);
 });
 

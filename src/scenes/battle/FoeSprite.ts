@@ -113,9 +113,9 @@ interface Sheet {
 }
 
 /**
- * A second sheet at the same pixel size as the main one, 8 columns by 2 rows. Charge row: 0-3 gather
+ * A second sheet at the same pixel size as the main one, 8 columns by 3 rows. Charge row: 0-3 gather
  * strength once, 4-7 loop until its next turn. Heavy row: 0 crouch, 1 rear up, 2-4 the attack
- * (looping), 5 easing off, 6 and 7 spent.
+ * (looping), 5 easing off, 6 and 7 spent. Hurt row: struck while charged, ending charged again.
  */
 interface HeavySheet {
   url: string;
@@ -162,8 +162,12 @@ function heavy(
   };
 }
 const HEAVY_COLS = 8;
+type HeavyRow = 'charge' | 'heavy' | 'hurt';
+const HEAVY_ROWS: HeavyRow[] = ['charge', 'heavy', 'hurt'];
 /** How long the foe takes to gather its strength, in ms. */
 const GATHER_MS = 900;
+/** How long a charged foe flinches when it is struck. */
+const FLINCH_MS = 640;
 
 /**
  * Original foes painted by scripts/art/paint_foes.py: every sheet has the same layout, with the
@@ -602,7 +606,7 @@ export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager
  */
 export class FoeSprite extends Phaser.GameObjects.Container {
   /** States played so far, oldest first (for tests); `move` marks each walk across the field. */
-  readonly history: (FoeAnim | 'move' | 'charge' | 'heavy')[] = [];
+  readonly history: (FoeAnim | 'move' | 'charge' | 'chargedHurt' | 'heavy')[] = [];
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly sheet: Sheet;
   private readonly pixelScale: number;
@@ -688,6 +692,18 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     this.charged = true;
     return new Promise((resolve) => {
       this.step('charge', [0, 1, 2, 3], GATHER_MS / 4, false, () => {
+        if (this.looping) this.idle();
+        else this.showHeavy('charge', 4);
+        resolve();
+      });
+    });
+  }
+
+  /** Struck while charged: it flinches in its charged form, then flares up again. */
+  private flinch(ms = FLINCH_MS): Promise<void> {
+    this.history.push('chargedHurt');
+    return new Promise((resolve) => {
+      this.step('hurt', [0, 1, 2, 3, 4, 5, 6, 7], ms / HEAVY_COLS, false, () => {
         if (this.looping) this.idle();
         else this.showHeavy('charge', 4);
         resolve();
@@ -819,6 +835,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
       this.dead = true;
       this.charged = false;
     }
+    if (anim === 'hurt' && this.charged) return this.flinch(ms);
     this.history.push(anim);
     return new Promise((resolve) => {
       this.run(anim, (ms ?? this.naturalMs(anim)) / this.sheet.frames[anim], false, onFrame, () => {
@@ -850,9 +867,9 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     this.sprite.setFrame(ROWS.indexOf(anim) * this.sheet.cols + k);
   }
 
-  private showHeavy(row: 'charge' | 'heavy', k: number): void {
+  private showHeavy(row: HeavyRow, k: number): void {
     this.useSheet(heavyKey(this.id), this.sheet.heavy!);
-    this.sprite.setFrame((row === 'charge' ? 0 : HEAVY_COLS) + k);
+    this.sprite.setFrame(HEAVY_ROWS.indexOf(row) * HEAVY_COLS + k);
   }
 
   /** Swaps between the main and the heavy sheet, keeping the feet where they are. */
@@ -864,7 +881,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
 
   /** Steps through frames of the heavy sheet, once or over and over. */
   private step(
-    row: 'charge' | 'heavy',
+    row: HeavyRow,
     frames: number[],
     frameMs: number,
     loop: boolean,
