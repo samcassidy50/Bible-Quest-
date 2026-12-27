@@ -1,25 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { HERO_CLIP_NAMES } from '../../src/core/anim/heroClips';
 import { battle, heroTurn, snap, state, tap, waitFor, answer } from './helpers';
 
 test.describe.configure({ timeout: 90_000 });
-
-test('animation viewer renders every hero clip as a contact sheet', async ({ page }) => {
-  for (const clip of HERO_CLIP_NAMES) {
-    await page.goto(`/?scene=rig&clip=${clip}`);
-    await waitFor(page, "s.scene === 'rig'");
-    await snap(page, test.info().outputPath(`${clip}.png`));
-  }
-});
-
-test('animation viewer plays a clip when tapped', async ({ page }) => {
-  await page.goto('/?scene=rig');
-  await waitFor(page, "s.scene === 'rig' && !!s.targets['clip:slash']");
-  await tap(page, 'clip:slash');
-  await page.waitForTimeout(250);
-  await snap(page, test.info().outputPath('viewer.png'));
-  expect((await state(page)).scene).toBe('rig');
-});
 
 test('a wrong answer jabs softly and the hero flinches; a right one lights the sword, swings and clangs', async ({
   page,

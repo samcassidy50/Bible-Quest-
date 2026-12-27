@@ -33,6 +33,7 @@ import {
 } from '../../core/map/worldMap';
 import { markSeenOnMap, totalStars } from '../../core/progress/progress';
 import { newRecipes, runesToSet } from '../../core/progress/runes';
+import { newCards } from '../../core/progress/storyCards';
 import { pulseGlow } from '../ui/pulseGlow';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
@@ -97,6 +98,7 @@ interface Marker {
 export class MapScene extends Phaser.Scene {
   /** The Equipment button glows: a Forge recipe was found and not yet seen at the Forge. */
   private equipmentGlow = false;
+  private cardsGlow = false;
   private debug!: DebugParams;
   private mapId: MapId = 'genesis';
   private world!: WorldMap;
@@ -460,9 +462,11 @@ export class MapScene extends Phaser.Scene {
 
     const toSet = runesToSet(progress.save, RUNE_SOURCES);
     this.equipmentGlow = newRecipes(progress.save, RUNE_SOURCES).length > 0;
+    const built = ENCOUNTERS.map((e) => e.id);
+    this.cardsGlow = newCards(progress.save, built).length > 0;
     const items: [string, string, number][] = [
       ['runes', toSet > 0 ? `🛡️ Equipment (${toSet})` : '🛡️ Equipment', 0x8e44ad],
-      ['journal', '📖 Journal', 0x2e86de],
+      ['cards', '📖 Story Cards', 0x2e86de],
       ['settings', '⚙️ Settings', 0x6b4a22],
     ];
     items.forEach(([key, label, fill], i) => {
@@ -481,6 +485,8 @@ export class MapScene extends Phaser.Scene {
       this.menu.set(key, b);
       // A new Forge recipe: Equipment glows until the player opens the Forge.
       if (key === 'runes' && this.equipmentGlow) fixed(pulseGlow(this, b, 200, 56)).setDepth(49.5);
+      // A story card won but not seen yet: its window is waiting to light up.
+      if (key === 'cards' && this.cardsGlow) fixed(pulseGlow(this, b, 200, 56)).setDepth(49.5);
     });
   }
 
@@ -792,6 +798,7 @@ export class MapScene extends Phaser.Scene {
       ),
       mapChoosing: !!this.choiceSign,
       mapEquipmentGlow: this.equipmentGlow,
+      mapCardsGlow: this.cardsGlow,
       mapTrials: trialStates(progress.save, this.unlockAll()),
     });
   }

@@ -18,7 +18,7 @@ import { ScriptureScene } from './scenes/scripture/ScriptureScene';
 import { MapScene } from './scenes/map/MapScene';
 import { ForgeScene } from './scenes/menus/ForgeScene';
 import { RunesScene } from './scenes/menus/RunesScene';
-import { JournalScene } from './scenes/menus/JournalScene';
+import { CardsScene } from './scenes/menus/CardsScene';
 import { SettingsScene } from './scenes/menus/SettingsScene';
 import { HeroSelectScene } from './scenes/menus/HeroSelectScene';
 import { CharacterScene } from './scenes/menus/CharacterScene';
@@ -75,7 +75,7 @@ async function start(): Promise<void> {
       MapScene,
       RunesScene,
       ForgeScene,
-      JournalScene,
+      CardsScene,
       SettingsScene,
       HeroSelectScene,
       HeroNameScene,

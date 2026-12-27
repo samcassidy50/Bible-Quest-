@@ -17,7 +17,7 @@ const BY_SCENE: Record<string, MusicTrack | null> = {
   intro: 'intro',
   map: 'map',
   settings: 'map',
-  journal: 'map',
+  cards: 'map',
   character: 'map',
   runes: 'map',
   forge: 'map',

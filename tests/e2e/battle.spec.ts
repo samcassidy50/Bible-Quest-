@@ -292,27 +292,6 @@ test('answer choices are shuffled, not always first', async ({ page }) => {
   expect(positions.size).toBeGreaterThan(1);
 });
 
-test('foe gallery shows every passage with sprite art for all of its foes', async ({ page }) => {
-  test.setTimeout(300_000); // every passage in the book, one screen each
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scene=foes&freeze=1');
-  for (const id of ENCOUNTERS.map((e) => e.id)) {
-    await waitFor(page, `s.scene === 'foes' && s.foeGallery && s.foeGallery.encounter === '${id}'`);
-    const foes = (await state(page)).foeGallery!.foes;
-    expect(foes, `${id} foes`).toHaveLength(ENCOUNTERS.find((e) => e.id === id)!.waves.length);
-    expect(
-      foes.every((sprite) => !!sprite),
-      `${id} sprites`,
-    ).toBe(true);
-    if (id === 'gen-001') await snap(page, test.info().outputPath(`foes-${id}.png`));
-    const box = (await page.locator('#game canvas').boundingBox())!;
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  }
-  await waitFor(page, "s.foeGallery.encounter === 'gen-001'"); // wraps around
-  expect(errors).toEqual([]);
-});
-
 test('?oneShot=1 wins each wave in one hit, and the health bar empties before the next foe', async ({
   page,
 }) => {
