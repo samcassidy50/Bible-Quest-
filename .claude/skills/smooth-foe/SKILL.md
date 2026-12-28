@@ -1,6 +1,6 @@
 ---
 name: smooth-foe
-description: Redraw a painted Bible Quest foe in the smooth hand-painted style with local Qwen-Image-Edit (ComfyUI) and build it into a smooth 256px game sheet. Use when the user asks for a smooth, painted or non-pixel foe, to redraw a foe with Qwen, or to fix a smooth foe whose frames grow, sprout extra puffs or drift.
+description: Redraws a painted Bible Quest foe in the smooth hand-painted style with local Qwen-Image-Edit (ComfyUI) and builds it into a smooth 256px game sheet. Use when the user asks for a smooth, painted or non-pixel foe, to redraw a foe with Qwen, or to fix a smooth foe whose frames grow, sprout extra puffs or drift.
 ---
 
 # Smooth foe (Qwen redraw)
@@ -10,7 +10,7 @@ Qwen-Image-Edit-2511 with a per-frame instruction, then a builder that cuts the 
 them to the guide's size and writes a smooth sheet. Model output drifts from frame to frame; most of
 this skill is about pinning it down.
 
-For the wisps, use the shorter route in **Wisps** below.
+For the flame, leaf, storm, surf and wind wisps, follow [wisps.md](wisps.md) instead of steps 1–4.
 
 The user checks the art at three stops: the test frames, the full comparison, the labelled frame
 sheet. Show each one with `SendUserFile` and wait for their word before moving on.
@@ -52,7 +52,7 @@ on two idle frames, a raised arm, an open mouth), and the instructions must name
 ## 3. Test, then render
 
 1. Render idle 0 alone, without `REF`:
-   `CELL=512 python scripts/art/comfy/gen_qwen_edit.py art/foe-wip/painted-4x/<name>.png art/foe-wip/<name>-qwen 0 1 7 "$(cat prompt.txt)"`.
+   `CELL=512 python scripts/art/comfy/gen_qwen_edit.py art/foe-wip/painted-4x/<name>.png art/foe-wip/<name>-qwen 0 1 7 "$(cat art/foe-wip/<name>-qwen/prompt.txt)"`.
    Look at it beside its guide frame; it becomes the look every other frame copies.
 2. Test two or three telling frames (a plain idle, a special idle, the impact frame) with
    `REF=<dir>/idle-0.png NOTES=<dir>/notes.json START=<i>`, appending "Draw it in the same style and
@@ -93,46 +93,6 @@ Re-rolling seeds rarely fixes sprouting puffs (two seeds failed on the cloud); b
 does. Then measure: overlay each built frame's silhouette on its guide frame (red = beyond the
 guide, blue = short of it) and check that no frame stands out. Make a labelled frame sheet
 (`frames.png`: idle then attack, "attack 3" over each cell). **Stop 3**: show it.
-
-## Wisps: the route that made Prison Gloom
-
-The flame, leaf, storm, surf and wind wisps have an original ChatGPT sheet in `art/foe-raw/` with about
-three times the detail of the game sheet, so they skip step 1's painter and step 4's builder. The worked
-example is `shade-wisp` (`art/foe-wip/shade-wisp-qwen/`: `prompt*.txt`, `notes.json`, `final/`; recipe in
-`art/README.md`). The three stops still apply. One wisp at a time: the GPU renders one frame at a time.
-
-1. **Guide:** `python scripts/art/comfy/wisp_guide.py <name> art/foe-wip/<name>-qwen/guide.png`, then look
-   at every frame on grey. Scraps of white checkerboard and holes in white eyes or orbs get copied by
-   Qwen, so fix them first. `clear_trapped` runs only for wisps with `clear_neutral_rows`, and its
-   "glow" test is tuned to violet; another colour needs its own test (`DEBUG=1` lists the patches).
-2. **Idle 0** alone, `CELL=512`, seed 7: this is the look. **Stop 1:** show it beside the old sprite.
-3. **Every other frame without `REF`.** With idle 0 as `REF`, Qwen copied its pose into every frame.
-   Render only idle 0, the attack row, and the hurt and death frames that are not repeats: frames that
-   share a (row, column) in `SHEETS` (`process_generated_foes.py`) are the same picture, so copy them.
-4. **The shared prompt beats the notes.** A frame that contradicts it needs its own prompt file:
-   - shut eyes: replace the words about glowing eyes (`prompt-hurt0.txt`);
-   - smoke-only death frames: a prompt with no creature in it, or Qwen draws the creature back in
-     (`prompt-smoke.txt`);
-   - a light trail: "a wide ragged burst of light, not a stick, rod or handle".
-     Compare every frame with its guide frame. **Stop 2:** show the comparison.
-5. **Build:** put the chosen frames in `<name>-qwen/final/` (idle-0, attack-_, hurt-0..3, death-_), then
-   `$PY scripts/art/comfy/build_smooth_wisp.py <final dir> src/assets/foes/<name>-smooth.png <attack count> <death count>`.
-   It sways idle 0 in code, because Qwen changes the tail between frames. `sway()` is shaped to the shade
-   wisp (hair above y 390, tail below y 620 of 1024): check it fits, and keep the surf wisp's splash still.
-   If a hurt or death frame is missing it prints DRAFT and fakes that row. **Stop 3:** show the sheet.
-6. **Wire in** `FoeSprite.ts`: `cell: 320`, `feet: { x: 160, y: 288 }`, `detail: 4`, `smooth: true`, leave
-   `scale` at the painted 3 (`detail` keeps small and boss foes their old size), and multiply
-   `bodyHeight`, `shadow` and `front` by 4. Keep the frame counts and `impact`.
-7. **A thrown orb** (only if the user wants it): remove the orb from the last attack frame with
-   `prompt-throw-body.txt` (`CELL=1024`, the frame itself as the sheet) and save it as
-   `final/throw-body.png`. The builder then adds three frames: the orb flying on, a burst, sparks. The
-   cell becomes 400 with feet at (240, 368); set `reach` (how far away it stops), `impact` (the frame the
-   orb arrives) and `attackMs` (0.85 s for 7 frames; 0.4 s looked too quick). The `ORB_*` numbers and the
-   violet colours are the shade wisp's, and a row holds 8 frames, so a wisp that already has 8 attack
-   frames has no room for three more without dropping some.
-
-To show it in a fight, use `/?scene=battle&encounter=<id>&narration=off&autoAnswer=correct`. Screenshots are
-too slow for the attack: record with Playwright's CDP `Page.startScreencast` and cut a GIF.
 
 ## 5. Wire in and check
 

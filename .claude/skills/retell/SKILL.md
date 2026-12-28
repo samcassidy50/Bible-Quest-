@@ -1,6 +1,6 @@
 ---
 name: retell
-description: Retell Bible passages into Bible Quest's kid-friendly verse text (content/source/retelling/) from the World English Bible, planning the passage splits and verse cuts first. Use when the user asks to retell, simplify or add verses, start a new book, or apply review-page edits.
+description: Retells Bible passages into Bible Quest's kid-friendly verse text (content/source/retelling/) from the World English Bible, planning the passage splits and verse cuts first. Use when the user asks to retell, simplify or add verses, start a new book, or apply review-page edits.
 ---
 
 # Retell

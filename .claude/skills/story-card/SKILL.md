@@ -1,6 +1,6 @@
 ---
 name: story-card
-description: Paint a Bible Quest story card, the smooth stained-glass window a passage gives on its first win (scripts/art/story_cards/). Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
+description: Paints a Bible Quest story card, the smooth stained-glass window a passage gives on its first win (scripts/art/story_cards/). Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
 ---
 
 # Story card
@@ -16,9 +16,11 @@ A passage with no scene shows a plain patterned window, so cards can come in sma
 Work on **about 5 passages at a time** and only those the user asked for. Paint **three options, A,
 B and C, for every passage**, show them all together, then stop: the user picks, never you.
 
+Commands use `python` (Windows). On macOS use `python3`.
+
 ## 1. Read, then choose three ideas
 
-1. `python3 scripts/art/paint_story_cards.py --list` shows what is painted, draft or missing.
+1. `python scripts/art/paint_story_cards.py --list` shows what is painted, draft or missing.
 2. Read the passage in `content/source/retelling/<BOOK>.txt`, all of it. Its verses are in the
    encounter's `passage` field. Never work from memory.
 3. Choose **three different ideas**, each one moment a child would remember, each said in one
@@ -77,7 +79,7 @@ basket altar cart bag coin flame cloud rain bolt bars`, the ground (`hills`, `se
 ## 4. Paint and look
 
 ```
-python3 scripts/art/paint_story_cards.py gen-024 gen-025 --options   # no ids: all that have options
+python scripts/art/paint_story_cards.py gen-024 gen-025 --options   # no ids: all that have options
 ```
 
 Look at the sheet in `art/story-card-options/` yourself: a row per passage, large and at collection size. For
@@ -101,7 +103,7 @@ For each passage, move the chosen file to `scenes/<id>.py`, set
 `STATUS = 'approved'`, and fix the "option B" in its first line. Ask whether to keep or drop the
 others; to keep them, leave them in `options/`. Then:
 
-1. `python3 scripts/art/paint_story_cards.py --preview` repaints everything and the sheet
+1. `python scripts/art/paint_story_cards.py --preview` repaints everything and the sheet
    `art/story-cards.png`.
 2. Look at it in the game: `npm run dev`, then `/?scene=cards` (`&freeze=1` for screenshots; dark
    windows light up only for passages the save has won).
