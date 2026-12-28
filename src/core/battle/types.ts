@@ -1,17 +1,28 @@
 import type { HabitId, MoveId } from './habits';
 
-/** The four pieces of armor the hero earns along the map. */
-export const SPECIAL_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
+/** The four pieces of armor the hero earns along the map; blessings are set into these. */
+export const ARMOR_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
+export type ArmorId = (typeof ARMOR_IDS)[number];
+
+/** Everything earned along the map: the armor, and the Shepherd's Sling (no blessing slots). */
+export const SPECIAL_IDS = [...ARMOR_IDS, 'sling'] as const;
 export type SpecialId = (typeof SPECIAL_IDS)[number];
 
 /**
- * The armor that is used in battle (spends energy). The Breastplate and Sandals work while the
+ * What is used in battle (spends energy). The Breastplate and Sandals work while the
  * verses are read instead: see core/scripture/reading.ts.
  */
-export const BATTLE_SPECIAL_IDS = ['sword', 'shield'] as const;
+export const BATTLE_SPECIAL_IDS = ['sword', 'shield', 'sling'] as const;
 export type BattleSpecialId = (typeof BATTLE_SPECIAL_IDS)[number];
 
 export type ActionId = 'attack' | BattleSpecialId | 'ultimate';
+
+/**
+ * What the Sling has done to a foe: `stunned` misses its next turn; `weakened` (a boss) lands its
+ * next hit at part strength; `guarded` has just come round, and must take a turn before the Sling
+ * can be used on it again.
+ */
+export type StunState = 'none' | 'stunned' | 'weakened' | 'guarded';
 
 export interface HeroStats {
   maxHp: number;
@@ -75,6 +86,8 @@ export interface HeroActionResult {
   damage: number;
   healed: number;
   blocksAdded: number;
+  /** What a right-answer Sling did to the foe it hit, if that foe still stands. */
+  stun: 'stunned' | 'weakened' | null;
   faithGained: number;
   foeDefeated: boolean;
   /** Damage the sweep dealt to the back foe of a pair (Sword, ultimate). */
@@ -94,8 +107,10 @@ export interface EnemyTurnResult {
   foeId: string;
   /** Which foe of a pair attacked (always 'front' for a single foe). */
   attacker: 'front' | 'back';
-  /** What the foe did: a `charge` is not an attack, so it does no damage and uses no block. */
+  /** What the foe did: a `charge` or `stunned` turn is no attack: no damage, and no block used. */
   move: MoveId;
+  /** A boss's hit, softened by the Sling. */
+  weakened: boolean;
   /** The hit set the hero burning. */
   burning: boolean;
   /** Damage dealt to the hero after blocks. */

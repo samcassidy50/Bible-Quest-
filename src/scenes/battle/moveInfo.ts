@@ -37,8 +37,18 @@ const PLAIN_HIT: MoveCard = {
   answerIcon: 'attack',
 };
 
+/** DRAFT, like the lines above. */
+const STUNNED: MoveCard = {
+  title: 'Stunned!',
+  icons: ['move-stunned'],
+  what: 'This foe is seeing stars. It will miss its next turn.',
+  answer: 'Now is your chance to attack!',
+  answerIcon: 'attack',
+};
+
 /** The card for a foe's next move, opened by tapping its badge. */
 export function moveCard(move: MoveId): MoveCard {
   if (move === 'hit') return PLAIN_HIT;
+  if (move === 'stunned') return STUNNED;
   return HABIT_CARD[move === 'burn' ? 'burn' : 'charge'];
 }

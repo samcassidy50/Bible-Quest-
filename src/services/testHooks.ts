@@ -27,6 +27,9 @@ export interface BattleTestState {
   backNextMove: string | null;
   /** Next-move badges showing right now. */
   moveBadges: number;
+  /** What the Sling has done to each foe: none, stunned, weakened or guarded. */
+  stun: string;
+  backStun: string;
   /** Turns the hero will still burn for. */
   burnTicks: number;
   /** Title of the open habit card, or null. */

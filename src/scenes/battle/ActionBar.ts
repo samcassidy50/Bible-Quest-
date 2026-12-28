@@ -23,7 +23,7 @@ const GAUGE_VISIBLE_END =
   ULT.x - Math.sqrt((ULT.d / 2) ** 2 - (GAUGE.y + GAUGE.h / 2 - ULT.y) ** 2) - 6;
 
 /**
- * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the two
+ * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the
  * specials on an arc around it, and the Faith Ultimate further left.
  * The container's origin is the centre of the Attack button.
  */
@@ -45,10 +45,11 @@ export class ActionBar extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, onAction: (a: ActionId) => void) {
     super(scene, 0, 0);
 
-    // Shield straight above Attack, Sword to its left, spaced so captions never overlap.
+    // Shield straight above Attack, Sword to its left, Sling between the two, spaced so captions never overlap.
     const specialPos: Record<(typeof BATTLE_SPECIAL_IDS)[number], { x: number; y: number }> = {
       sword: { x: -178, y: 22 },
       shield: { x: 0, y: -140 },
+      sling: { x: -138, y: -112 },
     };
     this.ultGlow = scene.add.circle(ULT.x, ULT.y, 66, COLOR.gold, 0.35).setVisible(false);
     // The gauge sits under the Ultimate button, so the button's ring covers its right end.
@@ -133,6 +134,9 @@ export class ActionBar extends Phaser.GameObjects.Container {
         cost.setAlpha(0.6);
       } else {
         b.setEnabled(inputEnabled && available.has(id));
+        // The Sling has to wait a turn before it can stun the same foe again.
+        if (id === 'sling')
+          caption.setText(engine.slingReady ? ACTION_INFO.sling.short : 'Not yet');
         caption.setAlpha(1);
         cost.setAlpha(1);
       }

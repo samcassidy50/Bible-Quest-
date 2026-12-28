@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { HeroClipName } from '../../core/anim/heroClips';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { HERO_SHEET } from '../../core/anim/heroSheet';
-import { FONT_UI, stopTweensOnDestroy, tweenAsync } from '../util';
+import { stopTweensOnDestroy, tweenAsync } from '../util';
 import { addGlow, GOLD_RGB } from '../fx/light';
 import {
   darkenSky,
@@ -15,6 +15,7 @@ import {
   splash,
   type Point,
 } from '../fx/heavyFx';
+import { DizzyStars } from '../fx/slingFx';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FOE_FAMILY } from '../../core/content/foeFamilies';
 import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
@@ -74,7 +75,7 @@ export class Fighter extends Phaser.GameObjects.Container {
   private shieldBubble?: Phaser.GameObjects.Arc;
   /** The light a foe gathers while it charges, until it strikes. */
   private aura?: Phaser.GameObjects.Image;
-  private stunText?: Phaser.GameObjects.Text;
+  private stars?: DizzyStars;
   /** The figure's own height scale: a placeholder's idle pulse always breathes from here. */
   private baseScaleY = 1;
   /** A placeholder foe's idle pulse, replaced (not stacked) each time it goes back to idle. */
@@ -520,18 +521,33 @@ export class Fighter extends Phaser.GameObjects.Container {
     this.addAt(this.aura, 0);
   }
 
-  setStunned(stunned: boolean): void {
-    if (stunned && !this.stunText) {
-      this.stunText = this.scene.add
-        .text(0, -this.figureHeight - 50, '🕊️ Calmed', {
-          fontFamily: FONT_UI,
-          fontSize: '24px',
-          fontStyle: 'bold',
-          color: '#d7c8ff',
-        })
-        .setOrigin(0.5);
-      this.add(this.stunText);
-    }
-    this.stunText?.setVisible(stunned);
+  /** Stars circle the head of a foe the Sling has stunned (or a boss it has weakened). */
+  setDizzy(dizzy: boolean, still = false): void {
+    if (dizzy === Boolean(this.stars)) return;
+    this.stars?.destroy();
+    this.stars = undefined;
+    if (!dizzy) return;
+    const radius = Phaser.Math.Clamp(this.figureHeight * 0.3, 50, 90);
+    this.stars = new DizzyStars(this.scene, 0, -this.figureHeight, radius, still);
+    this.add(this.stars);
+  }
+
+  /** The Sling's stone breaks a charge: the light goes out and the foe drops to its plain look. */
+  breakCharge(): void {
+    this.setCharged(false);
+    this.foeSprite?.dropCharge();
+  }
+
+  /** A stunned foe's turn: it only sways where it stands. */
+  async sway(): Promise<void> {
+    await tweenAsync(this.scene, {
+      targets: this.figure,
+      angle: { from: -5, to: 5 },
+      duration: 170,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Sine.inOut',
+    });
+    this.figure.angle = 0;
   }
 }

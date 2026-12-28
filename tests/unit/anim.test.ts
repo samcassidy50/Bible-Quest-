@@ -101,6 +101,7 @@ describe('hero clips', () => {
         'victory',
         'block',
         'cast',
+        'sling',
       ]),
     );
   });
@@ -116,6 +117,11 @@ describe('hero clips', () => {
       expect(eventsBetween(c, 0, c.duration)).toEqual(['swing', 'impact']);
     },
   );
+
+  it('sling whirls, then lets the stone go (the hit lands when it arrives)', () => {
+    const c: Clip = HERO_CLIPS.sling;
+    expect(eventsBetween(c, 0, c.duration)).toEqual(['swing', 'release']);
+  });
 
   it('only idle and run loop; die and victory hold their last frame', () => {
     expect(HERO_CLIP_NAMES.filter((n) => (HERO_CLIPS[n] as Clip).loop)).toEqual(['idle', 'run']);

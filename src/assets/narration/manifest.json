@@ -2959,6 +2959,11 @@
     "text": "You carry every piece now. Stand strong in the Full Armor of God!",
     "ms": 5125
   },
+  "ANGEL sling": {
+    "file": "angel-sling.mp3",
+    "text": "Joseph looked after the sheep with his brothers. Here is a Shepherd's Sling for you, little pilgrim.",
+    "ms": 5888
+  },
   "ANGEL comfort": {
     "file": "angel-comfort.mp3",
     "text": "Don't worry, little pilgrim. The Lord your God will surely help you if you pray to Him. Pray with me.",

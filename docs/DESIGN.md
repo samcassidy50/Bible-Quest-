@@ -184,9 +184,18 @@ The hero's abilities are themed on the armor of God (Ephesians 6:13–17). The n
 | -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
 | **Sword of the Spirit** (3 ⚡)         | Passage 1                        | Heavy strike: 4× damage                                                           | 1.5× damage                |
 | **Shield of Faith** (2 ⚡)             | Passage 5                        | Normal hit, and blocks the next 2 foe attacks                                     | Blocks the next foe attack |
+| **Shepherd's Sling** (2 ⚡)            | Joseph's Dreams (`gen-118`)      | 2× damage to the chosen foe and stuns it: it misses its next turn                 | 1× damage, no stun         |
 | **Breastplate of Righteousness**       | Passage 7                        | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                          |
 | **Sandals of Peace**                   | Passage 9                        | Not a battle action: every energy orb gives +1 extra energy                       | —                          |
 | **Full Armor of God** (Faith Ultimate) | Passage 11; full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                          |
+
+**Shepherd's Sling (2026-12-28).** The hero's ranged attack, and the first gift of the Egypt map: Joseph "looked after the sheep with his brothers" (Gen 37:2), and a sling was a shepherd's tool. It is not a piece of the armor of God and takes no blessings. Rules (`core/battle/BattleEngine.ts`, numbers in `TUNING.sling`):
+
+- A stunned foe misses its next turn. If it had charged, the charge is broken and it has to gather its strength again.
+- A **boss** (a passage's last foe) is only weakened: it still charges, and its next hit lands at half strength.
+- The same foe can't be stunned twice in a row: it must take a turn first, and until then the button is dimmed and reads "Not yet". In a pair, the other foe can still be hit.
+- In simulated Egypt fights it saves more health than plain Attacks and less than the Shield (`tests/unit/sling.test.ts`).
+- **To do:** the hero has no sling frames yet. The `sling` clip borrows two victory poses, sword still in hand, with the sling and stone drawn in code (`scenes/fx/slingFx.ts`). The gift page, the "Stunned!" card and the angel's line are drafts.
 
 **Energy orbs (reading scene)**
 

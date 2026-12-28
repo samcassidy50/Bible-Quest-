@@ -160,6 +160,46 @@ export const SFX = {
     ],
   },
 
+  /** The Sling whirling round: three whooshes, each quicker and higher than the last. */
+  slingWhirl: {
+    layers: [0, 0.27, 0.46].map((delay, i) => ({
+      wave: 'noise' as const,
+      delay,
+      dur: 0.24 - i * 0.05,
+      attack: 0.08 - i * 0.015,
+      release: 0.09,
+      highpass: 250,
+      lowpass: 700 + i * 500,
+      lowpassEnd: 1500 + i * 700,
+      volume: 0.4 + i * 0.1,
+    })),
+  },
+  /** Its stone landing: a hard knock. */
+  slingHit: {
+    layers: [
+      { wave: 'noise', dur: 0.05, attack: 0.001, release: 0.04, highpass: 1200, volume: 0.5 },
+      {
+        wave: 'triangle',
+        freq: 520,
+        freqEnd: 190,
+        dur: 0.13,
+        attack: 0.001,
+        release: 0.09,
+        volume: 0.7,
+      },
+    ],
+  },
+  /** A foe seeing stars: a small wobbling twinkle. */
+  stunned: {
+    layers: arpeggio(['A6', 'E6', 'A6', 'E6'], 0.09, {
+      wave: 'sine',
+      dur: 0.2,
+      release: 0.14,
+      volume: 0.24,
+      vibrato: { rate: 9, depth: 0.02 },
+    }),
+  },
+
   // Getting hit and defending
   foeAttack: {
     layers: [

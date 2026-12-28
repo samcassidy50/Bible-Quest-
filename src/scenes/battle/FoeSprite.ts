@@ -699,6 +699,11 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     });
   }
 
+  /** Loses the strength it gathered (a stone from the Sling), back to its ordinary look. */
+  dropCharge(): void {
+    this.charged = false;
+  }
+
   /** Struck while charged: it flinches in its charged form, then flares up again. */
   private flinch(ms = FLINCH_MS): Promise<void> {
     this.history.push('chargedHurt');

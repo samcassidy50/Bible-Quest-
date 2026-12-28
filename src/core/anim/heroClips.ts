@@ -6,7 +6,8 @@ import type { HeroFrame } from './heroSheet';
  * scripts/art/process_hero.py (see heroSheet.ts for the frame names).
  *
  * `jab` is the wrong-answer attack: a short, unlit sword jab built from the slash and thrust
- * frames. The hero keeps the sword in every attack, so there is no fist punch.
+ * frames. `sling` is a placeholder until its own art arrives: a crouch and a cheer whose free hand
+ * holds the sling drawn in code (scenes/fx/slingFx.ts). The hero keeps the sword in every attack, so there is no fist punch.
  */
 
 const f = (frame: HeroFrame, ms: number): FrameStep<HeroFrame> => ({ frame, ms });
@@ -96,6 +97,13 @@ export const HERO_CLIPS = {
     f('block_2', 150),
     f('block_3', 140),
   ]),
+  // PLACEHOLDER art. Crouch with the sling whirling over the free hand, then let the stone fly.
+  sling: frameClip('sling', [f('win_1', 640), f('win_4', 420)], {
+    events: [
+      { at: 20, name: 'swing' },
+      { at: 640, name: 'release' },
+    ],
+  }),
   // Ready, bow, raise the sword, power (a small hop), point forward.
   cast: frameClip('cast', [
     f('cast_0', 100),

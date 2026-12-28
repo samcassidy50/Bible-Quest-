@@ -169,13 +169,14 @@ describe('content: Genesis', () => {
         );
   });
 
-  it('awards all the armor in Beginnings, so either path starts fully armed', () => {
+  it('awards all the armor in Beginnings, and the Sling with the shepherds of Joseph’s story', () => {
     expect(ENCOUNTERS.filter((e) => e.unlocks).map((e) => [e.id, e.unlocks])).toEqual([
       ['gen-001', 'sword'],
       ['gen-005', 'shield'],
       ['gen-007', 'breastplate'],
       ['gen-009', 'sandals'],
       ['gen-011', 'ultimate'],
+      ['gen-118', 'sling'],
     ]);
   });
 

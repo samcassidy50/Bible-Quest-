@@ -17,6 +17,7 @@ import type {
   EnemyTurnResult,
   HeroActionResult,
   SpecialId,
+  StunState,
 } from '../../core/battle/types';
 import type { Encounter, EncounterFoe, Question } from '../../core/content/types';
 import type { DebugParams } from '../../core/debugParams';
@@ -59,6 +60,7 @@ import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import { rigFoeVoice } from '../../core/content/rigFoe';
+import { flyStone, whirlSling } from '../fx/slingFx';
 import { hitExplosion } from '../fx/hitExplosion';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
@@ -396,6 +398,7 @@ export class BattleScene extends Phaser.Scene {
     this.engine.setTarget(side);
     sfx.play('uiTap');
     this.refreshTargeting();
+    this.actionBar.refresh(this.engine, true); // the Sling may be ready for one foe, not the other
     this.sync();
   }
 
@@ -838,7 +841,8 @@ export class BattleScene extends Phaser.Scene {
       void this.banner(`${info.icon} ${info.name}`, powered ? '#f4c95d' : '#ffffff', 700);
     }
 
-    if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
+    if (res.action === 'sling') await this.slingShot(res, powered);
+    else if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
     if (res.blocksAdded > 0) {
       sfx.play('shield');
       void this.hero.act('block');
@@ -867,7 +871,6 @@ export class BattleScene extends Phaser.Scene {
    * Wrong-answer attacks are a short sword jab; right answers swing the sword (docs/DESIGN.md §2.2).
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
-    const ultimate = res.action === 'ultimate';
     const startX = this.hero.x;
     this.hero.run();
     await tweenAsync(this, {
@@ -882,46 +885,7 @@ export class BattleScene extends Phaser.Scene {
     const land = () => {
       if (landed) return;
       landed = true;
-      if (powered) {
-        this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
-        void hapticTap(true);
-      }
-      if (powered && (res.damage > 0 || res.backDamage > 0)) {
-        const target = res.damage === 0 && this.back ? this.back : this.foe;
-        this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
-      }
-      if (res.damage > 0) {
-        this.foe.figure.setAlpha(0.4);
-        this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
-        void this.foe.foeAct('hurt');
-        this.floatText(
-          this.foe.x,
-          this.foeTextY,
-          `${res.damage}`,
-          powered ? COLOR.powered : COLOR.damage,
-          ultimate ? 84 : powered ? 60 : 44,
-        );
-        // After a finishing blow the engine already holds the next foe, so its HP is not this one's.
-        this.foeBar.setValue(res.foeDefeated ? 0 : this.engine.foeHp);
-      }
-      if (res.backDamage > 0 && this.back && this.backBar) {
-        const back = this.back;
-        back.figure.setAlpha(0.4);
-        this.time.delayedCall(90, () => back.figure.setAlpha(1));
-        void back.foeAct('hurt');
-        this.floatText(
-          back.x,
-          this.foeTextY,
-          `${res.backDamage}`,
-          powered ? COLOR.powered : COLOR.damage,
-          powered ? 52 : 40,
-        );
-        // A stepped-up back foe is now the engine's front foe.
-        const left = res.steppedUp ? this.engine.foeHp : this.engine.backFoeHp;
-        this.backBar.setValue(res.backDefeated || (res.foeDefeated && !res.steppedUp) ? 0 : left);
-      }
-      this.sync();
-      void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+      this.landBlow(res, powered);
     };
     const clip = strikeClip(res.action, powered);
     await this.hero.act(clip, (e) => {
@@ -942,6 +906,107 @@ export class BattleScene extends Phaser.Scene {
     this.hero.idle();
   }
 
+  /** The hero's blow lands: the shake and burst, the foe's flinch, the numbers and the bars. */
+  private landBlow(res: HeroActionResult, powered: boolean): void {
+    const ultimate = res.action === 'ultimate';
+    if (powered) {
+      this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
+      void hapticTap(true);
+    }
+    if (powered && (res.damage > 0 || res.backDamage > 0)) {
+      const target = res.damage === 0 && this.back ? this.back : this.foe;
+      this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
+    }
+    if (res.damage > 0) {
+      this.foe.figure.setAlpha(0.4);
+      this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
+      void this.foe.foeAct('hurt');
+      this.floatText(
+        this.foe.x,
+        this.foeTextY,
+        `${res.damage}`,
+        powered ? COLOR.powered : COLOR.damage,
+        ultimate ? 84 : powered ? 60 : 44,
+      );
+      // After a finishing blow the engine already holds the next foe, so its HP is not this one's.
+      this.foeBar.setValue(res.foeDefeated ? 0 : this.engine.foeHp);
+    }
+    if (res.backDamage > 0 && this.back && this.backBar) {
+      const back = this.back;
+      back.figure.setAlpha(0.4);
+      this.time.delayedCall(90, () => back.figure.setAlpha(1));
+      void back.foeAct('hurt');
+      this.floatText(
+        back.x,
+        this.foeTextY,
+        `${res.backDamage}`,
+        powered ? COLOR.powered : COLOR.damage,
+        powered ? 52 : 40,
+      );
+      // A stepped-up back foe is now the engine's front foe.
+      const left = res.steppedUp ? this.engine.foeHp : this.engine.backFoeHp;
+      this.backBar.setValue(res.backDefeated || (res.foeDefeated && !res.steppedUp) ? 0 : left);
+    }
+    this.sync();
+    void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+  }
+
+  /**
+   * The Shepherd's Sling: the hero stays put, whirls it and lets fly at the targeted foe. A right
+   * answer's stone trails light and leaves the foe seeing stars.
+   */
+  private async slingShot(res: HeroActionResult, powered: boolean): Promise<void> {
+    const target = res.damage === 0 && this.back ? this.back : this.foe;
+    const hand = { x: this.hero.x + 54, y: this.hero.y - 69 };
+    this.hero.rig?.setBladeGlow(false); // the light goes into the stone
+    const land = () => {
+      sfx.play('slingHit', { vary: true });
+      // A broken charge goes out before the foe flinches, so it flinches in its plain look.
+      if (res.stun === 'stunned') target.breakCharge();
+      this.landBlow(res, powered);
+      if (!res.stun) return;
+      sfx.play('stunned');
+      target.setDizzy(true, this.debug.freeze);
+      this.floatText(
+        target.x,
+        target.y - target.figureHeight * 0.45, // on its body, clear of its health bar and stars
+        res.stun === 'stunned' ? 'Stunned!' : 'Weakened!',
+        COLOR.powered,
+        36,
+      );
+    };
+    let stopWhirl: (() => void) | undefined;
+    let flight: Promise<void> | undefined;
+    const loose = () => {
+      if (flight) return;
+      stopWhirl?.();
+      sfx.play('swing', { vary: true });
+      // The hit lands as the stone arrives, while the hero is still following through.
+      flight = flyStone(
+        this,
+        { x: this.hero.x + 50, y: this.hero.y - 100 },
+        { x: target.x, y: target.y - target.figureHeight * 0.55 },
+        powered,
+      ).then(land);
+    };
+    await this.hero.act('sling', (e) => {
+      if (e === 'swing') {
+        sfx.play('slingWhirl');
+        stopWhirl = whirlSling(this, hand);
+      }
+      if (e === 'release') loose();
+    });
+    loose(); // in case the clip had no release event
+    await flight;
+  }
+
+  /** Stars circle the heads of the foes the Sling's stun is still on. */
+  private refreshDizzy(): void {
+    const dizzy = (s: StunState) => s === 'stunned' || s === 'weakened';
+    this.foe.setDizzy(dizzy(this.engine.stun), this.debug.freeze);
+    this.back?.setDizzy(dizzy(this.engine.backStun), this.debug.freeze);
+  }
+
   private async playEnemy(res: EnemyTurnResult): Promise<void> {
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
@@ -950,6 +1015,16 @@ export class BattleScene extends Phaser.Scene {
       sfx.play('foeCharge');
       await attacker.foePowerUp();
       this.placeFoeBar(); // clear of a body that has swelled up
+      this.sync();
+      return;
+    }
+    if (res.move === 'stunned') {
+      sfx.play('stunned');
+      const y = attacker.y - attacker.figureHeight * 0.45;
+      this.floatText(attacker.x, y, 'Misses its turn!', COLOR.powered, 32);
+      await attacker.sway();
+      this.refreshDizzy();
+      this.placeFoeBar(); // a broken charge may have left it smaller
       this.sync();
       return;
     }
@@ -964,6 +1039,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const hit = () => {
       attacker.setCharged(false);
+      this.refreshDizzy(); // a weakened boss's stars go with the hit they softened
       if (strike) sfx.play('foeStrike');
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
@@ -1067,7 +1143,7 @@ export class BattleScene extends Phaser.Scene {
     this.foeBar = nextBar;
     this.back = undefined;
     this.backBar = undefined;
-    this.foe.setStunned(false);
+    this.refreshDizzy();
     await tweenAsync(this, {
       targets: [this.foe, this.foeBar],
       x: this.frontX,
@@ -1564,6 +1640,8 @@ export class BattleScene extends Phaser.Scene {
         backNextMove: e.backNextMove,
         moveBadges: [this.moveBadge, this.backMoveBadge].filter((b) => b.visible).length,
         burnTicks: e.burnTicks,
+        stun: e.stun,
+        backStun: e.backStun,
         habitCard: this.habitCard?.title ?? null,
         target: e.target,
         faith: e.faith,
