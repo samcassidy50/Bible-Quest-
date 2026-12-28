@@ -75,7 +75,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen.
 - Action-button icons, the energy bolt and the foes' next-move icons are pixel art painted by `python3 scripts/art/paint_icons.py [--preview]` into `src/assets/items/icons.png` (`src/scenes/icons.ts`); never edit the PNG by hand.
-- The Shepherd's Sling is a special too (`SPECIAL_IDS`) but not armor (`ARMOR_IDS`, the items that hold blessings). `gen-118` gives it; a right answer stuns a foe, or weakens a boss (docs/DESIGN.md §2.6). Its hero clip is a placeholder.
+- The Shepherd's Sling is a special too (`SPECIAL_IDS`) but not armor (`ARMOR_IDS`, the items that hold blessings). `gen-118` gives it; a right answer stuns a foe, or weakens a boss (docs/DESIGN.md §2.6). The sling and stone are drawn in code (`src/scenes/fx/slingFx.ts`) at the hand positions in `src/core/anim/slingHands.ts`; update those if the throw frames change.
 - Reading orbs are energy (+1 each); the Sword, Shield and Sling cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a red heal orb to readings between fights (`core/scripture/reading.ts`). Blessings combine only at the Forge, by recipes found along the map (some passages and Cave Runs give a recipe instead of a blessing). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
 
 ## Backgrounds

@@ -45,6 +45,8 @@ HEROES = {
 FRAME_ORDER_TS = ROOT / 'src' / 'core' / 'anim' / 'heroSheet.ts'
 
 LIGHT = 430  # r+g+b at or above this counts as blade metal (the dark outline does not)
+MIN_BLADE = 6  # fewer blade pixels than this means the mark missed the blade
+TUCKED = 'sling_'  # frames with the sword in the belt: only a sliver shows, so 1 pixel will do
 CORE_RADIUS = 1.6  # blade pixels: within this distance of the snapped line
 SNAP = 2  # each end may move this far when snapping
 # Glow colours: the blade itself, then rings 1, 2 and 3 px out (alpha = strength when added).
@@ -148,7 +150,7 @@ def build(kind: str, marks: dict[str, list[int]], order: list[str], preview: boo
         cell = Cell(sheet, x0, y0, w, h)
         seg = snap(cell, marks[name])
         layer, count = paint_cell(cell, seg)
-        if count < 6:
+        if count < (1 if name.startswith(TUCKED) else MIN_BLADE):
             raise SystemExit(f'{kind} {name}: only {count} blade pixels near {seg}; check the mark')
         glow.alpha_composite(layer, (x0, y0))
         tips[name] = (seg[2] - lay['originX'], seg[3] - lay['originY'])

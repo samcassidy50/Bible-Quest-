@@ -53,6 +53,12 @@ export const BOY_BLADE_TIPS: BladeTips = {
   hurt_0: [-12, -11],
   hurt_1: [-4, -10],
   hurt_2: [4, -9],
+  sling_0: [-14, -9],
+  sling_1: [-9, -9],
+  sling_2: [-13, -10],
+  sling_3: [-17, -10],
+  sling_4: [-8, -10],
+  sling_5: [-12, -11],
 };
 
 export const GIRL_BLADE_TIPS: BladeTips = {
@@ -72,7 +78,7 @@ export const GIRL_BLADE_TIPS: BladeTips = {
   slash_1: [-31, -65],
   slash_2: [35, -31],
   slash_3: [56, -34],
-  slash_4: [26, -9],
+  slash_4: [27, -9],
   slash_5: [9, -4],
   power_0: [11, -1],
   power_1: [-21, -60],
@@ -104,4 +110,10 @@ export const GIRL_BLADE_TIPS: BladeTips = {
   hurt_0: [4, -4],
   hurt_1: [-12, -4],
   hurt_2: [9, -6],
+  sling_0: [-14, -13],
+  sling_1: [-13, -14],
+  sling_2: [-13, -14],
+  sling_3: [-14, -14],
+  sling_4: [-9, -14],
+  sling_5: [-13, -14],
 };

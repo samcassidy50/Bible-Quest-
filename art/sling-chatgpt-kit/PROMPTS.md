@@ -70,7 +70,6 @@ Say only what to fix, in the same chat:
 - **The throwing arm swaps:** "The same arm must throw in every frame, as in frame 2. Change nothing else."
 - **Frames touch:** "Leave at least 40 px of empty magenta between frames. Change nothing else."
 
-## Then
+## Status
 
-Give Claude both images. It adds them to `process_hero.py`, rebuilds the sheets and sword glow, swaps
-the placeholder `sling` clip for the real frames and lines the drawn sling and stone up with the hand.
+Both strips are drawn and in the game (`sling.webp` in each hero's raw folder).
