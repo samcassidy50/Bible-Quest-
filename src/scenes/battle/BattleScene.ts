@@ -10,7 +10,7 @@ import {
 import { createNarration, lineClip, type Narration, angelClip } from '../../services/narration';
 import { autoSetOnFirstWin, heroLoadout } from '../../core/progress/runes';
 import { progress } from '../../services/progress';
-import { habitsShown, type MoveId } from '../../core/battle/habits';
+import { habitsShown, type GuardId, type MoveId } from '../../core/battle/habits';
 import { pickAction } from '../../core/battle/simulate';
 import type {
   ActionId,
@@ -37,7 +37,7 @@ import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
 import { HabitCard } from './HabitCard';
 import { HpBar } from './HpBar';
-import { BADGE_GAP, MoveBadge } from './MoveBadge';
+import { BADGE_GAP, BADGE_STEP, MoveBadge } from './MoveBadge';
 import { HABIT_CARD, moveCard, type MoveCard } from './moveInfo';
 import { HeroHud, HUD_H } from './HeroHud';
 import { QuestionCard, type CardVoice } from './QuestionCard';
@@ -110,6 +110,9 @@ export class BattleScene extends Phaser.Scene {
   /** Each foe's next move, beside its health bar on the hero's turn. */
   private moveBadge!: MoveBadge;
   private backMoveBadge!: MoveBadge;
+  /** A second badge past the first, for a foe with thorns. */
+  private thornBadge!: MoveBadge;
+  private backThornBadge!: MoveBadge;
   /** The open card that explains a foe's habit, and its title. */
   private habitCard?: { card: HabitCard; title: string };
   private wavePips!: Phaser.GameObjects.Graphics;
@@ -207,6 +210,7 @@ export class BattleScene extends Phaser.Scene {
         startingEnergy:
           this.debug.energy ?? (this.registry.get('collectedEnergy') as number | undefined) ?? 0,
         startingFaith: this.debug.faith,
+        startingHp: this.debug.hp,
         habitsOff: this.debug.habitsOff,
         oneShot: this.debug.oneShot || quickTestOn(),
       },
@@ -272,13 +276,17 @@ export class BattleScene extends Phaser.Scene {
       COLOR.foeHp,
       this.engine.foe.name,
       this.engine.foe.maxHp,
+      this.engine.armorOf(this.engine.foe),
     );
     this.buildBack();
-    const explain = (move: MoveId) => void this.explainMove(move);
+    const explain = (move: MoveId | GuardId) => void this.explainMove(move);
     this.moveBadge = new MoveBadge(this, this.debug.freeze, explain);
     this.backMoveBadge = new MoveBadge(this, this.debug.freeze, explain);
+    this.thornBadge = new MoveBadge(this, this.debug.freeze, explain);
+    this.backThornBadge = new MoveBadge(this, this.debug.freeze, explain);
 
     this.heroHud = new HeroHud(this, this.engine.heroMaxHp, this.debug.freeze);
+    this.heroHud.setHp(this.engine.heroHp, false);
 
     this.wavePips = this.add.graphics();
 
@@ -330,7 +338,8 @@ export class BattleScene extends Phaser.Scene {
     this.backBar = undefined;
     if (!spec) return;
     this.back = this.makeFoe(spec);
-    this.backBar = new HpBar(this, 0, 0, 180, COLOR.foeHp, spec.name, spec.maxHp);
+    const armor = this.engine.armorOf(spec);
+    this.backBar = new HpBar(this, 0, 0, 180, COLOR.foeHp, spec.name, spec.maxHp, armor);
     if (!this.debug.freeze) this.back.idle();
   }
 
@@ -420,7 +429,7 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * Each foe's next move, on the hero's turn only. The front foe's badge sits left of its bar and
-   * the back foe's right of its own, so a pair's never meet.
+   * the back foe's right of its own, so a pair's never meet. Thorns get a badge one step further out.
    */
   private refreshMoves(): void {
     this.moveBadge.setPosition(
@@ -438,6 +447,13 @@ export class BattleScene extends Phaser.Scene {
     const back = this.engine.backNextMove;
     if (choosing && back && this.backBar) this.backMoveBadge.show(back);
     else this.backMoveBadge.hide();
+    this.thornBadge.setPosition(this.moveBadge.x - BADGE_STEP, this.moveBadge.y);
+    this.backThornBadge.setPosition(this.backMoveBadge.x + BADGE_STEP, this.backMoveBadge.y);
+    if (choosing && this.engine.foe.guard === 'thorns') this.thornBadge.show('thorns');
+    else this.thornBadge.hide();
+    if (choosing && this.backBar && this.engine.backFoe?.guard === 'thorns')
+      this.backThornBadge.show('thorns');
+    else this.backThornBadge.hide();
   }
 
   /** Explains the habits of the foes on the field that the player has not met before. */
@@ -450,8 +466,8 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** The player tapped a next-move badge. */
-  private async explainMove(move: MoveId): Promise<void> {
+  /** The player tapped a next-move or thorns badge. */
+  private async explainMove(move: MoveId | GuardId): Promise<void> {
     if (this.busy || this.engine.phase !== 'HERO_CHOOSE') return;
     this.setBusy(true);
     await this.showHabitCard(moveCard(move));
@@ -803,6 +819,10 @@ export class BattleScene extends Phaser.Scene {
       await this.showResult();
       return;
     }
+    if (res.defeat) {
+      await this.heroFalls();
+      return;
+    }
     if (res.foeDefeated && res.nextWave !== null) {
       await Promise.all([this.foeDefeated(), this.backDefeated()]);
       await this.hero.act('victory');
@@ -816,12 +836,16 @@ export class BattleScene extends Phaser.Scene {
     const enemy = this.engine.enemyTurn();
     await this.playEnemy(enemy);
     if (enemy.defeat) {
-      this.heroHud.setBurn(0);
-      await this.hero.act('die');
-      await this.fallAndPray();
+      await this.heroFalls();
       return;
     }
     this.setBusy(false);
+  }
+
+  private async heroFalls(): Promise<void> {
+    this.heroHud.setBurn(0);
+    await this.hero.act('die');
+    await this.fallAndPray();
   }
 
   // ── Animations ─────────────────────────────────────────────────────────────
@@ -894,31 +918,43 @@ export class BattleScene extends Phaser.Scene {
         this.foe.figure.setAlpha(0.4);
         this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
         void this.foe.foeAct('hurt');
+        // Steel-coloured, with a clang, while armor takes the whole hit.
+        const onArmor = res.armorDamage === res.damage;
+        if (res.armorDamage > 0) sfx.play('block');
         this.floatText(
           this.foe.x,
           this.foeTextY,
           `${res.damage}`,
-          powered ? COLOR.powered : COLOR.damage,
+          onArmor ? COLOR.armor : powered ? COLOR.powered : COLOR.damage,
           ultimate ? 84 : powered ? 60 : 44,
         );
         // After a finishing blow the engine already holds the next foe, so its HP is not this one's.
         this.foeBar.setValue(res.foeDefeated ? 0 : this.engine.foeHp);
+        this.foeBar.setArmor(res.foeDefeated ? 0 : this.engine.foeArmor);
       }
       if (res.backDamage > 0 && this.back && this.backBar) {
         const back = this.back;
         back.figure.setAlpha(0.4);
         this.time.delayedCall(90, () => back.figure.setAlpha(1));
         void back.foeAct('hurt');
+        if (res.backArmorDamage > 0) sfx.play('block');
         this.floatText(
           back.x,
           this.foeTextY,
           `${res.backDamage}`,
-          powered ? COLOR.powered : COLOR.damage,
+          res.backArmorDamage === res.backDamage
+            ? COLOR.armor
+            : powered
+              ? COLOR.powered
+              : COLOR.damage,
           powered ? 52 : 40,
         );
         // A stepped-up back foe is now the engine's front foe.
         const left = res.steppedUp ? this.engine.foeHp : this.engine.backFoeHp;
-        this.backBar.setValue(res.backDefeated || (res.foeDefeated && !res.steppedUp) ? 0 : left);
+        const fell = res.backDefeated || (res.foeDefeated && !res.steppedUp);
+        this.backBar.setValue(fell ? 0 : left);
+        const armor = res.steppedUp ? this.engine.foeArmor : this.engine.backFoeArmor;
+        this.backBar.setArmor(fell ? 0 : armor);
       }
       this.sync();
       void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
@@ -934,12 +970,56 @@ export class BattleScene extends Phaser.Scene {
     });
     land(); // in case the clip had no impact event
     this.hero.rig?.setBladeGlow(false);
+    await this.thornsHurt(res);
 
     this.hero.face(-1);
     this.hero.run();
     await tweenAsync(this, { targets: this.hero, x: startX, duration: 300, ease: 'Quad.out' });
     this.hero.face(1);
     this.hero.idle();
+  }
+
+  /** The Sword hit thorns: they hurt the hero where he stands, or a block takes them. */
+  private async thornsHurt(res: HeroActionResult): Promise<void> {
+    if (res.thornDamage === 0 && !res.thornsBlocked) return;
+    if (res.thornsBlocked) {
+      sfx.play('block');
+      this.hero.setShield(this.engine.blocks);
+      this.floatText(this.hero.x, this.hero.y - 260, 'Blocked!', '#85c1e9', 40);
+    }
+    if (res.thornDamage > 0) {
+      sfx.play('hurt', { vary: true });
+      this.cameras.main.shake(150, 0.006);
+      this.floatText(this.hero.x, this.hero.y - 220, `-${res.thornDamage}`, '#ff6b6b', 48);
+      // The burn that follows this action has its own tick, so it is not shown yet.
+      this.heroHud.setHp(this.engine.heroHp + res.burned);
+    }
+    this.sync();
+    await this.hero.act(res.thornDamage > 0 ? 'hurt' : 'block');
+  }
+
+  /** Life drained from the hero flies to the foe as green sparks, and its health bar fills. */
+  private drainLife(foe: Fighter, healed: number): void {
+    const from = { x: this.hero.x, y: this.hero.y - 90 };
+    for (let i = 0; i < 7; i++) {
+      const spark = this.add.circle(from.x, from.y + (i % 3) * 22 - 22, 9, 0x8ee86b).setDepth(55);
+      spark.setStrokeStyle(3, 0xe2ffd0);
+      this.tweens.add({
+        targets: spark,
+        x: foe.x,
+        y: foe.y - foe.figureHeight / 2,
+        scale: 0.5,
+        delay: i * 45,
+        duration: 420,
+        ease: 'Sine.in',
+        onComplete: () => spark.destroy(),
+      });
+    }
+    sfx.play('heal');
+    this.floatText(foe.x, this.foeTextY, `+${healed}`, COLOR.heal, 44);
+    const back = foe === this.back;
+    const bar = back && this.backBar ? this.backBar : this.foeBar;
+    bar.setValue(back ? this.engine.backFoeHp : this.engine.foeHp);
   }
 
   private async playEnemy(res: EnemyTurnResult): Promise<void> {
@@ -986,6 +1066,7 @@ export class BattleScene extends Phaser.Scene {
           sfx.play('burn');
           this.heroHud.setBurn(this.engine.burnTicks);
         }
+        if (res.healed > 0) this.drainLife(attacker, res.healed);
       }
       this.sync();
     };
@@ -1117,7 +1198,7 @@ export class BattleScene extends Phaser.Scene {
     this.foe.setPosition(this.frontX, this.groundY).setAlpha(0);
     this.back?.setPosition(this.backX, this.groundY).setAlpha(0);
     this.children.moveBelow(this.foe, this.foeBar);
-    this.foeBar.reset(spec.name, spec.maxHp);
+    this.foeBar.reset(spec.name, spec.maxHp, this.engine.armorOf(spec));
     this.foeBar.setVisible(true);
     this.placeFoeBar();
     if (!this.debug.freeze) this.foe.idle();
@@ -1512,6 +1593,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.habitCard) targets['habit-continue'] = center(this.habitCard.card.button);
     if (this.moveBadge.visible) targets['next-move'] = center(this.moveBadge);
     if (this.backMoveBadge.visible) targets['next-move-back'] = center(this.backMoveBadge);
+    if (this.thornBadge.visible) targets['thorns'] = center(this.thornBadge);
     if (this.targetZones.length === 2) {
       targets['foe:front'] = {
         x: Math.round(this.targetZones[0]!.x),
@@ -1562,6 +1644,9 @@ export class BattleScene extends Phaser.Scene {
         backFoeHp: e.backFoeHp,
         nextMove: e.nextMove,
         backNextMove: e.backNextMove,
+        foeArmor: e.foeArmor,
+        backFoeArmor: e.backFoeArmor,
+        thornWarning: this.actionBar.warnsOfThorns,
         moveBadges: [this.moveBadge, this.backMoveBadge].filter((b) => b.visible).length,
         burnTicks: e.burnTicks,
         habitCard: this.habitCard?.title ?? null,

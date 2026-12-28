@@ -11,7 +11,8 @@ export function pickAction(engine: BattleEngine): ActionId {
   const has = (a: ActionId) => actions.includes(a);
   if (has('ultimate')) return 'ultimate';
   if (has('shield') && engine.blocks === 0) return 'shield';
-  if (has('sword')) return 'sword';
+  // Thorns hurt whoever uses the Sword, unless a block is up to take it.
+  if (has('sword') && (!engine.thorny || engine.blocks > 0)) return 'sword';
   return 'attack';
 }
 

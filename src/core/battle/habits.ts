@@ -6,29 +6,57 @@ import type { FoeSpec, SpecialId } from './types';
  * A habit only switches on once the hero owns the armor that answers it, and it only ever touches
  * the fight, never the verses or the questions.
  */
-export const HABIT_IDS = ['charge', 'burn'] as const;
+export const HABIT_IDS = ['charge', 'burn', 'drain'] as const;
 export type HabitId = (typeof HABIT_IDS)[number];
 
-/** One foe turn. `charge` gathers strength without attacking; the `strike` after it lands hard. */
-export type MoveId = 'hit' | 'burn' | 'charge' | 'strike';
-
-/** The armor a hero must own before a habit is used against them. */
-const HABIT_NEEDS: Record<HabitId, SpecialId> = { charge: 'shield', burn: 'shield' };
+/**
+ * A guard is always up instead of taking a turn, so a foe can have one as well as a habit.
+ * `armor`: a second bar that the Attack and the Shield's hit must wear down before they reach its
+ * health; the Sword and the ultimate go past it. `thorns`: a Sword hit that does not defeat the
+ * foe hurts the hero back.
+ */
+export const GUARD_IDS = ['armor', 'thorns'] as const;
+export type GuardId = (typeof GUARD_IDS)[number];
 
 /**
- * The foe as it fights this hero: its habit (and a boss's strike) with the health to go with it,
- * or, without the armor that answers the habit, a plain hitter.
+ * One foe turn. `charge` gathers strength without attacking; the `strike` after it lands hard;
+ * a `drain` heals the foe by the damage it does.
+ */
+export type MoveId = 'hit' | 'burn' | 'drain' | 'charge' | 'strike';
+
+/** The armor a hero must own before a habit is used against them. */
+const HABIT_NEEDS: Record<HabitId | GuardId, SpecialId> = {
+  charge: 'shield',
+  burn: 'shield',
+  drain: 'shield',
+  armor: 'sword',
+  thorns: 'sword',
+};
+
+/** Boss habits that take turns with a charge and a strike; the others keep to their own move. */
+const BOSS_CHARGES: ReadonlySet<HabitId> = new Set<HabitId>(['burn']);
+
+/**
+ * The foe as it fights this hero: its habit (and a boss's strike) and guard, with the health to go
+ * with them, or, without the armor that answers them, a plain hitter.
  */
 export function readyFoe<F extends FoeSpec>(foe: F, owned: ReadonlySet<SpecialId>): F {
   const partner = foe.partner ? { partner: readyFoe(foe.partner, owned) } : {};
-  if (!foe.habit || !owned.has(HABIT_NEEDS[foe.habit]))
-    return { ...foe, ...partner, habit: undefined, boss: false };
-  const health = foe.boss
-    ? TUNING.habits.bossHealth
-    : foe.habit === 'charge'
-      ? TUNING.habits.chargeHealth
-      : 1;
-  return { ...foe, ...partner, maxHp: Math.round(foe.maxHp * health) };
+  const on = <T extends HabitId | GuardId>(id: T | undefined): T | undefined =>
+    id && owned.has(HABIT_NEEDS[id]) ? id : undefined;
+  const habit = on(foe.habit);
+  const guard = on(foe.guard);
+  const boss = Boolean(foe.boss && (habit || guard));
+  const maxHp = Math.round(foe.maxHp * healthOf(habit, guard, boss));
+  return { ...foe, ...partner, habit, guard, boss, maxHp };
+}
+
+/** How much more health a foe gets, so that what it does is seen but its fight does not drag. */
+function healthOf(habit: HabitId | undefined, guard: GuardId | undefined, boss: boolean): number {
+  // Armor and draining already make a fight longer.
+  if (guard === 'armor' || habit === 'drain') return 1;
+  if (boss) return TUNING.habits.bossHealth;
+  return habit === 'charge' ? TUNING.habits.chargeHealth : 1;
 }
 
 /** What a foe (from `readyFoe`) does on its nth turn, counting from 0. */
@@ -37,7 +65,7 @@ export function moveOf(foe: FoeSpec, turn: number): MoveId {
   const cycle: readonly MoveId[] =
     foe.habit === 'charge'
       ? ['charge', 'strike']
-      : foe.boss
+      : foe.boss && BOSS_CHARGES.has(foe.habit)
         ? [foe.habit, 'charge', 'strike']
         : [foe.habit];
   return cycle[turn % cycle.length] as MoveId;
@@ -49,6 +77,8 @@ export function movePower(foe: FoeSpec, move: MoveId): number {
   switch (move) {
     case 'hit':
       return 1;
+    case 'drain':
+      return t.drainHit;
     case 'burn':
       return t.burnHit;
     case 'charge':
@@ -62,8 +92,12 @@ export function movePower(foe: FoeSpec, move: MoveId): number {
 export const burnTick = (foe: FoeSpec): number =>
   Math.max(1, Math.round(foe.attack * TUNING.habits.burnTick));
 
-/** The habits to explain when this foe is first met: its own, and the charge a boss adds. */
-export function habitsShown(foe: FoeSpec): HabitId[] {
-  if (!foe.habit) return [];
-  return foe.boss && foe.habit !== 'charge' ? [foe.habit, 'charge'] : [foe.habit];
+/** What to explain when this foe is first met: its habit, the charge a boss adds, and its guard. */
+export function habitsShown(foe: FoeSpec): (HabitId | GuardId)[] {
+  const habits: HabitId[] = !foe.habit
+    ? []
+    : foe.boss && BOSS_CHARGES.has(foe.habit)
+      ? [foe.habit, 'charge']
+      : [foe.habit];
+  return foe.guard ? [...habits, foe.guard] : habits;
 }

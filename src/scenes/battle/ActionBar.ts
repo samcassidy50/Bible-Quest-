@@ -33,6 +33,8 @@ export class ActionBar extends Phaser.GameObjects.Container {
   /** Energy cost badge on each special's upper right edge. */
   private readonly costs = new Map<ActionId, EnergyCount>();
   private readonly costGroups = new Map<ActionId, Phaser.GameObjects.Container>();
+  /** On the Sword while a thorny foe stands: using it would hurt the hero. */
+  private readonly swordWarning: Phaser.GameObjects.Container;
   private readonly ultGlow: Phaser.GameObjects.Arc;
   private glowTween?: Phaser.Tweens.Tween;
   private readonly gauge: Phaser.GameObjects.Graphics;
@@ -94,6 +96,21 @@ export class ActionBar extends Phaser.GameObjects.Container {
       this.costGroups.set(id, group);
       this.costs.set(id, cost);
     });
+    const { x: sx, y: sy } = specialPos.sword;
+    this.swordWarning = scene.add
+      .container(sx - 32, sy - 32, [
+        scene.add.circle(0, 0, 19, 0xc0392b).setStrokeStyle(3, 0xffffff),
+        scene.add
+          .text(0, 0, '!', {
+            fontFamily: FONT_UI,
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+          })
+          .setOrigin(0.5),
+      ])
+      .setVisible(false);
+    this.add(this.swordWarning);
     make('ultimate', ULT.x, ULT.y, ULT.d, 4);
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
@@ -106,6 +123,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
     this.gauge.setVisible(false);
 
     scene.add.existing(this);
+  }
+
+  get warnsOfThorns(): boolean {
+    return this.swordWarning.visible;
   }
 
   /** Reflects the engine state: not yet earned / too little energy / ready, and whether input is allowed. */
@@ -138,6 +159,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
       }
     }
 
+    this.swordWarning.setVisible(engine.isUnlocked('sword') && engine.thorny);
     this.buttons.get('attack')!.setEnabled(inputEnabled && available.has('attack'));
 
     const ult = this.buttons.get('ultimate')!;

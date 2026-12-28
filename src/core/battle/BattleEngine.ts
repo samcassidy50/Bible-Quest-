@@ -20,6 +20,7 @@ import {
  *
  * INTRO → HERO_CHOOSE ─(attack|special)→ HERO_QUESTION ─answer→ ENEMY_TURN | HERO_CHOOSE(next wave) | VICTORY
  *                     └─(ultimate)──────────────────────────→ ENEMY_TURN | HERO_CHOOSE(next wave) | VICTORY
+ * HERO_QUESTION ─(the Sword hits thorns)→ DEFEAT, when they take the hero's last health
  * ENEMY_TURN ─enemyTurn→ HERO_CHOOSE | DEFEAT
  */
 export class BattleEngine {
@@ -32,6 +33,9 @@ export class BattleEngine {
   private _foeHp: number;
   private _back: FoeSpec | null;
   private _backHp: number;
+  /** Armor each foe has left (0 = none): a second bar in front of its health. */
+  private _foeArmor: number;
+  private _backArmor: number;
   /** Enemy turns taken this wave, so a pair alternates attackers. */
   private _attacks = 0;
   /** Turns each foe has taken, for its place in its own cycle of moves. */
@@ -61,7 +65,7 @@ export class BattleEngine {
       if (!SPECIAL_IDS.includes(id)) throw new Error(`Unknown special "${id}"`);
     }
     this._unlocked = new Set(config.unlockedSpecials);
-    this._heroHp = config.hero.maxHp;
+    this._heroHp = clamp(config.startingHp ?? config.hero.maxHp, 1, config.hero.maxHp);
     const armor = config.habitsOff ? new Set<SpecialId>() : this._unlocked;
     this._waves = config.waves.map((w) => readyFoe(w, armor));
     const first = this._waves[0] as FoeSpec;
@@ -69,6 +73,8 @@ export class BattleEngine {
     this._foeHp = first.maxHp;
     this._back = first.partner ?? null;
     this._backHp = this._back?.maxHp ?? 0;
+    this._foeArmor = this.armorOf(this._front);
+    this._backArmor = this.armorOf(this._back);
     this._faith = clamp(config.startingFaith ?? 0, 0, TUNING.faith.max);
     this._energy = clamp(
       (config.startingEnergy ?? 0) + (config.bonusEnergy ?? 0),
@@ -116,6 +122,21 @@ export class BattleEngine {
   }
   get backFoeHp(): number {
     return this._backHp;
+  }
+  /** Armor left on the front foe, and on the back foe of a pair. */
+  get foeArmor(): number {
+    return this._foeArmor;
+  }
+  get backFoeArmor(): number {
+    return this._backArmor;
+  }
+  /** The armor a foe starts its fight with (0 = none). */
+  armorOf(foe: FoeSpec | null): number {
+    return foe?.guard === 'armor' ? Math.round(this.config.hero.attack * TUNING.habits.armor) : 0;
+  }
+  /** A standing foe has thorns, so a Sword hit that does not defeat it hurts the hero. */
+  get thorny(): boolean {
+    return this._front.guard === 'thorns' || this._back?.guard === 'thorns';
   }
   /** What the front foe will do on its next turn. */
   get nextMove(): MoveId {
@@ -248,8 +269,8 @@ export class BattleEngine {
       result.healed += this.healHp(this.config.healOnCorrect);
     // Single-target hits land on the chosen foe; the Sword sweeps both whatever the target.
     const hit = (mult: number) => {
-      if (this._target === 'back' && this._back) result.backDamage += this.damageBack(mult);
-      else result.damage += this.damageFoe(mult);
+      if (this._target === 'back' && this._back) this.damageBack(result, mult);
+      else this.damageFoe(result, mult);
     };
 
     switch (action) {
@@ -258,8 +279,9 @@ export class BattleEngine {
         break;
       case 'sword': {
         const mult = this.powered(correct ? TUNING.sword.powered : TUNING.sword.base, correct);
-        result.damage += this.damageFoe(mult);
-        result.backDamage += this.damageBack(mult);
+        this.damageFoe(result, mult, true);
+        this.damageBack(result, mult, true);
+        this.prick(result);
         break;
       }
       case 'shield':
@@ -290,6 +312,7 @@ export class BattleEngine {
       burning: false,
       damage: 0,
       blocked: false,
+      healed: 0,
       defeat: false,
     };
 
@@ -306,6 +329,7 @@ export class BattleEngine {
         this._burnTicks = TUNING.habits.burnTicks;
         this._burnDamage = burnTick(foe);
       }
+      if (move === 'drain') result.healed = this.healFoe(attacker, foe.maxHp, result.damage);
     }
 
     if (this._heroHp === 0) {
@@ -324,8 +348,8 @@ export class BattleEngine {
     this._faith = 0;
     const result = this.emptyResult('ultimate', null, 0);
     const mult = TUNING.ultimate.damage;
-    result.damage = this.damageFoe(mult);
-    result.backDamage = this.damageBack(mult);
+    this.damageFoe(result, mult, true);
+    this.damageBack(result, mult, true);
     result.healed = this.healHero(TUNING.ultimate.heal);
     return this.finishHeroAction(result);
   }
@@ -339,8 +363,42 @@ export class BattleEngine {
     return damage;
   }
 
+  /**
+   * The Sword just hit: every thorny foe it left standing hurts the hero with one full hit, which
+   * a block stops. It can take the hero's last health.
+   */
+  private prick(result: HeroActionResult): void {
+    const standing = [this._foeHp > 0 ? this._front : null, this._backHp > 0 ? this._back : null];
+    for (const foe of standing) {
+      if (foe?.guard !== 'thorns') continue;
+      if (this._blocks > 0) {
+        this._blocks--;
+        result.thornsBlocked = true;
+        continue;
+      }
+      const damage = this.roll(foe.attack);
+      this._heroHp = Math.max(0, this._heroHp - damage);
+      result.thornDamage += damage;
+    }
+  }
+
+  /** A foe drains back health, never above its full health; returns what it gained. */
+  private healFoe(which: 'front' | 'back', maxHp: number, amount: number): number {
+    const hp = which === 'back' ? this._backHp : this._foeHp;
+    const healed = Math.min(amount, maxHp - hp);
+    if (which === 'back') this._backHp += healed;
+    else this._foeHp += healed;
+    return healed;
+  }
+
   private finishHeroAction(result: HeroActionResult): HeroActionResult {
     this.settleField(result);
+    if (this._heroHp === 0) {
+      result.defeat = true;
+      this._burnTicks = 0;
+      this._phase = 'DEFEAT';
+      return result;
+    }
     if (result.victory) this._burnTicks = 0;
     else result.burned = this.burn();
     return result;
@@ -363,9 +421,11 @@ export class BattleEngine {
       // The other foe of the pair steps up; the wave goes on.
       this._front = this._back;
       this._foeHp = this._backHp;
+      this._foeArmor = this._backArmor;
       this._frontTurns = this._backTurns;
       this._back = null;
       this._backHp = 0;
+      this._backArmor = 0;
       result.steppedUp = true;
       this._target = 'front';
       this._phase = 'ENEMY_TURN';
@@ -378,6 +438,8 @@ export class BattleEngine {
       this._foeHp = next.maxHp;
       this._back = next.partner ?? null;
       this._backHp = this._back?.maxHp ?? 0;
+      this._foeArmor = this.armorOf(this._front);
+      this._backArmor = this.armorOf(this._back);
       this._attacks = 0;
       this._frontTurns = 0;
       this._backTurns = 0;
@@ -403,20 +465,36 @@ export class BattleEngine {
     return this._faith - before;
   }
 
-  private damageFoe(multiplier: number): number {
-    const dmg = this.roll(this.config.hero.attack * multiplier);
-    const dealt = this.config.oneShot ? this._foeHp : Math.min(dmg, this._foeHp);
-    this._foeHp -= dealt;
-    return dealt;
+  /** A hit on the front foe; `past` = it goes past armor, straight to health. */
+  private damageFoe(result: HeroActionResult, multiplier: number, past = false): void {
+    const hit = this.land(multiplier, this._foeHp, this._foeArmor, past);
+    this._foeArmor -= hit.armor;
+    this._foeHp -= hit.health;
+    result.armorDamage += hit.armor;
+    result.damage += hit.armor + hit.health;
   }
 
-  /** The sweep's share for the back foe of a pair (0 when there is none). */
-  private damageBack(multiplier: number): number {
-    if (!this._back || this._backHp === 0) return 0;
+  /** The same for the back foe of a pair (nothing happens when there is none). */
+  private damageBack(result: HeroActionResult, multiplier: number, past = false): void {
+    if (!this._back || this._backHp === 0) return;
+    const hit = this.land(multiplier, this._backHp, this._backArmor, past);
+    this._backArmor -= hit.armor;
+    this._backHp -= hit.health;
+    result.backArmorDamage += hit.armor;
+    result.backDamage += hit.armor + hit.health;
+  }
+
+  /** How a hit splits between armor and health: what the armor does not take carries on. */
+  private land(
+    multiplier: number,
+    hp: number,
+    armor: number,
+    past: boolean,
+  ): { armor: number; health: number } {
     const dmg = this.roll(this.config.hero.attack * multiplier);
-    const dealt = this.config.oneShot ? this._backHp : Math.min(dmg, this._backHp);
-    this._backHp -= dealt;
-    return dealt;
+    if (this.config.oneShot) return { armor: 0, health: hp };
+    const onArmor = past ? 0 : Math.min(dmg, armor);
+    return { armor: onArmor, health: Math.min(dmg - onArmor, hp) };
   }
 
   private healHero(fraction: number): number {
@@ -445,6 +523,10 @@ export class BattleEngine {
       action,
       correct,
       damage: 0,
+      armorDamage: 0,
+      backArmorDamage: 0,
+      thornDamage: 0,
+      thornsBlocked: false,
       healed: 0,
       blocksAdded: 0,
       faithGained,
@@ -455,6 +537,7 @@ export class BattleEngine {
       burned: 0,
       nextWave: null,
       victory: false,
+      defeat: false,
     };
   }
 

@@ -41,5 +41,6 @@ export const COLOR = {
   faith: 0xf4c95d,
   heal: '#5ee08a',
   damage: '#ffffff',
+  armor: '#c3ccd8',
   powered: '#ffd34d',
 } as const;

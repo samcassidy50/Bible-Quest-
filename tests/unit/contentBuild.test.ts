@@ -325,6 +325,9 @@ describe('foe habits', () => {
     expect(build({ sprite: 'gust' }).habit).toBe('charge');
     expect(build({ sprite: 'gust', habit: 'none' }).habit).toBeUndefined();
     expect(build({ sprite: 'gust', habit: 'burn' }).habit).toBe('burn');
+    expect(build({ sprite: 'thorn-plant' }).guard).toBe('thorns');
+    expect(build({ sprite: 'gust', habit: 'armor' })).toMatchObject({ guard: 'armor' });
+    expect(build({ sprite: 'gust', habit: 'armor' }).habit).toBeUndefined();
     expect(() => build({ habit: 'brun' })).toThrow(/habit/);
   });
 });

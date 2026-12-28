@@ -90,7 +90,7 @@ describe('balance: foe habits', () => {
     waves: e.waves,
     unlockedSpecials: ['sword', 'shield'] as SpecialId[],
   });
-  const withHabits = ENCOUNTERS.filter((e) => e.waves.some((w) => w.habit));
+  const withHabits = ENCOUNTERS.filter((e) => e.waves.some((w) => w.habit || w.guard));
 
   it.each(withHabits)('$id meets the targets with habits on', (e) => {
     expect(winRate(armed(e), 0.6, RUNS)).toBeGreaterThanOrEqual(0.8);
@@ -105,13 +105,25 @@ describe('balance: foe habits', () => {
     expect(Math.abs(mean(false) - mean(true))).toBeLessThan(0.05);
   });
 
-  it('a charging foe takes 3 right answers, a boss with a strike 4, any other foe 2–3', () => {
+  // Armor adds one Attack for a hero without energy for the Sword; a drain wins back about one.
+  it('a charging foe takes 3 right answers, a boss with a habit 4–5, others 2–3', () => {
     for (const e of withHabits)
       for (const w of e.waves)
         for (let seed = 1; seed <= 30; seed++) {
           const { turns } = simulateBattle({ ...armed(e), waves: [w] }, 1, seed);
-          const want = !w.habit ? [2, 3] : w.boss ? [4, 4] : w.habit === 'charge' ? [3, 3] : [2, 2];
           if (w.partner) continue;
+          const want =
+            !w.habit && !w.guard
+              ? [2, 3]
+              : w.boss
+                ? w.guard === 'armor' || w.habit === 'drain'
+                  ? [4, 5]
+                  : [4, 4]
+                : w.habit === 'charge' || w.guard === 'armor'
+                  ? [3, 3]
+                  : w.habit === 'drain'
+                    ? [2, 3]
+                    : [2, 2];
           expect(turns, `${e.id} ${w.id}`).toBeGreaterThanOrEqual(want[0]!);
           expect(turns, `${e.id} ${w.id}`).toBeLessThanOrEqual(want[1]!);
         }
@@ -137,6 +149,22 @@ describe('auto-play policy', () => {
     f.answer(true);
     f.enemyTurn(); // out of energy
     expect(pickAction(f)).toBe('attack');
+  });
+
+  it('keeps the Sword from thorns unless a block is up', () => {
+    const thorny = { id: 't', name: 'T', maxHp: 500, attack: 10, guard: 'thorns' as const };
+    const e = new BattleEngine(
+      oneWave({ waves: [thorny], unlockedSpecials: ['sword'], startingEnergy: 10 }),
+      createRng(1),
+    );
+    e.start();
+    expect(pickAction(e)).toBe('attack');
+    const blocked = new BattleEngine(
+      oneWave({ waves: [thorny], unlockedSpecials: ['sword'], startingBlockChance: 1 }),
+      createRng(1),
+    );
+    blocked.start();
+    expect(pickAction(blocked)).toBe('sword');
   });
 
   it('simulateBattle is deterministic for a seed', () => {

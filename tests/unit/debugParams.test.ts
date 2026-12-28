@@ -84,6 +84,12 @@ describe('parseDebugParams: energy', () => {
     expect(parseDebugParams('?energy=lots').energy).toBeUndefined();
   });
 
+  it('parses a starting health of at least 1', () => {
+    expect(parseDebugParams('?hp=10').hp).toBe(10);
+    expect(parseDebugParams('?hp=0').hp).toBeUndefined();
+    expect(parseDebugParams('?hp=low').hp).toBeUndefined();
+  });
+
   it('parses oneShot', () => {
     expect(parseDebugParams('?oneShot=1').oneShot).toBe(true);
     expect(parseDebugParams('?oneShot=yes').oneShot).toBe(false);

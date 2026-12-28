@@ -1,7 +1,6 @@
 import { resolvePassage, formatReference, parsePassage, verseNumbers, type Bible } from './bible';
-import { habitFor } from './foeFamilies';
+import { guardFor, habitFor, type HabitOverride } from './foeFamilies';
 import { encounterFileSchema } from './schema';
-import type { HabitId } from '../battle/habits';
 import {
   encounterText,
   textUpToSection,
@@ -76,16 +75,18 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
   return encounter;
 }
 
-type RawFoe = { color: string; partner?: RawFoe; habit?: HabitId | 'none' } & Omit<
+type RawFoe = { color: string; partner?: RawFoe; habit?: HabitOverride } & Omit<
   EncounterFoe,
-  'color' | 'partner' | 'habit'
+  'color' | 'partner' | 'habit' | 'guard'
 >;
 
 function toFoe({ partner, habit: named, ...w }: RawFoe, boss = false): EncounterFoe {
   const habit = habitFor(w.sprite, named, boss);
+  const guard = guardFor(w.sprite, named);
   return {
     ...w,
     ...(habit ? { habit } : {}),
+    ...(guard ? { guard } : {}),
     ...(boss ? { boss } : {}),
     color: parseInt(w.color.slice(1), 16),
     ...(partner ? { partner: toFoe(partner) } : {}),

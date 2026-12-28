@@ -25,6 +25,10 @@ export interface BattleTestState {
   /** What each standing foe will do on its next turn (core/battle/habits.ts). */
   nextMove: string;
   backNextMove: string | null;
+  /** Armor left on each foe (0 = none), and whether the Sword button warns of thorns. */
+  foeArmor: number;
+  backFoeArmor: number;
+  thornWarning: boolean;
   /** Next-move badges showing right now. */
   moveBadges: number;
   /** Turns the hero will still burn for. */

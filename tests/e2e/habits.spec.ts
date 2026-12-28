@@ -1,7 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { battle, closeCard, heroTurn, playTurn, snap, state, tap, waitFor } from './helpers';
+import {
+  battle,
+  closeCard,
+  heroTurn,
+  loggedState,
+  logStates,
+  playTurn,
+  snap,
+  state,
+  tap,
+  waitFor,
+} from './helpers';
 
-// Foe habits (docs/foe-habits-spec.md): gen-008 has storm foes, gen-006 fire foes.
+// Foe habits (docs/foe-habits-spec.md): gen-008 has storm foes, gen-006 fire foes,
+// gen-007 blue slimes (life drain), gen-128 a thorn plant, gen-011 a leaf wisp in armor.
 test.describe.configure({ timeout: 90_000 });
 
 const ARMED = 'specials=sword,shield&energy=10&freeze=1&fast=1&narration=off';
@@ -84,4 +96,84 @@ test('a wave charges too, and one Shield block stops its crash', async ({ page }
   const b = await battle(page);
   expect(b.foeAnims).toEqual(expect.arrayContaining(['charge', 'heavy']));
   expect(b.heroHp).toBe(b.heroMaxHp);
+});
+
+test('a blue slime heals by what it drains, and a block stops both', async ({ page }) => {
+  await page.goto(`/?scene=battle&encounter=gen-007&seed=5&${ARMED}`);
+  await waitFor(page, "s.battle && s.battle.habitCard === 'Life Drain!'");
+  await snap(page, test.info().outputPath('drain-card.png'));
+  await closeCard(page, 'Life Drain!');
+  expect(await battle(page)).toMatchObject({ nextMove: 'drain' });
+  const full = (await battle(page)).foeHp;
+
+  // A wrong Shield does no damage, and one block takes the drain.
+  await playTurn(page, 'shield', false);
+  await heroTurn(page);
+  let b = await battle(page);
+  expect(b).toMatchObject({ foeHp: full, heroHp: b.heroMaxHp, blocks: 0 });
+
+  // A jab of about 10, then a drain of about 8 gives most of it back.
+  await playTurn(page, 'attack', false);
+  await heroTurn(page);
+  b = await battle(page);
+  expect(b.heroHp).toBeLessThan(b.heroMaxHp);
+  expect(b.foeHp).toBeGreaterThan(full - 9);
+  expect((await state(page)).sounds).toContain('heal');
+  await snap(page, test.info().outputPath('drained.png'));
+});
+
+test('thorns warn on the Sword button, then hurt a hero who uses it', async ({ page }) => {
+  await page.goto(`/?scene=battle&encounter=gen-128&seed=5&${ARMED}`);
+  await closeCard(page, 'Sharp Thorns!');
+  expect(await battle(page)).toMatchObject({ thornWarning: true, nextMove: 'hit' });
+  await snap(page, test.info().outputPath('thorns.png'));
+  await tap(page, 'thorns');
+  await closeCard(page, 'Sharp Thorns!');
+
+  // One block for the foe's own hit, none left for the thorns.
+  await playTurn(page, 'shield', false);
+  await heroTurn(page);
+  const before = await battle(page);
+  expect(before.heroHp).toBe(before.heroMaxHp);
+  await playTurn(page, 'sword', false);
+  await heroTurn(page);
+  // The thorns and the foe's own hit: about 12 each.
+  expect(before.heroHp - (await battle(page)).heroHp).toBeGreaterThan(18);
+});
+
+test('thorns can take the last health, and the hero then prays', async ({ page }) => {
+  await logStates(page);
+  await page.goto(`/?scene=battle&encounter=gen-128&seed=5&hp=5&${ARMED}`);
+  await closeCard(page, 'Sharp Thorns!');
+  await playTurn(page, 'sword', false);
+  await waitFor(page, 's.revive && s.revive.ready', 60_000);
+  const fell = (await loggedState(page, "s.battle && s.battle.result === 'DEFEAT'"))!;
+  expect(fell.battle).toMatchObject({ heroHp: 0, asked: 1, phase: 'DEFEAT' });
+  // It ended on the hero's own action: the foe never took a turn.
+  const last = (await loggedState(page, 's.battle', 'last'))!;
+  expect(last.battle!.foeAnims).not.toContain('attack');
+});
+
+test('armor is worn down first, and the Sword goes past it', async ({ page }) => {
+  await page.goto(`/?scene=battle&encounter=gen-011&seed=5&${ARMED}`);
+  await closeCard(page, 'Tough Armor!');
+  let b = await battle(page);
+  const { foeArmor, foeHp } = b;
+  expect(foeArmor).toBeGreaterThan(0);
+  await snap(page, test.info().outputPath('armor.png'));
+
+  await playTurn(page, 'attack', false);
+  await heroTurn(page);
+  b = await battle(page);
+  expect(b.foeArmor).toBeLessThan(foeArmor);
+  expect(b.foeHp).toBe(foeHp);
+  const left = b.foeArmor;
+  await snap(page, test.info().outputPath('armor-worn.png'));
+
+  await playTurn(page, 'sword', false);
+  await heroTurn(page);
+  b = await battle(page);
+  expect(b.foeArmor).toBe(left);
+  expect(b.foeHp).toBeLessThan(foeHp);
+  await snap(page, test.info().outputPath('armor-past.png'));
 });

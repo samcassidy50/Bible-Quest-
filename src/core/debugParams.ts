@@ -41,6 +41,8 @@ export interface DebugParams {
   faith?: number;
   /** Starting energy for specials, e.g. `?energy=10` (otherwise what the reading collected). */
   energy?: number;
+  /** Health the hero starts a fight with, e.g. `?hp=10` to test a defeat. */
+  hp?: number;
   /** `?narration=off`: silent reading that waits the estimated time (tests). */
   narrationOff: boolean;
   /** `?clip=slash` with `?scene=rig`: contact sheet of one hero animation. */
@@ -132,6 +134,9 @@ export function parseDebugParams(search: string): DebugParams {
 
   const energy = p.get('energy');
   if (energy !== null && /^\d{1,2}$/.test(energy)) result.energy = Number(energy);
+
+  const hp = p.get('hp');
+  if (hp !== null && /^[1-9]\d{0,2}$/.test(hp)) result.hp = Number(hp);
 
   const faith = p.get('faith');
   if (faith !== null && /^\d{1,2}$/.test(faith)) result.faith = Number(faith);

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { MoveId } from '../../core/battle/habits';
+import type { GuardId, MoveId } from '../../core/battle/habits';
 import { sfx } from '../../services/sfx';
 import { iconSource, iconSprite } from '../icons';
 import { drawGoldRing } from '../ui/goldFrame';
@@ -8,18 +8,23 @@ import { stopTweensOnDestroy } from '../util';
 const SIZE = 56;
 /** How far the badge's centre sits from the end of the foe's health bar. */
 export const BADGE_GAP = SIZE / 2 + 12;
+/** From one badge's centre to the next one's, for a foe with thorns as well as its next move. */
+export const BADGE_STEP = SIZE + 14;
 
-/** The round badge beside a foe's health bar that shows its next move; tap it for what it means. */
+/**
+ * The round badge beside a foe's health bar that shows its next move, or a second one for its
+ * thorns; tap it for what it means.
+ */
 export class MoveBadge extends Phaser.GameObjects.Container {
   private readonly icon: Phaser.GameObjects.Sprite;
   private readonly hit: Phaser.GameObjects.Zone;
-  private move: MoveId = 'hit';
+  private move: MoveId | GuardId = 'hit';
   private pulse?: Phaser.Tweens.Tween;
 
   constructor(
     scene: Phaser.Scene,
     private readonly still: boolean,
-    onTap: (move: MoveId) => void,
+    onTap: (move: MoveId | GuardId) => void,
   ) {
     super(scene, 0, 0);
     const plate = scene.add.graphics();
@@ -38,7 +43,7 @@ export class MoveBadge extends Phaser.GameObjects.Container {
   }
 
   /** Shows a move; a strike throbs, so it is hard to miss. */
-  show(move: MoveId): void {
+  show(move: MoveId | GuardId): void {
     this.move = move;
     const { texture, frame } = iconSource(`move-${move}`);
     this.icon.setTexture(texture, frame);

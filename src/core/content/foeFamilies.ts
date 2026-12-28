@@ -1,4 +1,4 @@
-import type { HabitId } from '../battle/habits';
+import { GUARD_IDS, type GuardId, type HabitId } from '../battle/habits';
 import type { FoeSpriteId } from './schema';
 
 /**
@@ -36,7 +36,7 @@ export const FOE_FAMILY: Record<FoeSpriteId, FoeFamily> = {
   'shade-wisp': 'shadow',
 };
 
-/** Release 1 has the storm and fire habits; the other families are plain hitters for now. */
+/** Families whose every look has the same habit; the others have theirs by look, below, or none. */
 const FAMILY_HABIT: Partial<Record<FoeFamily, HabitId>> = { storm: 'charge', fire: 'burn' };
 
 /** Heavy hitters outside the storm family: they gather their strength, then strike hard. */
@@ -51,14 +51,40 @@ const HEAVY_HITTERS: ReadonlySet<FoeSpriteId> = new Set<FoeSpriteId>([
 /** These are heavy hitters only as a passage's boss; elsewhere they stay plain, for a rest. */
 const HEAVY_BOSSES: ReadonlySet<FoeSpriteId> = new Set<FoeSpriteId>(['shade-wisp', 'viper']);
 
-/** A foe's habit: the one its encounter names (`none` for a plain hitter), else its look's. */
+const LOOK_HABIT: Partial<Record<FoeSpriteId, HabitId>> = { 'slime-blue': 'drain' };
+
+/** Looks with armor or thorns, up for the whole fight (as well as any habit). */
+const LOOK_GUARD: Partial<Record<FoeSpriteId, GuardId>> = {
+  'rock-rhino': 'armor',
+  'stone-golem': 'armor',
+  'leaf-wisp': 'armor',
+  'chain-snarl': 'armor',
+  'thorn-plant': 'thorns',
+};
+
+/** What an encounter may name for a foe instead of what its look does; `none` = it just hits. */
+export type HabitOverride = HabitId | GuardId | 'none';
+
+const isGuard = (id: HabitOverride): id is GuardId =>
+  (GUARD_IDS as readonly HabitOverride[]).includes(id);
+
+/** A foe's guard: only the one its encounter names, if it names anything, else its look's. */
+export function guardFor(
+  sprite: FoeSpriteId | undefined,
+  override?: HabitOverride,
+): GuardId | undefined {
+  if (override) return isGuard(override) ? override : undefined;
+  return sprite && LOOK_GUARD[sprite];
+}
+
+/** A foe's habit: only the one its encounter names, if it names anything, else its look's. */
 export function habitFor(
   sprite: FoeSpriteId | undefined,
-  override?: HabitId | 'none',
+  override?: HabitOverride,
   boss = false,
 ): HabitId | undefined {
-  if (override) return override === 'none' ? undefined : override;
+  if (override) return override === 'none' || isGuard(override) ? undefined : override;
   if (!sprite) return undefined;
   if (HEAVY_HITTERS.has(sprite) || (boss && HEAVY_BOSSES.has(sprite))) return 'charge';
-  return FAMILY_HABIT[FOE_FAMILY[sprite]];
+  return LOOK_HABIT[sprite] ?? FAMILY_HABIT[FOE_FAMILY[sprite]];
 }

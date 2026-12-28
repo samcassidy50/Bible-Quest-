@@ -113,14 +113,17 @@ To keep combat age-appropriate and theologically careful, foes are **personified
 
 **Tone (decided 2026-12-18):** personified obstacles, chaos and feelings are the right tone. Tears and grief are never the foe themselves (crying for joy or at a death is not wrong): the foe is the obstacle around them, such as despair, fear or bitterness. Several foe sheets were restyled or replaced on 2026-12-10 (bats became shade wisps, slimes became stone golems), and the Joseph arc's feelings are still drawn with borrowed weather and slime sheets; `docs/new-foes-plan.md` plans 14 original foes for them (the grabsack, for greed, is built).
 
-**Habits (2026-12-27):** every foe look belongs to a family (`core/content/foeFamilies.ts`), and a family always fights the same way, so what a player learns once keeps helping. A habit switches on only once the hero owns the armor that answers it, and it only touches the fight, never the verses or questions. Built so far, both needing the Shield:
+**Habits (2026-12-27):** every foe look belongs to a family (`core/content/foeFamilies.ts`), and a look always fights the same way, so what a player learns once keeps helping. A habit switches on only once the hero owns the armor that answers it, and it only touches the fight, never the verses or questions. Charge, burn and life drain need the Shield; armor and thorns need the Sword:
 
 - **Storm: charge, then strike.** A turn gathering strength (no attack), then a hit at 1.5×. These foes have 1.45× health, so they take 3 right answers.
 - **Fire: burn.** A hit at 0.6× that keeps burning after each of the hero's next two actions, also into the passage's next fight. It never takes the last point of health.
 - **Bosses** (each passage's last foe) of these families have 1.3× health (4 right answers) and add a charge and strike to their habit; a storm boss strikes at 1.8×.
 - **Heavy hitters** outside those families also charge, then strike, in the same way: rock rhino, stone golem, grain scarab, wave, deluge and surf wisp always; shade wisp and viper only as bosses. Each has its own charging pose and heavy attack: a ram, a breaking wave, a leap or a ball of power.
+- **Armor (2026-12-28):** rock rhino (as well as its charge), stone golem, leaf wisp and chain snarl start with a second bar, worth one right-answer Attack. The Attack and the Shield's hit wear it down before they reach health; the Sword and the ultimate go past it. These foes get no extra health.
+- **Thorns (2026-12-28):** hitting a thorn plant with the Sword costs the hero one full foe hit, which can defeat them. A block stops it, and a finishing blow sets none off. The Sword button shows a warning.
+- **Life drain (2026-12-28):** a blue slime hits at 0.75× and heals by all the damage it does.
 
-One Shield block stops a whole hit and anything that comes with it. A card explains each habit the first time it is met (draft text in `scenes/battle/moveInfo.ts`). An encounter can override a foe's habit with `habit` (`charge`, `burn` or `none`). Rules are in `core/battle/habits.ts` and numbers in `TUNING.habits`. The other families are plain hitters until Release 2 of `docs/foe-habits-spec.md`.
+One Shield block stops a whole hit and anything that comes with it. A card explains each habit the first time it is met (draft text in `scenes/battle/moveInfo.ts`). An encounter can override a foe's habit with `habit` (`charge`, `burn`, `drain`, `armor`, `thorns` or `none`). Rules are in `core/battle/habits.ts` and numbers in `TUNING.habits`. The other foes are plain hitters; steal and venom are planned in `docs/foe-habits-spec.md`.
 
 ### 2.5 Progression (Phase 5+)
 

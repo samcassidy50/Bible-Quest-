@@ -3,7 +3,7 @@ import { BattleEngine } from '../../src/core/battle/BattleEngine';
 import { habitsShown } from '../../src/core/battle/habits';
 import { TUNING } from '../../src/core/battle/tuning';
 import type { BattleConfig, FoeSpec } from '../../src/core/battle/types';
-import { FOE_FAMILY, habitFor } from '../../src/core/content/foeFamilies';
+import { FOE_FAMILY, guardFor, habitFor } from '../../src/core/content/foeFamilies';
 import { FOE_SPRITES } from '../../src/core/content/schema';
 import { loadSave, markHabitsSeen, newSave } from '../../src/core/progress/progress';
 import { createRng, type Rng } from '../../src/core/rng';
@@ -29,7 +29,7 @@ function fight(waves: FoeSpec[], patch: Partial<BattleConfig> = {}): BattleEngin
 }
 
 /** One round: the hero attacks (rightly by default), then the foe's turn. */
-function round(e: BattleEngine, action: 'attack' | 'shield' = 'attack', correct = true) {
+function round(e: BattleEngine, action: 'attack' | 'shield' | 'sword' = 'attack', correct = true) {
   e.choose(action);
   const hero = e.answer(correct);
   return { hero, foe: e.enemyTurn() };
@@ -110,6 +110,185 @@ describe('burn', () => {
     const e = fight([foe({ habit: 'burn' })], { startingFaith: TUNING.faith.max });
     round(e);
     expect(e.choose('ultimate')!.burned).toBe(tick);
+  });
+});
+
+describe('life drain', () => {
+  // Attack 20 at three quarters: a hit of 15.
+  const drainer = (patch: Partial<FoeSpec> = {}) =>
+    foe({ habit: 'drain', maxHp: 100, attack: 20, ...patch });
+  const hit = 20 * H.drainHit;
+
+  it('heals the foe by all the damage its hit does', () => {
+    const e = fight([drainer()]);
+    expect(e.nextMove).toBe('drain');
+    expect(round(e).foe).toMatchObject({ move: 'drain', damage: hit, healed: hit });
+    expect(e.foeHp).toBe(70 + hit);
+    expect(e.heroHp).toBe(100 - hit);
+  });
+
+  it('never heals above full health', () => {
+    const e = fight([drainer()]);
+    expect(round(e, 'attack', false).foe).toMatchObject({ damage: hit, healed: 10 });
+    expect(e.foeHp).toBe(100);
+  });
+
+  it('a block stops the damage and the healing', () => {
+    const e = fight([drainer()]);
+    expect(round(e, 'shield').foe).toMatchObject({ blocked: true, damage: 0, healed: 0 });
+    expect(e.foeHp).toBe(90); // only the Shield's own hit
+  });
+
+  it('heals the foe of a pair that did the draining', () => {
+    const e = fight([foe({ attack: 1, partner: drainer({ id: 'b' }) })]);
+    e.setTarget('back');
+    round(e); // the front one hits
+    expect(e.backFoeHp).toBe(70);
+    e.setTarget('front');
+    expect(round(e).foe).toMatchObject({ attacker: 'back', healed: hit });
+    expect(e.backFoeHp).toBe(70 + hit);
+  });
+
+  it('a boss only drains: no charge, and no extra health', () => {
+    const e = fight([foe({ habit: 'drain', boss: true, attack: 1 })]);
+    expect(e.foe.maxHp).toBe(1000);
+    expect([1, 2, 3].map(() => round(e).foe.move)).toEqual(['drain', 'drain', 'drain']);
+  });
+});
+
+describe('armor', () => {
+  const ARMED: Partial<BattleConfig> = { unlockedSpecials: ['sword', 'shield'] };
+  const full = 10 * H.armor;
+  const plated = (patch: Partial<FoeSpec> = {}) => foe({ guard: 'armor', maxHp: 100, ...patch });
+
+  it('is worth one right-answer Attack, and is worn down before health', () => {
+    const e = fight([plated()], ARMED);
+    expect(e.foeArmor).toBe(full);
+    expect(round(e).hero).toMatchObject({ damage: full, armorDamage: full });
+    expect([e.foeArmor, e.foeHp]).toEqual([0, 100]);
+    expect(round(e).hero).toMatchObject({ damage: 30, armorDamage: 0 });
+    expect(e.foeHp).toBe(70);
+  });
+
+  it('wrong answers and the Shield wear it down too, and what is left over reaches health', () => {
+    const e = fight([plated()], ARMED);
+    expect(round(e, 'attack', false).hero.armorDamage).toBe(10);
+    expect(round(e, 'shield').hero.armorDamage).toBe(10);
+    expect([e.foeArmor, e.foeHp]).toEqual([10, 100]);
+    expect(round(e).hero).toMatchObject({ damage: 30, armorDamage: 10 });
+    expect([e.foeArmor, e.foeHp]).toEqual([0, 80]);
+  });
+
+  it('the Sword and the ultimate go past it and leave it as it was', () => {
+    const e = fight([plated()], { ...ARMED, startingFaith: TUNING.faith.max });
+    expect(e.choose('ultimate')).toMatchObject({ damage: 50, armorDamage: 0 });
+    expect([e.foeArmor, e.foeHp]).toEqual([full, 50]);
+    e.enemyTurn();
+    expect(round(e, 'sword').hero).toMatchObject({ damage: 40, armorDamage: 0 });
+    expect([e.foeArmor, e.foeHp]).toEqual([full, 10]);
+    e.choose('sword');
+    expect(e.answer(true)).toMatchObject({ victory: true }); // it fell with its armor on
+  });
+
+  it('comes with a habit, and gives no extra health', () => {
+    const rhino = plated({ habit: 'charge', boss: true });
+    const e = fight([rhino], ARMED);
+    expect(e.foe).toMatchObject({ maxHp: 100, habit: 'charge', guard: 'armor' });
+    expect([round(e).foe.move, round(e).foe.move]).toEqual(['charge', 'strike']);
+    // Each waits for its own answer.
+    expect(fight([rhino], { unlockedSpecials: ['sword'] }).nextMove).toBe('hit');
+    const noSword = fight([rhino]);
+    expect(noSword.foeArmor).toBe(0);
+    expect(noSword.nextMove).toBe('charge');
+    expect(fight([rhino], { ...ARMED, habitsOff: true }).foeArmor).toBe(0);
+  });
+
+  it('each foe of a pair, and each new wave, has its own', () => {
+    const e = fight([foe({ maxHp: 30, partner: plated() }), plated({ id: 'next' })], ARMED);
+    expect([e.foeArmor, e.backFoeArmor]).toEqual([0, full]);
+    e.setTarget('back');
+    expect(round(e, 'attack', false).hero).toMatchObject({ backDamage: 10, backArmorDamage: 10 });
+    e.setTarget('front');
+    e.choose('attack');
+    expect(e.answer(true).steppedUp).toBe(true);
+    expect([e.foeArmor, e.backFoeArmor]).toEqual([full - 10, 0]);
+    e.enemyTurn();
+    for (let i = 0; i < 3; i++) round(e);
+    e.choose('attack');
+    expect(e.answer(true).nextWave).toBe(1);
+    expect(e.foeArmor).toBe(full);
+  });
+
+  it('one-shot hits defeat an armored foe', () => {
+    const e = fight([plated()], { ...ARMED, oneShot: true });
+    e.choose('attack');
+    expect(e.answer(false).victory).toBe(true);
+  });
+});
+
+describe('thorns', () => {
+  const ARMED: Partial<BattleConfig> = { unlockedSpecials: ['sword', 'shield'] };
+  const thorny = (patch: Partial<FoeSpec> = {}) => foe({ guard: 'thorns', ...patch });
+
+  it('a Sword hit, right or wrong, hurts the hero by one full hit', () => {
+    for (const correct of [true, false]) {
+      const e = fight([thorny()], ARMED);
+      expect(e.thorny).toBe(true);
+      e.choose('sword');
+      expect(e.answer(correct)).toMatchObject({ thornDamage: 10, thornsBlocked: false });
+      expect(e.heroHp).toBe(90);
+    }
+  });
+
+  it('the Attack, the Shield and the ultimate are safe', () => {
+    const e = fight([thorny()], { ...ARMED, startingFaith: TUNING.faith.max });
+    expect(e.choose('ultimate')!.thornDamage).toBe(0);
+    e.enemyTurn();
+    expect(round(e).hero.thornDamage).toBe(0);
+    expect(round(e, 'shield').hero.thornDamage).toBe(0);
+  });
+
+  it('a block takes them and is used up', () => {
+    const e = fight([thorny()], ARMED);
+    round(e, 'shield'); // two blocks, one spent on the foe's hit
+    expect(e.blocks).toBe(1);
+    e.choose('sword');
+    expect(e.answer(true)).toMatchObject({ thornDamage: 0, thornsBlocked: true });
+    expect(e.blocks).toBe(0);
+  });
+
+  it('a finishing blow sets none off', () => {
+    const e = fight([thorny({ maxHp: 40 })], ARMED);
+    e.choose('sword');
+    expect(e.answer(true)).toMatchObject({ victory: true, thornDamage: 0 });
+  });
+
+  it('can defeat the hero on their own action, who can then pray and rise', () => {
+    const e = fight([thorny()], { ...ARMED, startingHp: 10 });
+    expect(e.heroHp).toBe(10);
+    e.choose('sword');
+    expect(e.answer(true)).toMatchObject({ defeat: true, victory: false, thornDamage: 10 });
+    expect(e.phase).toBe('DEFEAT');
+    expect(e.isOver).toBe(true);
+    e.revive();
+    expect(e.heroHp).toBe(100);
+  });
+
+  it('a sweep sets off only the thorny foes of a pair it leaves standing', () => {
+    const both = fight([thorny({ partner: thorny({ id: 'b', attack: 5 }) })], ARMED);
+    both.choose('sword');
+    expect(both.answer(true).thornDamage).toBe(15);
+    const one = fight([thorny({ maxHp: 40, partner: foe({ id: 'b' }) })], ARMED);
+    one.choose('sword');
+    expect(one.answer(true)).toMatchObject({ steppedUp: true, thornDamage: 0 });
+    expect(one.thorny).toBe(false);
+  });
+
+  it('wait for the Sword; a boss has them with the boss health and never charges', () => {
+    expect(fight([thorny()]).thorny).toBe(false);
+    const e = fight([thorny({ boss: true, attack: 1 })], ARMED);
+    expect(e.foe.maxHp).toBe(1000 * H.bossHealth);
+    expect([1, 2, 3].map(() => round(e).foe.move)).toEqual(['hit', 'hit', 'hit']);
   });
 });
 
@@ -201,6 +380,19 @@ describe('families', () => {
     expect(habitFor('shade-wisp', 'burn')).toBe('burn');
   });
 
+  it('give looks their own drain, armor or thorns, unless the encounter names something', () => {
+    expect(habitFor('slime-blue', undefined, true)).toBe('drain');
+    for (const s of ['rock-rhino', 'stone-golem', 'leaf-wisp', 'chain-snarl'] as const)
+      expect(guardFor(s), s).toBe('armor');
+    expect(guardFor('thorn-plant')).toBe('thorns');
+    expect(guardFor('gust')).toBeUndefined();
+    expect(guardFor(undefined)).toBeUndefined();
+    expect(guardFor('rock-rhino', 'none')).toBeUndefined();
+    expect(guardFor('rock-rhino', 'charge')).toBeUndefined();
+    expect(guardFor('gust', 'armor')).toBe('armor');
+    expect(habitFor('gust', 'armor')).toBeUndefined();
+  });
+
   it('make the big bruisers charge, and shadows and vipers only as bosses', () => {
     for (const s of ['rock-rhino', 'grain-scarab', 'wave', 'deluge', 'surf-wisp'] as const)
       expect(habitFor(s), s).toBe('charge');
@@ -218,6 +410,14 @@ describe('habit cards', () => {
     expect(shown({ habit: 'burn' })).toEqual(['burn']);
     expect(shown({ habit: 'burn', boss: true })).toEqual(['burn', 'charge']);
     expect(shown({ habit: 'charge', boss: true })).toEqual(['charge']);
+    expect(shown({ habit: 'drain', boss: true })).toEqual(['drain']);
+  });
+
+  it('a guard has its own card, after the habit', () => {
+    const e = fight([foe({ habit: 'charge', guard: 'armor' })], {
+      unlockedSpecials: ['sword', 'shield'],
+    });
+    expect(habitsShown(e.foe)).toEqual(['charge', 'armor']);
   });
 
   it('are remembered in the save, and older saves load without them', () => {

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { MoveId } from '../core/battle/habits';
+import type { GuardId, MoveId } from '../core/battle/habits';
 import type { ActionId, SpecialId } from '../core/battle/types';
 import iconsSheetUrl from '../assets/items/icons.png';
 import bigIconsUrl from '../assets/items/icons32.png';
@@ -8,9 +8,9 @@ import armorIconsUrl from '../assets/items/armor32.png';
 /**
  * Small pixel-art icons painted by scripts/art/paint_icons.py (keep ORDER and the cell size in
  * sync with that script): one per hero action, the energy bolt, and the
- * foes' next moves.
+ * foes' next moves and guards.
  */
-export type IconId = ActionId | SpecialId | 'energy' | `move-${MoveId}`;
+export type IconId = ActionId | SpecialId | 'energy' | `move-${MoveId | GuardId}`;
 const ORDER: IconId[] = [
   'attack',
   'sword',
@@ -23,6 +23,9 @@ const ORDER: IconId[] = [
   'move-burn',
   'move-charge',
   'move-strike',
+  'move-drain',
+  'move-armor',
+  'move-thorns',
 ];
 const CELL = 20;
 export const ICONS_TEXTURE = 'icons';

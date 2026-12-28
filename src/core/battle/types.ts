@@ -1,4 +1,4 @@
-import type { HabitId, MoveId } from './habits';
+import type { GuardId, HabitId, MoveId } from './habits';
 
 /** The four pieces of armor the hero earns along the map. */
 export const SPECIAL_IDS = ['sword', 'shield', 'breastplate', 'sandals'] as const;
@@ -25,6 +25,8 @@ export interface FoeSpec {
   attack: number;
   /** What this foe does every time it is met (core/battle/habits.ts); none = it just hits. */
   habit?: HabitId;
+  /** Armor or thorns, up for the whole fight; none = nothing in the way of the hero's hits. */
+  guard?: GuardId;
   /** The passage's last foe: lasts longer and adds a charged strike to its habit. */
   boss?: boolean;
   /**
@@ -47,6 +49,8 @@ export interface BattleConfig {
   ultimateUnlocked?: boolean;
   /** Faith meter at the start of the fight (debug `?faith=`); defaults to 0. */
   startingFaith?: number;
+  /** Debug `?hp=`: health at the start of the fight, up to the maximum (default: full). */
+  startingHp?: number;
   /** Debug `?habits=off`: every foe just hits. */
   habitsOff?: boolean;
   /** Debug `?oneShot=1`: any hit that deals damage defeats the foe outright. */
@@ -72,7 +76,14 @@ export interface HeroActionResult {
   action: ActionId;
   /** null for the ultimate, which needs no question. */
   correct: boolean | null;
+  /** Damage dealt to the front foe, counting what its armor took. */
   damage: number;
+  /** The part of `damage` that only wore down the front foe's armor, and the same for the back. */
+  armorDamage: number;
+  backArmorDamage: number;
+  /** A Sword hit on thorns: the damage that came back, and whether a block took (any of) it. */
+  thornDamage: number;
+  thornsBlocked: boolean;
   healed: number;
   blocksAdded: number;
   faithGained: number;
@@ -88,6 +99,8 @@ export interface HeroActionResult {
   /** Set when the defeated foe was followed by a new wave. */
   nextWave: number | null;
   victory: boolean;
+  /** Thorns took the hero's last health. */
+  defeat: boolean;
 }
 
 export interface EnemyTurnResult {
@@ -101,5 +114,7 @@ export interface EnemyTurnResult {
   /** Damage dealt to the hero after blocks. */
   damage: number;
   blocked: boolean;
+  /** Health the foe drained back from its hit. */
+  healed: number;
   defeat: boolean;
 }

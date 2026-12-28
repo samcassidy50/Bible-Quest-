@@ -29,7 +29,8 @@ PREVIEW = ROOT / 'art' / 'icons-preview.png'
 
 S = 20
 ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy',
-         'move-hit', 'move-burn', 'move-charge', 'move-strike']
+         'move-hit', 'move-burn', 'move-charge', 'move-strike',
+         'move-drain', 'move-armor', 'move-thorns']
 
 STEEL = [hexc(c) for c in ('ffffff', 'dfe6ee', 'a9b4c2', '6e7a8a')]
 SPIRIT = [hexc(c) for c in ('ffffff', 'd4f1ff', '8fd0f5', '4a9bd6')]
@@ -44,6 +45,9 @@ CLAW = [hexc(c) for c in ('ffffff', 'f3ead6', 'cdbfa4', '9a8a70')]
 FIRE = [hexc(c) for c in ('ffb347', 'f2641e', 'c93a12', '8a1f0c')]
 EMBER = [hexc(c) for c in ('fffbe0', 'ffe066', 'ffc23d', 'f79a1e')]
 WIND = [hexc(c) for c in ('ffffff', 'c9ecff', '7cc4ee', '3f86bd')]
+HEART = [hexc(c) for c in ('ffb3c0', 'f2415f', 'b81f42', '74102c')]
+LIFE = [hexc(c) for c in ('e2ffd0', '8ee86b', '4bb544', '2a7a35')]
+THORN = [hexc(c) for c in ('d9f0a0', '8dbb4a', '5a8a34', '365a26')]
 BURST = [hexc(c) for c in ('ff9a8a', 'e23b3b', 'a81f2c', '6e1220')]
 
 
@@ -229,6 +233,47 @@ def move_strike() -> Image.Image:
     return c.image()
 
 
+def move_drain() -> Image.Image:
+    """Life drain: a heart with a green arrow of life rising out of it."""
+    c = IconCanvas()
+    heart = union(ellipse(5.5, 8, 4.2, 4.2), ellipse(12, 8, 4.2, 4.2), polygon([(1.6, 9.5), (15.9, 9.5), (8.8, 18)]))
+    c.paint(heart, HEART)
+    c.dot([(4, 6), (5, 5), (4, 7)], HEART[0])
+    arrow = polygon([(14, 5), (18.9, 11), (16, 11), (16, 18), (12, 18), (12, 11), (9.1, 11)])
+    c.px = {p: v for p, v in c.px.items() if not any((p[0] + dx, p[1] + dy) in arrow for dx in (-1, 0, 1) for dy in (-1, 0, 1))}
+    c.paint(arrow, LIFE, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_armor() -> Image.Image:
+    """Armor: a riveted steel plate, square-shouldered so it never reads as the hero's gold shield."""
+    c = IconCanvas()
+    plate = polygon([(2, 3), (6, 2), (10, 4), (14, 2), (18, 3), (18, 13), (14, 17), (10, 18.5), (6, 17), (2, 13)])
+    c.paint(plate, STEEL)
+    c.dot([(9, y) for y in range(5, 18)], STEEL[3])
+    c.dot([(10, y) for y in range(5, 18)], STEEL[0])
+    c.dot([(x, 10) for x in range(3, 17)], STEEL[3])
+    c.dot([(x, 11) for x in range(3, 17)], STEEL[0])
+    for x, y in ((5, 6), (14, 6), (5, 14), (14, 14)):
+        c.dot([(x, y)], GOLD[1])
+        c.dot([(x, y + 1)], GOLD[3])
+    c.outline()
+    return c.image()
+
+
+def move_thorns() -> Image.Image:
+    """Thorns: a thick upright bramble with big hooked spikes on both sides."""
+    c = IconCanvas()
+    for spike in ([(9, 3), (9, 8), (1, 1)], [(9, 10), (9, 15), (1, 8)],
+                  [(11, 6), (11, 11), (19, 4)], [(11, 13), (11, 18), (19, 11)]):
+        c.paint(polygon(spike), CLAW, edge=False)
+    c.paint(polygon([(8, 1), (12, 1), (12, 19), (8, 19)]), THORN)
+    c.dot([(9, y) for y in range(2, 18)], THORN[0])
+    c.outline()
+    return c.image()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--preview', action='store_true')
@@ -236,7 +281,8 @@ def main() -> None:
     painters = {'attack': attack, 'sword': sword, 'shield': shield, 'breastplate': breastplate,
                 'sandals': sandals, 'ultimate': helmet, 'energy': energy,
                 'move-hit': move_hit, 'move-burn': move_burn, 'move-charge': move_charge,
-                'move-strike': move_strike}
+                'move-strike': move_strike, 'move-drain': move_drain, 'move-armor': move_armor,
+                'move-thorns': move_thorns}
     sheet = Image.new('RGBA', (S * len(ORDER), S), (0, 0, 0, 0))
     for i, name in enumerate(ORDER):
         sheet.paste(painters[name](), (i * S, 0))

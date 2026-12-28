@@ -38,6 +38,10 @@ export const TUNING = {
     burnTicks: 2,
     chargeHealth: 1.45,
     bossHealth: 1.3,
+    /** A drain heals by all it does, so it hits a little softer. */
+    drainHit: 0.75,
+    /** A foe's armor, as a multiple of the hero's attack: one right-answer Attack. */
+    armor: 3,
   },
 
   /**
