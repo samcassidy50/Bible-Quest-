@@ -59,6 +59,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - A girl hero (`art/hero-girl-raw/`, built with `process_hero.py --hero girl`) shares every clip; the player picks on the Choose your hero screen (`?scene=heroSelect`, saved as `settings.hero`), `?hero=girl` forces one in dev.
 - Clips are frame sequences in `src/core/anim/heroClips.ts` (frame name + ms). Some clips are placeholders that borrow other frames until their own art arrives (listed at the top of that file).
 - A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python3 scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
+- The power-up after a right answer (sparks to the sword, ignition, POWER UP!, trail, hit stop) is drawn by `src/scenes/fx/powerUpFx.ts`, timed in `src/core/anim/powerUp.ts`.
 - Attack clips must have `swing` and `impact` events; the battle plays the whoosh on `swing` and lands damage and the hit sound on `impact`.
 
 ## App icon

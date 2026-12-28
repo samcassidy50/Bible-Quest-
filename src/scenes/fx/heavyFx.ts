@@ -115,14 +115,14 @@ export function gatherSparks(
   }
 }
 
-/** Darkens the scene behind the fighters. Returns how to bring the light back. */
-export function darkenSky(scene: Phaser.Scene, ms: number): () => void {
+/** Darkens the scene behind the fighters by `depth` (0..1). Returns how to bring the light back. */
+export function darkenSky(scene: Phaser.Scene, ms: number, depth = 0.62): () => void {
   const { width, height } = scene.scale.gameSize;
   const shade = scene.add
     .rectangle(width / 2, height / 2, width * 1.2, height * 1.2, 0x070a1c)
     .setAlpha(0)
     .setDepth(BEHIND);
-  scene.tweens.add({ targets: shade, alpha: 0.62, duration: ms });
+  scene.tweens.add({ targets: shade, alpha: depth, duration: ms });
   return () =>
     void scene.tweens.add({
       targets: shade,

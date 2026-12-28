@@ -102,6 +102,7 @@ describe('hero clips', () => {
         'block',
         'cast',
         'sling',
+        'powerUp',
       ]),
     );
   });
@@ -123,9 +124,13 @@ describe('hero clips', () => {
     expect(eventsBetween(c, 0, c.duration)).toEqual(['swing', 'release']);
   });
 
-  it('only idle and run loop; die and victory hold their last frame', () => {
+  it('only idle and run loop; die, victory and powerUp hold their last frame', () => {
     expect(HERO_CLIP_NAMES.filter((n) => (HERO_CLIPS[n] as Clip).loop)).toEqual(['idle', 'run']);
-    expect(HERO_CLIP_NAMES.filter((n) => (HERO_CLIPS[n] as Clip).hold)).toEqual(['die', 'victory']);
+    expect(HERO_CLIP_NAMES.filter((n) => (HERO_CLIPS[n] as Clip).hold)).toEqual([
+      'die',
+      'victory',
+      'powerUp',
+    ]);
   });
 
   it('sheet frames are numbered 0..n-1 with the feet inside the cell', () => {

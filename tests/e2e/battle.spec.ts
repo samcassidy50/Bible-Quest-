@@ -377,7 +377,7 @@ test('Leave asks first, Keep fighting resumes, Leave goes back to the map', asyn
   await waitFor(page, "s.scene === 'map'");
 });
 
-test('a right answer drops the card and bursts POWER UP over the field', async ({ page }) => {
+test('a right answer drops the card and powers up the raised sword', async ({ page }) => {
   await page.goto('/?scene=battle&seed=1&freeze=1');
   await heroTurn(page);
   await tap(page, 'action:attack');
@@ -385,8 +385,12 @@ test('a right answer drops the card and bursts POWER UP over the field', async (
   const q = (await battle(page)).question!;
   await answer(page, q.answerIndex);
   await waitFor(page, 's.battle.powerUps === 1');
-  await page.waitForTimeout(450);
+  await waitFor(page, 's.heroBladeGlow');
+  await page.waitForTimeout(200);
   await snap(page, test.info().outputPath('power-up.png'));
   await heroTurn(page);
   expect((await battle(page)).powerUps).toBe(1);
+  expect((await battle(page)).heroAnims).toContain('powerUp');
+  // The hero charged in ahead of a golden trail.
+  expect((await state(page)).heroAfterimages).toBeGreaterThan(0);
 });

@@ -131,6 +131,7 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   private glowClock = 0;
   private sparkClock = 0;
   private sparks = 0;
+  private afterimages = 0;
   private readonly sparkRng: Rng = createRng(0x5eed);
   private frameName: HeroFrame = 'idle_0';
   /** Loops stay on their first frame (?freeze=1 screenshots); one-shots still play. */
@@ -309,6 +310,36 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
       duration: BLADE_GLOW.sparkLifeMs,
       ease: 'Quad.out',
       onComplete: () => spark.destroy(),
+    });
+  }
+
+  /** Where the sword tip is on screen while the hero shows `frame` (default: the current one). */
+  tipAt(frame: HeroFrame = this.frameName): { x: number; y: number } {
+    const { tips } = SHEETS[this.kind].blade;
+    const tip = bladeTip(tips, frame, this.nativeScaleX, this.nativeScaleY);
+    const at = new Phaser.Math.Vector2(this.x + tip.x, this.y + tip.y);
+    this.parentContainer?.getWorldTransformMatrix().transformPoint(at.x, at.y, at);
+    return { x: at.x, y: at.y };
+  }
+
+  /** Leaves a golden afterimage of the hero where they are now, which fades behind them. */
+  afterimage(): void {
+    const m = this.getWorldTransformMatrix();
+    const ghost = this.scene.add
+      .sprite(m.tx, m.ty, this.texture.key, HERO_FRAMES[this.frameName])
+      .setOrigin(this.originX, this.originY)
+      .setScale(m.scaleX, m.scaleY)
+      // Painted over, not added: added to a bright sky, gold turns white.
+      .setTintFill(0xffc02e)
+      .setAlpha(0.6)
+      .setDepth(-1);
+    this.afterimages++;
+    updateTestState({ heroAfterimages: this.afterimages });
+    this.scene.tweens.add({
+      targets: ghost,
+      alpha: 0,
+      duration: 300,
+      onComplete: () => ghost.destroy(),
     });
   }
 

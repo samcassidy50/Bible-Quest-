@@ -252,6 +252,8 @@ export interface TestState {
   heroBladeGlow: boolean;
   /** Sparks the glowing sword has thrown off so far. */
   heroBladeSparks: number;
+  /** Golden afterimages the hero has left while charging in after a right answer. */
+  heroAfterimages: number;
   /** Explosions shown where powered blows have landed so far. */
   hitExplosions: number;
   /**
@@ -335,6 +337,7 @@ let state: TestState = {
   heroSkin: null,
   heroBladeGlow: false,
   heroBladeSparks: 0,
+  heroAfterimages: 0,
   hitExplosions: 0,
   character: null,
   runes: null,

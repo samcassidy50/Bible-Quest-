@@ -104,6 +104,8 @@ export const HERO_CLIPS = {
       { at: 640, name: 'release' },
     ],
   }),
+  // A right answer: ready, then the sword goes up to catch the light (held until the hero runs in).
+  powerUp: frameClip('powerUp', [f('cast_0', 90), f('cast_2', 200)], { hold: true }),
   // Ready, bow, raise the sword, power (a small hop), point forward.
   cast: frameClip('cast', [
     f('cast_0', 100),

@@ -62,6 +62,9 @@ import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import { rigFoeVoice } from '../../core/content/rigFoe';
 import { flyStone, whirlSling } from '../fx/slingFx';
 import { hitExplosion } from '../fx/hitExplosion';
+import { darkenSky } from '../fx/heavyFx';
+import { hitStop, igniteSword, powerUpText, streamSparks } from '../fx/powerUpFx';
+import { HIT_STOP_MS, powerUpTiming, TRAIL_STEP } from '../../core/anim/powerUp';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
 
@@ -672,14 +675,14 @@ export class BattleScene extends Phaser.Scene {
     const correct = index === q.answerIndex;
     sfx.play(correct ? 'poweredUp' : 'wrong');
     if (correct) this.correct++;
-    // A right answer lights the sword until the blow it powers lands.
-    if (correct) this.hero.rig?.setBladeGlow(true);
     this.feedback = correct ? 'correct' : 'wrong';
     this.sync();
 
     await card.showFeedback(index, Boolean(this.debug.autoAnswer));
-    // A right answer: the card drops away as POWER UP bursts over the field.
-    await Promise.all([card.slideOut(), correct ? this.powerUpBurst() : Promise.resolve()]);
+    // A right answer: the card drops away as its light streams into the hero's sword, which then
+    // glows until the blow it powers lands.
+    const from = card.answerSpot(q.answerIndex);
+    await Promise.all([card.slideOut(), correct ? this.powerUp(from) : Promise.resolve()]);
     this.card = undefined;
     this.question = null;
     this.feedback = null;
@@ -691,86 +694,54 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Big gold "POWER UP!" that pops in over the battlefield while a beam of light falls on the
-   * hero (like the angel's), then both fade.
+   * The right answer becomes the hero's power: its light streams from the answer into the raised
+   * sword under a beam from a dimmed sky, the sword catches, and POWER UP! lands over the hero
+   * (scenes/fx/powerUpFx.ts). Shorter after the first one of the fight.
    */
-  private async powerUpBurst(): Promise<void> {
+  private async powerUp(from: { x: number; y: number; width: number }): Promise<void> {
     this.powerUps++;
     this.sync();
-    const { width: W, height: H } = this.scale.gameSize;
+    const timing = powerUpTiming(this.powerUps);
+    const rig = this.hero.rig!;
+    const feet = { x: this.hero.x, y: this.groundY };
+    const tip = rig.tipAt('cast_2');
 
-    // The beam sits behind the hero (fighters are at depth 0, the backdrop below -20).
-    const hx = this.hero.x;
-    const gy = this.groundY;
-    // Soft-edged, widening and brightening toward the ground, with a warm pool at the hero's feet.
-    const beam = addBeam(this, hx, {
-      height: gy,
-      topHalf: 34,
-      footHalf: 100,
-      alphaTop: 0.14,
+    void this.hero.act('powerUp');
+    const lightBack = darkenSky(this, timing.gatherMs, 0.45);
+    // The beam sits behind the hero (fighters are at depth 0, the backdrop below -20). Soft-edged,
+    // widening and brightening toward the ground, with a warm pool at the hero's feet.
+    const beam = addBeam(this, tip.x, {
+      height: feet.y,
+      topHalf: 30,
+      footHalf: 90,
+      alphaTop: 0.2,
       alphaBottom: 0.6,
       fadeEnd: 0.04,
-    })
-      .setDepth(-1)
-      .setAlpha(0);
-    const pool = addGlow(this, hx, gy, 460, 0.8, { rgb: GOLD_RGB, height: 90 })
-      .setDepth(-1)
-      .setAlpha(0);
-    void tweenAsync(this, { targets: [beam, pool], alpha: 1, duration: 300 });
+    });
+    const pool = addGlow(this, feet.x, feet.y, 460, 1, { rgb: GOLD_RGB, height: 90 });
+    const light = [beam, pool];
+    for (const o of light) o.setDepth(-1).setAlpha(0);
+    streamSparks(this, from, tip, timing.sparks, timing.gatherMs);
+    // Timed by a tween like the sparks themselves: after a slow frame the scene's clock falls
+    // behind the tweens, and the sword would light late.
+    await tweenAsync(this, { targets: light, alpha: 0.5, duration: timing.gatherMs });
 
-    const text = this.add
-      .text(0, 0, 'POWER UP!', {
-        fontFamily: FONT_TITLE,
-        fontSize: '96px',
-        fontStyle: 'bold',
-        color: '#ffd34d',
-        stroke: '#5a2d00',
-        strokeThickness: 12,
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 6, '#000000', 8, true, true);
-    const sparks = Array.from({ length: 10 }, (_, i) => {
-      const a = (i / 10) * Math.PI * 2;
-      return {
-        star: this.add.text(0, 0, '✦', { fontSize: '40px', color: '#fff3c4' }).setOrigin(0.5),
-        x: Math.cos(a) * 300,
-        y: Math.sin(a) * 160,
-      };
-    });
-    const burst = this.add
-      .container(W / 2, H * 0.4, [...sparks.map((s) => s.star), text])
-      .setDepth(110)
-      .setScale(0.2)
-      .setAlpha(0);
-    for (const s of sparks)
-      void tweenAsync(this, {
-        targets: s.star,
-        x: s.x,
-        y: s.y,
-        alpha: 0,
-        duration: 800,
-        ease: 'Quad.out',
-      });
+    rig.setBladeGlow(true);
+    void hapticTap();
+    igniteSword(this, tip, feet, this.powerUps === 1);
+    void tweenAsync(this, { targets: light, alpha: 1, duration: 90 });
+    const text = powerUpText(this, feet.x, tip.y - 62, timing.holdMs, this.insets.left + 24);
+    await wait(this, timing.holdMs);
+
+    lightBack();
     await tweenAsync(this, {
-      targets: burst,
-      scale: 1,
-      alpha: 1,
-      duration: 300,
-      ease: 'Back.out',
+      targets: [text, ...light],
+      alpha: 0,
+      duration: timing.fadeMs,
+      ease: 'Quad.in',
     });
-    await tweenAsync(this, {
-      targets: text,
-      scale: 1.08,
-      duration: 180,
-      yoyo: true,
-      ease: 'Sine.inOut',
-    });
-    await wait(this, 250);
-    await Promise.all([
-      tweenAsync(this, { targets: burst, alpha: 0, scale: 1.3, duration: 250, ease: 'Quad.in' }),
-      tweenAsync(this, { targets: [beam, pool], alpha: 0, duration: 400 }),
-    ]);
-    for (const o of [burst, beam, pool]) o.destroy();
+    for (const o of [text, ...light]) o.destroy();
+    this.hero.idle();
   }
 
   /** A burst where a powered blow lands (fx/hitExplosion.ts), counted for tests. */
@@ -873,8 +844,15 @@ export class BattleScene extends Phaser.Scene {
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
     const startX = this.hero.x;
     this.hero.run();
+    let ghostX = startX;
     await tweenAsync(this, {
       targets: this.hero,
+      onUpdate: () => {
+        // A powered hero charges in ahead of a golden trail.
+        if (!powered || this.hero.x - ghostX < TRAIL_STEP) return;
+        ghostX = this.hero.x;
+        this.hero.rig?.afterimage();
+      },
       // A hit aimed only at the back foe of a pair runs to it; anything else to the front foe.
       x: (res.damage === 0 && this.back ? this.back : this.foe).x - this.foe.strikeDistance,
       duration: 260,
@@ -916,10 +894,14 @@ export class BattleScene extends Phaser.Scene {
     if (powered && (res.damage > 0 || res.backDamage > 0)) {
       const target = res.damage === 0 && this.back ? this.back : this.foe;
       this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
+      hitStop(this, ultimate ? HIT_STOP_MS.ultimate : HIT_STOP_MS.normal);
     }
     if (res.damage > 0) {
-      this.foe.figure.setAlpha(0.4);
-      this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
+      // A powered blow stops the action instead, with the foe solid in the burst.
+      if (!powered) {
+        this.foe.figure.setAlpha(0.4);
+        this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
+      }
       void this.foe.foeAct('hurt');
       this.floatText(
         this.foe.x,
@@ -933,8 +915,10 @@ export class BattleScene extends Phaser.Scene {
     }
     if (res.backDamage > 0 && this.back && this.backBar) {
       const back = this.back;
-      back.figure.setAlpha(0.4);
-      this.time.delayedCall(90, () => back.figure.setAlpha(1));
+      if (!powered) {
+        back.figure.setAlpha(0.4);
+        this.time.delayedCall(90, () => back.figure.setAlpha(1));
+      }
       void back.foeAct('hurt');
       this.floatText(
         back.x,
