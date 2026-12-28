@@ -61,6 +61,10 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python3 scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
 - Attack clips must have `swing` and `impact` events; the battle plays the whoosh on `swing` and lands damage and the hit sound on `impact`.
 
+## App icon
+
+- The app icon is `art/app-icon/heroes-bible.webp` (both heroes, drafted in ChatGPT). `python3 scripts/art/install_app_icon.py` (needs Pillow) fits it for iOS and Android and writes `art/app-icon/installed-preview.png` with the phone crops; never edit the native icon PNGs by hand.
+
 ## Foe art
 
 - A foe shows sprite art by naming a sheet in `"sprite"` in its encounter JSON (ids in `FOE_SPRITES`, `src/core/content/schema.ts`; layouts in `src/scenes/battle/FoeSprite.ts`). Every sheet has one row per state: idle, attack, hurt, death, facing left.

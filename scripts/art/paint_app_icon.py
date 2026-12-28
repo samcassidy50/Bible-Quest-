@@ -4,12 +4,13 @@ Paints app-icon candidates for Bible Quest as pixel art. Original designs, deter
 
     python3 scripts/art/paint_app_icon.py            # writes art/app-icon/<name>.png (1024x1024)
                                                      # and art/app-icon/candidates.png (side by side)
-    python3 scripts/art/paint_app_icon.py --install  # also writes the chosen icon (INSTALLED) into
-                                                     # the iOS asset catalog and Android mipmaps
 
 Each icon is painted on a 64x64 grid and scaled 16x with nearest neighbour, so it stays crisp.
 Keep the subject inside the middle ~44px: iOS rounds the corners and Android's adaptive icon
 crops to a circle or squircle. Needs Pillow.
+
+These are the earlier pixel-art designs. The game's icon is art/app-icon/heroes-bible.webp, installed
+by scripts/art/install_app_icon.py.
 """
 
 from __future__ import annotations
@@ -305,49 +306,7 @@ def icon_hero() -> Image.Image:
 ICONS = {'word': icon_word, 'shield': icon_shield, 'sword-book': icon_sword_book, 'hero': icon_hero}
 
 
-INSTALLED = 'word'
-IOS_ICON = ROOT / 'ios' / 'App' / 'App' / 'Assets.xcassets' / 'AppIcon.appiconset' / 'AppIcon-512@2x.png'
-ANDROID_RES = ROOT / 'android' / 'app' / 'src' / 'main' / 'res'
-DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-# Android adaptive layers are 108dp; launchers mask to as little as a 66dp circle. The 64px scene is
-# drawn into the middle 58dp so the title and the book's corners survive a circle mask.
-ADAPTIVE_PAD = 28  # (64 * 108 / 58 - 64) / 2, rounded
-
-
-def sized(im: Image.Image, px: int) -> Image.Image:
-    """Nearest-neighbour up to a large master, then a smooth resample to the target size."""
-    master = im.resize((im.width * 8, im.height * 8), Image.NEAREST)
-    return master.resize((px, px), Image.LANCZOS)
-
-
-def install(square: Image.Image) -> None:
-    from PIL import ImageDraw
-
-    # App Store icon: exactly 1024x1024 (actool drops any other size and the build fails), no alpha.
-    ios = square.convert('RGB').resize((N * SCALE, N * SCALE), Image.NEAREST)
-    assert ios.size == (1024, 1024), ios.size
-    ios.save(IOS_ICON)
-    bg, fg = word_layers(ADAPTIVE_PAD)
-    for name, k in DENSITIES.items():
-        d = ANDROID_RES / f'mipmap-{name}'
-        legacy = sized(square, round(48 * k))
-        legacy.convert('RGBA').save(d / 'ic_launcher.png')
-        mask = Image.new('L', legacy.size, 0)
-        ImageDraw.Draw(mask).ellipse((0, 0, legacy.width - 1, legacy.height - 1), fill=255)
-        round_icon = Image.new('RGBA', legacy.size, (0, 0, 0, 0))
-        round_icon.paste(legacy, (0, 0), mask)
-        round_icon.save(d / 'ic_launcher_round.png')
-        sized(bg, round(108 * k)).convert('RGBA').save(d / 'ic_launcher_background.png')
-        sized(fg, round(108 * k)).save(d / 'ic_launcher_foreground.png')
-    print('installed', INSTALLED, 'into', IOS_ICON.relative_to(ROOT), 'and', ANDROID_RES.relative_to(ROOT))
-
-
 def main() -> None:
-    import argparse
-
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--install', action='store_true', help=f'write {INSTALLED!r} into the native projects')
-    args = parser.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     tiles = []
     for name, paint in ICONS.items():
@@ -366,8 +325,6 @@ def main() -> None:
         sheet.paste(im.resize((t, t), Image.NEAREST), (gap + i * (t + gap), gap), mask)
     sheet.save(OUT_DIR / 'candidates.png')
     print('wrote', ', '.join(f'{n}.png' for n in ICONS), 'and candidates.png in', OUT_DIR.relative_to(ROOT))
-    if args.install:
-        install(ICONS[INSTALLED]())
 
 
 if __name__ == '__main__':
