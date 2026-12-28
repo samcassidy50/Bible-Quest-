@@ -30,7 +30,7 @@ PREVIEW = ROOT / 'art' / 'icons-preview.png'
 S = 20
 ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy',
          'move-hit', 'move-burn', 'move-charge', 'move-strike',
-         'move-drain', 'move-armor', 'move-thorns']
+         'move-drain', 'move-armor', 'move-thorns', 'move-stunned']
 
 STEEL = [hexc(c) for c in ('ffffff', 'dfe6ee', 'a9b4c2', '6e7a8a')]
 SPIRIT = [hexc(c) for c in ('ffffff', 'd4f1ff', '8fd0f5', '4a9bd6')]
@@ -274,6 +274,25 @@ def move_thorns() -> Image.Image:
     return c.image()
 
 
+def move_stunned() -> Image.Image:
+    """Seeing stars: one big star and two small ones."""
+    c = IconCanvas()
+
+    def star(cx: float, cy: float, r: float) -> set[tuple[int, int]]:
+        pts = []
+        for i in range(10):
+            a = -math.pi / 2 + i * math.pi / 5
+            k = r if i % 2 == 0 else r * 0.46
+            pts.append((cx + math.cos(a) * k, cy + math.sin(a) * k))
+        return polygon(pts)
+
+    c.paint(star(8, 12, 8), BOLT, edge=False)
+    c.paint(star(15.5, 5, 4), BOLT, edge=False)
+    c.paint({(17, 14), (16, 15), (17, 15), (18, 15), (17, 16)}, BOLT, edge=False)
+    c.outline()
+    return c.image()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--preview', action='store_true')
@@ -282,7 +301,8 @@ def main() -> None:
                 'sandals': sandals, 'ultimate': helmet, 'energy': energy,
                 'move-hit': move_hit, 'move-burn': move_burn, 'move-charge': move_charge,
                 'move-strike': move_strike, 'move-drain': move_drain, 'move-armor': move_armor,
-                'move-thorns': move_thorns}
+                'move-thorns': move_thorns,
+                'move-stunned': move_stunned}
     sheet = Image.new('RGBA', (S * len(ORDER), S), (0, 0, 0, 0))
     for i, name in enumerate(ORDER):
         sheet.paste(painters[name](), (i * S, 0))

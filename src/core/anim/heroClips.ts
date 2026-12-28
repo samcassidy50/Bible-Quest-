@@ -96,6 +96,29 @@ export const HERO_CLIPS = {
     f('block_2', 150),
     f('block_3', 140),
   ]),
+  // Aim, whirl overhead (swaying with it), let the stone fly, follow through, stand easy. The
+  // sling and stone are drawn in code (scenes/fx/slingFx.ts) at the hand (slingHands.ts).
+  sling: frameClip(
+    'sling',
+    [
+      f('sling_0', 160),
+      f('sling_1', 160),
+      f('sling_2', 160),
+      f('sling_1', 160),
+      f('sling_2', 160),
+      f('sling_3', 180),
+      f('sling_4', 200),
+      f('sling_5', 160),
+    ],
+    {
+      events: [
+        { at: 160, name: 'swing' },
+        { at: 800, name: 'release' },
+      ],
+    },
+  ),
+  // A right answer: ready, then the sword goes up to catch the light (held until the hero runs in).
+  powerUp: frameClip('powerUp', [f('cast_0', 90), f('cast_2', 200)], { hold: true }),
   // Ready, bow, raise the sword, power (a small hop), point forward.
   cast: frameClip('cast', [
     f('cast_0', 100),

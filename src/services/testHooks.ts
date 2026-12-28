@@ -31,6 +31,9 @@ export interface BattleTestState {
   thornWarning: boolean;
   /** Next-move badges showing right now. */
   moveBadges: number;
+  /** What the Sling has done to each foe: none, stunned, weakened or guarded. */
+  stun: string;
+  backStun: string;
   /** Turns the hero will still burn for. */
   burnTicks: number;
   /** Title of the open habit card, or null. */
@@ -253,6 +256,8 @@ export interface TestState {
   heroBladeGlow: boolean;
   /** Sparks the glowing sword has thrown off so far. */
   heroBladeSparks: number;
+  /** Golden afterimages the hero has left while charging in after a right answer. */
+  heroAfterimages: number;
   /** Explosions shown where powered blows have landed so far. */
   hitExplosions: number;
   /**
@@ -336,6 +341,7 @@ let state: TestState = {
   heroSkin: null,
   heroBladeGlow: false,
   heroBladeSparks: 0,
+  heroAfterimages: 0,
   hitExplosions: 0,
   character: null,
   runes: null,

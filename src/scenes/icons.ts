@@ -26,6 +26,7 @@ const ORDER: IconId[] = [
   'move-drain',
   'move-armor',
   'move-thorns',
+  'move-stunned',
 ];
 const CELL = 20;
 export const ICONS_TEXTURE = 'icons';
@@ -38,11 +39,11 @@ export const BIG_ICONS_TEXTURE = 'icons32';
 const BIG_ORDER: IconId[] = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate'];
 const BIG_CELL = 32;
 /**
- * The Breastplate and Sandals: original 32 px art in the same look, painted by
+ * The Breastplate, Sandals and Sling: original 32 px art in the same look, painted by
  * scripts/art/paint_armor32.py (keep ARMOR_ORDER in sync with that script).
  */
 export const ARMOR_ICONS_TEXTURE = 'armor32';
-const ARMOR_ORDER: IconId[] = ['breastplate', 'sandals'];
+const ARMOR_ORDER: IconId[] = ['breastplate', 'sandals', 'sling'];
 
 export function loadIconsSheet(load: Phaser.Loader.LoaderPlugin): void {
   load.spritesheet(ICONS_TEXTURE, iconsSheetUrl, { frameWidth: CELL, frameHeight: CELL });
@@ -73,7 +74,9 @@ export function iconSource(id: IconId): { texture: string; frame: number } {
  * area at 0.625 of that, rounded to a half step so its pixels stay as even as they can.
  */
 export function iconScale(id: IconId, steps: number): number {
-  return BIG_ORDER.includes(id) ? Math.round(steps * 0.625 * 2) / 2 : steps;
+  return BIG_ORDER.includes(id) || ARMOR_ORDER.includes(id)
+    ? Math.round(steps * 0.625 * 2) / 2
+    : steps;
 }
 
 /** One 32 px icon, centred, at a whole-number `scale` (32 px per step). */

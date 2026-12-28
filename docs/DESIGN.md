@@ -80,6 +80,7 @@ The target _layout and feel_ is the screenshot the project started from: a side-
   2. A question card slides in (it pauses combat). The Faith Ultimate skips this step, because it was already earned by answering questions.
   3. The player answers. Formats are multiple choice (4 options) or true/false; there is no fill-in-the-blank, because questions are read aloud. With **Read questions aloud** on (the default) the tapped answer is read and a **Confirm** button locks it in (§5).
   4. **Correct:** the action's **powered** version: Attack does 3× damage, a special has its full effect, special VFX play, and the Faith meter gains +1.
+     - **Power up (2026-12-28):** the answer visibly becomes the hero's power. Sparks stream from the right answer into the raised sword as the sky dims and a beam falls on it; the sword catches light, POWER UP! lands over the hero, then the hero charges in ahead of a golden trail and the fight holds still for a moment as the blow lands. About 1.2 s for the first right answer of a fight, 0.8 s after that (`src/core/anim/powerUp.ts`, `src/scenes/fx/powerUpFx.ts`). One soft burst, never a blinking flash.
   5. **Wrong:** the action's **base** version: Attack does 1× damage and a special has its weaker effect. The correct answer is shown with the relevant phrase of the verse highlighted. Learning comes first, so there is no extra punishment.
   6. _Optional, setting-controlled:_ a timer (off by default, 20 s when on; running out counts as wrong). There is no bonus for answering fast.
 - **Faith meter:** +1 for each correct answer, plus a +1 bonus for 3 correct in a row. Wrong answers don't drain it. At 5 it is full and the **Faith Ultimate** is ready (§2.6). The meter carries across waves within a fight and resets after each fight.
@@ -187,9 +188,19 @@ The hero's abilities are themed on the armor of God (Ephesians 6:13–17). The n
 | -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
 | **Sword of the Spirit** (3 ⚡)         | Passage 1                        | Heavy strike: 4× damage                                                           | 1.5× damage                |
 | **Shield of Faith** (2 ⚡)             | Passage 5                        | Normal hit, and blocks the next 2 foe attacks                                     | Blocks the next foe attack |
+| **Shepherd's Sling** (2 ⚡)            | Joseph's Dreams (`gen-118`)      | 2× damage to the chosen foe and stuns it: it misses its next turn                 | 1× damage, no stun         |
 | **Breastplate of Righteousness**       | Passage 7                        | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                          |
 | **Sandals of Peace**                   | Passage 9                        | Not a battle action: every energy orb gives +1 extra energy                       | —                          |
 | **Full Armor of God** (Faith Ultimate) | Passage 11; full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                          |
+
+**Shepherd's Sling (2026-12-28).** The hero's ranged attack, and the first gift of the Egypt map: Joseph "looked after the sheep with his brothers" (Gen 37:2), and a sling was a shepherd's tool. It is not a piece of the armor of God and takes no blessings. Rules (`core/battle/BattleEngine.ts`, numbers in `TUNING.sling`):
+
+- A stunned foe misses its next turn. If it had charged, the charge is broken and it has to gather its strength again.
+- A **boss** (a passage's last foe) is only weakened: it still charges, and its next hit lands at half strength.
+- The same foe can't be stunned twice in a row: it must take a turn first, and until then the button is dimmed and reads "Not yet". In a pair, the other foe can still be hit.
+- In simulated Egypt fights it saves more health than plain Attacks and less than the Shield (`tests/unit/sling.test.ts`).
+- Each hero has a six-frame throw (`sling.webp` in `art/hero-raw/` and `art/hero-girl-raw/`), with the sling and stone drawn in code at the hand (`scenes/fx/slingFx.ts`, `core/anim/slingHands.ts`).
+- The gift page, the "Stunned!" card and the angel's line are drafts.
 
 **Energy orbs (reading scene)**
 

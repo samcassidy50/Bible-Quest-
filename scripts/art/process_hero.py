@@ -110,6 +110,7 @@ STRIPS = [
     Strip('cast.webp', ['cast_0', 'cast_1', 'cast_2', 'cast_3', 'cast_4'], 0.68),
     Strip('down.webp', ['down_0', 'down_1', 'down_2', 'down_3', 'down_4'], 0.68),
     Strip('hurt.webp', ['hurt_0', 'hurt_1', 'hurt_2'], 0.92),
+    Strip('sling.webp', [f'sling_{i}' for i in range(6)], 0.73),
 ]
 
 
@@ -627,6 +628,7 @@ GIRL_STRIPS = [
     Strip('hurt.png', ['hurt_0', 'hurt_1', 'hurt_2'], 0.85),
     Strip('poses.png', ['walk', 'thrust'], 1.10),
     Strip('down.png', [f'down_{i}' for i in range(5)], 0.66),
+    Strip('sling.webp', [f'sling_{i}' for i in range(6)], 0.69),
 ]
 # Frames she has no art for yet → one of her frames to show instead (placeholders). None now.
 GIRL_FALLBACKS: dict[str, str] = {}

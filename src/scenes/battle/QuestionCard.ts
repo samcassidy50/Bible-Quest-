@@ -132,6 +132,12 @@ export class QuestionCard extends Phaser.GameObjects.Container {
     await tweenAsync(this.scene, { targets: this, y: targetY, duration: 280, ease: 'Back.out' });
   }
 
+  /** Where an answer's button is on screen, for the light that leaves it (centre and width). */
+  answerSpot(index: number): { x: number; y: number; width: number } {
+    const b = this.answerButtons[index]!;
+    return { x: this.x + b.x, y: this.y + b.y, width: b.width };
+  }
+
   async slideOut(): Promise<void> {
     this.voice?.stop();
     await tweenAsync(this.scene, {

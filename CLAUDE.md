@@ -61,7 +61,12 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - A girl hero (`art/hero-girl-raw/`, built with `process_hero.py --hero girl`) shares every clip; the player picks on the Choose your hero screen (`?scene=heroSelect`, saved as `settings.hero`), `?hero=girl` forces one in dev.
 - Clips are frame sequences in `src/core/anim/heroClips.ts` (frame name + ms). Some clips are placeholders that borrow other frames until their own art arrives (listed at the top of that file).
 - A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
+- The power-up after a right answer (sparks to the sword, ignition, POWER UP!, trail, hit stop) is drawn by `src/scenes/fx/powerUpFx.ts`, timed in `src/core/anim/powerUp.ts`.
 - Attack clips must have `swing` and `impact` events; the battle plays the whoosh on `swing` and lands damage and the hit sound on `impact`.
+
+## App icon
+
+- The app icon is `art/app-icon/heroes-bible.webp` (both heroes, drafted in ChatGPT). `python scripts/art/install_app_icon.py` (needs Pillow) fits it for iOS and Android and writes `art/app-icon/installed-preview.png` with the phone crops; never edit the native icon PNGs by hand.
 
 ## Foe art
 
@@ -77,7 +82,8 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen.
 - Action-button icons, the energy bolt and the foes' next-move icons are pixel art painted by `python scripts/art/paint_icons.py [--preview]` into `src/assets/items/icons.png` (`src/scenes/icons.ts`); never edit the PNG by hand.
-- Reading orbs are energy (+1 each); the Sword and Shield cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a red heal orb to readings between fights (`core/scripture/reading.ts`). Blessings combine only at the Forge, by recipes found along the map (some passages and Cave Runs give a recipe instead of a blessing). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
+- The Shepherd's Sling is a special too (`SPECIAL_IDS`) but not armor (`ARMOR_IDS`, the items that hold blessings). `gen-118` gives it; a right answer stuns a foe, or weakens a boss (docs/DESIGN.md §2.6). The sling and stone are drawn in code (`src/scenes/fx/slingFx.ts`) at the hand positions in `src/core/anim/slingHands.ts`; update those if the throw frames change.
+- Reading orbs are energy (+1 each); the Sword, Shield and Sling cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a red heal orb to readings between fights (`core/scripture/reading.ts`). Blessings combine only at the Forge, by recipes found along the map (some passages and Cave Runs give a recipe instead of a blessing). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
 
 ## Backgrounds
 

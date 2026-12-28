@@ -17,6 +17,7 @@ import type {
   EnemyTurnResult,
   HeroActionResult,
   SpecialId,
+  StunState,
 } from '../../core/battle/types';
 import type { Encounter, EncounterFoe, Question } from '../../core/content/types';
 import type { DebugParams } from '../../core/debugParams';
@@ -59,7 +60,11 @@ import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import { rigFoeVoice } from '../../core/content/rigFoe';
+import { flyStone, whirlSling, type Point } from '../fx/slingFx';
 import { hitExplosion } from '../fx/hitExplosion';
+import { darkenSky } from '../fx/heavyFx';
+import { hitStop, igniteSword, powerUpText, streamSparks } from '../fx/powerUpFx';
+import { HIT_STOP_MS, powerUpTiming, TRAIL_STEP } from '../../core/anim/powerUp';
 import type { SfxName } from '../../core/audio/sfxRecipes';
 import type { HeroClipName } from '../../core/anim/heroClips';
 
@@ -405,6 +410,7 @@ export class BattleScene extends Phaser.Scene {
     this.engine.setTarget(side);
     sfx.play('uiTap');
     this.refreshTargeting();
+    this.actionBar.refresh(this.engine, true); // the Sling may be ready for one foe, not the other
     this.sync();
   }
 
@@ -685,14 +691,14 @@ export class BattleScene extends Phaser.Scene {
     const correct = index === q.answerIndex;
     sfx.play(correct ? 'poweredUp' : 'wrong');
     if (correct) this.correct++;
-    // A right answer lights the sword until the blow it powers lands.
-    if (correct) this.hero.rig?.setBladeGlow(true);
     this.feedback = correct ? 'correct' : 'wrong';
     this.sync();
 
     await card.showFeedback(index, Boolean(this.debug.autoAnswer));
-    // A right answer: the card drops away as POWER UP bursts over the field.
-    await Promise.all([card.slideOut(), correct ? this.powerUpBurst() : Promise.resolve()]);
+    // A right answer: the card drops away as its light streams into the hero's sword, which then
+    // glows until the blow it powers lands.
+    const from = card.answerSpot(q.answerIndex);
+    await Promise.all([card.slideOut(), correct ? this.powerUp(from) : Promise.resolve()]);
     this.card = undefined;
     this.question = null;
     this.feedback = null;
@@ -704,86 +710,54 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Big gold "POWER UP!" that pops in over the battlefield while a beam of light falls on the
-   * hero (like the angel's), then both fade.
+   * The right answer becomes the hero's power: its light streams from the answer into the raised
+   * sword under a beam from a dimmed sky, the sword catches, and POWER UP! lands over the hero
+   * (scenes/fx/powerUpFx.ts). Shorter after the first one of the fight.
    */
-  private async powerUpBurst(): Promise<void> {
+  private async powerUp(from: { x: number; y: number; width: number }): Promise<void> {
     this.powerUps++;
     this.sync();
-    const { width: W, height: H } = this.scale.gameSize;
+    const timing = powerUpTiming(this.powerUps);
+    const rig = this.hero.rig!;
+    const feet = { x: this.hero.x, y: this.groundY };
+    const tip = rig.tipAt('cast_2');
 
-    // The beam sits behind the hero (fighters are at depth 0, the backdrop below -20).
-    const hx = this.hero.x;
-    const gy = this.groundY;
-    // Soft-edged, widening and brightening toward the ground, with a warm pool at the hero's feet.
-    const beam = addBeam(this, hx, {
-      height: gy,
-      topHalf: 34,
-      footHalf: 100,
-      alphaTop: 0.14,
+    void this.hero.act('powerUp');
+    const lightBack = darkenSky(this, timing.gatherMs, 0.45);
+    // The beam sits behind the hero (fighters are at depth 0, the backdrop below -20). Soft-edged,
+    // widening and brightening toward the ground, with a warm pool at the hero's feet.
+    const beam = addBeam(this, tip.x, {
+      height: feet.y,
+      topHalf: 30,
+      footHalf: 90,
+      alphaTop: 0.2,
       alphaBottom: 0.6,
       fadeEnd: 0.04,
-    })
-      .setDepth(-1)
-      .setAlpha(0);
-    const pool = addGlow(this, hx, gy, 460, 0.8, { rgb: GOLD_RGB, height: 90 })
-      .setDepth(-1)
-      .setAlpha(0);
-    void tweenAsync(this, { targets: [beam, pool], alpha: 1, duration: 300 });
+    });
+    const pool = addGlow(this, feet.x, feet.y, 460, 1, { rgb: GOLD_RGB, height: 90 });
+    const light = [beam, pool];
+    for (const o of light) o.setDepth(-1).setAlpha(0);
+    streamSparks(this, from, tip, timing.sparks, timing.gatherMs);
+    // Timed by a tween like the sparks themselves: after a slow frame the scene's clock falls
+    // behind the tweens, and the sword would light late.
+    await tweenAsync(this, { targets: light, alpha: 0.5, duration: timing.gatherMs });
 
-    const text = this.add
-      .text(0, 0, 'POWER UP!', {
-        fontFamily: FONT_TITLE,
-        fontSize: '96px',
-        fontStyle: 'bold',
-        color: '#ffd34d',
-        stroke: '#5a2d00',
-        strokeThickness: 12,
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 6, '#000000', 8, true, true);
-    const sparks = Array.from({ length: 10 }, (_, i) => {
-      const a = (i / 10) * Math.PI * 2;
-      return {
-        star: this.add.text(0, 0, '✦', { fontSize: '40px', color: '#fff3c4' }).setOrigin(0.5),
-        x: Math.cos(a) * 300,
-        y: Math.sin(a) * 160,
-      };
-    });
-    const burst = this.add
-      .container(W / 2, H * 0.4, [...sparks.map((s) => s.star), text])
-      .setDepth(110)
-      .setScale(0.2)
-      .setAlpha(0);
-    for (const s of sparks)
-      void tweenAsync(this, {
-        targets: s.star,
-        x: s.x,
-        y: s.y,
-        alpha: 0,
-        duration: 800,
-        ease: 'Quad.out',
-      });
+    rig.setBladeGlow(true);
+    void hapticTap();
+    igniteSword(this, tip, feet, this.powerUps === 1);
+    void tweenAsync(this, { targets: light, alpha: 1, duration: 90 });
+    const text = powerUpText(this, feet.x, tip.y - 62, timing.holdMs, this.insets.left + 24);
+    await wait(this, timing.holdMs);
+
+    lightBack();
     await tweenAsync(this, {
-      targets: burst,
-      scale: 1,
-      alpha: 1,
-      duration: 300,
-      ease: 'Back.out',
+      targets: [text, ...light],
+      alpha: 0,
+      duration: timing.fadeMs,
+      ease: 'Quad.in',
     });
-    await tweenAsync(this, {
-      targets: text,
-      scale: 1.08,
-      duration: 180,
-      yoyo: true,
-      ease: 'Sine.inOut',
-    });
-    await wait(this, 250);
-    await Promise.all([
-      tweenAsync(this, { targets: burst, alpha: 0, scale: 1.3, duration: 250, ease: 'Quad.in' }),
-      tweenAsync(this, { targets: [beam, pool], alpha: 0, duration: 400 }),
-    ]);
-    for (const o of [burst, beam, pool]) o.destroy();
+    for (const o of [text, ...light]) o.destroy();
+    this.hero.idle();
   }
 
   /** A burst where a powered blow lands (fx/hitExplosion.ts), counted for tests. */
@@ -862,7 +836,8 @@ export class BattleScene extends Phaser.Scene {
       void this.banner(`${info.icon} ${info.name}`, powered ? '#f4c95d' : '#ffffff', 700);
     }
 
-    if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
+    if (res.action === 'sling') await this.slingShot(res, powered);
+    else if (res.damage > 0 || res.backDamage > 0) await this.heroStrike(res, powered);
     if (res.blocksAdded > 0) {
       sfx.play('shield');
       void this.hero.act('block');
@@ -891,11 +866,17 @@ export class BattleScene extends Phaser.Scene {
    * Wrong-answer attacks are a short sword jab; right answers swing the sword (docs/DESIGN.md §2.2).
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
-    const ultimate = res.action === 'ultimate';
     const startX = this.hero.x;
     this.hero.run();
+    let ghostX = startX;
     await tweenAsync(this, {
       targets: this.hero,
+      onUpdate: () => {
+        // A powered hero charges in ahead of a golden trail.
+        if (!powered || this.hero.x - ghostX < TRAIL_STEP) return;
+        ghostX = this.hero.x;
+        this.hero.rig?.afterimage();
+      },
       // A hit aimed only at the back foe of a pair runs to it; anything else to the front foe.
       x: (res.damage === 0 && this.back ? this.back : this.foe).x - this.foe.strikeDistance,
       duration: 260,
@@ -906,58 +887,7 @@ export class BattleScene extends Phaser.Scene {
     const land = () => {
       if (landed) return;
       landed = true;
-      if (powered) {
-        this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
-        void hapticTap(true);
-      }
-      if (powered && (res.damage > 0 || res.backDamage > 0)) {
-        const target = res.damage === 0 && this.back ? this.back : this.foe;
-        this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
-      }
-      if (res.damage > 0) {
-        this.foe.figure.setAlpha(0.4);
-        this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
-        void this.foe.foeAct('hurt');
-        // Steel-coloured, with a clang, while armor takes the whole hit.
-        const onArmor = res.armorDamage === res.damage;
-        if (res.armorDamage > 0) sfx.play('block');
-        this.floatText(
-          this.foe.x,
-          this.foeTextY,
-          `${res.damage}`,
-          onArmor ? COLOR.armor : powered ? COLOR.powered : COLOR.damage,
-          ultimate ? 84 : powered ? 60 : 44,
-        );
-        // After a finishing blow the engine already holds the next foe, so its HP is not this one's.
-        this.foeBar.setValue(res.foeDefeated ? 0 : this.engine.foeHp);
-        this.foeBar.setArmor(res.foeDefeated ? 0 : this.engine.foeArmor);
-      }
-      if (res.backDamage > 0 && this.back && this.backBar) {
-        const back = this.back;
-        back.figure.setAlpha(0.4);
-        this.time.delayedCall(90, () => back.figure.setAlpha(1));
-        void back.foeAct('hurt');
-        if (res.backArmorDamage > 0) sfx.play('block');
-        this.floatText(
-          back.x,
-          this.foeTextY,
-          `${res.backDamage}`,
-          res.backArmorDamage === res.backDamage
-            ? COLOR.armor
-            : powered
-              ? COLOR.powered
-              : COLOR.damage,
-          powered ? 52 : 40,
-        );
-        // A stepped-up back foe is now the engine's front foe.
-        const left = res.steppedUp ? this.engine.foeHp : this.engine.backFoeHp;
-        const fell = res.backDefeated || (res.foeDefeated && !res.steppedUp);
-        this.backBar.setValue(fell ? 0 : left);
-        const armor = res.steppedUp ? this.engine.foeArmor : this.engine.backFoeArmor;
-        this.backBar.setArmor(fell ? 0 : armor);
-      }
-      this.sync();
-      void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+      this.landBlow(res, powered);
     };
     const clip = strikeClip(res.action, powered);
     await this.hero.act(clip, (e) => {
@@ -1022,6 +952,126 @@ export class BattleScene extends Phaser.Scene {
     bar.setValue(back ? this.engine.backFoeHp : this.engine.foeHp);
   }
 
+  /** The hero's blow lands: the shake and burst, the foe's flinch, the numbers and the bars. */
+  private landBlow(res: HeroActionResult, powered: boolean): void {
+    const ultimate = res.action === 'ultimate';
+    if (powered) {
+      this.cameras.main.shake(ultimate ? 400 : 180, ultimate ? 0.02 : 0.008);
+      void hapticTap(true);
+    }
+    if (powered && (res.damage > 0 || res.backDamage > 0)) {
+      const target = res.damage === 0 && this.back ? this.back : this.foe;
+      this.hitExplosion(target.x, this.foeTextY + 40, ultimate ? 1.8 : 1);
+      hitStop(this, ultimate ? HIT_STOP_MS.ultimate : HIT_STOP_MS.normal);
+    }
+    if (res.damage > 0) {
+      // A powered blow stops the action instead, with the foe solid in the burst.
+      if (!powered) {
+        this.foe.figure.setAlpha(0.4);
+        this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
+      }
+      void this.foe.foeAct('hurt');
+      // Steel-coloured, with a clang, while armor takes the whole hit.
+      const onArmor = res.armorDamage === res.damage;
+      if (res.armorDamage > 0) sfx.play('block');
+      this.floatText(
+        this.foe.x,
+        this.foeTextY,
+        `${res.damage}`,
+        onArmor ? COLOR.armor : powered ? COLOR.powered : COLOR.damage,
+        ultimate ? 84 : powered ? 60 : 44,
+      );
+      // After a finishing blow the engine already holds the next foe, so its HP is not this one's.
+      this.foeBar.setValue(res.foeDefeated ? 0 : this.engine.foeHp);
+      this.foeBar.setArmor(res.foeDefeated ? 0 : this.engine.foeArmor);
+    }
+    if (res.backDamage > 0 && this.back && this.backBar) {
+      const back = this.back;
+      if (!powered) {
+        back.figure.setAlpha(0.4);
+        this.time.delayedCall(90, () => back.figure.setAlpha(1));
+      }
+      void back.foeAct('hurt');
+      if (res.backArmorDamage > 0) sfx.play('block');
+      this.floatText(
+        back.x,
+        this.foeTextY,
+        `${res.backDamage}`,
+        res.backArmorDamage === res.backDamage
+          ? COLOR.armor
+          : powered
+            ? COLOR.powered
+            : COLOR.damage,
+        powered ? 52 : 40,
+      );
+      // A stepped-up back foe is now the engine's front foe.
+      const left = res.steppedUp ? this.engine.foeHp : this.engine.backFoeHp;
+      const fell = res.backDefeated || (res.foeDefeated && !res.steppedUp);
+      this.backBar.setValue(fell ? 0 : left);
+      const armor = res.steppedUp ? this.engine.foeArmor : this.engine.backFoeArmor;
+      this.backBar.setArmor(fell ? 0 : armor);
+    }
+    this.sync();
+    void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+  }
+
+  /**
+   * The Shepherd's Sling: the hero stays put, whirls it and lets fly at the targeted foe. A right
+   * answer's stone trails light and leaves the foe seeing stars.
+   */
+  private async slingShot(res: HeroActionResult, powered: boolean): Promise<void> {
+    const target = res.damage === 0 && this.back ? this.back : this.foe;
+    const rig = this.hero.rig!;
+    const from = (p: Point): Point => ({ x: this.hero.x + p.x, y: this.hero.y + p.y });
+    rig.setBladeGlow(false); // the light goes into the stone
+    const land = () => {
+      sfx.play('slingHit', { vary: true });
+      // A broken charge goes out before the foe flinches, so it flinches in its plain look.
+      if (res.stun === 'stunned') target.breakCharge();
+      this.landBlow(res, powered);
+      if (!res.stun) return;
+      sfx.play('stunned');
+      target.setDizzy(true, this.debug.freeze);
+      this.floatText(
+        target.x,
+        target.y - target.figureHeight * 0.45, // on its body, clear of its health bar and stars
+        res.stun === 'stunned' ? 'Stunned!' : 'Weakened!',
+        COLOR.powered,
+        36,
+      );
+    };
+    let stopWhirl: (() => void) | undefined;
+    let flight: Promise<void> | undefined;
+    const loose = () => {
+      if (flight) return;
+      stopWhirl?.();
+      sfx.play('swing', { vary: true });
+      // The hit lands as the stone arrives, while the hero is still following through.
+      flight = flyStone(
+        this,
+        from(rig.slingRelease),
+        { x: target.x, y: target.y - target.figureHeight * 0.55 },
+        powered,
+      ).then(land);
+    };
+    await this.hero.act('sling', (e) => {
+      if (e === 'swing') {
+        sfx.play('slingWhirl');
+        stopWhirl = whirlSling(this, () => from(rig.slingHand), rig.slingLift);
+      }
+      if (e === 'release') loose();
+    });
+    loose(); // in case the clip had no release event
+    await flight;
+  }
+
+  /** Stars circle the heads of the foes the Sling's stun is still on. */
+  private refreshDizzy(): void {
+    const dizzy = (s: StunState) => s === 'stunned' || s === 'weakened';
+    this.foe.setDizzy(dizzy(this.engine.stun), this.debug.freeze);
+    this.back?.setDizzy(dizzy(this.engine.backStun), this.debug.freeze);
+  }
+
   private async playEnemy(res: EnemyTurnResult): Promise<void> {
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
@@ -1030,6 +1080,16 @@ export class BattleScene extends Phaser.Scene {
       sfx.play('foeCharge');
       await attacker.foePowerUp();
       this.placeFoeBar(); // clear of a body that has swelled up
+      this.sync();
+      return;
+    }
+    if (res.move === 'stunned') {
+      sfx.play('stunned');
+      const y = attacker.y - attacker.figureHeight * 0.45;
+      this.floatText(attacker.x, y, 'Misses its turn!', COLOR.powered, 32);
+      await attacker.sway();
+      this.refreshDizzy();
+      this.placeFoeBar(); // a broken charge may have left it smaller
       this.sync();
       return;
     }
@@ -1044,6 +1104,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const hit = () => {
       attacker.setCharged(false);
+      this.refreshDizzy(); // a weakened boss's stars go with the hit they softened
       if (strike) sfx.play('foeStrike');
       if (res.blocked) {
         this.floatText(this.hero.x, this.hero.y - 230, 'Blocked!', '#85c1e9', 40);
@@ -1148,7 +1209,7 @@ export class BattleScene extends Phaser.Scene {
     this.foeBar = nextBar;
     this.back = undefined;
     this.backBar = undefined;
-    this.foe.setStunned(false);
+    this.refreshDizzy();
     await tweenAsync(this, {
       targets: [this.foe, this.foeBar],
       x: this.frontX,
@@ -1649,6 +1710,8 @@ export class BattleScene extends Phaser.Scene {
         thornWarning: this.actionBar.warnsOfThorns,
         moveBadges: [this.moveBadge, this.backMoveBadge].filter((b) => b.visible).length,
         burnTicks: e.burnTicks,
+        stun: e.stun,
+        backStun: e.backStun,
         habitCard: this.habitCard?.title ?? null,
         target: e.target,
         faith: e.faith,

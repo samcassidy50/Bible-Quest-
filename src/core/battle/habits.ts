@@ -20,9 +20,9 @@ export type GuardId = (typeof GUARD_IDS)[number];
 
 /**
  * One foe turn. `charge` gathers strength without attacking; the `strike` after it lands hard;
- * a `drain` heals the foe by the damage it does.
+ * a `drain` heals the foe by the damage it does; `stunned` is a turn lost to the Sling.
  */
-export type MoveId = 'hit' | 'burn' | 'drain' | 'charge' | 'strike';
+export type MoveId = 'hit' | 'burn' | 'drain' | 'charge' | 'strike' | 'stunned';
 
 /** The armor a hero must own before a habit is used against them. */
 const HABIT_NEEDS: Record<HabitId | GuardId, SpecialId> = {
@@ -38,7 +38,8 @@ const BOSS_CHARGES: ReadonlySet<HabitId> = new Set<HabitId>(['burn']);
 
 /**
  * The foe as it fights this hero: its habit (and a boss's strike) and guard, with the health to go
- * with them, or, without the armor that answers them, a plain hitter.
+ * with them, or, without the armor that answers them, a plain hitter. A boss stays a boss either
+ * way: the Sling only weakens it.
  */
 export function readyFoe<F extends FoeSpec>(foe: F, owned: ReadonlySet<SpecialId>): F {
   const partner = foe.partner ? { partner: readyFoe(foe.partner, owned) } : {};
@@ -46,15 +47,14 @@ export function readyFoe<F extends FoeSpec>(foe: F, owned: ReadonlySet<SpecialId
     id && owned.has(HABIT_NEEDS[id]) ? id : undefined;
   const habit = on(foe.habit);
   const guard = on(foe.guard);
-  const boss = Boolean(foe.boss && (habit || guard));
-  const maxHp = Math.round(foe.maxHp * healthOf(habit, guard, boss));
-  return { ...foe, ...partner, habit, guard, boss, maxHp };
+  const maxHp = Math.round(foe.maxHp * healthOf(habit, guard, Boolean(foe.boss)));
+  return { ...foe, ...partner, habit, guard, maxHp };
 }
 
 /** How much more health a foe gets, so that what it does is seen but its fight does not drag. */
 function healthOf(habit: HabitId | undefined, guard: GuardId | undefined, boss: boolean): number {
-  // Armor and draining already make a fight longer.
-  if (guard === 'armor' || habit === 'drain') return 1;
+  // A plain hitter gets none; armor and draining already make a fight longer.
+  if ((!habit && !guard) || guard === 'armor' || habit === 'drain') return 1;
   if (boss) return TUNING.habits.bossHealth;
   return habit === 'charge' ? TUNING.habits.chargeHealth : 1;
 }
@@ -82,6 +82,7 @@ export function movePower(foe: FoeSpec, move: MoveId): number {
     case 'burn':
       return t.burnHit;
     case 'charge':
+    case 'stunned':
       return 0;
     case 'strike':
       return foe.boss && foe.habit === 'charge' ? t.stormBossStrike : t.strike;

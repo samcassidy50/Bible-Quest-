@@ -12,6 +12,7 @@ import {
   type FoeSpec,
   type HeroActionResult,
   type SpecialId,
+  type StunState,
 } from './types';
 
 /**
@@ -41,6 +42,9 @@ export class BattleEngine {
   /** Turns each foe has taken, for its place in its own cycle of moves. */
   private _frontTurns = 0;
   private _backTurns = 0;
+  /** What the Sling has done to each foe. */
+  private _frontStun: StunState = 'none';
+  private _backStun: StunState = 'none';
   /** Burning after a fire hit: ticks still to come, and the damage of each. */
   private _burnTicks = 0;
   private _burnDamage = 0;
@@ -140,11 +144,23 @@ export class BattleEngine {
   }
   /** What the front foe will do on its next turn. */
   get nextMove(): MoveId {
-    return moveOf(this._front, this._frontTurns);
+    return this._frontStun === 'stunned' ? 'stunned' : moveOf(this._front, this._frontTurns);
   }
   /** What the back foe of a pair will do on its next turn, while it stands. */
   get backNextMove(): MoveId | null {
-    return this._back && moveOf(this._back, this._backTurns);
+    if (!this._back) return null;
+    return this._backStun === 'stunned' ? 'stunned' : moveOf(this._back, this._backTurns);
+  }
+  /** What the Sling has done to the front foe, and to the back foe of a pair. */
+  get stun(): StunState {
+    return this._frontStun;
+  }
+  get backStun(): StunState {
+    return this._backStun;
+  }
+  /** The Sling can stun the targeted foe: not twice in a row, so no foe is kept from ever acting. */
+  get slingReady(): boolean {
+    return (this._target === 'back' ? this._backStun : this._frontStun) === 'none';
   }
   /** Burn ticks still to come, one after each hero action (0 = not burning). */
   get burnTicks(): number {
@@ -230,7 +246,8 @@ export class BattleEngine {
   /** Actions the hero may choose right now (empty outside HERO_CHOOSE). */
   availableActions(): ActionId[] {
     if (this._phase !== 'HERO_CHOOSE') return [];
-    const actions: ActionId[] = ['attack', ...this.specialsAvailable];
+    const specials = this.specialsAvailable.filter((id) => id !== 'sling' || this.slingReady);
+    const actions: ActionId[] = ['attack', ...specials];
     if (this.ultimateReady) actions.push('ultimate');
     return actions;
   }
@@ -289,6 +306,10 @@ export class BattleEngine {
         this._blocks += result.blocksAdded;
         if (correct) hit(this.powered(TUNING.shield.poweredHit, true));
         break;
+      case 'sling':
+        hit(this.powered(correct ? TUNING.sling.powered : TUNING.sling.base, correct));
+        if (correct) result.stun = this.stunTarget();
+        break;
     }
     if (action !== 'attack') this._energy -= this.costOf(action);
 
@@ -304,11 +325,12 @@ export class BattleEngine {
     const attacker = this._back && this._attacks % 2 === 1 ? 'back' : 'front';
     const foe = attacker === 'back' ? (this._back as FoeSpec) : this._front;
     this._attacks++;
-    const move = moveOf(foe, attacker === 'back' ? this._backTurns++ : this._frontTurns++);
+    const { move, weakened } = this.takeTurn(attacker);
     const result: EnemyTurnResult = {
       foeId: foe.id,
       attacker,
       move,
+      weakened,
       burning: false,
       damage: 0,
       blocked: false,
@@ -316,13 +338,14 @@ export class BattleEngine {
       defeat: false,
     };
 
-    if (move === 'charge') {
-      // Gathering strength: nothing to block.
+    if (move === 'charge' || move === 'stunned') {
+      // Gathering strength, or seeing stars: nothing to block.
     } else if (this._blocks > 0) {
       this._blocks--;
       result.blocked = true;
     } else {
-      result.damage = this.roll(foe.attack * movePower(foe, move));
+      const power = movePower(foe, move) * (weakened ? TUNING.sling.bossWeaken : 1);
+      result.damage = this.roll(foe.attack * power);
       this._heroHp = Math.max(0, this._heroHp - result.damage);
       if (move === 'burn' && this._heroHp > 0) {
         result.burning = true;
@@ -352,6 +375,43 @@ export class BattleEngine {
     this.damageBack(result, mult, true);
     result.healed = this.healHero(TUNING.ultimate.heal);
     return this.finishHeroAction(result);
+  }
+
+  /** A right-answer Sling on the targeted foe; null if the hit defeated it. */
+  private stunTarget(): 'stunned' | 'weakened' | null {
+    const back = this._target === 'back' && this._back !== null;
+    if ((back ? this._backHp : this._foeHp) === 0) return null;
+    const stun = (back ? this._back : this._front)?.boss ? 'weakened' : 'stunned';
+    if (back) this._backStun = stun;
+    else this._frontStun = stun;
+    return stun;
+  }
+
+  /**
+   * Moves a foe on through its cycle. A stunned foe loses its turn, and with it any strength it
+   * had gathered: it has to charge again. A weakened boss charges as usual, and the first hit
+   * after that is the soft one.
+   */
+  private takeTurn(side: 'front' | 'back'): { move: MoveId; weakened: boolean } {
+    const back = side === 'back';
+    const foe = back ? (this._back as FoeSpec) : this._front;
+    let turns = back ? this._backTurns : this._frontTurns;
+    let stun = back ? this._backStun : this._frontStun;
+    let move = moveOf(foe, turns);
+    let weakened = false;
+    if (stun === 'stunned') {
+      if (move === 'strike') turns--;
+      move = 'stunned';
+      stun = 'guarded';
+    } else {
+      turns++;
+      weakened = stun === 'weakened' && move !== 'charge';
+      if (weakened) stun = 'guarded';
+      else if (stun === 'guarded') stun = 'none';
+    }
+    if (back) [this._backTurns, this._backStun] = [turns, stun];
+    else [this._frontTurns, this._frontStun] = [turns, stun];
+    return { move, weakened };
   }
 
   /** One tick of burning, which never takes the hero's last health. */
@@ -409,6 +469,7 @@ export class BattleEngine {
     this._turn++;
     if (this._back && this._backHp === 0) {
       this._back = null;
+      this._backStun = 'none';
       this._target = 'front';
       if (this._foeHp > 0) result.backDefeated = true;
     }
@@ -423,6 +484,8 @@ export class BattleEngine {
       this._foeHp = this._backHp;
       this._foeArmor = this._backArmor;
       this._frontTurns = this._backTurns;
+      this._frontStun = this._backStun;
+      this._backStun = 'none';
       this._back = null;
       this._backHp = 0;
       this._backArmor = 0;
@@ -443,6 +506,8 @@ export class BattleEngine {
       this._attacks = 0;
       this._frontTurns = 0;
       this._backTurns = 0;
+      this._frontStun = 'none';
+      this._backStun = 'none';
       this._target = 'front';
       result.nextWave = this._waveIndex;
       this._phase = 'HERO_CHOOSE';
@@ -529,6 +594,7 @@ export class BattleEngine {
       thornsBlocked: false,
       healed: 0,
       blocksAdded: 0,
+      stun: null,
       faithGained,
       foeDefeated: false,
       backDamage: 0,
