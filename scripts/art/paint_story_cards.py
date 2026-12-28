@@ -14,6 +14,8 @@ scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill
 The other options for a passage are scripts/art/story_cards/options/<id>_<letter>.py; the letter with
 no file there is the one in scenes/. They are only drawn on the sheets in art/story-card-options/
 and never reach the game.
+A passage with a picture in art/story-cards-painted/<id>.webp (storybook style, see the README there)
+uses that picture in the game instead of its glass scene.
 Needs Pillow and numpy.
 """
 
@@ -36,6 +38,7 @@ from story_cards import glass  # noqa: E402
 OUT = ROOT / 'src' / 'assets' / 'cards'
 SCENES = ROOT / 'scripts' / 'art' / 'story_cards' / 'scenes'
 CHECK = ROOT / 'art' / 'story-cards-check.png'  # not committed
+PAINTED = ROOT / 'art' / 'story-cards-painted'
 OPTIONS = SCENES.parent / 'options'
 OPTION_SHEETS = ROOT / 'art' / 'story-card-options'
 SHEET = ROOT / 'art' / 'story-cards.png'
@@ -101,6 +104,20 @@ def paint(path: str) -> tuple[Image.Image, list[str]]:
     return win.image(), win.problems()
 
 
+def storybook(path: Path) -> Image.Image:
+    """A storybook picture cut to the window, with the same edge as the glass."""
+    size = (glass.GW * glass.PX, glass.GH * glass.PX)
+    im = Image.open(path).convert('RGB').resize(size, Image.LANCZOS)
+    im.putalpha(Image.fromarray((glass.arch(-0.7) * 255).astype('uint8')))
+    return im
+
+
+def window(i: str) -> tuple[Image.Image, list[str]]:
+    """What the game shows for a passage: its storybook picture if it has one, else its glass scene."""
+    picture = PAINTED / f'{i}.webp'
+    return (storybook(picture), []) if picture.exists() else paint(f'scenes.{i.replace("-", "_")}')
+
+
 def options(ids: list[str], enc: dict[str, dict]) -> bool:
     """One row per passage: A, B and C large, then the three at collection size."""
     big, small = 4, 1.5
@@ -156,11 +173,11 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     ims, ok = [], True
     for i in args.ids or have:
-        win = importlib.import_module(f'story_cards.scenes.{i.replace("-", "_")}').scene()
-        for p in win.problems():
+        im, problems = window(i)
+        for p in problems:
             ok = False
             print(f'{i}: {p}')
-        ims.append(win.image())
+        ims.append(im)
         save(ims[-1], i)
         print(f'painted {i}')
     if not args.ids:
