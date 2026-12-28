@@ -60,7 +60,7 @@ import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
 import { rigFoeVoice } from '../../core/content/rigFoe';
-import { flyStone, whirlSling } from '../fx/slingFx';
+import { flyStone, whirlSling, type Point } from '../fx/slingFx';
 import { hitExplosion } from '../fx/hitExplosion';
 import { darkenSky } from '../fx/heavyFx';
 import { hitStop, igniteSword, powerUpText, streamSparks } from '../fx/powerUpFx';
@@ -941,8 +941,9 @@ export class BattleScene extends Phaser.Scene {
    */
   private async slingShot(res: HeroActionResult, powered: boolean): Promise<void> {
     const target = res.damage === 0 && this.back ? this.back : this.foe;
-    const hand = { x: this.hero.x + 54, y: this.hero.y - 69 };
-    this.hero.rig?.setBladeGlow(false); // the light goes into the stone
+    const rig = this.hero.rig!;
+    const from = (p: Point): Point => ({ x: this.hero.x + p.x, y: this.hero.y + p.y });
+    rig.setBladeGlow(false); // the light goes into the stone
     const land = () => {
       sfx.play('slingHit', { vary: true });
       // A broken charge goes out before the foe flinches, so it flinches in its plain look.
@@ -968,7 +969,7 @@ export class BattleScene extends Phaser.Scene {
       // The hit lands as the stone arrives, while the hero is still following through.
       flight = flyStone(
         this,
-        { x: this.hero.x + 50, y: this.hero.y - 100 },
+        from(rig.slingRelease),
         { x: target.x, y: target.y - target.figureHeight * 0.55 },
         powered,
       ).then(land);
@@ -976,7 +977,7 @@ export class BattleScene extends Phaser.Scene {
     await this.hero.act('sling', (e) => {
       if (e === 'swing') {
         sfx.play('slingWhirl');
-        stopWhirl = whirlSling(this, hand);
+        stopWhirl = whirlSling(this, () => from(rig.slingHand), rig.slingLift);
       }
       if (e === 'release') loose();
     });

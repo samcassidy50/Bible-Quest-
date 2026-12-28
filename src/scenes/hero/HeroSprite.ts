@@ -5,6 +5,7 @@ import { BOY_BLADE_TIPS, GIRL_BLADE_TIPS, type BladeTips } from '../../core/anim
 import { HERO_CLIPS, type HeroClipName } from '../../core/anim/heroClips';
 import { HERO_FRAMES, HERO_SHEET, type HeroFrame } from '../../core/anim/heroSheet';
 import { HERO_GIRL_SHEET } from '../../core/anim/heroGirlSheet';
+import { releaseHand, WHIRL_LIFT, whirlHand } from '../../core/anim/slingHands';
 import type { DebugParams } from '../../core/debugParams';
 import type { HeroKind } from '../../core/progress/progress';
 import { createRng, type Rng } from '../../core/rng';
@@ -341,6 +342,25 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
       duration: 300,
       onComplete: () => ghost.destroy(),
     });
+  }
+
+  /** Where the throwing hand is now, from the hero's feet, in design pixels. */
+  get slingHand(): { x: number; y: number } {
+    return this.fromFeet(whirlHand(this.kind, this.frameName));
+  }
+
+  /** Where the hand lets the stone go, from the hero's feet, in design pixels. */
+  get slingRelease(): { x: number; y: number } {
+    return this.fromFeet(releaseHand(this.kind));
+  }
+
+  /** How far above the hand the sling circles, in design pixels. */
+  get slingLift(): number {
+    return WHIRL_LIFT * Math.abs(this.nativeScaleY);
+  }
+
+  private fromFeet([x, y]: readonly [number, number]): { x: number; y: number } {
+    return { x: x * this.nativeScaleX, y: y * this.nativeScaleY };
   }
 
   face(dir: 1 | -1): void {

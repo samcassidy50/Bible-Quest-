@@ -4,8 +4,8 @@ import { addGlow, GOLD_RGB } from './light';
 
 /**
  * The Shepherd's Sling, drawn in code: the sling whirling over the hero's hand, the stone in
- * flight, and the stars that circle a stunned foe's head. The hero's own whirl and throw frames
- * are still stand-ins (core/anim/heroClips.ts, `sling`).
+ * flight, and the stars that circle a stunned foe's head. The hero's frames leave the sling out, so
+ * it can whirl smoothly; core/anim/slingHands.ts says where the hand is.
  */
 
 export interface Point {
@@ -26,13 +26,17 @@ function drawStone(g: Phaser.GameObjects.Graphics, x: number, y: number, r: numb
   g.fillStyle(0xffffff, 0.8).fillCircle(x - r * 0.35, y - r * 0.4, r * 0.25);
 }
 
-/** Whirls a loaded sling over `hand`, faster and faster, until the returned function is called. */
-export function whirlSling(scene: Phaser.Scene, hand: Point): () => void {
+/**
+ * Whirls a loaded sling `lift` px above the hand, faster and faster, until the returned function
+ * is called. `handNow` is asked every frame, so the cord stays in the hand as the hero sways.
+ */
+export function whirlSling(scene: Phaser.Scene, handNow: () => Point, lift: number): () => void {
   const g = scene.add.graphics().setDepth(DEPTH);
   // A flat ring, as if seen a little from the side.
   const rx = 74;
   const ry = 30;
-  const centre = { x: hand.x - 8, y: hand.y - 62 };
+  const first = handNow();
+  const centre = { x: first.x - 8, y: first.y - lift };
   const at = (a: number) => ({
     x: centre.x + Math.cos(a) * rx,
     y: centre.y + Math.sin(a) * ry,
@@ -40,6 +44,7 @@ export function whirlSling(scene: Phaser.Scene, hand: Point): () => void {
   const state = { turn: 0 };
   const draw = () => {
     const a = state.turn * Math.PI * 2;
+    const hand = handNow();
     g.clear();
     // The blur of the stone behind itself.
     for (let i = 8; i > 0; i--) {

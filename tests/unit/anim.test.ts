@@ -12,6 +12,7 @@ import {
 import { HERO_CLIPS, HERO_CLIP_NAMES } from '../../src/core/anim/heroClips';
 import { HERO_FRAMES, HERO_SHEET } from '../../src/core/anim/heroSheet';
 import { HERO_GIRL_SHEET } from '../../src/core/anim/heroGirlSheet';
+import { releaseHand, whirlHand } from '../../src/core/anim/slingHands';
 
 const clip = (over: Partial<Clip> = {}): Clip => ({
   ...frameClip('test', [
@@ -122,6 +123,15 @@ describe('hero clips', () => {
   it('sling whirls, then lets the stone go (the hit lands when it arrives)', () => {
     const c: Clip = HERO_CLIPS.sling;
     expect(eventsBetween(c, 0, c.duration)).toEqual(['swing', 'release']);
+  });
+
+  it.each(['boy', 'girl'] as const)('the %s has a hand for the sling in every frame', (kind) => {
+    for (const frame of ['sling_1', 'sling_2'] as const) {
+      const [, y] = whirlHand(kind, frame);
+      expect(y).toBeLessThan(0); // above the ground
+    }
+    // The stone leaves from in front of the hero.
+    expect(releaseHand(kind)[0]).toBeGreaterThan(0);
   });
 
   it('only idle and run loop; die, victory and powerUp hold their last frame', () => {

@@ -59,6 +59,12 @@ export const HERO_FRAMES = {
   hurt_0: 45,
   hurt_1: 46,
   hurt_2: 47,
+  sling_0: 48,
+  sling_1: 49,
+  sling_2: 50,
+  sling_3: 51,
+  sling_4: 52,
+  sling_5: 53,
 } as const;
 
 export type HeroFrame = keyof typeof HERO_FRAMES;

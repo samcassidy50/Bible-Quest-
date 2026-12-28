@@ -196,7 +196,8 @@ The hero's abilities are themed on the armor of God (Ephesians 6:13–17). The n
 - A **boss** (a passage's last foe) is only weakened: it still charges, and its next hit lands at half strength.
 - The same foe can't be stunned twice in a row: it must take a turn first, and until then the button is dimmed and reads "Not yet". In a pair, the other foe can still be hit.
 - In simulated Egypt fights it saves more health than plain Attacks and less than the Shield (`tests/unit/sling.test.ts`).
-- **To do:** the hero has no sling frames yet. The `sling` clip borrows two victory poses, sword still in hand, with the sling and stone drawn in code (`scenes/fx/slingFx.ts`). The gift page, the "Stunned!" card and the angel's line are drafts.
+- Each hero has a six-frame throw (`sling.webp` in `art/hero-raw/` and `art/hero-girl-raw/`), with the sling and stone drawn in code at the hand (`scenes/fx/slingFx.ts`, `core/anim/slingHands.ts`).
+- The gift page, the "Stunned!" card and the angel's line are drafts.
 
 **Energy orbs (reading scene)**
 
