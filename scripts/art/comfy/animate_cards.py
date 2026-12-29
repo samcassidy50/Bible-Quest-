@@ -9,7 +9,8 @@ seconds (2 unless the card says otherwise) and only every speed-th frame is kept
 which plays in any browser, and cut into src/assets/cards/moving/<id>.webp, the sheet the game plays
 on the wall (src/scenes/menus/cardArt.ts). Never edit either by hand. --seed is saved in cards.json.
 A card the model cannot move well has "guide": 0.35 instead of a "speed": card_guides.py bends the
-painting frame by frame, and the model repaints those 25 frames that freely (0 to 1).
+painting frame by frame, and the model repaints those 25 frames that freely (0 to 1). With "guide": 0
+the model is not used at all, and ComfyUI need not be running.
 --preview writes art/story-cards-animated/check.png: five moments of each card, first to last.
 
 Needs ComfyUI running at 127.0.0.1:8188 with the ComfyUI-GGUF node, and these models:
@@ -69,6 +70,9 @@ def ask(path: str, data: dict | None = None) -> dict:
 def animate(card: str, how: dict) -> None:
     speed = 1 if 'guide' in how else how.get('speed', 2)
     picture = Image.open(PAINTED / f'{card}.webp').convert('RGB').resize(SIZE, Image.LANCZOS)
+    if how.get('guide') == 0:
+        keep(card, [Image.fromarray(f) for f in guide(card, np.array(picture), FRAMES + 1)])
+        return
     wf = json.loads(WORKFLOW.read_text(encoding='utf-8'))
     if 'guide' in how:
         name = f'card_move_{card}.webp'
@@ -93,7 +97,10 @@ def animate(card: str, how: dict) -> None:
     if done[job]['status']['status_str'] == 'error':
         sys.exit(json.dumps(done[job]['status']['messages'], indent=1)[-3000:])
     made = done[job]['outputs']['42']['images'][0]
-    frames = read(COMFY / 'output' / made['subfolder'] / made['filename'])[::speed]
+    keep(card, read(COMFY / 'output' / made['subfolder'] / made['filename'])[::speed])
+
+
+def keep(card: str, frames: list[Image.Image]) -> None:
     frames[0].save(KEPT / f'{card}.webp', save_all=True, append_images=frames[1:], duration=1000 // 24, loop=0,
                    quality=90, method=6)
 

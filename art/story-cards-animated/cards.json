@@ -5,7 +5,7 @@
  },
  "gen-002": {
   "seed": 41,
-  "text": "Wind blows through the leafy tree: its whole crown sways from side to side, the leaves flutter, the red fruits swing on their stems, and the flowers and grass bend and wave. The blue water at the top and at the bottom flows calmly and smoothly in long soft waves, with no splashes.",
+  "text": "A light breeze touches the leafy tree: its leaves flutter a little while the trunk and crown stay in place, and the flowers and grass bend and wave. The blue water at the top and at the bottom flows calmly and smoothly in long soft waves, with no splashes.",
   "guide": 0.35
  },
  "gen-003": {
@@ -15,7 +15,8 @@
  },
  "gen-004": {
   "seed": 7,
-  "text": "The blue bird flies in place, beating its wings strongly down and up again and again. The wind blows the lion's thick mane, which ripples and flows, and the lion blinks and tilts its head a little. The rabbit wiggles its ears and nose, the green lizard curls its tail, and the grass sways."
+  "text": "The blue bird beats both its wings twice. The lion blinks, the wind ripples its mane, and its tail swings gently to one side and the other. The rabbit twitches its ears, the green lizard's tail curls and the grass sways.",
+  "guide": 0
  },
  "gen-005": {
   "seed": 97,
