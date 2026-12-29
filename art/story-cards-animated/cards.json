@@ -1,0 +1,24 @@
+{
+ "gen-001": {
+  "seed": 97,
+  "text": "The great light bursts and pulses, its golden rays stretching out and shimmering quickly. The dark sea heaves with big rolling waves that rise and fall, and the golden path of light dances and glitters on the water. The night clouds blow away from the light."
+ },
+ "gen-002": {
+  "seed": 41,
+  "text": "Wind blows through the leafy tree: its whole crown sways from side to side, the leaves flutter, the red fruits swing on their stems, and the flowers and grass bend and wave. The blue water at the top and at the bottom flows calmly and smoothly in long soft waves, with no splashes.",
+  "guide": 0.35
+ },
+ "gen-003": {
+  "seed": 41,
+  "text": "The golden sun rises higher from behind the green hills, growing bigger and brighter. Its fiery orange rays flicker and sway like the flames of a campfire. The crescent moon and the stars bob and twinkle, and strong wind makes the long grass on the hills bend and wave.",
+  "guide": 0.35
+ },
+ "gen-004": {
+  "seed": 7,
+  "text": "The blue bird flies in place, beating its wings strongly down and up again and again. The wind blows the lion's thick mane, which ripples and flows, and the lion blinks and tilts its head a little. The rabbit wiggles its ears and nose, the green lizard curls its tail, and the grass sways."
+ },
+ "gen-005": {
+  "seed": 97,
+  "text": "The man and the woman smile warmly, blink and nod their heads a little, and the wind blows the woman's long hair. The red parrot bobs its head and ruffles its wings. The lamb shakes its ears, the leaves sway, and the two fish swim, wagging their tails in the rippling stream."
+ }
+}

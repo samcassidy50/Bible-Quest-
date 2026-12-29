@@ -21,6 +21,7 @@ backdrop-previews/
 map-previews/
 __pycache__/
 art/story-cards-check.png
+art/story-cards-animated/check.png
 
 # Local APK copies for side-loading
 builds/

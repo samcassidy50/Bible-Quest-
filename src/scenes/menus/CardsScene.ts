@@ -23,10 +23,13 @@ import {
   cardWindow,
   isPainted,
   loadCardArt,
+  loadCardMoves,
+  playCardMove,
   useNearestFilterForWall,
   WALL_TEXTURE,
   WINDOW_H,
   WINDOW_W,
+  type CardWindow,
 } from './cardArt';
 import { BACK_FILL, center, menuFrame } from './menuFrame';
 
@@ -54,7 +57,8 @@ type Targets = Record<string, { x: number; y: number }>;
  * Story Cards (docs/DESIGN.md §2.5): a stone wall of stained-glass windows, one per passage,
  * grouped by story. A window is dark until its passage is won and lights up the first time the
  * player sees it after that; three stars give it a gold frame. Tapping a lit window opens it large
- * beside the full passage, to read again, with arrows on to the next won passage. Rules live in core/progress/storyCards.ts.
+ * beside the full passage, to read again (a card that can move plays its second of movement first,
+ * and also when a mouse passes over it), with arrows on to the next won passage. Rules live in core/progress/storyCards.ts.
  */
 export class CardsScene extends Phaser.Scene {
   /** Which page of the wall is shown (0-based); null picks the first with a new card. */
@@ -63,6 +67,9 @@ export class CardsScene extends Phaser.Scene {
   /** The open passage's verses, clipped to their page and scrolled by drag or wheel. */
   private scroll?: ScrollingText;
   private hint?: Phaser.GameObjects.Text;
+  /** Wall cards playing their movement now, and the tapped one that opens when its own ends. */
+  private readonly moving = new Set<string>();
+  private opening: string | null = null;
 
   constructor() {
     super('cards');
@@ -73,15 +80,23 @@ export class CardsScene extends Phaser.Scene {
     this.open = data.open ?? null;
     this.scroll = undefined;
     this.hint = undefined;
+    this.moving.clear();
+    this.opening = null;
   }
 
   preload(): void {
     if (this.isOpen()) loadCardArt(this, [this.open!]);
-    else
+    else {
+      const { cards } = this.shownPage();
       loadCardArt(
         this,
-        this.shownPage().cards.map((c) => c.id),
+        cards.map((c) => c.id),
       );
+      loadCardMoves(
+        this,
+        cards.filter((c) => c.lit).map((c) => c.id),
+      );
+    }
   }
 
   create(): void {
@@ -186,7 +201,7 @@ export class CardsScene extends Phaser.Scene {
   /** One window with its stars and plaque; returns where to tap it. */
   private wallCard(card: StoryCard, x: number, top: number, page: number, fresh: boolean) {
     const h = WINDOW_H * SMALL;
-    const { view, glass } = cardWindow(this, x, top + h / 2, SMALL, card);
+    const window = cardWindow(this, x, top + h / 2, SMALL, card);
     if (card.lit)
       for (let i = 0; i < 3; i++)
         this.add
@@ -204,18 +219,44 @@ export class CardsScene extends Phaser.Scene {
     this.add
       .rectangle(x, top + (h + PLAQUE_H + 6) / 2, CELL_W - 8, h + PLAQUE_H + 6, 0, 0)
       .setInteractive()
+      // A finger going down counts as passing over, so a tap starts the movement at once.
+      .on('pointerover', () => {
+        if (card.lit) this.move(window, card.id, page);
+      })
       .on('pointerup', () => {
-        if (card.lit) {
-          sfx.play('uiTap');
-          this.scene.restart({ page, open: card.id });
-        } else this.showHint();
+        if (!card.lit) return this.showHint();
+        sfx.play('uiTap');
+        // A second tap does not wait for the movement to end.
+        const again = this.opening === card.id;
+        this.opening = card.id;
+        if (again || !this.move(window, card.id, page)) this.openCard(card.id, page);
       });
-    if (fresh && !this.frozen()) this.lightUp(view, glass);
+    if (fresh && !this.frozen()) this.lightUp(window);
     return { x: Math.round(x), y: Math.round(top + h / 2) };
   }
 
+  /** Plays a card's movement unless it is playing already; false when it has none. */
+  private move(window: CardWindow, id: string, page: number): boolean {
+    if (this.frozen()) return false;
+    if (this.moving.has(id)) return true;
+    const plays = playCardMove(this, window, id, () => {
+      this.moving.delete(id);
+      updateTestState({ cardsMoving: [...this.moving] });
+      if (this.opening === id) this.openCard(id, page);
+    });
+    if (plays) {
+      this.moving.add(id);
+      updateTestState({ cardsMoving: [...this.moving] });
+    }
+    return plays;
+  }
+
+  private openCard(id: string, page: number): void {
+    this.scene.restart({ page, open: id });
+  }
+
   /** The light comes on behind a new window. */
-  private lightUp(view: Phaser.GameObjects.Container, glass: Phaser.GameObjects.Image): void {
+  private lightUp({ view, glass }: CardWindow): void {
     glass.setAlpha(0);
     this.tweens.add({ targets: glass, alpha: 1, duration: 900, delay: 350, ease: 'Sine.easeIn' });
     const flash = this.add
@@ -377,6 +418,7 @@ export class CardsScene extends Phaser.Scene {
       cardOpen: null,
       cardScrollable: false,
       cardScrolled: 0,
+      cardsMoving: [],
       ...state,
     });
   }

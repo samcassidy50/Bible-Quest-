@@ -214,6 +214,8 @@ export interface TestState {
   cardScrollable: boolean;
   /** Story Cards: how far (px) the open passage has been scrolled down. */
   cardScrolled: number;
+  /** Story Cards: windows on the wall playing their second of movement now. */
+  cardsMoving: string[];
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
   foeGallery: {
     encounter: string;
@@ -334,12 +336,13 @@ let state: TestState = {
   mapCardsGlow: false,
   backdrop: null,
   backdropPainted: [],
+  backdropPicture: null,
   backdropTweens: 0,
   cardOpen: null,
-  backdropPicture: null,
   cards: null,
   cardScrollable: false,
   cardScrolled: 0,
+  cardsMoving: [],
   foeGallery: null,
   heroSkin: null,
   heroBladeGlow: false,

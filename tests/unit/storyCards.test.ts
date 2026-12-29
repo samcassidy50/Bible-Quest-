@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS } from '../../src/content';
 import { loadSave, newSave, type SaveData } from '../../src/core/progress/progress';
@@ -102,6 +102,20 @@ describe('story cards', () => {
       const id = f.replace('.webp', '');
       expect(BUILT).toContain(id);
       expect(existsSync(`scripts/art/story_cards/scenes/${id.replace('-', '_')}.py`)).toBe(true);
+    }
+  });
+
+  it('has a painting and a description of what moves for each moving card', () => {
+    const said = JSON.parse(readFileSync('art/story-cards-animated/cards.json', 'utf8')) as Record<
+      string,
+      { text: string }
+    >;
+    const moving = readdirSync('src/assets/cards/moving').map((f) => f.replace('.webp', ''));
+    expect(moving).toEqual(expect.arrayContaining(['gen-001', 'gen-005']));
+    for (const id of moving) {
+      expect(said[id]?.text).toBeTruthy();
+      expect(existsSync(`src/assets/cards/${id}.webp`)).toBe(true);
+      expect(existsSync(`art/story-cards-animated/${id}.webp`)).toBe(true);
     }
   });
 });

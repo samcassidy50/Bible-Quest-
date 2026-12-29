@@ -49,6 +49,40 @@ test('a lit window opens its passage to read again; a dark one stays shut', asyn
   await waitFor(page, "s.scene === 'cards' && !!s.cards && s.cardOpen === null");
 });
 
+test('a card that can move plays on hover, and when tapped before it opens', async ({ page }) => {
+  await seedSave(page, saveWith({ 'gen-001': 3, 'gen-006': 1 }, ['gen-001', 'gen-006']));
+  await page.goto('/?scene=cards');
+  await waitFor(page, "s.scene === 'cards' && !!s.cards");
+  const { targets, gameWidth, gameHeight } = await state(page);
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  const over = (t: { x: number; y: number }) =>
+    page.mouse.move(box.x + (t.x / gameWidth) * box.width, box.y + (t.y / gameHeight) * box.height);
+  await over(targets['card:gen-001']!);
+  await waitFor(page, "s.cardsMoving.includes('gen-001')");
+  await page.waitForTimeout(500);
+  await snap(page, test.info().outputPath('card-moving.png'));
+  await waitFor(page, 's.cardsMoving.length === 0');
+  expect((await state(page)).cardOpen).toBeNull();
+
+  // Tapped: it moves first, then opens.
+  await tap(page, 'card:gen-001');
+  await waitFor(page, "s.cardsMoving.includes('gen-001') && s.cardOpen === null");
+  await waitFor(page, "s.cardOpen === 'gen-001'");
+  await tap(page, 'back');
+  await waitFor(page, 's.cardOpen === null && !!s.cards');
+
+  // A second tap opens it without waiting.
+  await tap(page, 'card:gen-001');
+  await tap(page, 'card:gen-001');
+  await waitFor(page, "s.cardOpen === 'gen-001'");
+  await tap(page, 'back');
+  await waitFor(page, 's.cardOpen === null && !!s.cards');
+
+  // A card with no movement opens at once.
+  await tap(page, 'card:gen-006');
+  await waitFor(page, "s.cardOpen === 'gen-006'");
+});
+
 test('arrows on an open card read on through the won passages', async ({ page }) => {
   await seedSave(page, saveWith({ 'gen-001': 3, 'gen-003': 1, 'gen-154': 2 }));
   await page.goto('/?scene=cards&fast=1');
