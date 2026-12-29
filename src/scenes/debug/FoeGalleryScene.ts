@@ -3,6 +3,7 @@ import type { DebugParams } from '../../core/debugParams';
 import type { EncounterFoe } from '../../core/content/types';
 import { ENCOUNTERS } from '../../content';
 import { Backdrop } from '../backdrop/Backdrop';
+import { fetchSceneArt } from '../backdrop/sceneArt';
 import { Fighter } from '../battle/Fighter';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { updateTestState, type TestState } from '../../services/testHooks';
@@ -218,8 +219,18 @@ export class FoeGalleryScene extends Phaser.Scene {
     this.backdrop?.destroy();
     this.shown.forEach((o) => o.destroy());
     this.shown = [];
-    this.backdrop = new Backdrop(this, encounter.setting, encounter.weather, debug.freeze);
-    this.backdrop.layout(W, H, groundY);
+    const drawBackdrop = () => {
+      const { id, setting, weather } = encounter;
+      this.backdrop = new Backdrop(this, setting, weather, debug.freeze, id);
+      this.backdrop.layout(W, H, groundY);
+      return this.backdrop;
+    };
+    const first = drawBackdrop();
+    fetchSceneArt(this, encounter.id, () => {
+      if (this.backdrop !== first) return; // the page has turned
+      first.destroy();
+      drawBackdrop();
+    });
 
     const label = (x: number, y: number, text: string, size: number, color = '#fdf6e3') =>
       this.add

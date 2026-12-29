@@ -91,6 +91,13 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - Their layers are pixel art painted by `python scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
 
+### Smooth passage backgrounds
+
+- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (the menus and the Cave Run still use those, and so does a passage without a picture). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none.
+- No people in them, and nothing the passage has not reached yet (no animals before Gen 1:20, no rainbow before 9:12). They are drafts until a human approves them.
+- Layer speeds are in `src/scenes/backdrop/sceneArt.ts` (`SCENE_LAYERS`; `NO_BIRDS` there lists passages where the code-drawn birds would be wrong). Only the current passage's picture is kept in memory (`loadSceneArt` in `preload`).
+- Viewer: `?scene=backdrops&encounter=gen-001` (tap or → for the next passage).
+
 ## Map art
 
 - Each passage map is one pixel-art image in an old parchment-map style, painted by `python scripts/art/paint_map.py [map…] [--preview]` (needs Pillow; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>.png`, plus `cave.png` for Cave Run entrances. Never edit those PNGs by hand; re-run the painter after moving stops in `worldMap.ts`. `--style painted` paints a full-colour version to try out (not used by the game).

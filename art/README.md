@@ -448,6 +448,10 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # Backdrop art
 
+Each passage also has a smooth picture that the game shows instead of these pixel layers: paintings,
+their sky marks and `scenes.json` in `art/scenes-painted/`, made with local Qwen-Image-Edit by
+`scripts/art/comfy/paint_scenes.py`. Drafts until a human approves them.
+
 Every passage has its own environment, painted by `python3 scripts/art/paint_backdrops.py`
 (previews in `art/backdrop-previews/`): deep, light, shore, wilds, garden, grove, wilderness,
 fields, shipyard, flood-storm, flood-clearing, babel, sodom, plain and brimstone; for Joseph in Egypt

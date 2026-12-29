@@ -194,6 +194,8 @@ export interface TestState {
   backdrop: string | null;
   /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
   backdropPainted: string[];
+  /** The passage whose smooth picture the last backdrop made shows, or null for pixel art. */
+  backdropPicture: string | null;
   /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
   backdropTweens: number;
   /** Story Cards: the card opened large, or null on the wall of windows. */
@@ -334,6 +336,7 @@ let state: TestState = {
   backdropPainted: [],
   backdropTweens: 0,
   cardOpen: null,
+  backdropPicture: null,
   cards: null,
   cardScrollable: false,
   cardScrolled: 0,

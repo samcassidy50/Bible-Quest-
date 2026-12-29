@@ -41,6 +41,7 @@ import { FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
 import { EnergyBar } from '../EnergyBar';
 import { Orb } from './Orb';
 import { Backdrop } from '../backdrop/Backdrop';
+import { loadSceneArt } from '../backdrop/sceneArt';
 
 const BANNER_H = 118;
 /** Width of the energy bar's segment track. */
@@ -115,11 +116,15 @@ export class ScriptureScene extends Phaser.Scene {
     super('scripture');
   }
 
-  create(): void {
+  preload(): void {
     this.debug = this.registry.get('debug') as DebugParams;
     this.full = getEncounter(
       (this.registry.get('encounterId') as string | undefined) ?? this.debug.encounter,
     );
+    loadSceneArt(this, this.full.id);
+  }
+
+  create(): void {
     // The battle sets the next section before handing back to a reading; otherwise read the first.
     this.section = Math.min(
       (this.registry.get('readingSection') as number | undefined) ?? 0,
@@ -227,6 +232,7 @@ export class ScriptureScene extends Phaser.Scene {
       this.encounter.setting,
       this.encounter.weather,
       this.debug.freeze,
+      this.encounter.id,
     );
 
     this.hero = new Fighter(this, 0, 0, 'hero');

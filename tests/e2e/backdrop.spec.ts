@@ -99,6 +99,23 @@ test('backdrop viewer shows every environment with no text, tap for the next', a
   expect(errors).toEqual([]);
 });
 
+test('each passage shows its own smooth picture', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // The viewer turns through the passages' pictures, dropping each one as the next loads.
+  await page.goto('/?scene=backdrops&encounter=gen-001');
+  for (const { id } of ENCOUNTERS.slice(0, 4)) {
+    await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${id}'`);
+    expect((await state(page)).backdropPicture).toBe(id);
+    await page.keyboard.press('ArrowRight');
+  }
+  for (const scene of ['scripture', 'battle']) {
+    await page.goto(`/?scene=${scene}&encounter=gen-118&seed=1&freeze=1`);
+    await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === 'gen-118'`);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('a resize or another environment replaces the effects instead of piling them up', async ({
   page,
 }) => {

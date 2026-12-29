@@ -50,6 +50,7 @@ import { ArmorPage } from './ArmorPage';
 import { pixelBox, UI } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
+import { loadSceneArt } from '../backdrop/sceneArt';
 import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { Angel } from '../angel/Angel';
 import { ANGEL_LINES } from '../../core/angel/angelLines';
@@ -162,6 +163,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadSceneArt(this, this.currentEncounter().id);
     loadHeavySheets(
       this,
       this.currentEncounter().waves.flatMap((w) => [w.sprite, w.partner?.sprite]),
@@ -268,6 +270,7 @@ export class BattleScene extends Phaser.Scene {
       this.encounter.setting,
       this.encounter.weather,
       this.debug.freeze,
+      this.encounter.id,
     );
     this.hero = new Fighter(this, 0, 0, 'hero');
     this.hero.setShield(this.engine.blocks); // a Blessing of Guarding starts the fight with blocks
