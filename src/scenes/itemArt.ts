@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import type { ItemId } from '../core/battle/runes';
 import itemArtUrl from '../assets/items/item-art.png';
-import { bigIconSprite } from './icons';
+import { iconSprite } from './icons';
 
 /**
- * Where an item is shown big, such as the Equipment screen, it is its 32 px ability icon
- * (icons.ts) scaled up, so it looks the same everywhere. The older 56 px pictures built by
+ * Where an item is shown big, such as the Equipment screen, it is its ability icon
+ * (icons.ts) drawn large, so it looks the same everywhere. The older 56 px pictures built by
  * scripts/art/process_item_art.py are still loaded by BootScene but no longer drawn.
  */
 export const ITEM_ART_CELL = 32;
@@ -24,11 +24,11 @@ export function useNearestFilterForItemArt(textures: Phaser.Textures.TextureMana
     textures.get(ITEM_ART_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
-/** One item picture, centred, at a whole-number `scale` (ITEM_ART_CELL px per step). */
+/** One item picture, centred, ITEM_ART_CELL px across per step of `scale`. */
 export function itemArtSprite(
   scene: Phaser.Scene,
   item: ItemId,
   scale: number,
 ): Phaser.GameObjects.Sprite {
-  return bigIconSprite(scene, item, scale);
+  return iconSprite(scene, item, ITEM_ART_CELL * scale);
 }

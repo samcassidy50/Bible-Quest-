@@ -68,7 +68,7 @@ export class HeroHud extends Phaser.GameObjects.Container {
       .setShadow(2, 2, '#000', 3);
     this.energy = new EnergyBar(scene, BAR_X + BAR_W / 2, EN_Y + EN_H / 2, BAR_W, EN_H, 0, 1.7);
     const burnX = BAR_X + BAR_W + 40;
-    this.burnIcon = iconSprite(scene, 'move-burn', 2).setPosition(burnX, BAR_Y + BAR_H / 2 - 2);
+    this.burnIcon = iconSprite(scene, 'move-burn', 40).setPosition(burnX, BAR_Y + BAR_H / 2 - 2);
     this.burnText = scene.add
       .text(burnX + 24, BAR_Y + BAR_H / 2, '', {
         fontFamily: FONT_UI,

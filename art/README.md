@@ -76,6 +76,12 @@ re-run it.
 
 # Action icons
 
+- The game shows **smooth painted icons** (`src/assets/items/icons-smooth-<size>.webp`): every icon
+  below redrawn by local Qwen-Image-Edit with `scripts/art/comfy/paint_smooth_icons.py`, from the
+  pixel icons in `art/icons-painted/guides/` to the paintings in `art/icons-painted/`. All icons on
+  one sheet: `art/icons-smooth-preview.png`. The pixel sheets described next are where they came
+  from and are no longer loaded.
+
 - `src/assets/items/icons32.png` holds 32x32 **third-party art** by Idylwild, all **CC0** (no credit
   required), built by `python3 scripts/art/build_icons32.py <armory dir> <arsenal dir>`:
 
@@ -92,11 +98,10 @@ re-run it.
   32 px art in the same look, painted by `python3 scripts/art/paint_armor32.py [--preview]` into
   `src/assets/items/armor32.png` (preview beside the Idylwild icons in `art/armor32-preview.png`).
   Never edit the PNG by hand.
-- These six 32 px icons are the armor everywhere: the action buttons, the gift the angel presents,
+- These icons are the armor everywhere: the action buttons, the gift the angel presents,
   the armor page after it, the Character sheet and the Equipment screen.
-- Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
-  other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
-  steps to the 32 px icons' equivalent size.
+- The energy bolt and the foes' next-move icons were painted by `paint_icons.py` into `icons.png`
+  (20 px).
 
 # Foe art
 

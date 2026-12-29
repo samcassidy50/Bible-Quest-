@@ -4,7 +4,7 @@ import { loadBackdropImages, useNearestFilterForBackdrops } from './backdrop/Bac
 import { loadHeroSheet, pixelHeroArt, useNearestFilter } from './hero/HeroSprite';
 import { loadAngelSheet, useNearestFilterForAngel } from './angel/Angel';
 import { loadItemsSheet, useNearestFilterForItems } from './items';
-import { loadIconsSheet, useNearestFilterForIcons } from './icons';
+import { loadIconsSheet } from './icons';
 import { loadRunesSheet, useNearestFilterForRunes } from './runeIcon';
 import { loadItemArt, useNearestFilterForItemArt } from './itemArt';
 import { loadFoeSheets, useNearestFilterForFoes } from './battle/FoeSprite';
@@ -35,7 +35,6 @@ export class BootScene extends Phaser.Scene {
     useNearestFilterForBackdrops(this.textures);
     useNearestFilterForAngel(this.textures);
     useNearestFilterForItems(this.textures);
-    useNearestFilterForIcons(this.textures);
     useNearestFilterForRunes(this.textures);
     useNearestFilterForItemArt(this.textures);
     useNearestFilterForFoes(this.textures);

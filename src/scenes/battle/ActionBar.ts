@@ -3,7 +3,7 @@ import type { BattleEngine } from '../../core/battle/BattleEngine';
 import { BATTLE_SPECIAL_IDS, type ActionId } from '../../core/battle/types';
 import { Button } from '../ui/Button';
 import { FONT_UI } from '../util';
-import { EnergyCount, iconScale, iconSource } from '../icons';
+import { EnergyCount, iconSource } from '../icons';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { TUNING } from '../../core/battle/tuning';
 import { drawGoldBar } from '../ui/goldFrame';
@@ -60,14 +60,14 @@ export class ActionBar extends Phaser.GameObjects.Container {
     this.gaugeFlash = scene.add.graphics();
     this.add([this.ultGlow, this.gaugeGlow, this.gauge, this.gaugeFlash]);
 
-    const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
+    const make = (id: ActionId, x: number, y: number, diameter: number, iconSize: number) => {
       const info = ACTION_INFO[id];
       const b = new Button(scene, x, y, {
         width: diameter,
         height: diameter,
         radius: diameter / 2,
         label: '',
-        icon: { ...iconSource(id), scale: iconScale(id, iconSteps) },
+        icon: iconSource(id, iconSize),
         fill: id === 'ultimate' ? info.color : FACE,
         gold: true,
         onTap: () => onAction(id),
@@ -86,10 +86,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
       this.captions.set(id, caption);
     };
 
-    make('attack', 0, 0, 132, 4);
+    make('attack', 0, 0, 132, 84);
     BATTLE_SPECIAL_IDS.forEach((id) => {
       const { x, y } = specialPos[id];
-      make(id, x, y, 84, 3);
+      make(id, x, y, 84, 60);
       const badge = scene.add.circle(x + 32, y - 32, 19, FACE, 0.95).setStrokeStyle(3, 0xffb938);
       const cost = new EnergyCount(scene, x + 32, y - 32, 18, FONT_UI);
       const group = scene.add.container(0, 0, [badge, cost]);
@@ -112,7 +112,7 @@ export class ActionBar extends Phaser.GameObjects.Container {
       ])
       .setVisible(false);
     this.add(this.swordWarning);
-    make('ultimate', ULT.x, ULT.y, ULT.d, 4);
+    make('ultimate', ULT.x, ULT.y, ULT.d, 72);
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
     // unearned armor never flashes up while the battle starts.

@@ -33,7 +33,7 @@ export class ArmorPage extends Phaser.GameObjects.Container {
     // The item on a soft glow on the left; the words on the right.
     const ix = -cw / 2 + 150;
     const glow = scene.add.circle(ix, -30, 110, 0xfff1b0, 0.7);
-    const item = itemSprite(scene, unlock).setOrigin(0.5).setPosition(ix, -30).setScale(5);
+    const item = itemSprite(scene, unlock, 160).setOrigin(0.5).setPosition(ix, -30);
     // Shown as on its button (the angel holds the sword turned on its side).
     if (unlock === 'sword') item.setAngle(0);
 

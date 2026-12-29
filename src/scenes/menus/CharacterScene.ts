@@ -79,7 +79,7 @@ export class CharacterScene extends Phaser.Scene {
       pieces.forEach((id, i) => {
         const x = lx + (i - (pieces.length - 1) / 2) * step;
         pixelBox(this, UI.button, x, armorY + 58, box, box).setTint(0x3a3166);
-        iconSprite(this, id, 2).setPosition(x, armorY + 56);
+        iconSprite(this, id, Math.min(44, box - 8)).setPosition(x, armorY + 56);
       });
       const names = pieces.map((id) => ACTION_INFO[id].short).join(' · ');
       this.add

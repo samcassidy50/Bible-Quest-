@@ -48,12 +48,12 @@ export class HabitCard extends Phaser.GameObjects.Container {
     const left = (-(info.icons.length - 1) * step) / 2;
     const pictures = info.icons.flatMap((id, i) => {
       const x = left + i * step;
-      const icon = iconSprite(scene, id, 5).setPosition(x, -98);
+      const icon = iconSprite(scene, id, 100).setPosition(x, -98);
       return i === 0 ? [icon] : [text(-98, '→', 56, x - step / 2), icon];
     });
     const what = text(8, info.what, 28);
     const answer = text(100, info.answer, 28, 36, W - 210);
-    const answerIcon = iconSprite(scene, info.answerIcon, 3).setPosition(
+    const answerIcon = iconSprite(scene, info.answerIcon, 64).setPosition(
       36 - answer.width / 2 - 46,
       100,
     );

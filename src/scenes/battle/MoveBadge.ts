@@ -6,6 +6,7 @@ import { drawGoldRing } from '../ui/goldFrame';
 import { stopTweensOnDestroy } from '../util';
 
 const SIZE = 56;
+const ICON_SIZE = 40;
 /** How far the badge's centre sits from the end of the foe's health bar. */
 export const BADGE_GAP = SIZE / 2 + 12;
 /** From one badge's centre to the next one's, for a foe with thorns as well as its next move. */
@@ -29,7 +30,7 @@ export class MoveBadge extends Phaser.GameObjects.Container {
     super(scene, 0, 0);
     const plate = scene.add.graphics();
     drawGoldRing(plate, SIZE / 2, 0x2a2148);
-    this.icon = iconSprite(scene, 'move-hit', 2);
+    this.icon = iconSprite(scene, 'move-hit', ICON_SIZE);
     // A zone a little larger than the badge, for small fingers.
     this.hit = scene.add.zone(0, 0, SIZE + 20, SIZE + 20).setInteractive({ useHandCursor: true });
     this.hit.on('pointerdown', () => {
@@ -45,7 +46,7 @@ export class MoveBadge extends Phaser.GameObjects.Container {
   /** Shows a move; a strike throbs, so it is hard to miss. */
   show(move: MoveId | GuardId): void {
     this.move = move;
-    const { texture, frame } = iconSource(`move-${move}`);
+    const { texture, frame } = iconSource(`move-${move}`, ICON_SIZE);
     this.icon.setTexture(texture, frame);
     this.pulse?.stop();
     this.setScale(1).setVisible(true);

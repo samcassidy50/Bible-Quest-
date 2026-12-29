@@ -106,7 +106,7 @@ export class RunesScene extends Phaser.Scene {
     // The panel under each picture (name, slots, news); the picture gets the rest of the height.
     const PANEL_H = 210;
     const picH = cardH - PANEL_H;
-    // Whole-number scale of the item picture so it stays crisp, as big as fits the space.
+    // Size of the item picture, as big as fits the space.
     const artScale = Math.max(
       1,
       Math.floor(Math.min(picH - FRAME - 20, cardW - 2 * FRAME - 10) / ITEM_ART_CELL),

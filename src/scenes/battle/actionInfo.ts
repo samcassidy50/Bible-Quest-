@@ -1,6 +1,6 @@
 import type { ActionId, SpecialId } from '../../core/battle/types';
 
-/** Display info for each hero action (`icon` is the emoji used inside text; buttons use the pixel icons in scenes/icons.ts). */
+/** Display info for each hero action (`icon` is the emoji used inside text; buttons use the painted icons in scenes/icons.ts). */
 export const ACTION_INFO: Record<
   ActionId | SpecialId,
   { name: string; short: string; icon: string; color: number }
