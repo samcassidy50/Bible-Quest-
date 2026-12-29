@@ -1,0 +1,423 @@
+{
+ "gen-006": {
+  "text": "A peaceful evening landscape: a soft sunset sky with rays of pink and gold light, purple hills, green meadows, a calm blue river, and one leafy fruit tree with orange fruit on the right. In front, a woolly white sheep with a brown face sleeps, and beside it a real male lion with a shaggy mane sleeps curled up on the grass. Small pink flowers. No people, no sun face.",
+  "edits": []
+ },
+ "gen-007": {
+  "text": "One man, the first gardener, with short dark brown curly hair and a full beard, smiling, stands in a lush garden behind tall leafy bushes that cover him from the chest down. He gently holds a young green seedling with soil in both hands. A tree with purple fruit on the left, a tree with golden fruit on the right, small flowers, a bright sky with rays of light. Only one person. The man has a natural human body with brown shoulders and arms. The leaves are a real separate bush growing from the ground in front of him, wide and uneven, not a costume and not shaped like his body.",
+  "edits": []
+ },
+ "gen-008": {
+  "text": "One man with short dark curly hair and a full beard, wearing a simple brown tunic, his mouth open as he speaks a name, stands among friendly animals in a green garden: a grey elephant on the left, a tall giraffe on the right, a flying red bird above on the left, a real male lion with a mane and a woolly white sheep with a brown face in front. All are natural animals without clothes. Only one person. He smiles warmly and calmly as he speaks, not surprised or shocked.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the man's face: a calm warm smile with his mouth gently open as he speaks."
+   }
+  ]
+ },
+ "gen-009": {
+  "text": "A close portrait of one woman with very long thick dark brown hair that falls over her shoulders and chest, looking sideways with an unsure face. A lime-green snake with a small red forked tongue coils down the trunk on the right and leans its head close to her ear. Two red round fruits hang from a leafy branch above. Dense dark green leaves below, a purple and pink evening sky behind. Only one person, only one snake. Tall leafy bushes in front cover her completely from the shoulders down; only her head, hair and neck show.",
+  "edits": []
+ },
+ "gen-010": {
+  "text": "A dark green garden at evening with a pale winding path leading away into a brilliant golden-white light that shines between two dark tree trunks. In a leafy bush on each side of the path, only a pair of worried wide eyes and a little brown face peeks out from among the leaves: two hidden people. The light is only light, with no person in it.",
+  "edits": []
+ },
+ "gen-011": {
+  "text": "A man with dark hair and a full beard, in a green tunic, works the dry ground with a wooden hoe. Beside him a woman with long dark hair, in a green dress, holds a basket full of round loaves of bread. Purple thistle flowers and golden wheat stalks grow in front. An orange and gold evening sky with a low sun. Two people only.",
+  "edits": []
+ },
+ "gen-019": {
+  "text": "A cutaway view of a big wooden ark with a red tiled roof, seen from the side, with three decks. Top deck: a red bird, two woolly sheep and a blue bird. Middle deck: a lion with a mane, a dark open doorway in the middle, and a grey elephant. Bottom deck: sacks of grain, a basket of bread and a clay jar. Deep blue sky behind and a ray of light from above. No people.",
+  "edits": []
+ },
+ "gen-020": {
+  "text": "Pairs of animals gathering on green grass under a bright sky with rays of light: two white birds flying at the top, two giraffes on the left and right, two woolly sheep in the middle distance, two grey elephants touching trunks, and in front a male lion with a mane and a lioness. All natural animals without clothes. No people, no boat.",
+  "edits": []
+ },
+ "gen-021": {
+  "text": "A large wooden ark with a cabin, lit windows and a red roof rests on green grass. A great flock of colourful real birds fills the bright blue sky above it, flying towards it: white doves, red, blue, yellow, green birds and one black raven. No people.",
+  "edits": []
+ },
+ "gen-022": {
+  "text": "Heavy rain falls from dark blue storm clouds onto a wooden ark with a red roof. Through a wide warm lit opening in its side, a family of four is safe and cosy inside: an old man with a white head cloth and white beard in a blue robe, his wife with a pink striped head cloth in a purple dress, a younger bearded man and a younger dark-haired woman. A woolly sheep on the left and a white dove on the right sit with them. A wooden ledge in front.",
+  "edits": []
+ },
+ "gen-023": {
+  "text": "One small wooden ark with a red roof and three lit windows floats far off on a vast deep blue sea with rolling waves. Under the clear water, the grey snow-tipped peaks of drowned mountains and a few small coloured fish. A grey sky with one shaft of light falling on the ark. No people, no land above the water.",
+  "edits": []
+ },
+ "gen-024": {
+  "text": "A wooden ark with a red roof rests on top of grey rocky mountain peaks, with blue flood water below. A white dove flies near the ark on the left, and small fresh green leaf sprigs grow on the rocks. A bright sky with rays of light. No people.",
+  "edits": []
+ },
+ "gen-025": {
+  "text": "A wooden ark with its door open stands on green land. In front, an old man with a white head cloth and white beard in a blue robe and his wife with a pink striped head cloth in a purple dress raise a hand with joy. Around them come out a grey elephant, a giraffe, a male lion with a mane and two woolly sheep. A white dove and a blue bird fly in the bright sky.",
+  "edits": []
+ },
+ "gen-026": {
+  "text": "A wide green land with hills: the wooden ark rests on a far hill against a bright sunburst sky, several striped tents stand on the hills, and in front a big happy family of men, women and three children in colourful robes stands together, smiling.",
+  "edits": []
+ },
+ "gen-027": {
+  "text": "A huge bright rainbow arches across the sky above white clouds. Under it rests the wooden ark with a red roof. In front on green grass stand four people looking up: a bearded man in a green robe, an old man with a white head cloth and white beard in a blue robe with his hand raised, his wife with a pink striped head cloth in a purple dress with her hand raised, and a bearded man in a red robe.",
+  "edits": []
+ },
+ "gen-031": {
+  "text": "A very tall stepped tower of tan mud bricks, with small dark arched windows, rises unfinished into a blue sky with white clouds and the sun behind it. On the left a bearded man in an orange robe and on the right a dark-haired woman in a purple dress stand at its foot. Sandy ground with a small stack of bricks in front. Ancient and plain, no modern things.",
+  "edits": []
+ },
+ "gen-052": {
+  "text": "Night. A man with a grey head cloth and grey beard in a green robe is being pulled back through a warm lit doorway of a brick house by two young men in white robes who stand behind him. In the dark street in front, seen only from behind, a few men in cloaks, holding burning torches. No weapons. The two visitors in white are tall grown men, much taller than the old man, with calm serious faces, not children.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the two people in white robes: they are clearly grown adult men with adult faces and broad shoulders, taller than the old man."
+   }
+  ]
+ },
+ "gen-053": {
+  "text": "At dawn, under a pink and gold sunrise, a family hurries away from a walled town. In front, an old man with grey beard in a green robe and brown cloak, a young man in a white robe, and a woman with a purple striped head cloth in a purple dress. Behind them a young man in white holds the hands of two young women, one in pink and one in yellow. Sandy road. All the people are grown adults with adult faces and proportions, not children.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the faces and builds of the people so that they are clearly grown adults, not children."
+   }
+  ]
+ },
+ "gen-054": {
+  "text": "An old man with a white head cloth and white beard, in a rust-red robe, stands on a green hill holding a wooden staff and looks into the distance with a grave face. Far below on the left, small dark buildings of a city under great billowing grey smoke. Beams of golden light from the sky fall around him. No people in the city. He leans on his staff with one hand resting on his chest, sorrowful and thoughtful, with no raised fist. The city stands on a dry plain, with no water.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the old man's raised fist: that arm hangs relaxed at his side."
+   }
+  ]
+ },
+ "gen-118": {
+  "text": "A happy boy of seventeen with short brown hair and no beard, wearing a splendid long coat of many coloured stripes, holds his arms open. Behind him a deep blue night sky with exactly eleven stars in an arch, a golden sun on the left and a silver crescent moon on the right, neither with a face. On each side a tied bundle of golden wheat leans towards him.",
+  "edits": []
+ },
+ "gen-119": {
+  "text": "A boy with short brown hair in a plain cream tunic stands at the bottom of a deep dry stone pit, looking up, sad and afraid, his hands raised. A shaft of light falls on him. High above, three bearded men in head cloths look down over the rim against a blue sky.",
+  "edits": []
+ },
+ "gen-120": {
+  "text": "Inside a brown tent, an old man with a long white beard, a cream head cloth with a purple band, a purple robe and tan cloak, closes his eyes and weeps, with tears on his cheeks, as he holds in his hands a folded coat with many coloured stripes. Only one person. No blood.",
+  "edits": []
+ },
+ "gen-124": {
+  "text": "In an Egyptian hall with painted columns, a smiling young man with short brown hair and no beard, in a cream robe with a striped sash, stands beside an Egyptian master with a red head wrap and dark beard who hands him a large golden key. A shaft of light falls on the young man.",
+  "edits": []
+ },
+ "gen-125": {
+  "text": "In a dim room with purple-brown stone walls, a young man with short dark hair in a cream tunic, seen from behind, runs out through a bright open doorway into the sunlit garden outside. His red cloak lies dropped on the floor in the foreground. Only one person. He is a tall grown young man, not a child.",
+  "edits": []
+ },
+ "gen-126": {
+  "text": "In a stone prison cell, a young man with short brown hair and no beard, in a cream tunic with a striped sash, sits up calmly with a gentle hopeful smile, hands together. A small barred window high up lets in a broad beam of golden light on him. Only one person. He has a smooth boyish face with absolutely no beard and no moustache. Solid stone walls all around.",
+  "edits": []
+ },
+ "gen-127": {
+  "text": "In a stone prison cell with a barred window and a beam of light, a young man with short brown hair and no beard, in a cream tunic with a striped sash, speaks kindly, reaching a hand towards two worried bearded men: one with a purple turban and pale lilac robe, one with a white turban and tan robe. They are indoors: solid dark stone walls fill the whole background, with no open view, no sea and no sky except through the small barred window.",
+  "edits": []
+ },
+ "gen-128": {
+  "text": "A grape vine with exactly three branches, green leaves and rich bunches of purple grapes hangs at the top, above one large golden cup of red juice standing below, glowing in soft light against a deep blue-violet night sky. No people.",
+  "edits": []
+ },
+ "gen-129": {
+  "text": "In a sunlit Egyptian palace, a bearded man with a purple turban and pale lilac robe smiles and hands a golden cup to the Egyptian king, who sits on a golden throne wearing a blue and gold striped royal headdress and white robe, with no beard. A table with a basket of bread, fruit and a clay jug.",
+  "edits": []
+ },
+ "gen-130": {
+  "text": "In a palace, the Egyptian king with a blue and gold striped royal headdress, white robe and no beard sits on a golden throne with a worried frown, hand to his chin. On each side stands a puzzled wise man, one in a dark blue turban and robe with a grey beard, one in a plum turban and robe, raising their hands as if they do not know.",
+  "edits": []
+ },
+ "gen-131": {
+  "text": "In a palace, a bearded man with a purple turban and lilac robe raises a finger, remembering, and speaks to the Egyptian king, who sits surprised on a golden throne in a blue and gold striped headdress and white robe. At the upper left, in a round soft memory vision, a young man with brown hair looks out from behind prison bars.",
+  "edits": []
+ },
+ "gen-132": {
+  "text": "A dream inside a round blue border: on the left, against fresh green, one very fat healthy brown cow; on the right, against dry tan, one skinny underfed living grey cow with a normal hide, a gentle cow face, and ribs faintly visible under its skin (a real live cow, not a skeleton, no bare bones), its head turned to the fat cow. Below, three plump golden ears of wheat on the left and three thin withered ears on the right. Exactly two cows. No people.",
+  "edits": []
+ },
+ "gen-133": {
+  "text": "A round wheel of seasons seen from the front with a bright light in its centre: on the right half, on rich green, seven plump golden ears of wheat point outwards; on the left half, on bare dry brown, seven thin dark withered ears of wheat point outwards. Deep blue sky around the wheel. No people.",
+  "edits": []
+ },
+ "gen-134": {
+  "text": "In an Egyptian palace, the Egyptian king in a blue and gold striped headdress and white robe, seated on a golden throne, points with admiration to a young man with straight black shoulder-length hair and no beard, in a cream tunic with a striped sash, who stands humbly with hands together and smiles. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person standing on the left: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Change only the person standing on the left: a grown man of thirty, tall, with an adult face, his head as high as the seated king's head, smiling humbly, clean-shaven, same short hair, gold headband and clothes."
+   },
+   {
+    "seed": 31,
+    "text": "Remove the small braided beard hanging from the chin of the standing man on the left, leaving his bare chin and neck."
+   }
+  ]
+ },
+ "gen-135": {
+  "text": "A young man with straight black shoulder-length hair and no beard, white linen robe, blue and gold collar, waves from a golden two-wheeled chariot with a red wheel, pulled by a white horse, in sunny Egypt with a palm tree and pyramids. In front, two people in robes bow low to the ground. A bright sun. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person riding in the chariot: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Change only the face of the man in the chariot: a warm happy smile, clean-shaven."
+   }
+  ]
+ },
+ "gen-136": {
+  "text": "A young man with straight black shoulder-length hair and no beard, white robe with blue and gold collar and striped sash, stands amazed with open hands in the middle of enormous mountains of golden grain. Two big rounded tan granaries with small windows stand left and right under a bright sunburst sky. Only one person. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person standing in the grain: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Change only the man's face: amazed and delighted, with raised eyebrows and an open smiling mouth, clean-shaven."
+   }
+  ]
+ },
+ "gen-137": {
+  "text": "In an Egyptian hall, a ruler with straight black shoulder-length hair and no beard, white robe, blue and gold collar and striped sash, sits on a golden throne with a serious face. Before him several men in colourful striped head cloths and robes bow with their faces to the floor. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person sitting on the throne: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   }
+  ]
+ },
+ "gen-138": {
+  "text": "In an Egyptian hall, a ruler with straight black shoulder-length hair and no beard, white robe, blue and gold collar and striped sash, points sternly. On the right stands a huddled group of five bearded men in colourful head cloths and robes, looking startled and afraid. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person pointing: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-139": {
+  "text": "A bearded man with an olive-green head cloth and robe stands sadly in a stone cell with a barred window, his wrists loosely tied with cord. Through the open barred gate on the right, seen from behind in the sunshine, his brothers in teal, red and gold cloaks walk away with a donkey.",
+  "edits": []
+ },
+ "gen-140": {
+  "text": "Inside a tent, an old man with a white beard, cream head cloth with a purple band and purple robe raises his hands in distress. Around him four bearded sons in blue, red, teal and gold robes look frightened. In front stand three open grain sacks, each with a small pouch of gold coins on top.",
+  "edits": []
+ },
+ "gen-141": {
+  "text": "Under an orange sky with a hot sun, beside a tent, an old man with a white beard, cream head cloth and purple robe and a bearded man with a yellow head cloth and gold robe talk seriously. In front, three small hungry children with sad faces sit around an almost empty grain basket with only a few grains.",
+  "edits": []
+ },
+ "gen-142": {
+  "text": "An old man with a white beard, cream head cloth with a purple band, purple robe and tan cloak raises both hands in blessing. On the right, a young man with short reddish-brown hair and no beard in a sea-green tunic smiles, and a bearded man with a yellow head cloth and teal robe puts his hand on the young man's shoulder. Beams of light from above.",
+  "edits": []
+ },
+ "gen-143": {
+  "text": "In an Egyptian house, a joyful reunion: a bearded man in an olive-green head cloth and robe and a bearded man in a red head cloth and robe hug with eyes closed and smiling. A young man with short reddish-brown hair in a sea-green tunic stands on the left and a bearded man with yellow head cloth and teal robe on the right. A dark open prison door behind on the left.",
+  "edits": []
+ },
+ "gen-144": {
+  "text": "A feast in an Egyptian hall. At the back, a smiling ruler with straight black shoulder-length hair, white robe and blue and gold collar opens his arms. In front of him a surprised young man with short reddish-brown hair sits with a very big pile of bread loaves before him. A bearded brother sits on each side with just one small loaf each. A wooden table with plates and fruit. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person at the back with open arms: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   }
+  ]
+ },
+ "gen-145": {
+  "text": "One large shining silver cup stands in the open mouth of a brown cloth sack of golden grain, half buried, glowing with light, with a few plain smooth round silver coins with blank faces, no symbols, no letters, beside it, against a deep blue night background. No people.",
+  "edits": []
+ },
+ "gen-146": {
+  "text": "In a dim room, eleven open sacks of golden grain stand in three rows. Only the last sack, at the lower right, holds a shining silver cup on top of its grain, lit by a bright circle of light. The other ten sacks have only grain. No people.",
+  "edits": []
+ },
+ "gen-147": {
+  "text": "In an Egyptian hall, one bearded man with a yellow head cloth with a teal band and a teal robe steps forward in a shaft of light, pleading earnestly with open hands. Behind him stand his worried bearded brothers in colourful head cloths and robes.",
+  "edits": []
+ },
+ "gen-148": {
+  "text": "The picture is split in two. On the left, a bearded man with a yellow head cloth and teal robe stands bravely behind prison bars in a grey stone cell. On the right, in warm sunshine, a smiling young man with short reddish-brown hair in a sea-green tunic waves as he goes home to an old white-bearded man in a purple robe.",
+  "edits": []
+ },
+ "gen-149": {
+  "text": "In an Egyptian hall, a ruler with straight black shoulder-length hair and no beard, white robe, blue and gold collar and striped sash, opens both arms wide with his mouth open, telling who he is, in a shaft of light. Below him a group of bearded men in colourful head cloths and a young man with reddish-brown hair stare, astonished and speechless. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person with open arms: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-150": {
+  "text": "Two grown brothers hug tightly and weep with joy, eyes closed, tears on their cheeks: one with straight black shoulder-length hair and no beard in a white Egyptian robe with blue and gold collar and striped sash, one younger with short reddish-brown hair and no beard in a sea-green tunic. Warm pink and gold light. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child. There is no scroll and no object in their arms: only their arms and hands around each other.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the taller person in the white robe: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-151": {
+  "text": "In sunny desert Egypt with pyramids and a palm tree, a wooden cart with two wheels is piled high with rich cloth and goods, and three grey donkeys carry packs and sacks. A bright sun. No people.",
+  "edits": []
+ },
+ "gen-152": {
+  "text": "Inside a tent, an old man with a white beard, cream head cloth and purple robe puts his hands together, amazed. On the right a young man with reddish-brown hair in a sea-green tunic and a bearded man in a yellow head cloth and teal robe tell him the news. Above, in a glowing round thought, a man with straight black shoulder-length hair in a white Egyptian robe beside a pyramid. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person inside the glowing round bubble: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-153": {
+  "text": "Night under a deep blue starry sky. An old man with a white beard, cream head cloth with a purple band, purple robe and tan cloak stands with hands lifted, looking up into a great soft radiant light in the sky, with a beam falling on him. A tent behind on the right. The light is only light, with no person or face in it.",
+  "edits": []
+ },
+ "gen-154": {
+  "text": "A happy old man with a white beard, cream head cloth and purple robe opens his arms in the middle of his very large family: grown sons and daughters behind him and many small grandchildren in colourful clothes in front, all smiling. Tents, green grass and a bright sun.",
+  "edits": []
+ },
+ "gen-155": {
+  "text": "A grown man with straight black shoulder-length hair and no beard in a white Egyptian robe with blue and gold collar and striped sash hugs his very old father, who has a long white beard, cream head cloth with purple band, purple robe and tan cloak. Both have eyes closed and tears of joy. Behind them a chariot wheel, green fields and a golden sky. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person in the white robe hugging the old man: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   }
+  ]
+ },
+ "gen-156": {
+  "text": "In an Egyptian palace, a very old man with a white beard, cream head cloth, purple robe and tan cloak raises his hand in blessing over the Egyptian king, who sits smiling on a golden throne in a blue and gold striped headdress and white robe. A shaft of light.",
+  "edits": []
+ },
+ "gen-157": {
+  "text": "In an Egyptian storehouse, a ruler with straight black shoulder-length hair and no beard, white robe, blue and gold collar and striped sash, pours golden seed from his hand to a thin hungry man and a thin hungry woman in plain cream clothes. Two open sacks of grain in front. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person pouring the grain: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-158": {
+  "text": "One very large golden sheaf of wheat tied with a red band stands on a striped pedestal in a bright circle of light, above a row of exactly four smaller golden sheaves tied with red bands on the harvested ground. Deep blue sky. No people.",
+  "edits": []
+ },
+ "gen-159": {
+  "text": "A very old man with a white beard, cream head cloth and purple robe sits up in bed under a striped green and gold blanket and holds out his hand. His son, with straight black shoulder-length hair and no beard, white Egyptian robe, blue and gold collar and striped sash, clasps his hand and promises, smiling gently. A shaft of light. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person holding the old man's hand: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   },
+   {
+    "seed": 31,
+    "text": "Shave only the young man standing on the right with black hair: his chin and upper lip are smooth, and he keeps his eyes, nose and smiling mouth. The old man in bed keeps his long white beard exactly as it is."
+   }
+  ]
+ },
+ "gen-160": {
+  "text": "A very old man with a white beard, cream head cloth and purple robe sits in bed under a red and gold blanket, holding out his hand. A man with straight black shoulder-length hair in a white Egyptian robe stands behind two small boys with short curly hair in white tunics, bringing them to their grandfather. A shaft of light. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person standing behind the two boys: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-161": {
+  "text": "A very old man with a long white beard, cream head cloth and purple robe sits facing us behind two small boys. He has exactly two arms and two hands, and nothing more. His arms stretch forward and cross in an X in front of his chest, then reach down, so his right hand rests on the head of the boy on the right of the picture's opposite side and his left hand rests on the other boy's head. His hands are only on the boys' heads, not folded on his chest. The boys in white tunics stand in front, one with a red collar on the left, one with a green collar on the right. A shaft of light, deep blue background.",
+  "edits": [
+   {
+    "seed": 11,
+    "text": "Change only the old man's arms. He has exactly two arms and two hands. His arms cross over each other in a large X in front of his body and each hand rests on the head of the boy on the opposite side. There are no hands on his chest."
+   }
+  ]
+ },
+ "gen-166": {
+  "text": "A man with straight black shoulder-length hair and no beard in a white Egyptian robe with striped sash weeps with eyes closed, tears on his cheeks, hands together. A bearded brother in a yellow head cloth and teal robe on the left and a bearded brother in a red head cloth and robe on the right comfort him. A boy in a sea-green tunic stands in front with head bowed. A soft beam of light, violet sky. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the crying person in the middle: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Change only the face of the man in the middle: he is weeping, with a sorrowful mouth and clear tears running down his cheeks, clean-shaven."
+   }
+  ]
+ },
+ "gen-167": {
+  "text": "A long solemn procession travels over green hills under a lilac and peach evening sky: in front, several men in colourful head cloths and robes and a man with straight black shoulder-length hair in a white Egyptian robe walk together with quiet faces. Behind them a golden chariot and a white horse. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person in the white robe in the middle of the group: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   }
+  ]
+ },
+ "gen-168": {
+  "text": "A man with straight black shoulder-length hair and no beard in a white Egyptian robe with blue and gold collar and striped sash warmly embraces his bearded brother with a yellow head cloth and teal robe, both with eyes closed and smiling. Around them two more bearded brothers and two small children, happy and at peace. Golden sunshine and green grass. The man in the white Egyptian robe is Joseph, a grown adult man of about thirty and clearly male: tall, broad shoulders, strong square jaw, thick eyebrows, a smooth clean-shaven face with no beard and no moustache, and straight black hair cut at the jaw. He must not look like a woman, a girl or a child.",
+  "edits": [
+   {
+    "seed": 7,
+    "text": "Change only the hair and face of the person in the white robe: very short cropped black hair above the ears with a thin gold headband, and the face of a grown man of thirty with a strong square jaw, thick eyebrows and no beard. Keep the same white robe with long sleeves, the same collar, sash, pose and expression. Do not add any people."
+   },
+   {
+    "seed": 5,
+    "text": "Remove the beard, moustache and stubble from the man wearing the thin gold headband: his chin, cheeks and upper lip are completely smooth and clean-shaven. Change nothing about anyone else."
+   },
+   {
+    "seed": 31,
+    "text": "Shave the stubble and beard of the man in the white robe so his chin is smooth. He keeps his face: closed happy eyes, nose and a warm smiling mouth."
+   }
+  ]
+ }
+}

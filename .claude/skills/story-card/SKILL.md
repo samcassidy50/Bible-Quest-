@@ -1,15 +1,16 @@
 ---
 name: story-card
-description: Paints a Bible Quest story card, the smooth stained-glass window a passage gives on its first win (scripts/art/story_cards/). Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
+description: Paints a Bible Quest story card, the picture in an arched window that a passage gives on its first win, as a glass scene (scripts/art/story_cards/) repainted in storybook style with local Qwen-Image-Edit. Use when the user asks for a new or better story card, for the next batch of cards, or when a new encounter needs its window.
 ---
 
 # Story card
 
 Every passage has one window. A scene file, `scripts/art/story_cards/scenes/gen_024.py`, describes
-it with shapes; the engine (`glass.py`) adds the lead lines, light and bevels. Nobody draws by
-hand, and the files in `src/assets/cards/` are never edited.
+it with shapes; the engine (`glass.py`) adds the lead lines, light and bevels. The game shows a
+**storybook painting** made from that scene (step 7), chosen by the user. Nobody draws by hand, and
+the files in `src/assets/cards/` are never edited.
 
-The finish is **smooth** glass, chosen by the user: clean curves and thin dark lead, no pixels. Only
+The glass scene is the guide for the painting, so it still has to be right. Its finish is **smooth** glass: clean curves and thin dark lead, no pixels. Only
 the stone wall behind the windows is pixel art, like everything else in the game.
 
 A passage with no scene shows a plain patterned window, so cards can come in small batches.
@@ -101,11 +102,40 @@ a choice per passage ("1 B, 2 A..."). They may also ask for changes or a new opt
 
 For each passage, move the chosen file to `scenes/<id>.py`, set
 `STATUS = 'approved'`, and fix the "option B" in its first line. Ask whether to keep or drop the
-others; to keep them, leave them in `options/`. Then:
+others; to keep them, leave them in `options/`. Then paint it.
 
-1. `python scripts/art/paint_story_cards.py --preview` repaints everything and the sheet
-   `art/story-cards.png`.
+## 7. Paint the storybook picture
+
+Uses ComfyUI's own Python (it has numpy) and a running ComfyUI. One image job at a time: check no
+other session is generating. Start it in the background, and stop it when done:
+
+```
+cd C:/ComfyUI/ComfyUI_windows_portable && ./python_embeded/python.exe -s ComfyUI/main.py --windows-standalone-build --disable-auto-launch
+```
+
+1. In `art/story-cards-painted/cards.json` add `"gen-024": {"text": "...", "edits": []}`. Say what
+   each thing and person is, what they wear and how many there are ("The lion is an animal and wears
+   no clothes at all"). Without that the model dresses animals, drops small things and adds people.
+2. Paint it, about a minute a card:
+
+   ```
+   C:/ComfyUI/ComfyUI_windows_portable/python_embeded/python.exe -X utf8 scripts/art/comfy/paint_storybook.py gen-024
+   ```
+
+3. Look at `art/story-cards-painted/gen-024.webp` at full size against the passage. Check the count
+   of hands, arms, people and animals; that men, women and children read as such (grown Joseph has
+   turned into a girl or a child: short cropped hair and a thin gold headband fix it); no halos,
+   writing or modern signs; nothing added such as a lake.
+4. A wrong whole picture: sharpen its `text` and repaint with `--seed 41`. One wrong part: keep the
+   picture and add `--edit "Change only ..."`, naming exactly who and what. An edit about one person
+   can change another (a shave took an old man's beard), so look at the whole picture again.
+5. Show the user the pictures and wait for approval.
+
+## 8. Put it in the game
+
+1. `python scripts/art/paint_story_cards.py --preview` with ComfyUI's Python repaints every window
+   and the sheet `art/story-cards.png`. If `plain.webp` or the frames change, restore them.
 2. Look at it in the game: `npm run dev`, then `/?scene=cards` (`&freeze=1` for screenshots; dark
    windows light up only for passages the save has won).
 3. `npm run lint && npm run typecheck && npm run test:coverage`, and the `storyCards` e2e test.
-4. Commit scene files, WebPs and the sheet together.
+4. Commit the scene file, `cards.json`, both WebPs and the sheet together.

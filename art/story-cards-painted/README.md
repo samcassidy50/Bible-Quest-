@@ -1,25 +1,17 @@
 # Storybook story cards
 
-Full-size pictures (832 x 1200) for the passages whose window is a storybook painting instead of
-stained glass. `paint_story_cards.py` cuts them to the arch and writes `src/assets/cards/<id>.webp`;
-a passage without a picture here keeps its glass scene.
+Full-size pictures (832 x 1200) of the passages' windows. `paint_story_cards.py` cuts them to the
+arch and writes `src/assets/cards/<id>.webp`; a passage without a picture here keeps its glass scene.
 
-Each was made from its glass scene (`scripts/art/story_cards/scenes/`) by local Qwen-Image-Edit-2511:
-the `workflow()` in `scripts/art/comfy/gen_qwen_edit.py`, 4 steps, seed 97, the scene at 832 x 1200 as
-image1, and the shared instruction followed by the card's own.
+Each was made from its glass scene (`scripts/art/story_cards/scenes/`) by local Qwen-Image-Edit-2511.
+How to make one: the `/story-card` skill, step 7 (`scripts/art/comfy/paint_storybook.py`, which holds
+the shared instruction).
 
-Say what each thing is (the lion is "an animal and wears no clothes at all"): with a general
-instruction the model dressed the lion and dropped the tears. Check each picture against the passage.
+`cards.json` has each card's own description and the changes made to the finished picture, except
+for gen-001 to gen-005, whose descriptions are below. It is a record: the pictures here are the
+originals, and repainting from it does not give the same picture for every card.
 
-## Shared instruction
-
-Repaint this picture as a beautiful hand-painted children's storybook illustration: soft painterly
-brushwork, warm glowing light, rich detail, depth and atmosphere. The whole background becomes a real
-painted scene with smooth continuous sky, land and water. No black outlines, no stained glass, no lead
-lines, no window panes. Keep the same composition with everything in the same place. No text, no
-halos, nothing added.
-
-## Each card
+## gen-001 to gen-005
 
 - **gen-001:** A great burst of pure golden-white light, shaped like a long four-pointed flare with rays spreading outwards, shines over dark, deep, stormy blue waters. The darkness at the edges is deep indigo. The light falls on the waves as a shimmering golden path. The waves are rolling and richly painted. There is only light, dark and water: no land, no sun face, no stars, no living things.
 - **gen-002:** At the very top is a band of rolling blue water high above the sky, with waves. Below it, wide pale open sky. Then green grassy land with one large leafy fruit tree with bark, detailed leaves and four red fruits, small flowers and young plants, a bank of brown earth, and at the bottom the blue sea with rolling waves. No animals, no people, no sun.

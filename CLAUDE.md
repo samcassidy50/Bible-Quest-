@@ -98,9 +98,9 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Story cards
 
-- Each passage gives a stained-glass window on its first win (`?scene=cards`, docs/DESIGN.md §2.5). Windows are **smooth** stained glass (the one part of the game that is not pixel art; the stone wall behind them still is) painted by `python scripts/art/paint_story_cards.py [id…] [--preview] [--list]` (needs Pillow and numpy) into `src/assets/cards/` as WebP; never edit those by hand. One scene file per passage in `scripts/art/story_cards/scenes/`; recurring people keep their colours from `CAST` in `people.py`.
-- **New windows use the `/story-card` skill:** three options per passage (in `options/`, compared with `--options` on a sheet in `art/story-card-options/`; the chosen one moves to `scenes/`), and the user picks. God is shown only as light, never as a person. Scenes stay `STATUS = 'draft'` until a human approves them. A passage without a scene shows the plain window, so nothing breaks while it waits.
-- **Storybook cards:** a passage with a picture in `art/story-cards-painted/<id>.webp` (gen-001 to gen-005 so far, a trial) shows that painting instead of its glass scene; how they are made is in the README there.
+- Each passage gives an arched window of its story on its first win (`?scene=cards`, docs/DESIGN.md §2.5). Windows are storybook paintings (the one part of the game that is not pixel art; the stone wall behind them still is), each made from a **smooth** stained-glass scene, and written by `python scripts/art/paint_story_cards.py [id…] [--preview] [--list]` (needs Pillow and numpy) into `src/assets/cards/` as WebP; never edit those by hand. One scene file per passage in `scripts/art/story_cards/scenes/`; recurring people keep their colours from `CAST` in `people.py`.
+- **New windows use the `/story-card` skill:** three glass options per passage (in `options/`, compared with `--options` on a sheet in `art/story-card-options/`; the chosen one moves to `scenes/`), and the user picks. God is shown only as light, never as a person. Scenes stay `STATUS = 'draft'` until a human approves them. A passage without a scene shows the plain window, so nothing breaks while it waits.
+- **Storybook cards:** all 68 passages have a painting in `art/story-cards-painted/<id>.webp`, which the game shows instead of the glass scene. Made with local Qwen-Image-Edit by `scripts/art/comfy/paint_storybook.py` (skill step 7).
 
 ## Sound
 
