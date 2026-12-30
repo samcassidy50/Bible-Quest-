@@ -317,7 +317,10 @@ export class Backdrop {
       tile
         .setPosition(0, this.groundY + (SCENE_LAYERS[layer].top - SCENE_GROUND_Y) * k)
         .setSize(this.W, image.height * scale)
-        .setTileScale(scale);
+        // From the middle of the first pixel row to the middle of the last: at the very edges the
+        // repeating picture blends its top and bottom rows, which shows as a thin line.
+        .setTileScale(scale, (scale * image.height) / (image.height - 1));
+      tile.tilePositionY = 0.5;
     }
     this.slidePicture();
   }

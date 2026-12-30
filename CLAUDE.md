@@ -103,6 +103,10 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - The Forge, Story Cards and Character screens stand in front of one smooth painting each, `src/assets/screens/<name>.webp`, painted by `scripts/art/comfy/paint_screens.py <name>` (local Qwen-Image-Edit) as `art/screens-painted/screens.json` describes it, and drawn with `screenPicture` in `src/scenes/menus/screenArt.ts`. The points of a painting that things stand on (the coals, the hero's step) are constants in its scene: check them after repainting. Never edit the pictures by hand.
 - The Forge's fire is a ten second video loop of its painting, `forge-fire.mp4` and `.webm`, made by `scripts/art/comfy/animate_forge.py --preview` (local Wan 2.2; about 12 minutes). Run it again after repainting the Forge. The video sits over the painting, which shows by itself with `&freeze=1` or where the video will not play.
 
+### Title screen
+
+- The title stands in front of a passage's smooth background (`TITLE_PICTURE` in `src/scenes/TitleScene.ts`), so it adds no picture of its own. Its logo is painted by `python scripts/art/paint_title_logo.py` (needs Pillow, numpy and scipy; `--font cinzel-decorative` for the other lettering) into `src/assets/title/logo.webp`; never edit that by hand. The fonts are OFL, kept with their licences in `art/title-logo/`.
+
 ## Map art
 
 - Each passage map is one pixel-art image in an old parchment-map style, painted by `python scripts/art/paint_map.py [map…] [--preview]` (needs Pillow; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>.png`, plus `cave.png` for Cave Run entrances. Never edit those PNGs by hand; re-run the painter after moving stops in `worldMap.ts`. `--style painted` paints a full-colour version to try out (not used by the game).
