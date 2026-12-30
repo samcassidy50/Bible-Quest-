@@ -55,7 +55,8 @@ STYLE = (" Lively, fast, clearly visible movement from the very first moment, li
          'storybook cartoon. Fixed camera, same painting style and colours throughout.')
 AVOID = ('static, still picture, motionless, frozen, slow motion, camera movement, zoom, pan, cut, scene change, '
          'new objects, new people, text, watermark, photo, 3d render, blurry, flicker, distorted face, deformed, '
-         'extra limbs, extra fingers, morphing')
+         'extra limbs, extra fingers, morphing, bulging eyes, blank white eyes, wild grin, exaggerated expression, '
+         'specks, splatter, confetti, floating shapes, stranger walking past')
 
 
 def ask(path: str, data: dict | None = None) -> dict:

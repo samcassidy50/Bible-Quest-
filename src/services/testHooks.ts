@@ -216,6 +216,8 @@ export interface TestState {
   cardScrolled: number;
   /** Story Cards: windows on the wall playing their second of movement now. */
   cardsMoving: string[];
+  /** Story Cards: passages whose movement is in memory (only this page of the wall's). */
+  cardMovesLoaded: string[];
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
   foeGallery: {
     encounter: string;
@@ -343,6 +345,7 @@ let state: TestState = {
   cardScrollable: false,
   cardScrolled: 0,
   cardsMoving: [],
+  cardMovesLoaded: [],
   foeGallery: null,
   heroSkin: null,
   heroBladeGlow: false,

@@ -62,14 +62,27 @@ export function loadCardArt(scene: Phaser.Scene, ids: readonly string[]): void {
   }
 }
 
-/** Loads the movement of these passages' cards, for those that have one. */
+/**
+ * Loads the movement of these passages' cards, for those that have one, and lets go of every other
+ * card's: a sheet takes over 3 MB of memory, too much for a phone to hold all of them.
+ */
 export function loadCardMoves(scene: Phaser.Scene, ids: readonly string[]): void {
+  for (const id of MOVING.keys()) {
+    const name = movingKey(id);
+    if (ids.includes(id) || !scene.textures.exists(name)) continue;
+    scene.anims.remove(name);
+    scene.textures.remove(name);
+  }
   for (const id of ids) {
     const url = MOVING.get(id);
     if (url && !scene.textures.exists(movingKey(id)))
       scene.load.spritesheet(movingKey(id), url, MOVE_CELL);
   }
 }
+
+/** The passages whose movement is in memory. */
+export const loadedCardMoves = (scene: Phaser.Scene): string[] =>
+  [...MOVING.keys()].filter((id) => scene.textures.exists(movingKey(id)));
 
 /** Only the stone is pixel art. The windows keep the game's default smooth (linear) filter. */
 export function useNearestFilterForWall(textures: Phaser.Textures.TextureManager): void {

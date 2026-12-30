@@ -84,6 +84,88 @@ def sun(c: Card, t: float) -> np.ndarray:
     return c.bend(dx, dy) * light[..., None]
 
 
+def ripples(c: Card, t: float, where: np.ndarray, size: float) -> np.ndarray:
+    """How far sideways rolling water moves; nothing at t = 0."""
+    turn = c.y / 9 + c.x / 120
+    return where * size * (np.sin(TAU * (turn - 1.5 * t)) - np.sin(TAU * turn))
+
+
+def shine(px: np.ndarray, amount: np.ndarray, colour) -> np.ndarray:
+    """Light laid over the picture: amount 0 to 1 of the way to the colour."""
+    return px + (np.array(colour, np.float32) - px) * amount[..., None]
+
+
+def grapes(c: Card, t: float) -> np.ndarray:
+    """gen-128: the bunches swing on the vine, the cup's glow swells, and the water ripples."""
+    x, y = c.x, c.y
+    hang = step(135, 325, y) * step(385, 334, y)
+    dx = hang * 11 * (np.sin(TAU * (1.25 * t - x / 1400)) + np.sin(TAU * x / 1400))
+    leaves = step(130, 145, y) * step(212, 190, y)
+    dy = leaves * 2.2 * (np.sin(TAU * (2 * t - x / 60)) + np.sin(TAU * x / 60))
+    cup = step(150, 130, np.abs(x - 199)) * step(560, 575, y) + step(80, 68, np.abs(x - 199)) * step(575, 560, y)
+    dx = dx + ripples(c, t, step(464, 480, y) * (1 - cup), 4)
+    gold = (c.px[..., 0] - c.px[..., 2] > 100) & (np.abs(x - 199) < 72) & (y > 384) & (y < 566)
+    gold = ndimage.binary_opening(ndimage.binary_fill_holes(gold), np.ones((5, 5)))
+    solid = ndimage.gaussian_filter(ndimage.binary_dilation(gold, np.ones((3, 3))).astype(np.float32), 1.2)
+    r = np.hypot(x - 199, (y - 455) * 0.9)
+    glow = 0.6 * (1 - 0.85 * solid) * np.sin(np.pi * t) ** 2 * step(185, 40, r) * step(333, 365, y)
+    return shine(c.bend(dx, dy), glow, (255, 226, 130))
+
+
+def wheel(c: Card, t: float) -> np.ndarray:
+    """gen-133: the light in the middle pulses outwards, the ears sway, the clouds drift, the water ripples."""
+    x, y = c.x, c.y
+    ox, oy = x - 198, y - 284
+    r = np.hypot(ox, oy) + 1e-3
+    ears = step(84, 130, r) * step(170, 138, r) * step(5, 16, np.abs(ox))
+    lean = ears * 5 * (np.sin(TAU * (1.5 * t - oy / 420)) + np.sin(TAU * oy / 420)) * np.sign(ox)
+    dx, dy = -oy / r * lean, ox / r * lean
+    dx = dx + step(185, 215, r) * step(470, 430, y) * 9 * t
+    dx = dx + ripples(c, t, step(503, 515, y) * step(395, 330, x) * step(560, 535, y), 4)
+    wave = np.exp(-(((r - 175 * ((1.5 * t) % 1)) / 34) ** 2)) * step(172, 120, r) * min(1.0, t * 6)
+    glow = 0.38 * wave + 0.25 * np.sin(np.pi * t) * step(120, 40, r)
+    return shine(c.bend(dx, dy), np.clip(glow, 0, 1), (255, 232, 150))
+
+
+def sheaves(c: Card, t: float) -> np.ndarray:
+    """gen-158: the great light swells, the tall sheaf stirs, and the four small sheaves bow to it."""
+    x, y = c.x, c.y
+    r = np.hypot(x - 199, y - 178)
+    tall = step(215, 75, y) * step(119, 108, r)
+    dx = tall * 5 * np.sin(TAU * 1.5 * t)
+    red = step(60, 110, c.px[..., 0] - c.px[..., 1]) * step(212, 226, y) * step(285, 268, y) * step(48, 32, np.abs(x - 199))
+    ribbon = ndimage.gaussian_filter(red, 5) * step(222, 262, y)
+    dx = dx + ribbon * 3 * (np.sin(TAU * (2 * t - y / 60)) + np.sin(TAU * y / 60))
+    bow = np.sin(np.pi * t) ** 2
+    path = 350 + 0.44 * np.maximum(np.abs(x - 199) - 109, 0)  # the edge of the path, which stays put
+    small = step(488, 385, y) * step(3, 24, y - path)
+    dx = dx + small * 17 * bow * np.clip((199 - x) / 60, -1, 1)
+    dy = small * 10 * bow
+    dx = dx + ripples(c, t, step(285, 292, y) * step(322, 316, y) * step(108, 122, np.abs(x - 199)), 3)
+    glow = 0.65 * bow * step(195, 118, r) * step(108, 124, r) * step(300, 270, y)
+    return shine(c.bend(dx, dy), glow, (255, 246, 190))
+
+
+def silver_cup(c: Card, t: float) -> np.ndarray:
+    """gen-145: a gleam slides across the silver cup, the grain glows under it, and the clouds drift."""
+    x, y = c.x, c.y
+    red, blue = c.px[..., 0], c.px[..., 2]
+    cup = (blue - red < 25) & (red > 70) & (np.abs(x - 199) < 82) & (y > 124) & (y < 345)
+    cup &= np.abs(x - 199) < np.where(y < 215, 82, np.where(y < 272, 82 - (y - 215) * 1.2, 32))
+    cup = ndimage.binary_opening(ndimage.binary_fill_holes(cup), np.ones((9, 9)))
+    cup = ndimage.gaussian_filter(cup.astype(np.float32), 1.5)
+    bowl = cup * step(266, 256, y) * step(79, 75, np.abs(x - 199))
+    ease = min(1.0, t * 6, (1 - t) * 6)
+    dx = step(262, 215, y) * step(26, 75, ndimage.distance_transform_edt(cup < 0.02) / c.unit) * 10 * t
+    sack = step(172, 160, np.abs(x - 199))
+    dx = dx + ripples(c, t, step(307, 318, y) * step(400, 380, y) * step(20, 45, blue - red) * (1 - sack), 3)
+    gleam = bowl * np.exp(-(((x + 0.35 * (y - 200) - (80 + 240 * t)) / 15) ** 2)) * 0.75
+    r = np.hypot((x - 199) * 0.8, y - 335)
+    glow = 0.5 * np.sin(np.pi * t) ** 2 * step(125, 20, r) * step(385, 350, y) * (1 - 0.8 * cup)
+    out = shine(c.bend(dx, np.zeros_like(dx)), glow, (255, 216, 110))
+    return shine(out, gleam * ease, (255, 255, 250))
+
+
 # gen-004 is a puppet: cut-out pieces of the painting, so the wings and the tail keep their shape.
 # Its positions are in pixels of the 704 x 1024 picture.
 NEAR_WING = ((386, 122), (375, 108), (369, 98), (361, 83), (353, 71), (341, 63), (322, 52), (300, 38), (275, 18),
@@ -251,7 +333,8 @@ class Animals:
         return out
 
 
-GUIDES = {'gen-002': tree, 'gen-003': sun}
+GUIDES = {'gen-002': tree, 'gen-003': sun, 'gen-128': grapes, 'gen-133': wheel,
+          'gen-145': silver_cup, 'gen-158': sheaves}
 
 
 def guide(card: str, picture: np.ndarray, frames: int) -> list[np.ndarray]:

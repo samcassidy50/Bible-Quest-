@@ -24,6 +24,7 @@ import {
   isPainted,
   loadCardArt,
   loadCardMoves,
+  loadedCardMoves,
   playCardMove,
   useNearestFilterForWall,
   WALL_TEXTURE,
@@ -419,6 +420,7 @@ export class CardsScene extends Phaser.Scene {
       cardScrollable: false,
       cardScrolled: 0,
       cardsMoving: [],
+      cardMovesLoaded: loadedCardMoves(this),
       ...state,
     });
   }

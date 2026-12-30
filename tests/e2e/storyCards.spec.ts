@@ -50,7 +50,7 @@ test('a lit window opens its passage to read again; a dark one stays shut', asyn
 });
 
 test('a card that can move plays on hover, and when tapped before it opens', async ({ page }) => {
-  await seedSave(page, saveWith({ 'gen-001': 3, 'gen-006': 1 }, ['gen-001', 'gen-006']));
+  await seedSave(page, saveWith({ 'gen-001': 3 }, ['gen-001']));
   await page.goto('/?scene=cards');
   await waitFor(page, "s.scene === 'cards' && !!s.cards");
   const { targets, gameWidth, gameHeight } = await state(page);
@@ -75,12 +75,32 @@ test('a card that can move plays on hover, and when tapped before it opens', asy
   await tap(page, 'card:gen-001');
   await tap(page, 'card:gen-001');
   await waitFor(page, "s.cardOpen === 'gen-001'");
-  await tap(page, 'back');
-  await waitFor(page, 's.cardOpen === null && !!s.cards');
+});
 
-  // A card with no movement opens at once.
-  await tap(page, 'card:gen-006');
-  await waitFor(page, "s.cardOpen === 'gen-006'");
+test('with movement off a card opens at once', async ({ page }) => {
+  await seedSave(page, saveWith({ 'gen-001': 3 }, ['gen-001']));
+  await page.goto('/?scene=cards&freeze=1');
+  await waitFor(page, "s.scene === 'cards' && !!s.cards");
+  await tap(page, 'card:gen-001');
+  await waitFor(page, "s.cardOpen === 'gen-001'");
+  expect((await state(page)).cardsMoving).toEqual([]);
+});
+
+test('the wall keeps only the movement of the page it shows', async ({ page }) => {
+  await seedSave(page, saveWith({ 'gen-001': 3, 'gen-019': 1 }, ['gen-001', 'gen-019']));
+  await page.goto('/?scene=cards&fast=1');
+  await waitFor(page, "s.scene === 'cards' && !!s.cards");
+  expect((await state(page)).cardMovesLoaded).toEqual(['gen-001']);
+  await tap(page, 'cards:next');
+  await waitFor(page, '!!s.cards && s.cards.page === 1');
+  expect((await state(page)).cardMovesLoaded).toEqual(['gen-019']);
+  // Back again: loaded afresh, and it still plays.
+  await tap(page, 'cards:prev');
+  await waitFor(page, '!!s.cards && s.cards.page === 0');
+  expect((await state(page)).cardMovesLoaded).toEqual(['gen-001']);
+  await tap(page, 'card:gen-001');
+  await waitFor(page, "s.cardsMoving.includes('gen-001')");
+  await waitFor(page, "s.cardOpen === 'gen-001'");
 });
 
 test('arrows on an open card read on through the won passages', async ({ page }) => {
