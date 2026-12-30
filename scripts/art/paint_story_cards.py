@@ -9,7 +9,7 @@ Paints the story cards: a smooth stained-glass window per passage (docs/DESIGN.m
     python3 scripts/art/paint_story_cards.py gen-001 gen-002 --options   # a sheet of their options A, B, C
 
 Writes src/assets/cards/<id>.webp, plus frame, frame-gold, plain (the pattern shown for a passage
-with no scene yet) and wall.png, the one piece of pixel art. Never edit those by hand. Each scene is
+with no scene yet). Never edit those by hand. Each scene is
 scripts/art/story_cards/scenes/<id>.py; make new ones with the /story-card skill.
 The other options for a passage are scripts/art/story_cards/options/<id>_<letter>.py; the letter with
 no file there is the one in scenes/. They are only drawn on the sheets in art/story-card-options/
@@ -183,7 +183,6 @@ def main() -> int:
     if not args.ids:
         save(glass.frame(False), 'frame', lossless=True)
         save(glass.frame(True), 'frame-gold', lossless=True)
-        glass.wall().save(OUT / 'wall.png', optimize=True)
         ims.append(glass.plain().image())
         save(ims[-1], 'plain')
     if args.preview:

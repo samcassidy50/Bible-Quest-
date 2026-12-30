@@ -10,8 +10,8 @@ it with shapes; the engine (`glass.py`) adds the lead lines, light and bevels. T
 **storybook painting** made from that scene (step 7), chosen by the user. Nobody draws by hand, and
 the files in `src/assets/cards/` are never edited.
 
-The glass scene is the guide for the painting, so it still has to be right. Its finish is **smooth** glass: clean curves and thin dark lead, no pixels. Only
-the stone wall behind the windows is pixel art, like everything else in the game.
+The glass scene is the guide for the painting, so it still has to be right. Its finish is **smooth** glass: clean curves and thin dark lead, no pixels.
+The stone hall behind the windows is a separate painting (`scripts/art/comfy/paint_screens.py cards`).
 
 A passage with no scene shows a plain patterned window, so cards can come in small batches.
 Work on **about 5 passages at a time** and only those the user asked for. Paint **three options, A,

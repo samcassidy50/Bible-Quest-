@@ -324,22 +324,6 @@ def frame(gold: bool) -> Image.Image:
     return Image.fromarray(np.dstack([rgb, a * 255]).astype('uint8'), 'RGBA')
 
 
-def wall() -> Image.Image:
-    """A tile of the stone wall the windows sit in; it repeats both ways. Pixel art, like the rest of the game."""
-    w, h = 160, 96
-    yy, xx = np.mgrid[0:h, 0:w]
-    r = np.random.default_rng(5)
-    row = yy // 12
-    shifted = (xx + (row % 2) * 10) % w
-    tone = r.uniform(0.86, 1.05, (h // 12, w // 20))
-    c = hexc('565366') * tone[row, shifted // 20][..., None]
-    joint = (yy % 12 == 0) | (shifted % 20 == 0)
-    c[joint] *= 0.64
-    c[(yy % 12 == 1) & ~joint] *= 1.13
-    c *= 1 + (r.random((h, w, 1)) - 0.5) * 0.09
-    return Image.fromarray(np.clip(c, 0, 255).astype('uint8'), 'RGB')
-
-
 def plain() -> Win:
     """The patterned window of a passage whose scene is not painted yet."""
     w = Win((52, 40, 110))

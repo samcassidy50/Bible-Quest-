@@ -26,13 +26,12 @@ import {
   loadCardMoves,
   loadedCardMoves,
   playCardMove,
-  useNearestFilterForWall,
-  WALL_TEXTURE,
   WINDOW_H,
   WINDOW_W,
   type CardWindow,
 } from './cardArt';
 import { BACK_FILL, center, menuFrame } from './menuFrame';
+import { loadScreenArt, screenPicture } from './screenArt';
 
 const IDS = ENCOUNTERS.map((e) => e.id);
 /** Design pixels per window unit: on the wall, and for the open card. */
@@ -55,7 +54,7 @@ const PLAQUE_INK = '#4a2c12';
 type Targets = Record<string, { x: number; y: number }>;
 
 /**
- * Story Cards (docs/DESIGN.md §2.5): a stone wall of stained-glass windows, one per passage,
+ * Story Cards (docs/DESIGN.md §2.5): the wall of a candlelit stone hall hung with windows, one per passage,
  * grouped by story. A window is dark until its passage is won and lights up the first time the
  * player sees it after that; three stars give it a gold frame. Tapping a lit window opens it large
  * beside the full passage, to read again (a card that can move plays its second of movement first,
@@ -86,6 +85,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadScreenArt(this, 'cards');
     if (this.isOpen()) loadCardArt(this, [this.open!]);
     else {
       const { cards } = this.shownPage();
@@ -101,7 +101,6 @@ export class CardsScene extends Phaser.Scene {
   }
 
   create(): void {
-    useNearestFilterForWall(this.textures);
     if (this.isOpen()) this.showCard(this.open!);
     else this.showWall();
   }
@@ -111,9 +110,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private stoneWall = (): void => {
-    const { width: W, height: H } = this.scale.gameSize;
-    this.add.tileSprite(0, 0, W, H, WALL_TEXTURE).setOrigin(0).setTileScale(2).setDepth(-5);
-    this.add.rectangle(0, 0, W, H, 0x0e0a18, 0.35).setOrigin(0).setDepth(-5);
+    screenPicture(this, 'cards');
   };
 
   // ── The wall of windows ──────────────────────────────────────────────────
@@ -132,7 +129,9 @@ export class CardsScene extends Phaser.Scene {
         fontFamily: FONT_READ,
         fontSize: '19px',
         fontStyle: 'bold',
-        color: '#f3e6c8',
+        color: '#fff3d6',
+        stroke: '#3a2410',
+        strokeThickness: 5,
       })
       .setOrigin(0.5, 0);
     this.add
@@ -216,7 +215,8 @@ export class CardsScene extends Phaser.Scene {
       PLAQUE_H,
       card.lit ? title : '???',
       17,
-    ).forEach((o) => o.setAlpha(card.lit ? 1 : 0.55));
+      card.lit,
+    );
     this.add
       .rectangle(x, top + (h + PLAQUE_H + 6) / 2, CELL_W - 8, h + PLAQUE_H + 6, 0, 0)
       .setInteractive()
@@ -275,8 +275,18 @@ export class CardsScene extends Phaser.Scene {
     });
   }
 
-  private plaque(x: number, y: number, w: number, h: number, label: string, size: number) {
-    const board = this.add.rectangle(x, y, w, h, 0xead9ae).setStrokeStyle(3, 0x3a2a18);
+  private plaque(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    label: string,
+    size: number,
+    lit: boolean,
+  ) {
+    const board = this.add
+      .rectangle(x, y, w, h, lit ? 0xf6e7c1 : 0xb9a37c)
+      .setStrokeStyle(3, 0x3a2a18);
     const text = this.add
       .text(x, y, label, {
         fontFamily: FONT_READ,

@@ -3,8 +3,8 @@ import { windowPicture } from '../../core/progress/storyCards';
 
 /**
  * Story-card windows, smooth stained glass painted by scripts/art/paint_story_cards.py: the glass of each passage
- * (`<id>`), the pattern for passages not painted yet (`plain`), the two frames, and the stone
- * wall, which stays pixel art like the rest of the game.
+ * (`<id>`), the pattern for passages not painted yet (`plain`) and the two frames.
+ * The hall they hang in is a painting of its own (screenArt.ts).
  */
 const FILES = import.meta.glob('../../assets/cards/*.{webp,png}', {
   eager: true,
@@ -34,7 +34,6 @@ const MOVING = byName(MOVING_FILES);
 
 const key = (name: string) => `card-${name}`;
 const movingKey = (id: string) => `card-moving-${id}`;
-export const WALL_TEXTURE = key('wall');
 
 /** Frame size in window units (the glass is 104x150, the moulding 6 on every side). */
 export const WINDOW_W = 116;
@@ -52,7 +51,7 @@ const MOVE_FPS = 24;
 const MOVE_IN = 80;
 const MOVE_OUT = 300;
 
-const SHARED = ['wall', 'plain', 'frame', 'frame-gold'];
+const SHARED = ['plain', 'frame', 'frame-gold'];
 
 /** Loads the windows of these passages only: all of them at once would keep the wall waiting. */
 export function loadCardArt(scene: Phaser.Scene, ids: readonly string[]): void {
@@ -83,11 +82,6 @@ export function loadCardMoves(scene: Phaser.Scene, ids: readonly string[]): void
 /** The passages whose movement is in memory. */
 export const loadedCardMoves = (scene: Phaser.Scene): string[] =>
   [...MOVING.keys()].filter((id) => scene.textures.exists(movingKey(id)));
-
-/** Only the stone is pixel art. The windows keep the game's default smooth (linear) filter. */
-export function useNearestFilterForWall(textures: Phaser.Textures.TextureManager): void {
-  textures.get(WALL_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
-}
 
 /** True when this passage's own scene has been painted. */
 export const isPainted = (id: string) => URLS.has(id);
