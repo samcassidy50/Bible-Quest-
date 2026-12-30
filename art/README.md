@@ -62,7 +62,8 @@ re-mark a frame in `hero-blades.json` if its glow lands off the blade.
 
 `angel-raw/` holds the angel strips drafted in ChatGPT, in the same format as the hero strips
 (frames left to right, facing right, flat magenta background). `python3 scripts/art/process_angel.py
---preview` cuts them into `src/assets/angel/angel.png` and the generated
+--preview` cuts them into `src/assets/angel/angel-smooth.png` (her own
+shading at 3× native size, like the heroes) and the generated
 `src/scenes/angel/angelSheet.ts` (cell size, robe-hem origin, where the hands are, animation
 ranges); never edit those by hand. Each frame is lined up on its robe hem, and the game adds the
 hover bob. Check `art/angel-preview.png`: the red dot marks the hands, where the gift sits.

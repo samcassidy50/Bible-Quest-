@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { DebugParams } from '../core/debugParams';
 import { loadBackdropImages, useNearestFilterForBackdrops } from './backdrop/Backdrop';
 import { loadHeroSheet, pixelHeroArt, useNearestFilter } from './hero/HeroSprite';
-import { loadAngelSheet, useNearestFilterForAngel } from './angel/Angel';
+import { loadAngelSheet } from './angel/Angel';
 import { loadItemsSheet, useNearestFilterForItems } from './items';
 import { loadIconsSheet } from './icons';
 import { loadRunesSheet, useNearestFilterForRunes } from './runeIcon';
@@ -33,7 +33,6 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     useNearestFilter(this.textures, pixelHeroArt(this.registry.get('debug') as DebugParams));
     useNearestFilterForBackdrops(this.textures);
-    useNearestFilterForAngel(this.textures);
     useNearestFilterForItems(this.textures);
     useNearestFilterForRunes(this.textures);
     useNearestFilterForItemArt(this.textures);
