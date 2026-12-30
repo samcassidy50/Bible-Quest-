@@ -438,14 +438,12 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # Blessing art
 
-- `src/assets/items/runes.png` (the blessing gems) is **third-party art** from the CraftPix free pack
-  "Top-Down Crystals Pixel Art" (https://craftpix.net), under the CraftPix file licence
-  (https://craftpix.net/file-licenses/). One crystal per item, recoloured to its gem: Red (ruby,
-  sword), Blue (sapphire, shield), Green (emerald, breastplate), Yellow (topaz, sandals). The pack
-  is not kept here; rebuild with
-  `python3 scripts/art/process_runes.py --pack <unzipped pack> --preview` (preview in
-  `art/runes-preview.png`). Drawn by `src/scenes/runeIcon.ts`, which adds each blessing's white mark
-  on a small badge in code.
+- `src/assets/items/runes-smooth-<size>.webp` (the blessing gems and the Forge's recipe scrolls) is
+  original art, painted in code by `python scripts/art/paint_runes.py --preview` (preview in
+  `art/runes-preview.png`): one cluster of crystals per item, ruby columns (sword), sapphire blocks
+  (shield), rounded emeralds (breastplate) and topaz shards (sandals), and a scroll with a wax seal
+  in each colour. Drawn by `src/scenes/runeIcon.ts`, which adds each blessing's white mark on a small
+  badge in code. They replaced recoloured crystals from a CraftPix pack.
 
 # Backdrop art
 

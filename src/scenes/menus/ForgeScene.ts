@@ -183,7 +183,7 @@ export class ForgeScene extends Phaser.Scene {
             color: PIXEL_INK,
           })
           .setOrigin(0.5);
-        ix += icon * 0.6;
+        ix += icon * 0.78;
       }
       runeIcon(this, ix, y, icon, RUNES[input.kind].item, input.kind, true, input.tier);
       ix += icon * 0.85;
