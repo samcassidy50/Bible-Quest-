@@ -23,6 +23,7 @@ import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
 import { CaveBackdrop } from './CaveBackdrop';
 import { CaveCard } from './CaveCard';
 import { CaveProgress } from './CaveProgress';
+import { loadCaveArt } from './caveArt';
 import { Obstacle } from './Obstacle';
 
 /** How fast the hero runs past an obstacle once it is cleared (px per ms of play). */
@@ -80,6 +81,10 @@ export class CaveRunScene extends Phaser.Scene {
     this.attempt = data.attempt ?? 0;
   }
 
+  preload(): void {
+    loadCaveArt(this);
+  }
+
   create(): void {
     this.debug = this.registry.get('debug') as DebugParams;
     this.timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
@@ -127,7 +132,13 @@ export class CaveRunScene extends Phaser.Scene {
     } else this.voice = undefined;
 
     this.buildHud(W);
-    this.obstacle = new Obstacle(this, this.track().from, this.floorY, this.run.current!.obstacle);
+    this.obstacle = new Obstacle(
+      this,
+      this.track().from,
+      this.floorY,
+      this.run.current!.obstacle,
+      this.backdrop.floorScale,
+    );
     this.cameras.main.fadeIn(250, 10, 6, 16);
     updateTestState({ ready: true, scene: 'caverun', battle: null, scripture: null });
     this.sync();
@@ -167,7 +178,13 @@ export class CaveRunScene extends Phaser.Scene {
         this.stumble(null);
         break;
       case 'approach':
-        this.obstacle = new Obstacle(this, this.track().from, this.floorY, e.question.obstacle);
+        this.obstacle = new Obstacle(
+          this,
+          this.track().from,
+          this.floorY,
+          e.question.obstacle,
+          this.backdrop.floorScale,
+        );
         this.scrolling = true;
         this.hero.loop('run');
         break;

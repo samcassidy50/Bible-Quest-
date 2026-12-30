@@ -87,16 +87,20 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Backgrounds
 
-- Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). `forge-hearth.png`, painted by the same script (`SCENES`), is only the guide of the Forge screen's painting (below); the game does not load it. Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
+- Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave (the Cave Run's old look; the run itself now has a smooth cave, below). `forge-hearth.png`, painted by the same script (`SCENES`), is only the guide of the Forge screen's painting (below); the game does not load it. Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
 - Their layers are pixel art painted by `python scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
 
 ### Smooth passage backgrounds
 
-- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (the menus and the Cave Run still use those, and so does a passage without a picture). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none.
+- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (the menus still use those, and so does a passage without a picture). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none.
 - No people in them, and nothing the passage has not reached yet (no animals before Gen 1:20, no rainbow before 9:12). They are drafts until a human approves them.
 - Layer speeds are in `src/scenes/backdrop/sceneArt.ts` (`SCENE_LAYERS`; `NO_BIRDS` there lists passages where the code-drawn birds would be wrong). Only the current passage's picture is kept in memory (`loadSceneArt` in `preload`).
 - Viewer: `?scene=backdrops&encounter=gen-001` (tap or → for the next passage).
+
+### Smooth cave
+
+- The Cave Run's cave and its obstacles (boulder, spikes, pit) are painted in code by `python scripts/art/paint_cave.py --preview` (needs Pillow, numpy and scipy; about a minute) into `src/assets/scenes/cave-<layer>.webp`, cut like the passages' backgrounds, and `src/assets/cave/`; loaded by `src/scenes/caveRun/caveArt.ts`. Never edit them by hand. Obstacles are warm stone with a dark outline so they stand out from the cool cave.
 
 ### Smooth menu screens
 

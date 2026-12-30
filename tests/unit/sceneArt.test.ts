@@ -12,8 +12,10 @@ describe('smooth backgrounds', () => {
     expect(missing, 'paint these with scripts/art/comfy/paint_scenes.py').toEqual([]);
   });
 
-  it('has no picture without a passage', () => {
-    const ids = new Set(ENCOUNTERS.map((e) => e.id));
+  it('has no picture without a passage, but for the Cave Run', () => {
+    const ids = new Set([...ENCOUNTERS.map((e) => e.id), 'cave']);
+    for (const layer of ['sky', 'land', 'ground'])
+      expect(existsSync(`${DIR}/cave-${layer}.webp`), 'scripts/art/paint_cave.py').toBe(true);
     const id = (file: string) => file.replace(/-(sky|land|ground)\.webp$/, '');
     expect(readdirSync(DIR).filter((f) => !ids.has(id(f)))).toEqual([]);
   });

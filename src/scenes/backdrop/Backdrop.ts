@@ -36,7 +36,7 @@ export type Weather = 'storm' | 'clearing';
  * like the hero. A layer painted at a finer resolution is simply a larger image: the game
  * derives its scale from its width, so one native unit always covers 3 design pixels.
  */
-export const BACKDROP_PX = 3;
+const BACKDROP_PX = 3;
 const STRIP_DESIGN_W = 512 * BACKDROP_PX;
 const SKY_DESIGN_W = 560 * BACKDROP_PX;
 /** Transparent rows (native) under the painted far and middle strips. */
@@ -64,9 +64,7 @@ const IMAGES = Object.entries(IMAGE_URLS).map(([path, url]) => ({
     .replace(/\.png$/, '')}`,
   url,
 }));
-const imageKey = (env: string, layer: Layer | 'ceiling') => `bdimg-${env}-${layer}`;
-/** The texture key of a painted layer, for layers drawn outside this class (the cave's ceiling). */
-export const backdropImageKey = imageKey;
+const imageKey = (env: string, layer: Layer) => `bdimg-${env}-${layer}`;
 
 /** Where each painted landmark stands: x as a fraction of the width, bottom below the ground line. */
 const LANDMARK_AT: Record<string, { x: number; dy: number }> = {
@@ -303,7 +301,7 @@ export class Backdrop {
   }
 
   /** Design pixels per picture pixel: big enough to reach the top and the bottom of the screen. */
-  private get pictureScale(): number {
+  get pictureScale(): number {
     const { H, groundY } = this;
     return Math.max(groundY / SCENE_GROUND_Y, (H - groundY) / (SCENE_H - SCENE_GROUND_Y));
   }
