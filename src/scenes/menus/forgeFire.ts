@@ -1,187 +1,122 @@
 import Phaser from 'phaser';
+import fireMp4Url from '../../assets/screens/forge-fire.mp4?url';
+import fireWebmUrl from '../../assets/screens/forge-fire.webm?url';
+import { glowTexture } from '../fx/light';
+import { loadScreenArt, screenPicture } from './screenArt';
 
-/**
- * The painted close-up of the forge's hearth (`forge-hearth` in scripts/art/paint_backdrops.py),
- * in its native units: its size, the middle of its coal bed and the shape of the heap.
- */
-const HEARTH = { w: 448, h: 256, fireX: 270, bedHalf: 150, ledge: 230, rise: 52 };
-const IMAGE = 'bdimg-forge-hearth';
-const FLAME = 'forge-flame';
+/** The Forge's painting (scripts/art/comfy/paint_screens.py): the middle of its coals, in its pixels. */
+const COALS = { x: 806, y: 545, half: 330 };
+/** The same picture burning, a ten second loop (scripts/art/comfy/animate_forge.py). */
+const VIDEO = 'forge-fire';
 const SPARK = 'forge-spark';
-const GLOW = 'forge-glow';
+/** The shadow at the painting's left edge. */
+const DARK = 0x0d0907;
 
 /** The fire as laid out on screen, and a way to make it roar. */
 export interface ForgeFire {
-  /** The middle of the coal bed, at the top of the heap. */
+  /** The middle of the coals, at the top of the heap. */
   x: number;
   y: number;
-  /** Screen pixels per native unit of the painting (sizes things to match it). */
-  unit: number;
   /** The fire roars up for a moment, throwing sparks. */
   flare(): void;
 }
 
-/** Soft tongues for the flames, chunky when scaled up (pixel-art fire); one pixel for sparks. */
-function makeTextures(scene: Phaser.Scene): void {
-  if (!scene.textures.exists(FLAME)) {
-    // A tall soft tongue: twice as high as wide, so rising flames read as flames, not smoke.
-    const tex = scene.textures.createCanvas(FLAME, 12, 24)!;
-    const ctx = tex.getContext();
-    ctx.scale(1, 2);
-    const g = ctx.createRadialGradient(6, 6.5, 0, 6, 6, 6);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.45, 'rgba(255,255,255,0.6)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 12, 12);
-    tex.refresh();
-    tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
-  }
-  if (!scene.textures.exists(GLOW)) {
-    const tex = scene.textures.createCanvas(GLOW, 64, 64)!;
-    const ctx = tex.getContext();
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.4, 'rgba(255,255,255,0.45)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    tex.refresh();
-  }
-  if (!scene.textures.exists(SPARK)) {
-    const tex = scene.textures.createCanvas(SPARK, 2, 2)!;
-    tex.getContext().fillStyle = '#ffffff';
-    tex.getContext().fillRect(0, 0, 2, 2);
-    tex.refresh();
-  }
+/** Loads the painting and its loop (call from the scene's preload). */
+export function loadForgeFire(scene: Phaser.Scene): void {
+  loadScreenArt(scene, 'forge');
+  // The first one this browser can play; without sound it may start by itself.
+  if (!scene.cache.video.exists(VIDEO)) scene.load.video(VIDEO, [fireMp4Url, fireWebmUrl], true);
+}
+
+function sparkTexture(scene: Phaser.Scene): void {
+  if (scene.textures.exists(SPARK)) return;
+  const tex = scene.textures.createCanvas(SPARK, 8, 8)!;
+  const ctx = tex.getContext();
+  const g = ctx.createRadialGradient(4, 4, 0, 4, 4, 4);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.4, 'rgba(255,255,255,0.9)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 8, 8);
+  tex.refresh();
 }
 
 /**
- * Draws the Forge screen's background: the painted hearth, scaled to cover the screen with the
- * fire's middle at `fireX`, and live flames, glow and sparks over its coals (frozen with `freeze`).
+ * Draws the Forge screen's background with the fire's middle at `fireX`: the painting, its burning
+ * loop over it once that plays (`onBurning`), and rising sparks. A device that will not play the
+ * loop (or `freeze`) keeps the painting, which has its own flames.
  */
-export function forgeHearth(scene: Phaser.Scene, fireX: number, freeze: boolean): ForgeFire {
-  const { width: W, height: H } = scene.scale.gameSize;
-  makeTextures(scene);
-  const img = scene.add.image(0, 0, IMAGE).setDepth(-12);
-  const k = img.width / HEARTH.w; // image pixels per native unit
-  const fx = HEARTH.fireX * k;
-  // Cover the screen right of the fire; on the left the recipe book hides any bare edge.
-  const s = Math.max(W / img.width, H / img.height, (W - fireX) / (img.width - fx));
-  scene.add.rectangle(0, 0, W, H, 0x140c09).setOrigin(0).setDepth(-13);
-  img
-    .setOrigin(fx / img.width, 1)
-    .setScale(s)
-    .setPosition(Math.round(fireX), H);
-  const unit = k * s;
-  const sx = (u: number) => fireX + (u - HEARTH.fireX) * unit;
-  const sy = (v: number) => H - (HEARTH.h - v) * unit;
-  /** The top of the coal heap at native x offset dx (-1..1 across the bed). */
-  const heapTop = (dx: number) =>
-    sy(HEARTH.ledge + 2 - HEARTH.rise * Math.pow(Math.max(0, 1 - dx * dx), 0.7));
-  const fire = { x: fireX, y: heapTop(0), unit };
-
-  // Flames rise from anywhere along the heap, thickest in the middle.
-  const zone = (spread: number) => ({
-    getRandomPoint(p: Phaser.Types.Math.Vector2Like) {
-      const r = Phaser.Math.RND.frac() * 2 - 1;
-      const dx = r * Math.abs(r) * spread;
-      p.x = sx(HEARTH.fireX + dx * HEARTH.bedHalf);
-      p.y = heapTop(dx) + 6 * unit;
-      return p;
-    },
+export function forgeHearth(
+  scene: Phaser.Scene,
+  fireX: number,
+  freeze: boolean,
+  onBurning: () => void,
+): ForgeFire {
+  sparkTexture(scene);
+  const { image, scale, at } = screenPicture(scene, 'forge', {
+    px: COALS.x,
+    x: fireX,
+    bareLeft: true,
   });
-  const u = unit / 3; // 1 at the game's usual scale (3 screen pixels per native unit)
+  // On a wide screen the picture's dark left edge falls behind the recipe book: it fades out there.
+  if (image.x > 0) {
+    const H = scene.scale.gameSize.height;
+    scene.add
+      .rectangle(0, 0, image.x + 1, H, DARK)
+      .setOrigin(0)
+      .setDepth(-11.3);
+    scene.add
+      .graphics()
+      .setDepth(-11.3)
+      .fillGradientStyle(DARK, DARK, DARK, DARK, 1, 0, 1, 0)
+      .fillRect(image.x, 0, 220 * scale, H);
+  }
+  const fire = at(COALS.x, COALS.y);
+
+  if (!freeze && scene.cache.video.exists(VIDEO)) {
+    const video = scene.add
+      .video(image.x, image.y, VIDEO)
+      .setOrigin(0)
+      .setScale(scale)
+      .setDepth(-11.5)
+      .setAlpha(0);
+    video.once(Phaser.GameObjects.Events.VIDEO_TEXTURE, () => {
+      scene.tweens.add({ targets: video, alpha: 1, duration: 400 });
+      onBurning();
+    });
+    video.play(true);
+  }
 
   const glow = scene.add
-    .image(fire.x, fire.y, GLOW)
-    .setDisplaySize(620 * u, 380 * u)
+    .image(fire.x, fire.y - 60 * scale, glowTexture(scene.textures))
+    .setDisplaySize(1000 * scale, 760 * scale)
     .setTint(0xff7a20)
-    .setAlpha(0.35)
+    .setAlpha(0)
     .setBlendMode(Phaser.BlendModes.ADD)
     .setDepth(-11);
-  const outer = scene.add
-    .particles(0, 0, FLAME, {
-      emitZone: { type: 'random', source: zone(0.9) },
-      lifespan: { min: 800, max: 1300 },
-      speedY: { min: -200 * u, max: -100 * u },
-      speedX: { min: -14 * u, max: 14 * u },
-      accelerationY: -70 * u,
-      scale: { start: 4 * u, end: 0.5 * u },
-      alpha: { start: 0.42, end: 0 },
-      color: [0xff8a24, 0xe0481a, 0x9a1e10, 0x400808],
-      colorEase: 'Quad.out',
-      blendMode: 'ADD',
-      frequency: 12,
-      quantity: 2,
-    })
-    .setDepth(-10);
-  const core = scene.add
-    .particles(0, 0, FLAME, {
-      emitZone: { type: 'random', source: zone(0.6) },
-      lifespan: { min: 400, max: 750 },
-      speedY: { min: -160 * u, max: -80 * u },
-      speedX: { min: -8 * u, max: 8 * u },
-      scale: { start: 2.2 * u, end: 0.3 * u },
-      alpha: { start: 0.55, end: 0 },
-      color: [0xffe6a0, 0xffb040, 0xf0641c, 0xa02412],
-      colorEase: 'Sine.in',
-      blendMode: 'ADD',
-      frequency: 24,
-      quantity: 1,
-    })
-    .setDepth(-9);
   const sparks = scene.add
     .particles(0, 0, SPARK, {
-      emitZone: { type: 'random', source: zone(0.7) },
-      lifespan: { min: 1800, max: 3400 },
-      speedY: { min: -170 * u, max: -60 * u },
-      speedX: { min: -40 * u, max: 40 * u },
-      scale: { start: 1.6 * u, end: 0.6 * u },
+      x: { min: fire.x - COALS.half * 0.7 * scale, max: fire.x + COALS.half * 0.7 * scale },
+      y: { min: fire.y - 30 * scale, max: fire.y + 30 * scale },
+      lifespan: { min: 1600, max: 3200 },
+      speedY: { min: -240 * scale, max: -90 * scale },
+      speedX: { min: -46 * scale, max: 46 * scale },
+      scale: { start: 0.9 * scale, end: 0.2 * scale },
       alpha: { start: 1, end: 0 },
       color: [0xfff4b0, 0xffa030, 0xe84010],
       blendMode: 'ADD',
-      frequency: 140,
+      frequency: 170,
     })
-    .setDepth(-9);
-
-  if (freeze) {
-    for (const e of [outer, core, sparks]) {
-      e.fastForward(2500);
-      e.pause();
-    }
-  } else {
-    // Firelight breathing on the hearth, at two rates so it never looks regular.
-    scene.tweens.add({
-      targets: glow,
-      alpha: 0.5,
-      duration: 520,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-    });
-    scene.tweens.add({
-      targets: glow,
-      scaleX: glow.scaleX * 1.06,
-      scaleY: glow.scaleY * 1.1,
-      duration: 830,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-    });
-  }
+    .setDepth(-10);
+  if (freeze) sparks.fastForward(2500).pause();
 
   return {
     ...fire,
     flare() {
-      outer.setFrequency(5, 4);
-      core.setFrequency(8, 3);
-      sparks.explode(26);
-      glow.setAlpha(0.8);
-      scene.time.delayedCall(450, () => {
-        outer.setFrequency(12, 2);
-        core.setFrequency(24, 1);
-      });
+      sparks.explode(34);
+      scene.tweens.killTweensOf(glow);
+      glow.setAlpha(0.75);
+      scene.tweens.add({ targets: glow, alpha: 0, duration: 520, ease: 'Quad.out' });
     },
   };
 }

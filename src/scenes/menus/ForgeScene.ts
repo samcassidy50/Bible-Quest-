@@ -19,7 +19,7 @@ import { Button } from '../ui/Button';
 import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
 import { FONT_PIXEL, FONT_UI, tweenAsync, wait } from '../util';
 import { center, menuFrame } from './menuFrame';
-import { forgeHearth, type ForgeFire } from './forgeFire';
+import { forgeHearth, loadForgeFire, type ForgeFire } from './forgeFire';
 import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
 
 const SOFT_INK = '#7a5a3a';
@@ -41,6 +41,9 @@ export class ForgeScene extends Phaser.Scene {
   private busy = false;
   private targets: Targets = {};
   private fire!: ForgeFire;
+  /** The fire's own objects: they stay while everything over them is drawn again. */
+  private hearth = new Set<Phaser.GameObjects.GameObject>();
+  private burning = false;
 
   constructor() {
     super('forge');
@@ -50,12 +53,35 @@ export class ForgeScene extends Phaser.Scene {
     this.selected = data.selected ?? null;
     this.made = null;
     this.busy = false;
+    this.hearth.clear();
+    this.burning = false;
+  }
+
+  preload(): void {
+    loadForgeFire(this);
   }
 
   create(): void {
     // Opening the Forge settles any new recipes (the glow on the buttons stops).
     if (newRecipes(progress.save, RUNE_SOURCES).length > 0)
       progress.update((s) => markRecipesSeen(s, RUNE_SOURCES));
+    this.draw();
+  }
+
+  /** Draws the screen again for another choice, over the same fire (a new one would jump). */
+  private redraw(selected: RecipeId): void {
+    this.selected = selected;
+    this.made = null;
+    this.busy = false;
+    for (const o of [...this.children.list]) {
+      if (this.hearth.has(o)) continue;
+      this.tweens.killTweensOf(o);
+      o.destroy();
+    }
+    this.draw();
+  }
+
+  private draw(): void {
     const { width: W, height: H } = this.scale.gameSize;
     const freeze = (this.registry.get('debug') as DebugParams | undefined)?.freeze ?? false;
     const insets = toGameInsets(readSafeAreaInsets(), W, this.scale.displaySize.width);
@@ -63,7 +89,12 @@ export class ForgeScene extends Phaser.Scene {
     const bookRight = insets.left + 20 + bookW;
     const fireX = Math.round((bookRight + W - insets.right) / 2);
     const { back } = menuFrame(this, 'The Forge', 'runes', undefined, (scene) => {
-      this.fire = forgeHearth(scene, fireX, freeze);
+      if (this.hearth.size > 0) return;
+      this.fire = forgeHearth(scene, fireX, freeze, () => {
+        this.burning = true;
+        this.sync();
+      });
+      this.hearth = new Set(scene.children.list);
     });
     const save = progress.save;
     const known = knownRecipes(save, RUNE_SOURCES);
@@ -161,7 +192,7 @@ export class ForgeScene extends Phaser.Scene {
     box.setInteractive().on('pointerdown', () => {
       if (this.busy) return;
       sfx.play('uiTap');
-      this.scene.restart({ selected: id });
+      this.redraw(id);
     });
     this.targets[`recipe:${id}`] = center(box);
   }
@@ -287,7 +318,7 @@ export class ForgeScene extends Phaser.Scene {
       ease: 'Back.out',
     });
     await wait(this, fast ? 100 : 1400);
-    this.scene.restart({ selected: id });
+    this.redraw(id);
   }
 
   private sync(): void {
@@ -303,6 +334,7 @@ export class ForgeScene extends Phaser.Scene {
         ready: known.filter((r) => !!forgeIngredients(save, RUNE_SOURCES, r)),
         selected: this.selected,
         made: this.made,
+        burning: this.burning,
       },
       gameWidth: W,
       gameHeight: H,

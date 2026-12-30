@@ -87,7 +87,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Backgrounds
 
-- Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). The Forge screen's close-up fire is one whole-screen picture, `forge-hearth.png`, painted by the same script (`SCENES`), with its flames drawn in code (`src/scenes/menus/forgeFire.ts`). Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
+- Twenty-four original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). `forge-hearth.png`, painted by the same script (`SCENES`), is only the guide of the Forge screen's painting (below); the game does not load it. Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
 - Their layers are pixel art painted by `python scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
 
@@ -97,6 +97,11 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - No people in them, and nothing the passage has not reached yet (no animals before Gen 1:20, no rainbow before 9:12). They are drafts until a human approves them.
 - Layer speeds are in `src/scenes/backdrop/sceneArt.ts` (`SCENE_LAYERS`; `NO_BIRDS` there lists passages where the code-drawn birds would be wrong). Only the current passage's picture is kept in memory (`loadSceneArt` in `preload`).
 - Viewer: `?scene=backdrops&encounter=gen-001` (tap or → for the next passage).
+
+### Smooth menu screens
+
+- The Forge, Story Cards and Character screens stand in front of one smooth painting each, `src/assets/screens/<name>.webp`, painted by `scripts/art/comfy/paint_screens.py <name>` (local Qwen-Image-Edit) as `art/screens-painted/screens.json` describes it, and drawn with `screenPicture` in `src/scenes/menus/screenArt.ts`. The points of a painting that things stand on (the coals, the hero's step) are constants in its scene: check them after repainting. Never edit the pictures by hand.
+- The Forge's fire is a ten second video loop of its painting, `forge-fire.mp4` and `.webm`, made by `scripts/art/comfy/animate_forge.py --preview` (local Wan 2.2; about 12 minutes). Run it again after repainting the Forge. The video sits over the painting, which shows by itself with `&freeze=1` or where the video will not play.
 
 ## Map art
 

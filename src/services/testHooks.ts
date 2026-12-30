@@ -255,6 +255,8 @@ export interface TestState {
     ready: string[];
     selected: string | null;
     made: string | null;
+    /** The fire's loop is playing (false: the still painting shows). */
+    burning: boolean;
   } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;

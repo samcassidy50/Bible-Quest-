@@ -24,6 +24,9 @@ test('a new recipe glows on the map and in Equipment until the Forge is opened; 
   await waitFor(page, "s.scene === 'forge' && !!s.forge && !!s.targets.forge");
   let s = await state(page);
   expect(s.forge).toMatchObject({ known: ['might-2'], ready: ['might-2'], selected: 'might-2' });
+  // The fire burns in browsers that can play the loop (WebKit's test build on a PC may not).
+  if (test.info().project.name === 'android-landscape')
+    await waitFor(page, "s.scene === 'forge' && s.forge.burning");
   // Opening the Forge settles the new recipe.
   expect(s.save!.recipesSeen).toEqual(['might-2']);
   await snap(page, test.info().outputPath('forge.png'));
@@ -56,7 +59,12 @@ test('the Forge button is hidden until a recipe is found; the Forge lists locked
   // Opened directly (dev), it shows every recipe sealed.
   await page.goto('/?scene=forge&fast=1&freeze=1');
   await waitFor(page, "s.scene === 'forge' && !!s.forge");
-  expect((await state(page)).forge).toMatchObject({ known: [], ready: [], selected: null });
+  expect((await state(page)).forge).toMatchObject({
+    known: [],
+    ready: [],
+    selected: null,
+    burning: false,
+  });
   await snap(page, test.info().outputPath('forge-empty.png'));
 });
 

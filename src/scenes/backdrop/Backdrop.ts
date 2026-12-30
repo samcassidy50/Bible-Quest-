@@ -48,11 +48,15 @@ type Strip = 'far' | 'mid' | 'ground';
  * Pixel-art layers painted by scripts/art/paint_backdrops.py, named `<env>-<layer>.png`.
  * Any layer without an image falls back to the code-drawn version below.
  */
-const IMAGE_URLS = import.meta.glob<string>('../../assets/backdrops/*.png', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const IMAGE_URLS = import.meta.glob<string>(
+  // (The hearth is only the guide of the Forge's painting: menus/forgeFire.ts.)
+  ['../../assets/backdrops/*.png', '!../../assets/backdrops/forge-hearth.png'],
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
+);
 const IMAGES = Object.entries(IMAGE_URLS).map(([path, url]) => ({
   key: `bdimg-${path
     .split('/')

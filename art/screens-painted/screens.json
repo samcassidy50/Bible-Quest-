@@ -1,0 +1,19 @@
+{
+ "forge": {
+  "seed": 97,
+  "text": "A close-up of the great stone hearth of a blacksmith's forge at night. A big natural heap of rough, overlapping lumps of charcoal, some black, some glowing deep orange like embers, lies in the middle right, with golden heat shining softly between them. Soft lively painterly flames in yellow, orange and red, with feathery tips, rise from the whole width of the heap. Behind it a curved wall of old bricks glows warmly in the firelight and fades into soft darkness at the left and at the top. A smith's iron tongs hang in the shadow on the left. A plain worn stone ledge runs along the bottom.",
+  "clips": [
+   97,
+   101,
+   99
+  ]
+ },
+ "character": {
+  "seed": 97,
+  "text": "Inside a warm stone armory of long ago. On the left a wide round stone arch opens onto a golden sunrise over soft green hills, and in front of it is a low round stone step, empty, in a pool of warm light. The right half is a plain, dim, warm brown stone wall with a wooden beam above and a hanging oil lamp. A blue cloth banner hangs beside the arch. The floor is smooth worn flagstones across the whole picture. Nobody is there."
+ },
+ "cards": {
+  "seed": 97,
+  "text": "A calm wide wall inside an old stone chapel, seen straight on. The whole middle is one smooth, even, plain wall of large honey-coloured stone blocks with soft faint joints, a quiet empty surface where pictures will hang: no windows, doors or arches in it. A slender stone column stands at the far left edge and another at the far right edge, each with a small iron stand of lit candles that glow warmly on the stone. Soft golden daylight falls from above and fades gently towards the bottom, where there is a narrow strip of worn stone floor."
+ }
+}
