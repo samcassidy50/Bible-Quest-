@@ -681,6 +681,7 @@ export class IntroScene extends Phaser.Scene {
           rate: READING_SPEEDS[progress.save.settings.readingSpeed],
         },
         comfort: false,
+        angelFrom: { x: this.angel.x, y: this.angel.y },
         onPrayed: async () => {
           sfx.play('heal');
           await this.hero.act('victory');
@@ -688,8 +689,11 @@ export class IntroScene extends Phaser.Scene {
         onFinished: resolve,
         cheer: false,
       };
+      // The prayer draws the angel itself, above its darkness.
+      this.scene.get('revive').events.once('create', () => this.angel.setVisible(false));
       this.scene.launch('revive', data);
     });
+    this.angel.setVisible(true);
     this.waiting = null;
     this.hero.loop('idle');
     await Promise.all([
@@ -707,6 +711,7 @@ export class IntroScene extends Phaser.Scene {
     this.advance?.();
     this.advance = undefined;
     if (this.scene.isActive('revive')) this.scene.stop('revive');
+    this.angel.setVisible(true);
     progress.update(markIntroSeen);
     this.done = true;
     this.sync();

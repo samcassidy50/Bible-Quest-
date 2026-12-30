@@ -90,6 +90,10 @@ test('the angel intro plays through: orbs, a fall and the prayer, a question, th
   // The hero rises without the battle's "Full of life again!" words.
   expect(await loggedState(page, 's.revive && s.revive.revived')).toBeDefined();
   expect(await loggedState(page, 's.revive && s.revive.cheered')).toBeUndefined();
+  // While the hero prays, the angel hovers beside the beam of light, not in it.
+  const prayer = await loggedState(page, 's.revive && s.revive.ready');
+  const angel = prayer!.revive!.angel!;
+  expect(angel.left).toBeGreaterThanOrEqual(angel.beamRight);
 });
 
 test('a new player chooses a hero, names them, meets the angel and plays on; the hero is saved', async ({

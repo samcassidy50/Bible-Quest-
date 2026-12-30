@@ -284,6 +284,8 @@ export interface TestState {
      * the recorded clip played, or null when narration is off or the phrase has no clip.
      */
     read: RevivePhraseRead[];
+    /** The angel's left edge and the beam's right edge (null: she is not in this prayer). */
+    angel: { left: number; beamRight: number } | null;
   } | null;
   /**
    * The guardian angel's intro: the step playing (index into INTRO_STEPS), what it waits for

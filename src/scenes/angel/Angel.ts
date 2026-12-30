@@ -7,6 +7,8 @@ import { ANGEL_SHEET as SHEET } from './angelSheet';
 export const ANGEL_TEXTURE = 'angel';
 /** Same size as the hero (native → design pixels). */
 const ANGEL_SCALE = 3;
+/** From her middle to the edge of her widest wing beat, in design pixels. */
+export const ANGEL_HALF_WIDTH = SHEET.originX * ANGEL_SCALE;
 
 /** Queues the angel sheet on a loader (call from a scene's preload). */
 export function loadAngelSheet(load: Phaser.Loader.LoaderPlugin): void {
