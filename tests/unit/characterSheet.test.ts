@@ -31,6 +31,25 @@ describe('characterSheet', () => {
     expect(sheet.passagesDone).toBe(0);
   });
 
+  it('fills a bar only when the strongest blessings are set', () => {
+    const start = characterSheet(newSave(), ENCOUNTERS);
+    expect(stat(start, 'health').fill).toBeCloseTo(HERO_BASE.maxHp / (HERO_BASE.maxHp + 120));
+    expect(stat(start, 'attack').fill).toBeCloseTo(HERO_BASE.attack / (HERO_BASE.attack + 8));
+    expect(stat(start, 'healing').fill).toBe(0);
+    for (const id of ['defence', 'energy', 'ultimate']) expect(stat(start, id).fill).toBeNull();
+
+    const twoMending = [
+      { id: 'a', unlocks: 'breastplate' as const, rune: 'mending' as const },
+      { id: 'b', rune: 'mending' as const },
+    ];
+    let save = newSave();
+    for (const e of twoMending) save = recordVictory(save, e.id, 3, 3).save;
+    expect(stat(characterSheet(save, twoMending), 'healing').fill).toBeCloseTo(1 / 1.8);
+    save = setRune(save, twoMending, 'a', 'breastplate', 0);
+    save = setRune(save, twoMending, 'b', 'breastplate', 1);
+    expect(stat(characterSheet(save, twoMending), 'healing').fill).toBeCloseTo(1);
+  });
+
   it('matches the numbers a battle uses after runes and armor', () => {
     let save = newSave();
     for (const e of ENCOUNTERS) save = recordVictory(save, e.id, 3, 3).save;
