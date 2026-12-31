@@ -26,7 +26,7 @@ import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { EnergyCount } from '../icons';
 import { Orb } from '../scripture/Orb';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { pixelBox, UI, type UiBox } from '../ui/pixelUi';
 import {
   FONT_READ,
   FONT_TITLE,
@@ -66,7 +66,7 @@ export class IntroScene extends Phaser.Scene {
   private beam!: Phaser.GameObjects.Image;
   private dark!: Phaser.GameObjects.Rectangle;
   private bubble!: Phaser.GameObjects.Container;
-  private bubbleBg?: Phaser.GameObjects.Image;
+  private bubbleBg?: UiBox;
   private bubbleText!: Phaser.GameObjects.Text;
   private bubbleHint!: Phaser.GameObjects.Text;
   private verse?: Phaser.GameObjects.Container;

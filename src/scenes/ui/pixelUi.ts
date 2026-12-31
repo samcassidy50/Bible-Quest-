@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
-import panelUrl from '../../assets/ui/panel.png';
+import panelUrl from '../../assets/ui/panel-smooth.webp';
 import buttonUrl from '../../assets/ui/button.png';
 import starUrl from '../../assets/ui/star.png';
 import starEmptyUrl from '../../assets/ui/star-empty.png';
 
 /**
- * Pixel UI pieces cut from a CraftPix free pack by scripts/art/process_ui.py (credits in
- * art/README.md), shown at the hero's 3x pixel size. Panels and buttons of any size are built by
+ * The interface's pieces. Cards and menus are a smooth gold-rimmed panel painted by
+ * scripts/art/paint_ui.py, whose middle stretches to any size. The buttons and stars are still
+ * pixel pieces cut from a CraftPix free pack by scripts/art/process_ui.py (credits in
+ * art/README.md), shown at the hero's 3x pixel size; buttons of any size are built by
  * tiling the source piece's frame edges (never stretching), so the frame stays crisp.
  */
 export const UI_SCALE = 3;
@@ -17,9 +19,15 @@ export const UI = {
   starEmpty: 'ui-star-empty',
 } as const;
 
+/** The smooth panel: picture pixels per design px, and the design px at each edge that never stretch. */
+const PANEL_DENSITY = 2;
+const PANEL_SLICE = 28;
+
+/** What `pixelBox` returns. */
+export type UiBox = Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice;
+
 /** Frame widths of each tileable piece, in native pixels: left, top, right, bottom. */
 const SLICES: Record<string, [number, number, number, number]> = {
-  [UI.panel]: [14, 14, 14, 14],
   [UI.button]: [5, 4, 5, 5],
 };
 
@@ -39,7 +47,8 @@ export function loadPixelUi(load: Phaser.Loader.LoaderPlugin): void {
 
 export function useNearestFilterForUi(textures: Phaser.Textures.TextureManager): void {
   for (const key of Object.keys(URLS))
-    if (textures.exists(key)) textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    if (key !== UI.panel && textures.exists(key))
+      textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
 /** Builds (once per size) a texture of `piece` tiled to w x h native pixels. */
@@ -83,9 +92,9 @@ function tiledTexture(scene: Phaser.Scene, piece: string, w: number, h: number):
 }
 
 /**
- * A pixel-art box about `width` x `height` design pixels (rounded to whole native pixels),
- * centred on (x, y) unless an origin is set. `piece` is UI.panel (parchment) or UI.button
- * (light grey, tint it).
+ * A box `width` x `height` design pixels, centred on (x, y) unless an origin is set. `piece` is
+ * UI.panel (cream paper in a gold rim) or UI.button (pixel art, light grey, tint it; rounded to
+ * whole native pixels).
  */
 export function pixelBox(
   scene: Phaser.Scene,
@@ -94,7 +103,17 @@ export function pixelBox(
   y: number,
   width: number,
   height: number,
-): Phaser.GameObjects.Image {
+): UiBox {
+  if (piece === UI.panel) {
+    const d = PANEL_DENSITY;
+    const s = PANEL_SLICE * d;
+    // Without WebGL there are no nine-slices: the whole picture stretches instead.
+    if (scene.renderer.type !== Phaser.WEBGL)
+      return scene.add.image(x, y, piece).setDisplaySize(width, height);
+    return scene.add
+      .nineslice(x, y, piece, undefined, width * d, height * d, s, s, s, s)
+      .setScale(1 / d);
+  }
   const [l, t, r, b] = SLICES[piece]!;
   const w = Math.max(l + r + 1, Math.round(width / UI_SCALE));
   const h = Math.max(t + b + 1, Math.round(height / UI_SCALE));

@@ -6,10 +6,10 @@ in this repository, so pass its unzipped folder:
 
     python3 scripts/art/process_ui.py --pack <free-basic-pixel-art-ui-for-rpg> [--preview]
 
-Only plain pieces are used (no baked-in words): the parchment panel, blank green buttons and the
-stars. The panel and a grey button are saved as small source pieces; the game tiles their frame
-edges (never stretching) to build any size, tints the button to any colour, and shows them at 3x
-like the hero.
+Only plain pieces are used (no baked-in words): a blank green button and the stars. (Cards and
+menus use the smooth frame painted by paint_ui.py.) The button is saved as a small grey source
+piece; the game tiles its frame edges (never stretching) to build any size, tints it to any colour,
+and shows it at 3x like the hero.
 
 Outputs src/assets/ui/<name>.png and, with --preview, art/ui-preview.png. Needs Pillow.
 """
@@ -29,16 +29,6 @@ PREVIEW = ROOT / 'art' / 'ui-preview.png'
 
 def crop(sheet: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
     return sheet.crop(box)
-
-
-def remove_close_button(panel: Image.Image) -> Image.Image:
-    """The pack's panel has a close (x) button on its top-right corner; replace that corner with
-    the mirrored top-left corner."""
-    p = panel.copy()
-    c = 16
-    corner = p.crop((0, 0, c, c)).transpose(Image.FLIP_LEFT_RIGHT)
-    p.paste(corner, (p.width - c, 0))
-    return p
 
 
 def largest_part(img: Image.Image) -> Image.Image:
@@ -95,8 +85,7 @@ def build(pack: Path) -> dict[str, Image.Image]:
     buttons = Image.open(png / 'Buttons.png').convert('RGBA')
 
     # Source pieces; the game tiles them to any size (scenes/ui/pixelUi.ts, PIXEL_SLICES).
-    out = {'panel': remove_close_button(crop(win, (11, 299, 101, 373)))}
-    out['button'] = greyscale_button(crop(buttons, (308, 142, 350, 155)))
+    out = {'button': greyscale_button(crop(buttons, (308, 142, 350, 155)))}
 
     # The four large stars: the two gold ones are the most saturated; keep the first gold one and
     # the first dull one.

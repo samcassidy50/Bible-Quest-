@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FONT_UI } from '../util';
 import { sfx } from '../../services/sfx';
-import { pixelBox, UI } from './pixelUi';
+import { pixelBox, UI, type UiBox } from './pixelUi';
 import { drawGoldRing } from './goldFrame';
 
 export interface ButtonOptions {
@@ -34,7 +34,7 @@ export interface ButtonOptions {
 export class Button extends Phaser.GameObjects.Container {
   private readonly bg: Phaser.GameObjects.Graphics;
   /** The pixel-art body (null for round buttons). */
-  private readonly pixel: Phaser.GameObjects.Image | null;
+  private readonly pixel: UiBox | null;
   readonly label: Phaser.GameObjects.Text;
   private readonly hit: Phaser.GameObjects.Rectangle;
   private fill: number;

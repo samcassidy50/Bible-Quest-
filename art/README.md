@@ -419,7 +419,9 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # UI art
 
-- `src/assets/ui/` (parchment panel, blank green buttons, stars) is **third-party art** from the
+- `src/assets/ui/panel-smooth.webp` (the gold-rimmed frame of every card and menu) is original art,
+  painted in code by `python scripts/art/paint_ui.py`.
+- The rest of `src/assets/ui/` (blank buttons, stars) is **third-party art** from the
   CraftPix free pack "Free Basic Pixel Art UI for RPG" (https://craftpix.net), under the CraftPix
   file licence (https://craftpix.net/file-licenses/). Only plain pieces are used, never the
   pack's built-in words. The pack is not kept here; rebuild with

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { pixelBox, UI, type UiBox } from '../ui/pixelUi';
 import type { Question } from '../../core/content/types';
 import { Button } from '../ui/Button';
 import { FONT_READ, FONT_VERSE, tweenAsync, wait } from '../util';
@@ -34,7 +34,7 @@ export class QuestionCard extends Phaser.GameObjects.Container {
   private readonly cardH: number;
   /** Where the wrong-answer message starts: just under the answers. */
   private readonly feedbackTop: number;
-  private card: Phaser.GameObjects.Image;
+  private card: UiBox;
   private answered = false;
   private timerBar?: Phaser.GameObjects.Graphics;
   private timerTween?: Phaser.Tweens.Tween;
