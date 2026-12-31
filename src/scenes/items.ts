@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { SpecialId } from '../core/battle/types';
 import { iconSprite } from './icons';
 
