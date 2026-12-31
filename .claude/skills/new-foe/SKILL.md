@@ -1,12 +1,11 @@
 ---
 name: new-foe
-description: Propose, paint, restyle and register a new Bible Quest foe sprite (painted in code by scripts/art/paint_foes.py, then its idle and attack rows redrawn by local SDXL img2img). Use when the user asks for a new monster or foe, a better foe for an encounter, or when the new-encounter flow needs a foe.
+description: Proposes, paints, restyles and registers a new Bible Quest foe sprite (painted in code by scripts/art/paint_foes.py, then its idle and attack rows redrawn by local SDXL img2img). Use when the user asks for a new monster or foe, a better foe for an encounter, or when a new encounter needs a foe.
 ---
 
 # New foe
 
-Every new foe goes one route, the one that made the thunder-cloud, viper, deluge, whirlwind,
-pecking-crow and empty-basket:
+Every new foe goes one route:
 
 1. **Paint** every frame in code (`scripts/art/paint_foes.py`, engine `foe_engine.py`).
 2. **Restyle** the idle and attack rows with SDXL img2img, one frame at a time, the painted frame as
@@ -16,8 +15,9 @@ pecking-crow and empty-basket:
    death from code or the painter.
 4. **Register** it by hand (`FOE_SPRITES`, `FoeSprite.ts`) and check it in the gallery.
 
-The body-plan rig (`scripts/art/foe_rig/`, `parts`/`frames` finishers) is retired for new foes:
-its art was flat and its motion stiff. Only `famine-cow` still uses it.
+For a smooth, hand-painted foe instead of pixel art, step 2 onwards is the `/smooth-foe` skill (Qwen-Image-Edit).
+
+Do not use the body-plan rig (`scripts/art/foe_rig/`); it is kept only for `famine-cow`.
 
 Two stops for the user: they approve the **proposal** (concept + painted preview) and then look at
 the **finished foe** in the gallery. Never skip the first stop.
@@ -78,7 +78,7 @@ the **finished foe** in the gallery. Never skip the first stop.
 6. Tell the user the art is an **AI draft**. When they approve it, set its `status` in
    `PAINTED_FOES` to `'approved'`.
 
-## Called from the new-encounter flow
+## Art for a whole encounter
 
 Input: the encounter id and section. Do steps 1–3 for each section foe that needs new art; the
 proposal stop still applies (batch all of an encounter's proposals into one message).

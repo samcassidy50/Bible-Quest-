@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { buttonBox, panelBox } from '../ui/pixelUi';
 
 /** Parchment tint for the pixel name plates. */
 const PLATE = 0xfff0c8;
@@ -33,6 +33,7 @@ import {
 } from '../../core/map/worldMap';
 import { markSeenOnMap, totalStars } from '../../core/progress/progress';
 import { newRecipes, runesToSet } from '../../core/progress/runes';
+import { newCards } from '../../core/progress/storyCards';
 import { pulseGlow } from '../ui/pulseGlow';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
@@ -41,8 +42,8 @@ import { recordNameShown, updateTestState } from '../../services/testHooks';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { currentHeroName } from '../hero/heroName';
 import { Button } from '../ui/Button';
-import { FONT_PIXEL, FONT_READ, tweenAsync, wait } from '../util';
-import { CAVE_TEXTURE, MAP_ART_SCALE, mapTexture } from './mapArt';
+import { FONT_HEADING, FONT_READ, tweenAsync, wait } from '../util';
+import { caveMouth, drawMapArt, loadMapArt } from './mapArt';
 import { dashedPath, pointAlong } from '../../core/map/roads';
 
 const INK = 0x3a2410;
@@ -97,6 +98,7 @@ interface Marker {
 export class MapScene extends Phaser.Scene {
   /** The Equipment button glows: a Forge recipe was found and not yet seen at the Forge. */
   private equipmentGlow = false;
+  private cardsGlow = false;
   private debug!: DebugParams;
   private mapId: MapId = 'genesis';
   private world!: WorldMap;
@@ -125,8 +127,20 @@ export class MapScene extends Phaser.Scene {
     super('map');
   }
 
-  create(): void {
+  /** Settles which map to show, so that only its art is loaded. */
+  preload(): void {
     this.debug = this.registry.get('debug') as DebugParams;
+    const save = progress.save;
+    const unlockAll = this.unlockAll();
+    const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
+    this.mapId =
+      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
+    this.registry.set('mapId', this.mapId);
+    this.world = worldMap(this.mapId);
+    loadMapArt(this, this.mapId);
+  }
+
+  create(): void {
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
     this.time.timeScale = timeScale;
@@ -144,11 +158,6 @@ export class MapScene extends Phaser.Scene {
 
     const save = progress.save;
     const unlockAll = this.unlockAll();
-    const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
-    this.mapId =
-      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
-    this.registry.set('mapId', this.mapId);
-    this.world = worldMap(this.mapId);
     const nodes = nodesOn(this.mapId);
 
     const { width: W, height: H } = this.scale.gameSize;
@@ -222,10 +231,10 @@ export class MapScene extends Phaser.Scene {
 
   // ── Drawing ────────────────────────────────────────────────────────────────
 
-  /** The parchment map (scripts/art/paint_map.py), scaled up from its pixel art. */
+  /** The parchment map (scripts/art/paint_map_smooth.py). */
   private drawMapArt(mapH: number): void {
     this.add.rectangle(0, 0, this.world.width, mapH, MAP_EDGE).setOrigin(0);
-    this.add.image(0, 0, mapTexture(this.mapId)).setOrigin(0).setScale(MAP_ART_SCALE);
+    drawMapArt(this, this.mapId);
   }
 
   private drawRegions(): void {
@@ -272,7 +281,7 @@ export class MapScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const w = Math.max(title.width, sub.width) + 40;
-    const plate = pixelBox(this, UI.button, 0, 0, w, 74).setTint(PLATE);
+    const plate = buttonBox(this, 0, 0, w, 74, PLATE);
     const post = this.add.rectangle(0, 58, 10, 50, 0x6b4a22).setStrokeStyle(2, INK);
     // Above the fork, clear of the hero who waits there and of the neighbouring name plates.
     return this.add.container(fork.x + 20, fork.y - 230, [post, plate, title, sub]).setDepth(15);
@@ -296,7 +305,7 @@ export class MapScene extends Phaser.Scene {
       .text(0, 14, 'Tap to travel ▶', { fontFamily: FONT_READ, fontSize: '16px', color: '#6b4a22' })
       .setOrigin(0.5);
     const w = Math.max(title.width, sub.width) + 36;
-    const plate = pixelBox(this, UI.button, 0, 0, w, 66).setTint(PLATE);
+    const plate = buttonBox(this, 0, 0, w, 66, PLATE);
     const post = this.add.rectangle(0, 56, 10, 48, 0x6b4a22).setStrokeStyle(2, INK);
     const hit = this.add.rectangle(0, 10, w, 110, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
@@ -331,14 +340,12 @@ export class MapScene extends Phaser.Scene {
           radius: 27,
           label: worldMap(id).short,
           fontSize: 19,
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fill: 0x6b4a22,
           onTap: () => this.switchTo(id),
         }),
     );
-    const panel = this.add
-      .container(x, y, [pixelBox(this, UI.panel, 0, 0, w, h), ...buttons])
-      .setDepth(60);
+    const panel = this.add.container(x, y, [panelBox(this, 0, 0, w, h), ...buttons]).setDepth(60);
     pinToScreen(panel);
     this.mapList = {
       panel,
@@ -383,7 +390,7 @@ export class MapScene extends Phaser.Scene {
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, PLATE_Y, label.width + 22, 26).setTint(PLATE);
+    const plate = buttonBox(this, 0, PLATE_Y, label.width + 22, 26, PLATE);
     const stars = progress.save.completed[node.id]?.stars ?? 0;
     const starText = this.add
       .text(0, PLATE_Y + 21, state === 'done' ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '', {
@@ -451,7 +458,7 @@ export class MapScene extends Phaser.Scene {
       return o;
     };
 
-    fixed(pixelBox(this, UI.button, W / 2, ins.top + 41, 480, 63).setTint(PLATE));
+    fixed(buttonBox(this, W / 2, ins.top + 41, 480, 63, PLATE));
     fixed(
       this.add
         .text(W / 2, ins.top + 41, this.world.title, {
@@ -480,7 +487,7 @@ export class MapScene extends Phaser.Scene {
     fixed(
       this.add
         .text(stars.x - stars.width - 22, ins.top + 41, name, {
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fontSize: '26px',
           fontStyle: 'bold',
           color: '#fdf6e3',
@@ -501,7 +508,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label: `🗺️ ${other ? worldMap(other).short : 'Maps'}`,
           fontSize: 19,
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fill: 0x6b4a22,
           onTap: () => {
             if (this.revealing) return;
@@ -515,9 +522,11 @@ export class MapScene extends Phaser.Scene {
 
     const toSet = runesToSet(progress.save, RUNE_SOURCES);
     this.equipmentGlow = newRecipes(progress.save, RUNE_SOURCES).length > 0;
+    const built = ENCOUNTERS.map((e) => e.id);
+    this.cardsGlow = newCards(progress.save, built).length > 0;
     const items: [string, string, number][] = [
       ['runes', toSet > 0 ? `🛡️ Equipment (${toSet})` : '🛡️ Equipment', 0x8e44ad],
-      ['journal', '📖 Journal', 0x2e86de],
+      ['cards', '📖 Story Cards', 0x2e86de],
       ['settings', '⚙️ Settings', 0x6b4a22],
     ];
     items.forEach(([key, label, fill], i) => {
@@ -528,7 +537,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label,
           fontSize: 20,
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fill,
           onTap: () => this.scene.start(key),
         }),
@@ -536,6 +545,8 @@ export class MapScene extends Phaser.Scene {
       this.menu.set(key, b);
       // A new Forge recipe: Equipment glows until the player opens the Forge.
       if (key === 'runes' && this.equipmentGlow) fixed(pulseGlow(this, b, 200, 56)).setDepth(49.5);
+      // A story card won but not seen yet: its window is waiting to light up.
+      if (key === 'cards' && this.cardsGlow) fixed(pulseGlow(this, b, 200, 56)).setDepth(49.5);
     });
   }
 
@@ -586,7 +597,7 @@ export class MapScene extends Phaser.Scene {
     const cw = 560;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
+    const bg = panelBox(this, 0, 0, cw, ch);
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, enc.title, {
       fontFamily: FONT_READ,
       fontSize: '30px',
@@ -614,7 +625,7 @@ export class MapScene extends Phaser.Scene {
       radius: 36,
       label: done ? 'Play again' : 'Begin',
       fontSize: 26,
-      fontFamily: FONT_PIXEL,
+      fontFamily: FONT_HEADING,
       fill: 0x27ae60,
       onTap: () => this.begin(id),
     });
@@ -642,7 +653,7 @@ export class MapScene extends Phaser.Scene {
     const trial = getTrial(node.id);
     const c = this.add.container(node.x, node.y).setDepth(10);
     const glow = this.add.circle(0, 8, 26, 0xf4c95d, done ? 0 : 0.4);
-    const cave = this.add.image(0, 2, CAVE_TEXTURE).setScale(MAP_ART_SCALE * 0.75);
+    const cave = caveMouth(this, 0, 2);
     const label = this.add
       .text(0, PLATE_Y + 5, trial.title, {
         fontFamily: FONT_READ,
@@ -651,7 +662,7 @@ export class MapScene extends Phaser.Scene {
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, PLATE_Y + 6, label.width + 22, 26).setTint(PLATE);
+    const plate = buttonBox(this, 0, PLATE_Y + 6, label.width + 22, 26, PLATE);
     const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
       if (this.drag.moved || this.revealing) return;
@@ -680,7 +691,7 @@ export class MapScene extends Phaser.Scene {
     const cw = 600;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
+    const bg = panelBox(this, 0, 0, cw, ch);
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, trial.title, {
       fontFamily: FONT_READ,
       fontSize: '28px',
@@ -852,6 +863,7 @@ export class MapScene extends Phaser.Scene {
       ),
       mapChoosing: !!this.choiceSign,
       mapEquipmentGlow: this.equipmentGlow,
+      mapCardsGlow: this.cardsGlow,
       mapTrials: trialStates(progress.save, this.unlockAll()),
     });
   }

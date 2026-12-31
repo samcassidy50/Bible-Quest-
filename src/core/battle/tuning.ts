@@ -12,6 +12,11 @@ export const TUNING = {
   sword: { powered: 4, base: 1.5 },
   /** Shield also lands a normal (1×) hit when powered. */
   shield: { poweredBlocks: 2, baseBlocks: 1, poweredHit: 1 },
+  /**
+   * Shepherd's Sling: a light hit that, after a right answer, makes the foe miss its next turn.
+   * A boss is only shaken: its next hit lands at `bossWeaken` of its strength.
+   */
+  sling: { powered: 2, base: 1, bossWeaken: 0.5 },
   /** Breastplate: a heal orb appears in each reading between fights; it heals this fraction of max HP. */
   breastplate: { orbHeal: 0.25 },
   /** Sandals: every energy orb collected gives this much extra energy. */
@@ -22,7 +27,27 @@ export const TUNING = {
   faith: { max: 5, perCorrect: 1, streakLength: 3, streakBonus: 1 },
 
   /** Energy from reading orbs; each special costs some (docs/DESIGN.md §2.6). */
-  energy: { max: 10, cost: { sword: 3, shield: 2 } },
+  energy: { max: 10, cost: { sword: 3, shield: 2, sling: 2 } },
+
+  /**
+   * Foe habits (core/battle/habits.ts). A strike lands hard because the turn spent charging
+   * does nothing; a burning hit is weaker, and its ticks make up the rest. Set so win rates stay
+   * where they were without habits. Health is a multiple of the foe's own: enough that a normal charging foe takes 3 right answers and a boss
+   * with a strike 4, so the player sees what they do.
+   */
+  habits: {
+    strike: 1.5,
+    stormBossStrike: 1.8,
+    burnHit: 0.6,
+    burnTick: 0.2,
+    burnTicks: 2,
+    chargeHealth: 1.45,
+    bossHealth: 1.3,
+    /** A drain heals by all it does, so it hits a little softer. */
+    drainHit: 0.75,
+    /** A foe's armor, as a multiple of the hero's attack: one right-answer Attack. */
+    armor: 3,
+  },
 
   /**
    * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each

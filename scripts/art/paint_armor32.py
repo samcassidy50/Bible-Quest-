@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Paints the 32 px Breastplate and Sandals icons in the look of the Idylwild ability icons
+Paints the 32 px Breastplate, Sandals and Shepherd's Sling icons in the look of the Idylwild ability icons
 (icons32.png: black outline, steel and leather ramps lit from the upper left). Original designs,
-deterministic. They are both the action-button icons and the armor the angel presents.
+deterministic. They are both the action-button icons and the gifts the angel presents.
 
     python3 scripts/art/paint_armor32.py            # writes src/assets/items/armor32.png
     python3 scripts/art/paint_armor32.py --preview  # also art/armor32-preview.png (8x, beside icons32)
@@ -10,6 +10,7 @@ deterministic. They are both the action-button icons and the armor the angel pre
 One 32x32 cell per icon, in ORDER (keep in sync with ARMOR_ORDER in src/scenes/icons.ts).
   - breastplate: steel cuirass with round shoulder guards, gold trim and a red heart.
   - sandals: one strapped sandal with a gold buckle and a small white wing at the heel.
+  - sling: a leather pouch cradling a stone, on two cords that meet in a finger loop.
 Needs Pillow.
 """
 
@@ -29,7 +30,7 @@ OUT = ROOT / 'src' / 'assets' / 'items' / 'armor32.png'
 PREVIEW = ROOT / 'art' / 'armor32-preview.png'
 ICONS32 = ROOT / 'src' / 'assets' / 'items' / 'icons32.png'
 N = 32
-ORDER = ['breastplate', 'sandals']
+ORDER = ['breastplate', 'sandals', 'sling']
 
 Color = tuple[int, int, int, int]
 Mask = set[tuple[int, int]]
@@ -244,7 +245,36 @@ def sandals() -> Icon:
     return icon
 
 
-PAINTERS = {'breastplate': breastplate, 'sandals': sandals}
+# ---------------------------------------------------------------- sling
+
+
+def sling() -> Icon:
+    icon = Icon()
+    # Two cords from the ends of the pouch up to the finger loop, the far one darker.
+    far = strap(19, 19, 25, 7, 2)
+    shade_edges(icon, far, LEATHER)
+    near = strap(3, 18, 12, 8, 2) | strap(12, 8, 24, 5, 2)
+    shade_edges(icon, near, LEATHER[1:])
+    loop = ellipse(26, 5, 3.6, 3.6) - ellipse(26, 5, 1.6, 1.6)
+    shade_edges(icon, loop, LEATHER[1:])
+    # The stone, round and pale, sits in the pouch.
+    stone = ellipse(11.5, 17.5, 6.6, 6.2)
+    for x, y in stone:
+        v = 1 - ((x - 8.5) ** 2 + (y - 14.5) ** 2) ** 0.5 / 10
+        icon.put(x, y, STEEL[max(1, min(6, round(v * 6)))])
+    pouch = {p for p in ellipse(11.5, 19, 10, 8.4) if p[1] >= 19 + abs(p[0] - 11.5) * -0.12}
+    shade_cylinder(icon, pouch, LEATHER, peak=0.3, lift=0.0)
+    for x in range(3, 21):  # a lit lip, and stitches under it
+        ys = [y for px, y in pouch if px == x]
+        if ys:
+            icon.put(x, min(ys), LEATHER[4])
+            if x % 3 == 0 and len(ys) > 4:
+                icon.put(x, min(ys) + 2, LEATHER[4])
+    icon.outline()
+    return icon
+
+
+PAINTERS = {'breastplate': breastplate, 'sandals': sandals, 'sling': sling}
 
 
 def main() -> None:

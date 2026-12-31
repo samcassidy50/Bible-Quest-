@@ -8,8 +8,8 @@ export const HERO_GIRL_SHEET = {
   frameWidth: 116,
   frameHeight: 111,
   originX: 58,
-  originY: 110,
+  originY: 109,
   /** Height of the standing hero in native pixels. */
   standingHeight: 64,
-  frameCount: 48,
+  frameCount: 54,
 } as const;

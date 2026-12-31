@@ -1,0 +1,24 @@
+{
+ "attack": {
+  "0": "A small round glowing blue-white water orb with swirls of water around it floats in front of it on the left.",
+  "1": "A round glowing blue-white water orb with rings of water floats in front of it on the left.",
+  "2": "A big round glowing blue-white water orb floats in front of it on the left, joined to its body by streams of water.",
+  "3": "It blasts a big blue-white water orb to the left, with straight rays of water trailing back to the right.",
+  "4": "It blasts a very big blue-white water orb to the left, with long straight rays of water trailing back to the right.",
+  "5": "It blasts a smaller blue-white water orb to the left, with rays of water trailing back to the right.",
+  "6": "There is no orb.",
+  "7": "There is no orb."
+ },
+ "hurt": {
+  "0": "There is no orb.",
+  "1": "There is no orb.",
+  "2": "There is no orb.",
+  "3": "It is being struck: keep the small white star-shaped splash on the left of its head. There is no orb."
+ },
+ "death": {
+  "2": "Its body is bursting into water splashes and drops, with no face.",
+  "3": "Its body is bursting into water splashes and drops, with no face.",
+  "4": "Only separate round drops.",
+  "5": "Only a few small separate round drops."
+ }
+}

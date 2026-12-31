@@ -1,29 +1,58 @@
 import Phaser from 'phaser';
 import { RUNE_SOURCES } from '../../content';
-import { characterSheet } from '../../core/progress/characterSheet';
+import { characterSheet, type StatLine } from '../../core/progress/characterSheet';
 import { RUNES } from '../../core/battle/runes';
+import type { SpecialId } from '../../core/battle/types';
 import { runeIcon } from '../runeIcon';
 import { progress } from '../../services/progress';
+import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
 import { recordNameShown, updateTestState } from '../../services/testHooks';
 import { savedHeroName } from '../hero/heroName';
 import { ACTION_INFO } from '../battle/actionInfo';
+import { glowTexture } from '../fx/light';
 import { HERO_SCALE, HeroSprite, currentHero } from '../hero/HeroSprite';
-import { iconSprite } from '../icons';
+import { iconSprite, type IconId } from '../icons';
 import { Button } from '../ui/Button';
-import { PIXEL_INK, pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
+import { drawGoldBar, drawGlossyFill, drawGoldRing } from '../ui/goldFrame';
+import { PANEL_INK } from '../ui/pixelUi';
 import { FONT_UI } from '../util';
 import type { DebugParams } from '../../core/debugParams';
 import { center, menuFrame } from './menuFrame';
+import { loadScreenArt, screenPicture } from './screenArt';
 
-const SOFT_INK = '#7a5a3a';
+const SOFT_INK = '#6b4a2c';
+/** Middle of the round step the hero stands on, in the painting's pixels. */
+const STEP = { x: 330, y: 646 };
+/** The hero's gear, down each side of them. */
+const GEAR: (SpecialId | 'ultimate')[][] = [
+  ['sword', 'shield', 'sling'],
+  ['breastplate', 'sandals', 'ultimate'],
+];
+const SLOT_R = 40;
+
+const STAT_LOOK: Record<StatLine['id'], { icon: IconId; bar: [number, number, number] }> = {
+  health: { icon: 'move-drain', bar: [0x9c2f22, 0xe2574a, 0xf07a6c] },
+  attack: { icon: 'attack', bar: [0xa8540f, 0xf0922e, 0xffb45c] },
+  defence: { icon: 'shield', bar: [0, 0, 0] },
+  healing: { icon: 'breastplate', bar: [0x1f7a3e, 0x3fb765, 0x6fd48c] },
+  energy: { icon: 'energy', bar: [0, 0, 0] },
+  ultimate: { icon: 'ultimate', bar: [0, 0, 0] },
+};
+
+type Targets = Record<string, { x: number; y: number }>;
 
 /**
- * Character sheet: the chosen hero with the armor they have earned, and their battle stats
- * (core/progress/characterSheet.ts, the same numbers a fight uses). Pixel UI throughout.
+ * Character sheet: the chosen hero standing in a painted armory between the pieces of armor they
+ * have earned (dark until then), and their battle stats, a tile each
+ * (core/progress/characterSheet.ts, the same numbers a fight uses).
  */
 export class CharacterScene extends Phaser.Scene {
   constructor() {
     super('character');
+  }
+
+  preload(): void {
+    loadScreenArt(this, 'character');
   }
 
   create(): void {
@@ -32,132 +61,75 @@ export class CharacterScene extends Phaser.Scene {
     const heading = savedHeroName(this) ?? 'Your Hero';
     recordNameShown('character', heading);
     const { width: W, height: H } = this.scale.gameSize;
-    // A warm painted Goshen evening behind the parchment.
-    const { insets, back } = menuFrame(this, heading, 'map', undefined, 'goshen');
+    let step = { x: 0, y: 0 };
+    const { insets, back } = menuFrame(this, heading, 'map', undefined, () => {
+      // The hero's side takes the left two fifths, clear of the notch.
+      const x = insetLeft(this) + (W * 0.42) / 2;
+      step = screenPicture(this, 'character', { px: STEP.x, x }).at(STEP.x, STEP.y);
+    });
     const sheet = characterSheet(progress.save, RUNE_SOURCES);
-    const targets: Record<string, { x: number; y: number }> = { back: center(back) };
+    const targets: Targets = { back: center(back) };
+    const top = insets.top + 100;
+    const bottom = H - insets.bottom - 20;
 
-    const top = insets.top + 96;
-    const bottom = H - insets.bottom - 24;
-    const ph = bottom - top;
-    const gap = 24;
-    const leftW = 330;
-    const total = Math.min(W - insets.left - insets.right - 48, 1180);
-    const x0 = (W - total) / 2;
-    const rightW = total - leftW - gap;
-
-    // ── Left: the hero, their armor, stars ──────────────────────────────────────
-    const lx = x0 + leftW / 2;
-    pixelBox(this, UI.panel, lx, top + ph / 2, leftW, ph);
-    this.add.circle(lx, top + 168, 92, 0xfff1b0, 0.75);
-    const hero = new HeroSprite(this, lx, top + 262).setScale(HERO_SCALE * 1.15);
+    // ── The hero between their gear ─────────────────────────────────────
+    const footY = Math.min(step.y, bottom - 104);
+    if (!debug.freeze) this.breathingLight(step.x, footY - 150);
+    this.add.ellipse(step.x, footY, 210, 30, 0x2a1608, 0.35);
+    const hero = new HeroSprite(this, step.x, footY).setScale(HERO_SCALE * 1.75);
     hero.frozen = debug.freeze;
     hero.loop('idle');
 
-    const armorY = top + 318;
-    this.add
-      .text(lx, armorY, 'Armor', {
-        fontFamily: FONT_UI,
-        fontSize: '22px',
-        fontStyle: 'bold',
-        color: PIXEL_INK,
-      })
-      .setOrigin(0.5, 0);
     const pieces = [...sheet.armor, ...(sheet.ultimate ? (['ultimate'] as const) : [])];
-    if (pieces.length === 0) {
-      this.add
-        .text(lx, armorY + 36, 'None yet: win passages\non the map to earn it.', {
-          fontFamily: FONT_UI,
-          fontSize: '17px',
-          color: SOFT_INK,
-          align: 'center',
-        })
-        .setOrigin(0.5, 0);
-    } else {
-      const step = 58;
-      pieces.forEach((id, i) => {
-        const x = lx + (i - (pieces.length - 1) / 2) * step;
-        pixelBox(this, UI.button, x, armorY + 58, 52, 52).setTint(0x3a3166);
-        iconSprite(this, id, 2).setPosition(x, armorY + 56);
-      });
-      const names = pieces.map((id) => ACTION_INFO[id].short).join(' · ');
-      this.add
-        .text(lx, armorY + 92, names, {
-          fontFamily: FONT_UI,
-          fontSize: '15px',
-          color: SOFT_INK,
-          align: 'center',
-          wordWrap: { width: leftW - 60 },
-        })
-        .setOrigin(0.5, 0);
-    }
+    const slotStep = (footY - top - 10) / 3;
+    GEAR.forEach((ids, side) =>
+      ids.forEach((id, i) =>
+        this.gearSlot(
+          id,
+          step.x + (side ? 1 : -1) * 188,
+          top + SLOT_R + 6 + i * slotStep,
+          pieces.includes(id),
+        ),
+      ),
+    );
 
+    // Stars and passages, then the two buttons, under the step.
     this.add
-      .text(lx, bottom - 112, `★ ${sheet.stars} stars · ${sheet.passagesDone} passages`, {
+      .text(step.x, bottom - 76, `★ ${sheet.stars} stars  ·  ${sheet.passagesDone} passages`, {
         fontFamily: FONT_UI,
-        fontSize: '19px',
+        fontSize: '20px',
         fontStyle: 'bold',
-        color: '#b07d00',
+        color: '#ffe08a',
+        stroke: '#2a1608',
+        strokeThickness: 5,
       })
       .setOrigin(0.5);
-    const change = new Button(this, lx - 76, bottom - 62, {
-      width: 144,
-      height: 54,
-      label: 'Change hero',
-      fontSize: 18,
-      fill: 0x8e6bd8,
-      onTap: () => {
-        this.registry.set('heroSelectNext', 'character');
-        this.scene.start('heroSelect');
-      },
-    });
-    targets['change-hero'] = center(change);
-    const rename = new Button(this, lx + 76, bottom - 62, {
-      width: 144,
-      height: 54,
-      label: 'Change name',
-      fontSize: 18,
-      fill: 0x8e6bd8,
-      onTap: () => {
-        this.registry.set('heroNameNext', 'character');
-        this.scene.start('heroName');
-      },
-    });
-    targets['change-name'] = center(rename);
-
-    // ── Right: the stats ────────────────────────────────────────────────────────
-    const rx = x0 + leftW + gap;
-    pixelBox(this, UI.panel, rx + rightW / 2, top + ph / 2, rightW, ph);
-    const pad = 16 * UI_SCALE;
-    const rowH = (ph - pad * 2) / sheet.stats.length;
-    sheet.stats.forEach((stat, i) => {
-      const y = top + pad + i * rowH;
-      if (i > 0) this.add.rectangle(rx + pad, y, rightW - pad * 2, 3, 0xc9b27a).setOrigin(0, 0.5);
-      const label = this.add.text(rx + pad, y + 10, stat.label, {
-        fontFamily: FONT_UI,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: PIXEL_INK,
-      });
-      this.add
-        .text(rx + rightW - pad, y + 8, stat.value, {
-          fontFamily: FONT_UI,
-          fontSize: '30px',
-          fontStyle: 'bold',
-          color: '#8a5a00',
-        })
-        .setOrigin(1, 0);
-      this.add.text(rx + pad, y + 40, stat.detail, {
-        fontFamily: FONT_UI,
-        fontSize: '16px',
-        color: SOFT_INK,
-        wordWrap: { width: rightW - pad * 2 - 150, useAdvancedWrap: true },
-      });
-      // The set blessings that change this stat, in their item's colour.
-      stat.runes.forEach((kind, n) =>
-        runeIcon(this, rx + pad + label.width + 22 + n * 30, y + 24, 24, RUNES[kind].item, kind),
+    const button = (label: string, side: number, next: string, scene: string) =>
+      center(
+        new Button(this, step.x + side * 92, bottom - 28, {
+          width: 174,
+          height: 56,
+          label,
+          fontSize: 20,
+          fill: 0x8e6bd8,
+          onTap: () => {
+            this.registry.set(next, 'character');
+            this.scene.start(scene);
+          },
+        }),
       );
-    });
+    targets['change-hero'] = button('Change hero', -1, 'heroSelectNext', 'heroSelect');
+    targets['change-name'] = button('Change name', 1, 'heroNameNext', 'heroName');
+
+    // ── The stats: two columns of tiles ─────────────────────────────────
+    const gap = 14;
+    const left = Math.max(step.x + 188 + SLOT_R + 24, W * 0.44);
+    const right = W - insets.right - 24;
+    const w = (right - left - gap) / 2;
+    const h = (bottom - top - gap * 2) / 3;
+    sheet.stats.forEach((stat, i) =>
+      this.statTile(stat, left + (i % 2) * (w + gap), top + Math.floor(i / 2) * (h + gap), w, h),
+    );
 
     updateTestState({
       ready: true,
@@ -172,4 +144,108 @@ export class CharacterScene extends Phaser.Scene {
       },
     });
   }
+
+  /** Morning light swelling and fading behind the hero. */
+  private breathingLight(x: number, y: number): void {
+    const light = this.add
+      .image(x, y, glowTexture(this.textures))
+      .setDisplaySize(460, 460)
+      .setTint(0xffd98a)
+      .setAlpha(0.25)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({
+      targets: light,
+      alpha: 0.5,
+      duration: 2400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.inOut',
+    });
+  }
+
+  /** One piece of gear in a gold ring with its name; a dark shape until it is earned. */
+  private gearSlot(id: SpecialId | 'ultimate', x: number, y: number, owned: boolean): void {
+    const ring = this.add.graphics({ x, y });
+    drawGoldRing(ring, SLOT_R, owned ? 0x3a3166 : 0x2a2230);
+    const icon = iconSprite(this, id, 54).setPosition(x, y);
+    if (!owned) {
+      ring.setAlpha(0.75);
+      icon.setTintFill(0x000000).setAlpha(0.45);
+    }
+    this.add
+      .text(x, y + SLOT_R + 5, owned ? ACTION_INFO[id].short : '???', {
+        fontFamily: FONT_UI,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: owned ? '#fff1c4' : '#d8c8ac',
+        stroke: '#2a1608',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5, 0);
+  }
+
+  /** A stat: its picture, name and number, a bar where it can grow, and what it means. */
+  private statTile(stat: StatLine, x: number, y: number, w: number, h: number): void {
+    const look = STAT_LOOK[stat.id];
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(x + 2, y + 5, w, h, 18);
+    g.fillStyle(0x8a5a1c).fillRoundedRect(x, y, w, h, 18);
+    g.fillStyle(0xe8b34a).fillRoundedRect(x + 2, y + 2, w - 4, h - 4, 16);
+    g.fillStyle(0xf8ebca).fillRoundedRect(x + 5, y + 5, w - 10, h - 10, 13);
+    g.fillStyle(0xffffff, 0.35).fillRoundedRect(x + 9, y + 8, w - 18, 20, 9);
+
+    const pad = 18;
+    iconSprite(this, look.icon, 46).setPosition(x + pad + 22, y + 36);
+    const label = this.add
+      .text(x + pad + 54, y + 36, stat.label, {
+        fontFamily: FONT_UI,
+        fontSize: '23px',
+        fontStyle: 'bold',
+        color: PANEL_INK,
+      })
+      .setOrigin(0, 0.5);
+    const value = this.add
+      .text(x + w - pad, y + 36, stat.value, {
+        fontFamily: FONT_UI,
+        fontSize: '27px',
+        fontStyle: 'bold',
+        color: '#9a5200',
+      })
+      .setOrigin(1, 0.5);
+    // The set blessings that change this stat, in their item's colour.
+    const room = value.x - value.width - (label.x + label.width);
+    const size = Math.min(26, (room - 12) / Math.max(1, stat.runes.length));
+    stat.runes.forEach((kind, n) =>
+      runeIcon(
+        this,
+        label.x + label.width + 6 + size * (n + 0.5),
+        y + 36,
+        size - 2,
+        RUNES[kind].item,
+        kind,
+      ),
+    );
+
+    let textY = y + 66;
+    if (stat.fill !== null) {
+      const bar = { x: x + pad + 6, y: y + 70, w: w - 2 * pad - 12, h: 12 };
+      drawGoldBar(g, bar.x, bar.y, bar.w, bar.h, 4, 5);
+      const [base, main, stripe] = look.bar;
+      drawGlossyFill(g, bar.x, bar.y, bar.w * stat.fill, bar.h, { base, main, stripe }, 5, 20);
+      textY = y + 94;
+    }
+    const detail = this.add.text(x + pad, textY, stat.detail, {
+      fontFamily: FONT_UI,
+      fontSize: '20px',
+      color: SOFT_INK,
+      wordWrap: { width: w - 2 * pad, useAdvancedWrap: true },
+    });
+    // Long explanations shrink to stay in the tile.
+    for (let px = 19; detail.height > y + h - 10 - textY && px >= 12; px--) detail.setFontSize(px);
+  }
+}
+
+/** Left safe inset in game pixels (needed before menuFrame returns it). */
+function insetLeft(scene: Phaser.Scene): number {
+  return toGameInsets(readSafeAreaInsets(), scene.scale.width, scene.scale.displaySize.width).left;
 }

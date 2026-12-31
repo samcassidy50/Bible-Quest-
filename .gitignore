@@ -20,6 +20,9 @@ art/hero-preview.png
 backdrop-previews/
 map-previews/
 __pycache__/
+art/story-cards-check.png
+art/story-cards-animated/check.png
+art/screens-painted/check.png
 
 # Local APK copies for side-loading
 builds/
@@ -31,3 +34,8 @@ dist-share/
 
 # Pixel lab sheets (scripts/art/pixel_levels.py; dev page /pixel-lab.html)
 art/pixel-lab/
+
+# Foe work images (trials, guides, single frames): hundreds of MB, so they stay on the PC that made
+# them. Their prompts and notes are tracked.
+art/foe-wip/**/*.png
+art/foe-wip/**/*.gif

@@ -14,12 +14,30 @@ export interface BattleTestState {
   foeSprite: string | null;
   /** Sprite-foe states played by the current foe, oldest first. */
   foeAnims: string[];
+  /** How far from the hero the last foe attack was made (null before the first). */
+  foeStrikeGap: number | null;
   foeHp: number;
   /** HP the foe's bar is showing (lags `foeHp` until the hit lands). */
   foeBarHp: number;
   /** The second foe of a pair while it stands (null for a single foe), and its HP. */
   backFoeId: string | null;
   backFoeHp: number;
+  /** What each standing foe will do on its next turn (core/battle/habits.ts). */
+  nextMove: string;
+  backNextMove: string | null;
+  /** Armor left on each foe (0 = none), and whether the Sword button warns of thorns. */
+  foeArmor: number;
+  backFoeArmor: number;
+  thornWarning: boolean;
+  /** Next-move badges showing right now. */
+  moveBadges: number;
+  /** What the Sling has done to each foe: none, stunned, weakened or guarded. */
+  stun: string;
+  backStun: string;
+  /** Turns the hero will still burn for. */
+  burnTicks: number;
+  /** Title of the open habit card, or null. */
+  habitCard: string | null;
   /** Which foe of a pair single-target hits land on. */
   target: 'front' | 'back';
   faith: number;
@@ -170,20 +188,36 @@ export interface TestState {
   mapChoosing: boolean;
   /** Map: the Equipment button glows for a new Forge recipe. */
   mapEquipmentGlow: boolean;
+  /** Map: the Story Cards button glows for a window not yet seen lit. */
+  mapCardsGlow: boolean;
   /** Backdrop viewer: the environment on screen. */
   backdrop: string | null;
   /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
   backdropPainted: string[];
+  /** The passage whose smooth picture the last backdrop made shows, or null for pixel art. */
+  backdropPicture: string | null;
   /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
   backdropTweens: number;
-  /** Verse Journal: the passage currently shown. */
-  journalOpen: string | null;
-  /** Journal: the passage list's page (0-based) and page count, when there is a list. */
-  journalPage: { page: number; pages: number } | null;
-  /** Journal: the open passage is taller than its page and scrolls. */
-  journalScrollable: boolean;
-  /** Journal: how far (px) the open passage has been scrolled down. */
-  journalScrolled: number;
+  /** Story Cards: the card opened large, or null on the wall of windows. */
+  cardOpen: string | null;
+  /** Story Cards: the page of the wall on screen (0-based), its windows, and how many are lit in all. */
+  cards: {
+    page: number;
+    pages: number;
+    earned: number;
+    total: number;
+    shown: { id: string; lit: boolean; gold: boolean; painted: boolean }[];
+    /** Windows lighting up for the first time on this page. */
+    fresh: string[];
+  } | null;
+  /** Story Cards: the open passage is taller than its page and scrolls. */
+  cardScrollable: boolean;
+  /** Story Cards: how far (px) the open passage has been scrolled down. */
+  cardScrolled: number;
+  /** Story Cards: windows on the wall playing their second of movement now. */
+  cardsMoving: string[];
+  /** Story Cards: passages whose movement is in memory (only this page of the wall's). */
+  cardMovesLoaded: string[];
   /** Foe gallery: the passage on screen and the sprite each of its foes uses (null = placeholder). */
   foeGallery: {
     encounter: string;
@@ -193,7 +227,7 @@ export interface TestState {
     /** Bake-off mode: each foe shown as `<id>@<finisher>`. */
     bakeoff: string[] | null;
     /** Which button is picked: the whole loop, or one animation on repeat. */
-    mode: 'loop' | 'idle' | 'move' | 'attack' | 'hurt' | 'death';
+    mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death';
     /** What each foe on screen is playing now (null until it starts). */
     playing: (string | null)[];
     /** The mode buttons' centres, as fractions of the screen's width and height. */
@@ -221,6 +255,8 @@ export interface TestState {
     ready: string[];
     selected: string | null;
     made: string | null;
+    /** The fire's loop is playing (false: the still painting shows). */
+    burning: boolean;
   } | null;
   /** Which hero sheet the last hero sprite drew ('boy' or 'girl'). */
   heroSkin: string | null;
@@ -228,6 +264,8 @@ export interface TestState {
   heroBladeGlow: boolean;
   /** Sparks the glowing sword has thrown off so far. */
   heroBladeSparks: number;
+  /** Golden afterimages the hero has left while charging in after a right answer. */
+  heroAfterimages: number;
   /** Explosions shown where powered blows have landed so far. */
   hitExplosions: number;
   /**
@@ -246,6 +284,8 @@ export interface TestState {
      * the recorded clip played, or null when narration is off or the phrase has no clip.
      */
     read: RevivePhraseRead[];
+    /** The angel's left edge and the beam's right edge (null: she is not in this prayer). */
+    angel: { left: number; beamRight: number } | null;
   } | null;
   /**
    * The guardian angel's intro: the step playing (index into INTRO_STEPS), what it waits for
@@ -299,17 +339,22 @@ let state: TestState = {
   mapCardText: [],
   mapChoosing: false,
   mapEquipmentGlow: false,
+  mapCardsGlow: false,
   backdrop: null,
   backdropPainted: [],
+  backdropPicture: null,
   backdropTweens: 0,
-  journalOpen: null,
-  journalPage: null,
-  journalScrollable: false,
-  journalScrolled: 0,
+  cardOpen: null,
+  cards: null,
+  cardScrollable: false,
+  cardScrolled: 0,
+  cardsMoving: [],
+  cardMovesLoaded: [],
   foeGallery: null,
   heroSkin: null,
   heroBladeGlow: false,
   heroBladeSparks: 0,
+  heroAfterimages: 0,
   hitExplosions: 0,
   character: null,
   runes: null,

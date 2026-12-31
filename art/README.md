@@ -4,18 +4,19 @@
 right, facing right, on a flat magenta (#FF00FF) background. They are AI-drafted source art;
 the game only uses the processed sheet.
 
-| File                 | Frames                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `idle.webp`          | `idle_0`–`idle_3` (breathing loop)                                                 |
-| `run.webp`           | `run_0`–`run_7`                                                                    |
-| `slash.webp`         | `slash_0`–`slash_5` (ready, anticipation, swing, impact, follow-through, recovery) |
-| `slash-powered.webp` | `power_0`–`power_5` (crouch, leap, overhead, strike…)                              |
-| `poses.webp`         | (unused idle), `walk`, `thrust`, (old hurt and victory poses, unused)              |
-| `victory.webp`       | `win_0`–`win_4` (relief, crouch, jump, land, pose; puff and landing lines erased)  |
-| `block.webp`         | `block_0`–`block_3` (brace, guard, take the hit, recover; impact marks erased)     |
-| `cast.webp`          | `cast_0`–`cast_4` (ready, bow, raise, power hop, point forward)                    |
-| `down.webp`          | `down_0`–`down_4` (stagger, sway, kneel, slump, rest)                              |
-| `hurt.webp`          | `hurt_0`–`hurt_2` (flinch, recoil, shake it off)                                   |
+| File                 | Frames                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `idle.webp`          | `idle_0`–`idle_3` (breathing loop)                                                                                  |
+| `run.webp`           | `run_0`–`run_7`                                                                                                     |
+| `slash.webp`         | `slash_0`–`slash_5` (ready, anticipation, swing, impact, follow-through, recovery)                                  |
+| `slash-powered.webp` | `power_0`–`power_5` (crouch, leap, overhead, strike…)                                                               |
+| `poses.webp`         | (unused idle), `walk`, `thrust`, (old hurt and victory poses, unused)                                               |
+| `victory.webp`       | `win_0`–`win_4` (relief, crouch, jump, land, pose; puff and landing lines erased)                                   |
+| `block.webp`         | `block_0`–`block_3` (brace, guard, take the hit, recover; impact marks erased)                                      |
+| `cast.webp`          | `cast_0`–`cast_4` (ready, bow, raise, power hop, point forward)                                                     |
+| `down.webp`          | `down_0`–`down_4` (stagger, sway, kneel, slump, rest)                                                               |
+| `hurt.webp`          | `hurt_0`–`hurt_2` (flinch, recoil, shake it off)                                                                    |
+| `sling.webp`         | `sling_0`–`sling_5` (aim, two whirl poses, release, follow-through, recover); the sling and stone are drawn in code |
 
 ## Adding or replacing a strip
 
@@ -23,6 +24,10 @@ the game only uses the processed sheet.
    (frame names in order, and `rel_scale`: the hero's size in that image relative to `idle.webp`).
 2. Run `python3 scripts/art/process_hero.py --preview` (needs Pillow) and check
    `art/hero-preview.png`: every frame should be the same size with its feet on the line.
+   It writes the sheet the game draws, `src/assets/hero/hero-smooth.png` (the strips' own shading
+   at 3× native size), and the pixel sheet `hero.png` with the same layout at native size, which
+   the blade glow is painted on (below) and `?heroArt=pixel` shows for comparison.
+   `art/hero-compare-idle.png` and `hero-compare-glow.png` show the two side by side in battle.
 3. Use the new frames in `src/core/anim/heroClips.ts` and check them at `?scene=rig&clip=<name>`.
 
 Tips for prompts: one animation per request, same chat, re-upload a reference sheet, and ask for
@@ -57,7 +62,8 @@ re-mark a frame in `hero-blades.json` if its glow lands off the blade.
 
 `angel-raw/` holds the angel strips drafted in ChatGPT, in the same format as the hero strips
 (frames left to right, facing right, flat magenta background). `python3 scripts/art/process_angel.py
---preview` cuts them into `src/assets/angel/angel.png` and the generated
+--preview` cuts them into `src/assets/angel/angel-smooth.png` (her own
+shading at 3× native size, like the heroes) and the generated
 `src/scenes/angel/angelSheet.ts` (cell size, robe-hem origin, where the hands are, animation
 ranges); never edit those by hand. Each frame is lined up on its robe hem, and the game adds the
 hover bob. Check `art/angel-preview.png`: the red dot marks the hands, where the gift sits.
@@ -70,6 +76,12 @@ To add a strip (descend, present, depart…), save it here, add it to `STRIPS` i
 re-run it.
 
 # Action icons
+
+- The game shows **smooth painted icons** (`src/assets/items/icons-smooth-<size>.webp`): every icon
+  below redrawn by local Qwen-Image-Edit with `scripts/art/comfy/paint_smooth_icons.py`, from the
+  pixel icons in `art/icons-painted/guides/` to the paintings in `art/icons-painted/`. All icons on
+  one sheet: `art/icons-smooth-preview.png`. The pixel sheets described next are where they came
+  from and are no longer loaded.
 
 - `src/assets/items/icons32.png` holds 32x32 **third-party art** by Idylwild, all **CC0** (no credit
   required), built by `python3 scripts/art/build_icons32.py <armory dir> <arsenal dir>`:
@@ -87,11 +99,10 @@ re-run it.
   32 px art in the same look, painted by `python3 scripts/art/paint_armor32.py [--preview]` into
   `src/assets/items/armor32.png` (preview beside the Idylwild icons in `art/armor32-preview.png`).
   Never edit the PNG by hand.
-- These six 32 px icons are the armor everywhere: the action buttons, the gift the angel presents,
+- These icons are the armor everywhere: the action buttons, the gift the angel presents,
   the armor page after it, the Character sheet and the Equipment screen.
-- Only the energy bolt is still painted by `paint_icons.py` into `icons.png` (20 px); that sheet's
-  other frames are now unused. `iconScale()` in `src/scenes/icons.ts` shrinks a request in 20 px
-  steps to the 32 px icons' equivalent size.
+- The energy bolt and the foes' next-move icons were painted by `paint_icons.py` into `icons.png`
+  (20 px).
 
 # Foe art
 
@@ -165,6 +176,131 @@ re-run it.
   face inconsistent. Same layout as
   the painted foes. Needs human review.
 
+- `thunder-cloud-heavy` (`src/assets/foes/thunder-cloud-heavy.webp`, 2026-12-28) is the thunder
+  cloud's charging turn and heavy attack, **AI-drafted, approved 2026-12-28**. Recipe:
+  1. `art/foe-wip/thunder-cloud-heavy/body.png` is `storm-cloud-qwen/idle-0.png` with the rain and
+     background noise removed (largest shape kept, laid on flat grey 180,179,182).
+  2. `CELL=1024 gen_qwen_edit.py body.png <dir>/charge 0 1 7 "$(cat prompt-charge.txt)"`, and the same
+     for `roar`: Qwen changes the face and leaves the body as it was.
+  3. `build_heavy_cloud.py <dir> src/assets/foes/thunder-cloud-heavy.webp` (ComfyUI's Python) lays both
+     faces on the one body and animates the swelling, the inner light and the crawling lightning.
+     The giant bolt, dark sky and ground rings are drawn by the game (`src/scenes/fx/heavyFx.ts`).
+- The other `<foe>-heavy.webp` sheets (rock-rhino, grain-scarab, wave, deluge, viper, fire-spirit,
+  shade-wisp, surf-wisp, slime-lava, whirlwind, storm-wisp, squall, gust, wind-wisp; 2026-12-28) are
+  **AI-drafted, approved 2026-12-28**. `scripts/art/comfy/heavy_poses.py render` has local
+  Qwen-Image-Edit redraw two to four of each foe's own frames as key poses (prompts in the script)
+  into `art/foe-wip/<foe>-heavy/`, then its charging pose once more with a pained face (`hurt.png`,
+  for the thunder cloud too); `build_heavy.py` cuts them out, matches their size to the ordinary
+  sheet, and adds the swelling, glow and sparks.
+
+- `squall` (`src/assets/foes/squall-smooth.png`, 2026-12-22) is a **smooth redraw of the painted
+  squall, AI-drafted, needs human review**. Qwen redrew the body differently in every frame, so only
+  one body is used and code moves it. Work files are in `art/foe-wip/squall-qwen/`. Recipe:
+  1. `python scripts/art/paint_foes.py squall --scale 4 --out art/foe-wip/painted-4x`, then
+     `scripts/art/comfy/soften_guide.py` (ComfyUI's Python) blurs the pixel blocks into
+     `guide-soft.png`; without that, Qwen copies the stair-steps.
+  2. `gen_qwen_edit.py` (`CELL=512`, seed 7, `prompt.txt` + `notes.json`, no `REF`: with one, every
+     frame copied the reference's pose) for idle 0. The wording added to `prompt.txt` later
+     ("exactly three wisps…") was not in the idle 0 render.
+  3. Three edits, seed 7, into `parts/`: `face-hurt` and `face-blow` from idle 0 (`CELL=1024`,
+     "Change only the face/mouth… keep everything else exactly the same"), and `wind` from the gust
+     alone (`wind-guide.png`). `face-blow` is unused: it drew smoke, so the mouth is drawn in code.
+  4. `scripts/art/comfy/build_smooth_squall.py art/foe-wip/squall-qwen src/assets/foes/squall-smooth.png`
+     builds every row and warns if a frame touches the edge of its cell.
+     The painted `squall.png` stays; to switch back, restore its import and its native sizes in
+     `FoeSprite.ts`.
+
+- `chain-snarl` (Unfair Chains, gen-126) is a **new smooth foe (AI-drafted, needs human review)**: a
+  brass padlock with a keyhole mouth on a heap of prison chain, which whips an open cuff over its
+  head at the hero. Qwen drew the chain differently in every frame, so each part is redrawn once and
+  posed in code. Recipe:
+  1. `python scripts/art/paint_foes.py chain-snarl --preview --out art/foe-wip/painted` paints the
+     guide (`snarl_frame`; a 192px cell, for the whip).
+  2. `python scripts/art/comfy/snarl_parts_guide.py art/foe-wip/chain-snarl-qwen/parts-guide.png`
+     paints its parts one by one: three lock faces, the heap, the links and the cuff.
+  3. `gen_qwen_edit.py` with `CELL=400`, row 0, `prompt.txt` and `notes.json` from
+     `art/foe-wip/chain-snarl-qwen/`, seed 7, into its `parts/`; the wincing lock takes the idle lock
+     as `REF`. The roaring lock is seed 23 from `parts-guide-soft.png` (`CELL=800`, blurred guide,
+     same `REF`), and only its face is used.
+  4. `$PY scripts/art/comfy/build_smooth_snarl.py art/foe-wip/chain-snarl-qwen <out.png>` runs the
+     painter's poses with the redrawn parts. Copy the sheet to `src/assets/foes/chain-snarl.png`.
+     To change the motion, edit `snarl_frame` and run only this step.
+
+  `reach` in `FoeSprite.ts` is how far its whip lands, so it stops to attack at a distance.
+
+- `shade-wisp` (Prison Gloom, gen-126, and 16 more foes) is now a **smooth foe (AI-drafted, needs
+  human review)**, redrawn by Qwen-Image-Edit from its original ChatGPT sheet in `art/foe-raw/`
+  (about 3.5 times the detail of the game's 128px sheet). Recipe:
+  1. `python scripts/art/comfy/wisp_guide.py shade-wisp art/foe-wip/shade-wisp-qwen/guide.png` cuts
+     and softens the guide (it works for the other wisps too).
+  2. `gen_qwen_edit.py` with `CELL=512`, `prompt.txt` and `notes.json` from
+     `art/foe-wip/shade-wisp-qwen/`, seed 7 and **no `REF`**: with a reference every frame copied its
+     pose. The frames used are in `final/`. Hurt 0 uses `prompt-hurt0.txt` (shut eyes) and
+     death 3–5 `prompt-smoke.txt` (smoke only), both without notes; hurt 3 repeats hurt 1, and
+     death 0 repeats hurt 2.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/shade-wisp-qwen/final src/assets/foes/shade-wisp-smooth.png 4 6`
+     builds the sheet. The idle is idle 0 swayed in code, because Qwen changed the tail between frames.
+     `final/throw-body.png` (attack 3 with its orb removed: `prompt-throw-body.txt`, `CELL=1024`) adds
+     three attack frames, whose flying orb, burst and sparks are drawn in code.
+     The pixel `shade-wisp.png` stays; to switch back, restore its import and entry in `FoeSprite.ts`.
+
+- `flame-wisp` (Restless Spark, gen-006) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way as the shade wisp. Its work is in `art/foe-wip/flame-wisp-qwen/`:
+  1. `wisp_guide.py flame-wisp …/guide.png` (it clears every white pixel for this wisp: trapped
+     checkerboard).
+  2. `gen_qwen_edit.py`, seed 7, no `REF`: idle 0 with `prompt.txt`, hurt with `prompt-hurt.txt`,
+     death 2–3 with `prompt-smoke-body.txt`, death 4–5 with `prompt-smoke.txt`, all with `notes.json`
+     (`render.sh`). Death 0–1 repeat hurt 2–3.
+  3. The attack is new: it crouches, floats up and fires a beam. Its poses have no guide art; Qwen
+     re-posed idle 0 (`CELL=1024`, seed 7) with `dive/crouch.txt`, `dive/rise.txt` (from an earlier
+     dive attack) and `beam/cast.txt`.
+  4. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/flame-wisp-qwen/final src/assets/foes/flame-wisp-smooth.png 3 6`.
+     `final/flames.json` makes the flames ripple in the rising and casting poses. The float and the
+     beam itself are code (`Fighter.foeBeam`). The pixel `flame-wisp.png` stays.
+
+- `leaf-wisp` (Thistle Brute, gen-011) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way. Its work is in `art/foe-wip/leaf-wisp-qwen/`:
+  1. `wisp_guide.py leaf-wisp …/guide.png`, then `gen_qwen_edit.py` with `CELL=512`, no `REF`
+     (`render.sh`, then the re-rolls in `render-fix.sh`; idle 0 is seed 7 with `prompt.txt`).
+     `match_blobs.py` erased the extra leaves Qwen drew in death 5, from `try1/death-5.png`.
+  2. `prompt-throw-body.txt` (`CELL=1024` on `attack-3.png`) redraws attack 3 without its comet, into
+     `throw/idle-0.png`.
+  3. `$PY …/green_arms.py` turns the brown twigs green in every chosen frame, into `final/`; then
+     `$PY …/fly_comet.py` makes attack 3 and 4: the comet leaving the hand, and farther out.
+  4. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/leaf-wisp-qwen/final src/assets/foes/leaf-wisp-smooth.png 5 6`.
+     The pixel `leaf-wisp.png` stays.
+
+- `storm-wisp` (Thunderhead, gen-021) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way. Its work is in `art/foe-wip/storm-wisp-qwen/`:
+  1. `wisp_guide.py storm-wisp …/guide.png`, then `gen_qwen_edit.py`, seed 7, no `REF` (`render.sh`,
+     then the re-rolls in `render-fix.sh`; idle 0 is `prompt.txt`). Naming lightning in the prompt
+     made Qwen add cartoon bolt icons, so some frames use prompts that never say it.
+  2. `$PY …/flicker.py` makes eight idle frames with flickering lightning into `final/`, cutting the
+     bolts from idle 0 and taking the cloud behind them from `nobolt/idle-0.png`.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/storm-wisp-qwen/final src/assets/foes/storm-wisp-smooth.png 8 6`
+     (it sways those eight). The pixel `storm-wisp.png` stays.
+
+- `surf-wisp` (Churning Wave and Rolling Surf, gen-002) is now a **smooth foe (AI-drafted, needs
+  human review)**, redrawn the same way. Its work is in `art/foe-wip/surf-wisp-qwen/`:
+  1. `wisp_guide.py surf-wisp …/guide.png`, then `gen_qwen_edit.py`, seed 7 (`render.sh`, then the
+     re-rolls in `render-fix.sh`; idle 0 is `prompt.txt`). Death 0 and 1 repeat hurt 2 and 3.
+     `match_blobs.py` (in `leaf-wisp-qwen/`) erased extra drops from death 2 and 3.
+  2. Attack 6, where the ball leaves the wisp, is put together by `free_ball.py`: attack 7's body
+     and the ball from `free/idle-0.png`, on a wider frame.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/surf-wisp-qwen/final src/assets/foes/surf-wisp-smooth.png 8 6`.
+     `final/still-base.json` keeps the splash on the ground while it ripples and floats the loose
+     drops. The pixel `surf-wisp.png` stays.
+- `wind-wisp` (Formless Swirl, gen-004) is now a **smooth foe (AI-drafted, needs human review)**,
+  redrawn the same way, the last of the wisps. Its work is in `art/foe-wip/wind-wisp-qwen/`:
+  1. `wisp_guide.py wind-wisp …/guide.png` (its `clear_checker` removes the untinted checkerboard
+     scraps and patches the ones inside attack 5's slash), then `gen_qwen_edit.py`, seed 7, no `REF`
+     (`render.sh`, then `render-fix.sh` for frames that gained a swoosh, shadows or clouds).
+  2. `render-mouth.sh` edited single frames to lose fangs and shadows. It drew smiles on attacks 1,
+     6 and 8, so `fix_faces.py` flips those mouths into frowns and paints out the last shadows.
+     `final/death-6.png` has its noisy background flattened.
+  3. `$PY scripts/art/comfy/build_smooth_wisp.py art/foe-wip/wind-wisp-qwen/final src/assets/foes/wind-wisp-smooth.png 8 8`.
+     The pixel `wind-wisp.png` stays.
+
 - `pecking-crow` (Pecking Flock, gen-129) and `empty-basket` (Empty Basket, gen-137) are **new foes,
   painted first, then redrawn by SDXL (AI-drafted, needs human review)**, built the same way as the
   thunder-cloud. They replace the body-plan rig versions (2026-12-21). A ragged black crow that
@@ -229,6 +365,36 @@ birds, perched, tree"`. Basket: strength 0.42 (0.5 dripped from the rim and dark
      Previews: `art/foe-previews/grabsack.png` (painted), `grabsack-sd.png` (the game's sheet),
      `compare-grabsack.png` (idle hop, painted above SDXL). Needs human review.
 
+## Foe work images are not in git
+
+The images in `art/foe-wip/` (guides, trials, single frames) come to hundreds of MB, so git ignores new
+ones: only their prompts, notes and scripts are tracked. The game does not need them, but rebuilding a
+smooth foe from its drawn frames does, so back that folder up yourself.
+
+## Smooth redraws of the other foes (2026-12-24)
+
+`viper`, `hissling`, `deluge`, `wave`, `whirlwind`, `gust`, `grabsack`, `rock-rhino`, `grain-scarab`,
+`famine-cow`, `pecking-crow`, `empty-basket`, `slime-blue`, `slime-lava`, `thorn-plant` and `fire-spirit`
+are now **smooth foes (AI-drafted, approved 2026-12-25)**: `src/assets/foes/<name>-smooth.png`, redrawn by
+Qwen-Image-Edit from their previous sheets, so each keeps its character and poses. The old PNGs stay; to
+switch one back, restore its import and entry in `FoeSprite.ts`. `famine-cow` keeps its rig numbers.
+
+`scripts/art/comfy/smooth_redraw.py` does all of it (`guide`, `render`, `build`; its `FOES` table holds
+each foe's description and which frames are redrawn). The guide is the old sheet upscaled and blurred;
+Qwen draws the look and the telling frames (seed 7, no `REF`; `famine-cow`'s colours are matched to its idle
+frame);
+code makes the idle motion, hurt flash and most deaths, and strips any ground shadow Qwen painted. Work
+files, `prompt.txt` and `notes.json` are in `art/foe-wip/<name>-qwen/`. Sheets are 2 pixels per painted
+pixel, to keep the memory of loading every sheet at boot down.
+
+`rock-rhino` and `grain-scarab` charge head down: their attack rows are not redrawn but posed in code
+from `idle-0.png` (`charge_poses.py`: head, legs and body turned as parts; re-measure its outlines if
+that frame is drawn again), and the game runs them at the hero (`charge` in `FoeSprite.ts`).
+
+`slime-lava` is the exception (2026-12-25): frames drawn one by one changed its shape and face, so
+`scripts/art/comfy/build_slime_lava.py` (run by `smooth_redraw.py build slime-lava`) animates one drawn
+body in code, with the flames from two idle frames and the lava pillars cut from `attack-4.png`.
+
 ## Rig foes (retired for new foes)
 
 New foes now follow the painted-then-SDXL route above (the `/new-foe` skill,
@@ -253,13 +419,9 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # UI art
 
-- `src/assets/ui/` (parchment panel, blank green buttons, stars) is **third-party art** from the
-  CraftPix free pack "Free Basic Pixel Art UI for RPG" (https://craftpix.net), under the CraftPix
-  file licence (https://craftpix.net/file-licenses/). Only plain pieces are used, never the
-  pack's built-in words. The pack is not kept here; rebuild with
-  `python3 scripts/art/process_ui.py --pack <unzipped pack> --preview` (tiles the frame edges so
-  they stay crisp; preview in `art/ui-preview.png`). Used by the win/lose screen
-  (`ResultPanel.ts`) via `src/scenes/ui/pixelUi.ts`.
+- `src/assets/ui/` (the gold-rimmed frame of every card and menu, the stars and the hint arrow) is
+  original art, painted in code by `python scripts/art/paint_ui.py`. Buttons are drawn by the game
+  in the same style (`src/scenes/ui/pixelUi.ts`). They replaced pieces of a CraftPix pixel-art pack.
 
 # Item art
 
@@ -272,16 +434,18 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # Blessing art
 
-- `src/assets/items/runes.png` (the blessing gems) is **third-party art** from the CraftPix free pack
-  "Top-Down Crystals Pixel Art" (https://craftpix.net), under the CraftPix file licence
-  (https://craftpix.net/file-licenses/). One crystal per item, recoloured to its gem: Red (ruby,
-  sword), Blue (sapphire, shield), Green (emerald, breastplate), Yellow (topaz, sandals). The pack
-  is not kept here; rebuild with
-  `python3 scripts/art/process_runes.py --pack <unzipped pack> --preview` (preview in
-  `art/runes-preview.png`). Drawn by `src/scenes/runeIcon.ts`, which adds each blessing's white mark
-  on a small badge in code.
+- `src/assets/items/runes-smooth-<size>.webp` (the blessing gems and the Forge's recipe scrolls) is
+  original art, painted in code by `python scripts/art/paint_runes.py --preview` (preview in
+  `art/runes-preview.png`): one cluster of crystals per item, ruby columns (sword), sapphire blocks
+  (shield), rounded emeralds (breastplate) and topaz shards (sandals), and a scroll with a wax seal
+  in each colour. Drawn by `src/scenes/runeIcon.ts`, which adds each blessing's white mark on a small
+  badge in code. They replaced recoloured crystals from a CraftPix pack.
 
 # Backdrop art
+
+Each passage also has a smooth picture that the game shows instead of these pixel layers: paintings,
+their sky marks and `scenes.json` in `art/scenes-painted/`, made with local Qwen-Image-Edit by
+`scripts/art/comfy/paint_scenes.py`. Drafts until a human approves them.
 
 Every passage has its own environment, painted by `python3 scripts/art/paint_backdrops.py`
 (previews in `art/backdrop-previews/`): deep, light, shore, wilds, garden, grove, wilderness,
@@ -292,6 +456,7 @@ garden-tomb (no people are painted, and never Jesus). See the Backgrounds sectio
 
 - `rock-rhino` (replaces the minotaur in gen-031, 053, 124, 138, 146, 161) is a **brand-new AI-drafted creature**: a stone-plated rhinoceros in side profile. `gen_txt2img.py` (prompt asking for a strict side profile and four legs; `EXTRA_NEG` rules out front and top-down views), the chosen candidate mirrored to face left, `zoom_refine.py` (strength 0.42, seed 31), then `key_flat.py` (its grey body matches the grey background, so flat areas are keyed to magenta first) and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A first try, a stone golem, came out front-facing and was dropped. Needs human review.
 
+- `stone-golem` was redrawn smooth on 2027-01-01 with `scripts/art/comfy/smooth_redraw.py` (idle 0 and attack 1–6, seed 7, no notes; the rest built from those; work files in `art/foe-wip/stone-golem-qwen/`). **AI-drafted, needs human review.** The pixel sheet it was drawn from is described next.
 - `stone-golem` (not assigned to a fight yet) is a **brand-new AI-drafted creature**: a boulder golem in side profile, its raised arm recoloured from moss green to stone. SDXL only draws a standing humanoid front-on, so `golem_guide.py` draws a crude side-on silhouette that `zoom_refine.py` redraws (img2img, strength 0.7, seed 13), then `MIN_AREA=300 SHADOW_Y=820 key_flat.py`, `stone_arm.py` and `EYES_YELLOW=1 KEY_DIST=270 build_from_scratch.py`. A version with two full arms (seed 21) looked worse and was dropped. Needs human review.
 
 - `hissling`, `wave` and `squall` were restyled in place with the same recipe as the viper (SDXL img2img, strength 0.5, seed 7, `pixel-art-xl`, `KEEP_EYES=1`; see above), so `src/assets/foes/*.png` for these three are now **AI-drafted** and no longer what `paint_foes.py` produces (the painter would overwrite them; the originals are in git history). Previews in `art/foe-previews/*-restyle.png`. A `gust` restyle was tried and dropped: its face changed from frame to frame. Needs human review.

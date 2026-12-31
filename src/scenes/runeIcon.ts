@@ -9,31 +9,41 @@ import {
   type RuneId,
   type RuneTier,
 } from '../core/battle/runes';
-import runesSheetUrl from '../assets/items/runes.png';
+import runes32Url from '../assets/items/runes-smooth-32.webp';
+import runes64Url from '../assets/items/runes-smooth-64.webp';
+import runes128Url from '../assets/items/runes-smooth-128.webp';
+import runes256Url from '../assets/items/runes-smooth-256.webp';
 
 /**
- * A blessing gem: a pixel-art crystal (src/assets/items/runes.png, built by
- * scripts/art/process_runes.py; keep ORDER in sync with that script). Colour and crystal shape both
- * show the item it fits, so they read without colour too, and a white mark on a dark badge shows
- * its kind. sword: ruby · shield: sapphire · breastplate: emerald · sandals: topaz.
+ * Blessing gems and recipe scrolls: smooth pictures painted by scripts/art/paint_runes.py (keep
+ * ORDER, the scrolls after it and the cell sizes in sync with that script). A gem's colour and
+ * crystal shape both show the item it fits, so they read without colour too, and a white mark on a
+ * dark badge shows its kind. sword: ruby · shield: sapphire · breastplate: emerald · sandals: topaz.
  */
 const ORDER: ItemId[] = ['sword', 'shield', 'breastplate', 'sandals'];
-const CELL = 64;
-/** Rough size of the crystals inside their cell (large row, small row). */
-const CONTENT = { large: 50, small: 25 };
-/** Below this display size the small crystal is used (crisper than shrinking the large one). */
-const SMALL_BELOW = 34;
+/** The same pictures at several sizes, smallest first: shrinking a big one a lot would make it shimmer. */
+const SHEETS = [
+  { cell: 32, url: runes32Url },
+  { cell: 64, url: runes64Url },
+  { cell: 128, url: runes128Url },
+  { cell: 256, url: runes256Url },
+];
+/** How much of its cell a picture fills. */
+const FILL = 0.92;
 /** Smallest display size that still gets the kind mark. */
 const MARK_FROM = 30;
-export const RUNES_TEXTURE = 'runes';
+const textureKey = (cell: number): string => `runes-${cell}`;
 
 export function loadRunesSheet(load: Phaser.Loader.LoaderPlugin): void {
-  load.spritesheet(RUNES_TEXTURE, runesSheetUrl, { frameWidth: CELL, frameHeight: CELL });
+  for (const { cell, url } of SHEETS)
+    load.spritesheet(textureKey(cell), url, { frameWidth: cell, frameHeight: cell });
 }
 
-export function useNearestFilterForRunes(textures: Phaser.Textures.TextureManager): void {
-  if (textures.exists(RUNES_TEXTURE))
-    textures.get(RUNES_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
+/** One picture of the sheet, centred, `size` px across. */
+function picture(scene: Phaser.Scene, frame: number, size: number): Phaser.GameObjects.Sprite {
+  const across = size / FILL;
+  const { cell } = SHEETS.find((s) => s.cell >= across) ?? SHEETS[SHEETS.length - 1]!;
+  return scene.add.sprite(0, 0, textureKey(cell), frame).setScale(across / cell);
 }
 
 /** The white mark for each blessing kind, as stroked segments in unit coordinates. */
@@ -80,7 +90,7 @@ const MARKS: Record<RuneId, [number, number, number, number][]> = {
 };
 
 /**
- * Draws a gem at (x, y), about `size` px tall. Pass a blessing for a full gem with its mark, or only
+ * Draws a gem at (x, y), about `size` px across. Pass a blessing for a full gem with its mark, or only
  * an item for an empty slot: that item's crystal as a dim silhouette. A mix (forged from two
  * blessings) carries both marks on a split badge.
  */
@@ -113,10 +123,7 @@ export function runeIcon(
           .setStrokeStyle(Math.max(2, size / 26), 0xffffff, 0.85),
       );
   }
-  const small = size < SMALL_BELOW;
-  const frame = ORDER.indexOf(item) + (small ? ORDER.length : 0);
-  const scale = size / (small ? CONTENT.small : CONTENT.large);
-  const gem = scene.add.sprite(0, 0, RUNES_TEXTURE, frame).setScale(scale);
+  const gem = picture(scene, ORDER.indexOf(item), size);
   box.add(gem);
   if (!rune) {
     gem.setTintFill(0x000000).setAlpha(0.35);
@@ -175,33 +182,9 @@ export function recipeIcon(
   size: number,
   item: ItemId | null,
 ): Phaser.GameObjects.Container {
-  const box = scene.add.container(x, y);
-  const g = scene.add.graphics();
-  const w = size * 0.62;
-  const h = size * 0.78;
-  const roll = size * 0.13;
-  const ink = 0x4a2c12;
-  const px = Math.max(2, Math.round(size / 24));
-  // The sheet, with a few lines of writing.
-  g.fillStyle(0xf2dfae).fillRect(-w / 2, -h / 2, w, h);
-  g.fillStyle(0xd8bc80).fillRect(w / 2 - px * 2, -h / 2, px * 2, h);
-  g.lineStyle(px, ink, 1).strokeRect(-w / 2, -h / 2, w, h);
-  g.fillStyle(0xb08a58);
-  for (let i = 0; i < 3; i++)
-    g.fillRect(-w / 2 + px * 3, -h / 2 + h * (0.2 + i * 0.17), w * 0.66 - i * px * 3, px);
-  // The rolled ends.
-  for (const ry of [-h / 2, h / 2]) {
-    g.fillStyle(0xe4c88c).fillRect(-w / 2 - px * 2, ry - roll / 2, w + px * 4, roll);
-    g.fillStyle(0xc8a468).fillRect(-w / 2 - px * 2, ry, w + px * 4, roll / 2);
-    g.lineStyle(px, ink, 1).strokeRect(-w / 2 - px * 2, ry - roll / 2, w + px * 4, roll);
-  }
-  // The wax seal.
-  const seal = item ? ITEMS[item].color : 0x8a7a6a;
-  g.fillStyle(seal).fillCircle(0, h * 0.24, size * 0.13);
-  g.lineStyle(px, ink, 1).strokeCircle(0, h * 0.24, size * 0.13);
-  g.fillStyle(0xffffff, 0.45).fillCircle(-size * 0.04, h * 0.24 - size * 0.04, size * 0.035);
-  box.add(g);
-  return box;
+  // The scrolls follow the gems in the sheet, the unknown one last.
+  const frame = ORDER.length + (item ? ORDER.indexOf(item) : ORDER.length);
+  return scene.add.container(x, y, [picture(scene, frame, size)]);
 }
 
 /** "#rrggbb" for text in an item's blessing colour. */

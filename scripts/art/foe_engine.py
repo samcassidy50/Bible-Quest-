@@ -15,6 +15,11 @@ from PIL import Image
 
 W = H = 128  # one cell
 GX, GY = 64, 120  # where the foe meets the ground
+# Painting resolution: native pixels are split into SCALE x SCALE fine pixels (paint_foes.py --scale).
+# Coordinates stay in native pixels everywhere; filled shapes (ball, tube, poly, disc) are sampled on
+# the fine grid, while points placed by hand, lines, outlines and seams stay one native pixel wide.
+# SCALE 1 is the original native painting.
+SCALE = 1
 
 Color = tuple[int, int, int]
 Px = tuple[int, int]
@@ -67,6 +72,38 @@ def wave01(f: float, n: int, phase: float = 0.0) -> float:
     return math.sin((f / n + phase) * math.tau)
 
 
+class Fine(set):
+    """Points already on the fine grid (shape fills). Plain lists given to Canvas.put are native
+    points: each fills a whole native pixel."""
+
+
+def fine(pts: Iterable[tuple[float, float]]) -> Fine:
+    """Marks points taken from a shape (e.g. filtered from poly()) as fine-grid points."""
+    return Fine(pts)
+
+
+def _k(i: int) -> float:
+    """Fine grid index -> native coordinate (an int at SCALE 1, so nothing changes there)."""
+    return i if SCALE == 1 else i / SCALE
+
+
+def _snap(v: float) -> float:
+    return int(v) if SCALE == 1 else math.floor(v * SCALE) / SCALE
+
+
+def _cells(pts: Iterable[tuple[float, float]]) -> Iterable[tuple[float, float]]:
+    """The fine pixels a list of points covers: fine points as they are, native points as whole pixels."""
+    if isinstance(pts, Fine) or SCALE == 1:
+        for p in pts:
+            yield (_snap(p[0]), _snap(p[1]))
+        return
+    for p in pts:
+        x, y = int(p[0]), int(p[1])
+        for j in range(SCALE):
+            for i in range(SCALE):
+                yield (x + i / SCALE, y + j / SCALE)
+
+
 # ── Shapes ─────────────────────────────────────────────────────────────────────────────────────
 
 # A surface sample: (height, nx, ny, nz, s, u). `s` runs along a tube's spine and `u` across it
@@ -77,9 +114,12 @@ Surf = dict[Px, tuple[float, float, float, float, float, float]]
 def ball(cx: float, cy: float, rx: float, ry: Optional[float] = None, depth: float = 1.0) -> Surf:
     ry = rx if ry is None else ry
     out: Surf = {}
-    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
-        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-            u, v = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+    S, h = SCALE, 0.5 / SCALE
+    for yi in range(int((cy - ry) * S) - 1, int((cy + ry) * S) + 2):
+        y = _k(yi)
+        for xi in range(int((cx - rx) * S) - 1, int((cx + rx) * S) + 2):
+            x = _k(xi)
+            u, v = (x + h - cx) / rx, (y + h - cy) / ry
             q = u * u + v * v
             if q > 1:
                 continue
@@ -125,9 +165,12 @@ def tube(pts: list[tuple[float, float, float]], smooth: int = 6, depth: float = 
         ll = dx * dx + dy * dy or 1e-9
         seg = math.sqrt(ll)
         rm = max(r1, r2)
-        for y in range(int(min(y1, y2) - rm) - 1, int(max(y1, y2) + rm) + 2):
-            for x in range(int(min(x1, x2) - rm) - 1, int(max(x1, x2) + rm) + 2):
-                px, py = x + 0.5, y + 0.5
+        S, hf = SCALE, 0.5 / SCALE
+        for yi in range(int((min(y1, y2) - rm) * S) - 1, int((max(y1, y2) + rm) * S) + 2):
+            y = _k(yi)
+            for xi in range(int((min(x1, x2) - rm) * S) - 1, int((max(x1, x2) + rm) * S) + 2):
+                x = _k(xi)
+                px, py = x + hf, y + hf
                 t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / ll))
                 r = r1 + t * (r2 - r1)
                 if r <= 0:
@@ -156,10 +199,12 @@ def union(*surfs: Surf) -> Surf:
 
 
 def poly(pts: list[tuple[float, float]]) -> set[Px]:
-    out: set[Px] = set()
+    out: set[Px] = Fine()
     ys = [p[1] for p in pts]
-    for y in range(int(math.floor(min(ys))), int(math.ceil(max(ys))) + 1):
-        yc = y + 0.5
+    S = SCALE
+    for yi in range(int(math.floor(min(ys) * S)), int(math.ceil(max(ys) * S)) + 1):
+        y = _k(yi)
+        yc = y + 0.5 / S
         xs = []
         for i in range(len(pts)):
             (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % len(pts)]
@@ -167,8 +212,8 @@ def poly(pts: list[tuple[float, float]]) -> set[Px]:
                 xs.append(x1 + (yc - y1) * (x2 - x1) / (y2 - y1))
         xs.sort()
         for a, b in zip(xs[::2], xs[1::2]):
-            for x in range(int(round(a)), int(round(b))):
-                out.add((x, y))
+            for xi in range(int(round(a * S)), int(round(b * S))):
+                out.add((_k(xi), y))
     return out
 
 
@@ -198,7 +243,7 @@ def curve(pts: list[tuple[float, float]], steps: int = 8) -> list[Px]:
 
 
 def disc(cx: float, cy: float, rx: float, ry: Optional[float] = None) -> set[Px]:
-    return set(ball(cx, cy, rx, ry))
+    return Fine(ball(cx, cy, rx, ry))
 
 
 def block(x: float, y: float, w: int, h: int) -> list[Px]:
@@ -216,8 +261,7 @@ class Canvas:
         self.edge: dict[Px, Color] = {}
 
     def put(self, pts: Iterable[tuple[float, float]], color: Color, edge: Optional[Color] = None, only: Optional[set] = None) -> None:
-        for p in pts:
-            q = (int(p[0]), int(p[1]))
+        for q in _cells(pts):
             if only is not None and q not in only:
                 continue
             self.px[q] = color
@@ -228,13 +272,12 @@ class Canvas:
 
     def tint(self, pts: Iterable[Px], color: Color) -> None:
         """Recolours pixels that are already painted, keeping their outline colour."""
-        for p in pts:
-            q = (int(p[0]), int(p[1]))
+        for q in _cells(pts):
             if q in self.px:
                 self.px[q] = color
 
     def erase(self, pts: Iterable[Px]) -> None:
-        for p in pts:
+        for p in _cells(pts) if SCALE > 1 else pts:
             self.px.pop(p, None)
             self.edge.pop(p, None)
 
@@ -257,6 +300,8 @@ class Canvas:
         colour, or the colour given) where its edge overlaps something painted earlier.
         """
         n = len(tones)
+        # Neighbours within one native pixel (the seam is one native pixel wide at any SCALE).
+        near = [(d * a / SCALE, d * b / SCALE) for d in range(1, SCALE + 1) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))] if SCALE > 1 else [(1, 0), (-1, 0), (0, 1), (0, -1)]
         for (x, y), (_, nx, ny, nz, s, u) in surf.items():
             lit = max(0.0, nx * light[0] + ny * light[1] + nz * light[2]) * gain + lift
             i = sum(1 for b in bands[: n - 1] if lit > b)
@@ -264,7 +309,7 @@ class Canvas:
             if pick:
                 c = pick(x, y, min(n - 1, i), s, u) or c
             if seam and any(
-                q not in surf and q in self.px for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                q not in surf and q in self.px for q in ((x + a, y + b) for a, b in near)
             ):
                 c = seam if isinstance(seam, tuple) else edge if edge is not None else tones[0]
             self.px[(x, y)] = c
@@ -272,26 +317,29 @@ class Canvas:
                 self.edge[(x, y)] = edge
             else:
                 self.edge.pop((x, y), None)
-        return set(surf)
+        return Fine(surf)
 
     def outline(self) -> None:
         """One-pixel outline around every part, in the darkest colour its neighbours ask for."""
-        add: dict[Px, Color] = {}
-        for (x, y), c in self.edge.items():
-            if (x, y) not in self.px:
-                continue
-            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if q not in self.px and (q not in add or sum(c) < sum(add[q])):
-                    add[q] = c
-        self.px.update(add)
+        d = 1 if SCALE == 1 else 1 / SCALE
+        src = {p: c for p, c in self.edge.items() if p in self.px}
+        for _ in range(SCALE):  # grow one fine pixel at a time, one native pixel in all
+            add: dict[Px, Color] = {}
+            for (x, y), c in src.items():
+                for q in ((x + d, y), (x - d, y), (x, y + d), (x, y - d)):
+                    if q not in self.px and (q not in add or sum(c) < sum(add[q])):
+                        add[q] = c
+            self.px.update(add)
+            src = add
 
     def despeckle(self, tones: list[Color]) -> None:
         """Removes single stray pixels of one tone inside another (keeps clusters clean)."""
         tset = set(tones)
+        d = 1 if SCALE == 1 else 1 / SCALE
         for (x, y), c in list(self.px.items()):
             if c not in tset:
                 continue
-            around = [self.px.get(q) for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))]
+            around = [self.px.get(q) for q in ((x + d, y), (x - d, y), (x, y + d), (x, y - d))]
             if all(a is not None and a != c and a in tset for a in around):
                 # Take the most common neighbour.
                 self.px[(x, y)] = max(set(around), key=around.count)  # type: ignore[arg-type]
@@ -300,13 +348,14 @@ class Canvas:
         """Tidies the shading inside a part: a pixel that disagrees with most of its neighbours joins them."""
         index = {t: i for i, t in enumerate(tones)}
         region = [p for p in region if self.px.get(p) in index]
+        d = 1 if SCALE == 1 else 1 / SCALE
         for _ in range(passes):
             change: dict[Px, Color] = {}
             for (x, y) in region:
                 me = index[self.px[(x, y)]]
                 around = [
                     index[self.px[q]]
-                    for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1), (x + 1, y + 1), (x - 1, y - 1), (x + 1, y - 1), (x - 1, y + 1))
+                    for q in ((x + d, y), (x - d, y), (x, y + d), (x, y - d), (x + d, y + d), (x - d, y - d), (x + d, y - d), (x - d, y + d))
                     if self.px.get(q) in index
                 ]
                 if len(around) >= 5 and around.count(me) <= 2:
@@ -319,11 +368,15 @@ class Canvas:
         c.edge = {(x + dx, y + dy): v for (x, y), v in self.edge.items()}
         return c
 
-    def image(self) -> Image.Image:
-        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    def image(self, cell: int = W, ox: int = 0, oy: int = 0) -> Image.Image:
+        """The painted cell; a foe with a long reach passes a bigger cell and where (0, 0) sits in it."""
+        w, h = cell * SCALE, cell * SCALE
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        out = im.load()
         for (x, y), c in self.px.items():
-            if 0 <= x < W and 0 <= y < H:
-                im.putpixel((x, y), (*c, 255))
+            fx, fy = int(round((x + ox) * SCALE)), int(round((y + oy) * SCALE))
+            if 0 <= fx < w and 0 <= fy < h:
+                out[fx, fy] = (*c, 255)
         return im
 
 

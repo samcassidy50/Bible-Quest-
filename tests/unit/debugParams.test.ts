@@ -11,9 +11,15 @@ const DEFAULTS = {
   autoCollect: false,
   unlockAll: false,
   oneShot: false,
+  habitsOff: false,
 };
 
 describe('parseDebugParams', () => {
+  it('?habits=off turns foe habits off', () => {
+    expect(parseDebugParams('?habits=off').habitsOff).toBe(true);
+    expect(parseDebugParams('?habits=on').habitsOff).toBe(false);
+  });
+
   it('returns safe defaults for an empty query', () => {
     expect(parseDebugParams('')).toEqual(DEFAULTS);
   });
@@ -78,6 +84,12 @@ describe('parseDebugParams: energy', () => {
     expect(parseDebugParams('?energy=lots').energy).toBeUndefined();
   });
 
+  it('parses a starting health of at least 1', () => {
+    expect(parseDebugParams('?hp=10').hp).toBe(10);
+    expect(parseDebugParams('?hp=0').hp).toBeUndefined();
+    expect(parseDebugParams('?hp=low').hp).toBeUndefined();
+  });
+
   it('parses oneShot', () => {
     expect(parseDebugParams('?oneShot=1').oneShot).toBe(true);
     expect(parseDebugParams('?oneShot=yes').oneShot).toBe(false);
@@ -89,6 +101,9 @@ describe('parseDebugParams: hero', () => {
     expect(parseDebugParams('?hero=girl').hero).toBe('girl');
     expect(parseDebugParams('?hero=boy').hero).toBe('boy');
     expect(parseDebugParams('?hero=dragon').hero).toBeUndefined();
+    expect(parseDebugParams('?heroArt=pixel').heroArt).toBe('pixel');
+    expect(parseDebugParams('?heroArt=smooth').heroArt).toBeUndefined();
+    expect(parseDebugParams('').heroArt).toBeUndefined();
     expect(parseDebugParams('?scene=heroSelect').scene).toBe('heroSelect');
     expect(parseDebugParams('?scene=heroName').scene).toBe('heroName');
   });

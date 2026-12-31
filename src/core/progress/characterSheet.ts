@@ -1,6 +1,14 @@
 import { TUNING } from '../battle/tuning';
 import type { SpecialId } from '../battle/types';
-import { isMix, MIXES, type BlessingKind, type RuneId } from '../battle/runes';
+import {
+  isMix,
+  MIXES,
+  RUNE_SLOTS,
+  runeLoadout,
+  type BlessingKind,
+  type RuneId,
+  type SetRune,
+} from '../battle/runes';
 import { ownedArmor, totalStars, type SaveData } from './progress';
 import { heroLoadout, setRuneKinds, type RuneSource } from './runes';
 
@@ -12,6 +20,8 @@ export interface StatLine {
   value: string;
   /** What it means in battle, in a child's words. */
   detail: string;
+  /** How near the number is to the most blessings can make it (0 to 1), or null when it has no such number. */
+  fill: number | null;
   /** The set blessings that change this stat, drawn beside it in their item's colour. */
   runes: BlessingKind[];
 }
@@ -23,6 +33,15 @@ export interface CharacterSheet {
   stars: number;
   passagesDone: number;
 }
+
+/** The strongest hero blessings of one kind can make: every slot of its item holding the best one. */
+const best = (kind: RuneId, tier: SetRune['tier']) =>
+  runeLoadout(Array.from({ length: RUNE_SLOTS }, (): SetRune => ({ kind, tier })));
+const MOST = {
+  hp: best('life', 3).hero.maxHp,
+  attack: best('might', 3).hero.attack,
+  healPower: best('mending', 1).healPower,
+};
 
 /**
  * Everything the character sheet shows, worked out from the save: the same numbers the battle
@@ -72,6 +91,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       label: 'Health',
       value: `${build.hero.maxHp} HP`,
       detail: 'How much the hero can take before a fight is lost.',
+      fill: build.hero.maxHp / MOST.hp,
       runes: runes('life'),
     },
     {
@@ -79,6 +99,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       label: 'Attack',
       value: `${Math.round(attack * TUNING.attack.base)}`,
       detail: `Damage of a normal Attack; ${Math.round(attack * TUNING.attack.powered * zeal)} when you answer right.`,
+      fill: attack / MOST.attack,
       runes: runes('might', 'zeal'),
     },
     {
@@ -86,6 +107,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       label: 'Defence',
       value: hasShield ? 'Shield' : '—',
       detail: defence.join(' '),
+      fill: null,
       runes: runes('guard'),
     },
     {
@@ -93,6 +115,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       label: 'Healing',
       value: hasBreastplate ? `${orbHeal}%` : '—',
       detail: healing.join(' '),
+      fill: hasBreastplate ? build.healPower / MOST.healPower : 0,
       runes: runes('mending', 'renewal'),
     },
     {
@@ -108,6 +131,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
         (build.firstOrbEnergy > 0
           ? ` The first orb of each reading gives ${build.firstOrbEnergy} more.`
           : ''),
+      fill: null,
       runes: runes('haste', 'peace'),
     },
     {
@@ -117,6 +141,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       detail: owned.ultimate
         ? 'Times your attack when the Full Armor of God strikes.'
         : 'Earn the Full Armor of God on the map.',
+      fill: null,
       runes: [],
     },
   ];

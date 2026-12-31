@@ -6,7 +6,7 @@ export const RIG_FOE_IDS = ['famine-cow'] as const;
 export const RIG_FOES: Record<(typeof RIG_FOE_IDS)[number], RigFoe> = {
   'famine-cow': {
     plan: 'beast',
-    status: 'draft',
+    status: 'approved',
     voice: 'beast',
     finisher: 'parts',
     variants: ['frames'],

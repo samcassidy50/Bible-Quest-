@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Paints the small battle icons (action buttons and the energy bolt) as pixel art. Original
+Paints the small battle icons (action buttons, the energy bolt and the foes' next moves) as pixel art. Original
 designs, deterministic.
 
     python3 scripts/art/paint_icons.py            # writes src/assets/items/icons.png
@@ -14,6 +14,7 @@ game shows them at whole-number scales. Needs Pillow.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -27,7 +28,9 @@ OUT = ROOT / 'src' / 'assets' / 'items' / 'icons.png'
 PREVIEW = ROOT / 'art' / 'icons-preview.png'
 
 S = 20
-ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy']
+ORDER = ['attack', 'sword', 'shield', 'breastplate', 'sandals', 'ultimate', 'energy',
+         'move-hit', 'move-burn', 'move-charge', 'move-strike',
+         'move-drain', 'move-armor', 'move-thorns', 'move-stunned']
 
 STEEL = [hexc(c) for c in ('ffffff', 'dfe6ee', 'a9b4c2', '6e7a8a')]
 SPIRIT = [hexc(c) for c in ('ffffff', 'd4f1ff', '8fd0f5', '4a9bd6')]
@@ -38,6 +41,14 @@ RUBY = [hexc(c) for c in ('ffc2d6', 'e8517f', 'b22e5a', '7a1a3a')]
 BOLT = [hexc(c) for c in ('fffbe0', 'ffd94a', 'f2a51e', 'c9780f')]
 WING = [hexc(c) for c in ('ffffff', 'f8f4e8', 'ddd4bf', 'b4a587')]
 SPARK = hexc('fff6c2')
+CLAW = [hexc(c) for c in ('ffffff', 'f3ead6', 'cdbfa4', '9a8a70')]
+FIRE = [hexc(c) for c in ('ffb347', 'f2641e', 'c93a12', '8a1f0c')]
+EMBER = [hexc(c) for c in ('fffbe0', 'ffe066', 'ffc23d', 'f79a1e')]
+WIND = [hexc(c) for c in ('ffffff', 'c9ecff', '7cc4ee', '3f86bd')]
+HEART = [hexc(c) for c in ('ffb3c0', 'f2415f', 'b81f42', '74102c')]
+LIFE = [hexc(c) for c in ('e2ffd0', '8ee86b', '4bb544', '2a7a35')]
+THORN = [hexc(c) for c in ('d9f0a0', '8dbb4a', '5a8a34', '365a26')]
+BURST = [hexc(c) for c in ('ff9a8a', 'e23b3b', 'a81f2c', '6e1220')]
 
 
 class IconCanvas(Canvas):
@@ -172,12 +183,126 @@ def energy() -> Image.Image:
     return c.image()
 
 
+def move_hit() -> Image.Image:
+    """A plain hit: three claw marks."""
+    c = IconCanvas()
+    for dx in (0, 5, 10):
+        c.paint(polygon([(6 + dx, 2), (8 + dx, 3), (5 + dx, 12), (1 + dx, 18), (2 + dx, 11)]), CLAW, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_burn() -> Image.Image:
+    """A burning hit: a flame with a bright heart."""
+    c = IconCanvas()
+    outer = union(ellipse(10, 13, 6.5, 6), polygon([(3.5, 13), (5, 6), (8, 9), (10, 1), (14, 7), (15, 5), (16.5, 13)]))
+    c.paint(outer, FIRE)
+    inner = union(ellipse(10, 15, 3.5, 3.5), polygon([(6.5, 15), (10, 7), (13.5, 15)]))
+    c.paint(inner, EMBER, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_charge() -> Image.Image:
+    """Gathering strength: a swirl winding in to a bright centre."""
+    c = IconCanvas()
+    path: set[tuple[int, int]] = set()
+    for i in range(0, 260):
+        t = i / 259
+        a = -math.pi / 2 + t * math.pi * 3.6
+        r = 8.4 * (1 - t) + 1.2 * t
+        x, y = 10 + math.cos(a) * r, 10 + math.sin(a) * r
+        path |= {(int(x), int(y)), (int(x - 0.8), int(y))} if t < 0.8 else {(int(x), int(y))}
+    c.paint({p for p in path if 0 < p[0] < S - 1 and 0 < p[1] < S - 1}, WIND, edge=False)
+    c.dot([(9, 9), (10, 9), (9, 10), (10, 10)], BOLT[1])
+    c.outline()
+    return c.image()
+
+
+def move_strike() -> Image.Image:
+    """A big strike: a spiky burst with a warning mark."""
+    c = IconCanvas()
+    pts = []
+    for i in range(16):
+        a = -math.pi / 2 + i * math.pi / 8
+        r = 9.4 if i % 2 == 0 else 5.8
+        pts.append((10 + math.cos(a) * r, 10 + math.sin(a) * r))
+    c.paint(polygon(pts), BURST, edge=False)
+    c.dot([(x, y) for x in (9, 10) for y in range(5, 11)] + [(x, y) for x in (9, 10) for y in (13, 14)], SPARK)
+    c.outline()
+    return c.image()
+
+
+def move_drain() -> Image.Image:
+    """Life drain: a heart with a green arrow of life rising out of it."""
+    c = IconCanvas()
+    heart = union(ellipse(5.5, 8, 4.2, 4.2), ellipse(12, 8, 4.2, 4.2), polygon([(1.6, 9.5), (15.9, 9.5), (8.8, 18)]))
+    c.paint(heart, HEART)
+    c.dot([(4, 6), (5, 5), (4, 7)], HEART[0])
+    arrow = polygon([(14, 5), (18.9, 11), (16, 11), (16, 18), (12, 18), (12, 11), (9.1, 11)])
+    c.px = {p: v for p, v in c.px.items() if not any((p[0] + dx, p[1] + dy) in arrow for dx in (-1, 0, 1) for dy in (-1, 0, 1))}
+    c.paint(arrow, LIFE, edge=False)
+    c.outline()
+    return c.image()
+
+
+def move_armor() -> Image.Image:
+    """Armor: a riveted steel plate, square-shouldered so it never reads as the hero's gold shield."""
+    c = IconCanvas()
+    plate = polygon([(2, 3), (6, 2), (10, 4), (14, 2), (18, 3), (18, 13), (14, 17), (10, 18.5), (6, 17), (2, 13)])
+    c.paint(plate, STEEL)
+    c.dot([(9, y) for y in range(5, 18)], STEEL[3])
+    c.dot([(10, y) for y in range(5, 18)], STEEL[0])
+    c.dot([(x, 10) for x in range(3, 17)], STEEL[3])
+    c.dot([(x, 11) for x in range(3, 17)], STEEL[0])
+    for x, y in ((5, 6), (14, 6), (5, 14), (14, 14)):
+        c.dot([(x, y)], GOLD[1])
+        c.dot([(x, y + 1)], GOLD[3])
+    c.outline()
+    return c.image()
+
+
+def move_thorns() -> Image.Image:
+    """Thorns: a thick upright bramble with big hooked spikes on both sides."""
+    c = IconCanvas()
+    for spike in ([(9, 3), (9, 8), (1, 1)], [(9, 10), (9, 15), (1, 8)],
+                  [(11, 6), (11, 11), (19, 4)], [(11, 13), (11, 18), (19, 11)]):
+        c.paint(polygon(spike), CLAW, edge=False)
+    c.paint(polygon([(8, 1), (12, 1), (12, 19), (8, 19)]), THORN)
+    c.dot([(9, y) for y in range(2, 18)], THORN[0])
+    c.outline()
+    return c.image()
+
+
+def move_stunned() -> Image.Image:
+    """Seeing stars: one big star and two small ones."""
+    c = IconCanvas()
+
+    def star(cx: float, cy: float, r: float) -> set[tuple[int, int]]:
+        pts = []
+        for i in range(10):
+            a = -math.pi / 2 + i * math.pi / 5
+            k = r if i % 2 == 0 else r * 0.46
+            pts.append((cx + math.cos(a) * k, cy + math.sin(a) * k))
+        return polygon(pts)
+
+    c.paint(star(8, 12, 8), BOLT, edge=False)
+    c.paint(star(15.5, 5, 4), BOLT, edge=False)
+    c.paint({(17, 14), (16, 15), (17, 15), (18, 15), (17, 16)}, BOLT, edge=False)
+    c.outline()
+    return c.image()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--preview', action='store_true')
     args = ap.parse_args()
     painters = {'attack': attack, 'sword': sword, 'shield': shield, 'breastplate': breastplate,
-                'sandals': sandals, 'ultimate': helmet, 'energy': energy}
+                'sandals': sandals, 'ultimate': helmet, 'energy': energy,
+                'move-hit': move_hit, 'move-burn': move_burn, 'move-charge': move_charge,
+                'move-strike': move_strike, 'move-drain': move_drain, 'move-armor': move_armor,
+                'move-thorns': move_thorns,
+                'move-stunned': move_stunned}
     sheet = Image.new('RGBA', (S * len(ORDER), S), (0, 0, 0, 0))
     for i, name in enumerate(ORDER):
         sheet.paste(painters[name](), (i * S, 0))

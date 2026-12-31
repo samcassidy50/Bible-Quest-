@@ -16,6 +16,8 @@ The design doc is the source of truth: `docs/DESIGN.md`. Read the relevant secti
 | Run on Android emulator / iOS simulator | `npm run android` / `npm run ios`                       |
 | Android debug APK                       | `cd android && ./gradlew assembleDebug`                 |
 
+Python commands here use `python` (this Windows PC); on macOS use `python3`.
+
 Before saying a task is done, run: `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e`.
 
 ## Architecture rules (enforced by ESLint where possible)
@@ -30,7 +32,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 ## Scripture and content rules (non-negotiable)
 
 - Verse text is a **kid-friendly retelling** in `content/source/retelling/` (one verse per line; see its README and `STYLE.md`). Retell with the `/retell` skill, from the World English Bible saved in `content/source/web/` (`scripts/content/fetch_web.py`), never from memory: simple words, same meaning, nothing added or left out that changes the passage. Each retold passage is a **draft** until a human reviews it; say so when you commit.
-- After changing any retold verse, or any question prompt or answer choice, re-record the narration (questions and answers are recorded to `src/assets/narration/lines/`): `.venv-narration/bin/python scripts/audio/narrate.py` (Bella voice, Kokoro, setup in the script's header). A unit test fails while a verse has no up-to-date clip.
+- After changing any retold verse, or any question prompt or answer choice, re-record the narration (questions and answers are recorded to `src/assets/narration/lines/`): `.venv-narration/Scripts/python scripts/audio/narrate.py` with the eSpeak variables set (full command in the `/retell` skill; on macOS `.venv-narration/bin/python` without them) (Bella voice, Kokoro, setup in the script's header). A unit test fails while a verse has no up-to-date clip.
 - Passages follow a plan: Genesis's in `docs/genesis-encounters.md` (id = its number there, `gen-019`); later books' in `content/plans/<BOOK>.json` (`src/core/content/plan.ts`; ids like `exo-001`), written by `/retell` once the user approves each cut. Retold verses must be read by a built encounter or a planned passage. The map is a tree of paths (`after` in `src/core/map/worldMap.ts`): add a new encounter there too.
 - A passage may leave verses out (family lists, hard-for-children verses), only as its plan approves: `"EXO 6:1-13,26-30"`, shown to the player as "Exodus 6:1–13, 26–30". Section `verses` take the same form. Genesis has no gaps.
 - The Gospel of John is built (`jhn-001`–`jhn-102`, every verse, three maps `john-1`–`john-3` after Joseph): plan in `docs/john-plan.md`, its monsters and backgrounds described in `docs/john-encounters.md`, its wording rules in `STYLE.md`. Jesus is never drawn and never a fighter; no foe stands for people in the story; no foe or win screen may suggest that the hero stops the cross.
@@ -45,46 +47,90 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 - New `core/` logic ⇒ new Vitest tests in `tests/unit/`.
 - New scene/UI behaviour ⇒ a Playwright test in `tests/e2e/` using the debug params and `window.__TEST__` (`services/testHooks.ts`). Add fields to `TestState` instead of scraping pixels.
-- Debug URL params (dev and e2e builds only): `?scene= &encounter= &seed= &autoAnswer=correct|wrong &fast=1 &freeze=1 &fps=1 &specials= &faith= &narration=off &autoCollect=1 &unlockAll=1 &oneShot=1 &map=egypt &name=Sam` (`oneShot`: every damaging hit defeats the foe; `map`: which map `?scene=map` shows (genesis, egypt, john-1, john-2, john-3); `name`: the hero name shown, whatever the save says). Parsed in `core/debugParams.ts`.
+- Debug URL params (dev and e2e builds only): `?scene= &encounter= &seed= &autoAnswer=correct|wrong &fast=1 &freeze=1 &fps=1 &specials= &hp= &faith= &narration=off &autoCollect=1 &unlockAll=1 &oneShot=1 &habits=off &map=egypt &name=Sam` (`hp`: the hero's starting health; `oneShot`: every damaging hit defeats the foe; `habits=off`: every foe just hits; `map`: which map `?scene=map` shows (genesis, egypt, john-1, john-2, john-3); `name`: the hero name shown, whatever the save says). Parsed in `core/debugParams.ts`.
 - Hero animation viewer: `?scene=rig` (tap a clip to play it) or `?scene=rig&clip=slash` (contact sheet of frames). Check new or changed hero clips here before using them in scenes.
 - Name your hero: `?scene=heroName` (after Choose your hero, before the intro; Settings → Name and the Character screen reopen it). The name is shown on screen only, never narrated; lines with `{name}` are drafts in `src/core/progress/heroName.ts`. The field is a real `<input>` (Phaser DOM container) so phones show their keyboard.
 - Guardian angel intro: `?scene=intro` (first launch after Choose your hero; Settings → ▶ Intro replays it). Lines are drafts in `src/core/intro/introScript.ts`; `&autoAnswer=correct&autoCollect=1` plays it through by itself (without `autoCollect` it waits at the orbs).
 - Revive prayer on its own: `?scene=revive` (the Lord's Prayer screen a fallen hero sees; tapping a line prays it and the angel reads it aloud, tapping a prayed line reads it again; clips `angel-prayer-N` from `src/core/content/prayer.ts`).
-- Foe gallery: `?scene=foes` (one passage per screen with its three foes in its backdrop, each looping idle 5s → attack → 2s idle → hurt → 2s idle → death; tap or → for the next, `&encounter=gen-005` to start on one, `&freeze=1` for still screenshots; the buttons along the bottom, or keys 1–6, swap the loop for one animation on repeat: Idle, Move, Attack, Hurt or Death).
+- Foe gallery: `?scene=foes` (one passage per screen with its three foes in its backdrop, each looping idle 5s → attack → 2s idle → hurt → 2s idle → death; tap or → for the next, `&encounter=gen-005` to start on one, `&freeze=1` for still screenshots; the buttons along the bottom, or keys 1–7, swap the loop for one animation on repeat: Idle, Move, Attack, Hurt, Death or Heavy (charge, a hit while charged, then the heavy attack)).
 - The Forge: `?scene=forge` (recipe book over a close-up of the forge's fire; recipes in `src/core/battle/recipes.ts`, forging rules in `core/progress/runes.ts`, which passages give recipes in each encounter's `recipe` field). See docs/DESIGN.md §2.5.
 - Cave Run trial: `?scene=caverun` (`&encounter=cave-creation` picks the trial, `&autoAnswer=correct|wrong` plays it through, `&seed=` fixes questions and obstacles). Rules in `src/core/caveRun/`, numbers in `TUNING.caveRun`, trials in `content/trials/` (question ids only; long questions get a `short` form marked `draft`). See docs/DESIGN.md §2.7.
 
 ## Hero art
 
-- The hero is original pixel art (`src/scenes/hero/HeroSprite.ts`), drafted as strips in ChatGPT and kept in `art/hero-raw/` (see `art/README.md`). `python3 scripts/art/process_hero.py --preview` rebuilds `src/assets/hero/hero.png` and the generated `src/core/anim/heroSheet.ts`; never edit those by hand.
+- The hero is original art (`src/scenes/hero/HeroSprite.ts`), drafted as strips in ChatGPT and kept in `art/hero-raw/` (see `art/README.md`). `python scripts/art/process_hero.py --preview` rebuilds the generated `src/core/anim/heroSheet.ts` and two sheets: `src/assets/hero/hero-smooth.png`, which the game draws (ChatGPT's own shading at 3× native size, unlike the pixel-art backdrops and foes), and the pixel sheet `hero.png`, which sets the layout and carries the blade glow. Never edit those by hand. `?heroArt=pixel` on the dev server shows the old pixel look to compare (not bundled).
 - A girl hero (`art/hero-girl-raw/`, built with `process_hero.py --hero girl`) shares every clip; the player picks on the Choose your hero screen (`?scene=heroSelect`, saved as `settings.hero`), `?hero=girl` forces one in dev.
 - Clips are frame sequences in `src/core/anim/heroClips.ts` (frame name + ms). Some clips are placeholders that borrow other frames until their own art arrives (listed at the top of that file).
-- A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python3 scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
+- A right answer lights the sword: a glow sheet per hero drawn over the same frame (`HeroSprite.setBladeGlow`), painted by `python scripts/art/paint_blade_glow.py --preview` from the blade lines in `art/hero-blades.json`; re-run it after `process_hero.py` and never edit the glow PNGs by hand.
+- The power-up after a right answer (sparks to the sword, ignition, POWER UP!, trail, hit stop) is drawn by `src/scenes/fx/powerUpFx.ts`, timed in `src/core/anim/powerUp.ts`.
 - Attack clips must have `swing` and `impact` events; the battle plays the whoosh on `swing` and lands damage and the hit sound on `impact`.
+
+## App icon
+
+- The app icon is `art/app-icon/heroes-bible.webp` (both heroes, drafted in ChatGPT). `python scripts/art/install_app_icon.py` (needs Pillow) fits it for iOS and Android and writes `art/app-icon/installed-preview.png` with the phone crops; never edit the native icon PNGs by hand.
 
 ## Foe art
 
 - A foe shows sprite art by naming a sheet in `"sprite"` in its encounter JSON (ids in `FOE_SPRITES`, `src/core/content/schema.ts`; layouts in `src/scenes/battle/FoeSprite.ts`). Every sheet has one row per state: idle, attack, hurt, death, facing left.
-- Original foes (hissling, serpent, gust, storm-cloud, wave, flood-surge, squall, tempest) are pixel art painted by `python3 scripts/art/paint_foes.py [name…] [--preview]` (engine in `scripts/art/foe_engine.py`, needs Pillow) into `src/assets/foes/<name>.png`; never edit those PNGs by hand. They share one layout (`PAINTED` in `FoeSprite.ts`: 128px cells, 8 columns).
+- Original foes (hissling, serpent, gust, storm-cloud, wave, flood-surge, squall, tempest) are pixel art painted by `python scripts/art/paint_foes.py [name…] [--preview]` (engine in `scripts/art/foe_engine.py`, needs Pillow) into `src/assets/foes/<name>.png`; never edit those PNGs by hand. They share one layout (`PAINTED` in `FoeSprite.ts`: 128px cells, 8 columns).
 - The other sheets are third-party packs cut by `scripts/art/process_foes.py` (credits in `art/README.md`).
+- **Smooth foes** (hand-painted, not pixel art; the `thunder-cloud`) are a painted guide redrawn frame by frame by local Qwen-Image-Edit: follow the `/smooth-foe` skill (`.claude/skills/smooth-foe/`).
 - **New foes are painted, then restyled by SDXL:** follow the `/new-foe` skill (`.claude/skills/new-foe/`). Paint every frame in `scripts/art/paint_foes.py` (guide sheet into `art/foe-wip/painted/`), redraw the idle and attack rows with local SDXL img2img (`scripts/art/comfy/gen_i2i.py`, strength ~0.5), then `scripts/art/comfy/build_foe.py` writes the game sheet with the painter's face copied onto every frame. Register it in `FOE_SPRITES` and `FoeSprite.ts`, and list it in `PAINTED_FOES` (`src/core/content/rigFoe.ts`) as `draft` (gallery tag DRAFT) until a human approves the art. The body-plan rig (`scripts/art/foe_rig/`) is retired for new foes; only famine-cow still uses it.
+- Every foe look belongs to a family in `src/core/content/foeFamilies.ts`, which with its look decides its habit (charge and strike, burn, life drain) and guard (armor, thorns; rules in `src/core/battle/habits.ts`, spec in `docs/foe-habits-spec.md`). Add a new look there; typecheck fails until you do.
+- A foe that charges can have its own art for the charging turn and the heavy attack after it: a second sheet named in `heavy` in `FoeSprite.ts` (8 columns; a charge row, a heavy row, and a hurt row for a hit while it is charged; fifteen foes have one, listed in `HEAVY` there). Its key poses are drawn by `scripts/art/comfy/heavy_poses.py` (local Qwen-Image-Edit) and laid out by `build_heavy.py`; the thunder cloud's by `build_heavy_cloud.py`. Never edit the `-heavy.webp` files by hand. `Fighter.foePowerUp` and `foeHeavy` play them in one of six styles (bolt, gale, blast, ram, leap, crash; effects in `src/scenes/fx/heavyFx.ts`). A scene loads only the ones it needs, with `loadHeavySheets` in `preload`. Heavy foes outside the storm family charge through `HEAVY_HITTERS` and, as bosses only, `HEAVY_BOSSES` in `foeFamilies.ts`. Without one, a charging foe trembles in a golden light and strikes with its ordinary attack.
 
 ## Armor, energy and the angel
 
-- Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen.
-- Action-button icons and the energy bolt are pixel art painted by `python3 scripts/art/paint_icons.py [--preview]` into `src/assets/items/icons.png` (`src/scenes/icons.ts`); never edit the PNG by hand.
-- Reading orbs are energy (+1 each); the Sword and Shield cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a red heal orb to readings between fights (`core/scripture/reading.ts`). Blessings combine only at the Forge, by recipes found along the map (some passages and Cave Runs give a recipe instead of a blessing). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
+- Armor is earned along the map: an encounter's `unlocks` field awards a special (or `ultimate`) on its first win; `ownedArmor()` in `core/progress` derives what the hero owns. The angel (`src/scenes/angel/Angel.ts`, original character) presents it before the win screen. Her smooth sheet `src/assets/angel/angel-smooth.png` is cut from `art/angel-raw/` by `python scripts/art/process_angel.py --preview` (needs Pillow, numpy and scipy); never edit it by hand.
+- Action-button and armor icons, the energy bolt and the foes' next-move icons are smooth paintings (not pixel art), redrawn from the old pixel icons by local Qwen-Image-Edit: `scripts/art/comfy/paint_smooth_icons.py --paint <id…>` (ComfyUI's Python, ComfyUI running) saves each in `art/icons-painted/`; without `--paint` it only rebuilds `src/assets/items/icons-smooth-<size>.webp` (`src/scenes/icons.ts` picks the size). Never edit those sheets by hand.
+- The blessing gems and recipe scrolls are smooth too, painted in code by `python scripts/art/paint_runes.py --preview` (needs Pillow, numpy and scipy) into `src/assets/items/runes-smooth-<size>.webp` (`src/scenes/runeIcon.ts` picks the size). Never edit those sheets by hand.
+- The Shepherd's Sling is a special too (`SPECIAL_IDS`) but not armor (`ARMOR_IDS`, the items that hold blessings). `gen-118` gives it; a right answer stuns a foe, or weakens a boss (docs/DESIGN.md §2.6). The sling and stone are drawn in code (`src/scenes/fx/slingFx.ts`) at the hand positions in `src/core/anim/slingHands.ts`; update those if the throw frames change.
+- Reading orbs are energy (+1 each); the Sword, Shield and Sling cost energy (`TUNING.energy` in `core/battle/tuning.ts`). The Breastplate and Sandals are not battle actions: Sandals make each orb +1 extra energy, and the Breastplate adds a red heal orb to readings between fights (`core/scripture/reading.ts`). Blessings combine only at the Forge, by recipes found along the map (some passages and Cave Runs give a recipe instead of a blessing). Debug: `?specials=` grants armor and the ultimate, `?energy=N` sets starting energy.
 
 ## Backgrounds
 
-- Thirty-nine original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen, and for the Gospel of John jordan, cana, temple, well, galilee, lake-storm, jerusalem, sheepfold, bethany, upper-room, vineyard, gethsemane, courtyard, golgotha, garden-tomb; plus cave, used only by the Cave Run (it also has a `ceiling` strip of stalactites). The Forge screen's close-up fire is one whole-screen picture, `forge-hearth.png`, painted by the same script (`SCENES`), with its flames drawn in code (`src/scenes/menus/forgeFire.ts`). Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
-- Their layers are pixel art painted by `python3 scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
+- Thirty-nine original environments (`src/scenes/backdrop/Backdrop.ts`): deep, light, shore, wilds, garden, grove, wilderness, fields, shipyard, flood (weather `storm` or `clearing`), babel, sodom, plain, brimstone, and for Joseph in Egypt canaan, dothan, caravan, estate, prison, nile, palace, granary, goshen, and for the Gospel of John jordan, cana, temple, well, galilee, lake-storm, jerusalem, sheepfold, bethany, upper-room, vineyard, gethsemane, courtyard, golgotha, garden-tomb; plus cave (the Cave Run's old look; the run itself now has a smooth cave, below). `forge-hearth.png`, painted by the same script (`SCENES`), is only the guide of the Forge screen's painting (below); the game does not load it. Each passage picks one with `setting` (and `weather` for flood) in its encounter JSON; passages may share one.
+- Their layers are pixel art painted by `python scripts/art/paint_backdrops.py [env…] [--preview]` (needs Pillow) into `src/assets/backdrops/<env>-<layer>.png` (sky, far, mid, ground, optional landmark). Never edit those PNGs by hand; change the painter and re-run it. It checks that strips tile seamlessly. Default `--res 2` (2 screen px per painted pixel) is the chosen look. Any layer without a PNG is drawn in code instead, and the code effects (mist, rays, rain…) always play on top.
 - Text-free viewer: `?scene=backdrops` (tap or → for the next, `&env=garden` to start on one, `&freeze=1` for still screenshots).
+
+### Smooth passage backgrounds
+
+- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (a passage without a picture still uses those). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none (John's are still to be painted, so the test skips `jhn-`).
+- No people in them, and nothing the passage has not reached yet (no animals before Gen 1:20, no rainbow before 9:12). They are drafts until a human approves them.
+- Layer speeds are in `src/scenes/backdrop/sceneArt.ts` (`SCENE_LAYERS`; `NO_BIRDS` there lists passages where the code-drawn birds would be wrong). Only the current passage's picture is kept in memory (`loadSceneArt` in `preload`).
+- Viewer: `?scene=backdrops&encounter=gen-001` (tap or → for the next passage).
+
+### Smooth cave
+
+- The Cave Run's cave and its obstacles (boulder, spikes, pit) are painted in code by `python scripts/art/paint_cave.py --preview` (needs Pillow, numpy and scipy; about a minute) into `src/assets/scenes/cave-<layer>.webp`, cut like the passages' backgrounds, and `src/assets/cave/`; loaded by `src/scenes/caveRun/caveArt.ts`. Never edit them by hand. Obstacles are warm stone with a dark outline so they stand out from the cool cave.
+
+### Smooth menu screens
+
+- Choose your hero, Name your hero, Equipment and Settings scroll a passage's smooth picture behind them, so they add no pictures of their own: `MENU_SCENES` in `src/scenes/menus/menuFrame.ts` says which (load it with `loadMenuScene` in `preload`).
+- The Forge, Story Cards and Character screens stand in front of one smooth painting each, `src/assets/screens/<name>.webp`, painted by `scripts/art/comfy/paint_screens.py <name>` (local Qwen-Image-Edit) as `art/screens-painted/screens.json` describes it, and drawn with `screenPicture` in `src/scenes/menus/screenArt.ts`. The points of a painting that things stand on (the coals, the hero's step) are constants in its scene: check them after repainting. Never edit the pictures by hand.
+- The Forge's fire is a ten second video loop of its painting, `forge-fire.mp4` and `.webm`, made by `scripts/art/comfy/animate_forge.py --preview` (local Wan 2.2; about 12 minutes). Run it again after repainting the Forge. The video sits over the painting, which shows by itself with `&freeze=1` or where the video will not play.
+
+### Cards and menus
+
+- The card and menu frame, the stars and the bouncing hint arrow are smooth pictures in `src/assets/ui/`, painted by `python scripts/art/paint_ui.py` (needs Pillow, numpy and scipy); never edit them by hand. Draw them with `panelBox` and `starImage` in `src/scenes/ui/pixelUi.ts`. Buttons (`src/scenes/ui/Button.ts`, or `buttonBox` for a plain plate) are drawn there in code: a glossy face of any colour in a gold rim.
+- Headings and map buttons use Almendra (`FONT_HEADING` and `FONT_TITLE` in `src/scenes/util.ts`), body text the phone's own font.
+
+### Title screen
+
+- The title stands in front of a passage's smooth background (`TITLE_PICTURE` in `src/scenes/TitleScene.ts`), so it adds no picture of its own. Its logo is painted by `python scripts/art/paint_title_logo.py` (needs Pillow, numpy and scipy; `--font cinzel-decorative` for the other lettering) into `src/assets/title/logo.webp`; never edit that by hand. The fonts are OFL, kept with their licences in `art/title-logo/`.
 
 ## Map art
 
-- Each passage map is one pixel-art image in an old parchment-map style, painted by `python3 scripts/art/paint_map.py [map…] [--preview]` (needs Pillow; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>.png`, plus `cave.png` for Cave Run entrances. Never edit those PNGs by hand; re-run the painter after moving stops in `worldMap.ts`. `--style painted` paints a full-colour version to try out (not used by the game).
+- Each passage map is a smooth old parchment map in ink and watercolour, painted in code by `python scripts/art/paint_map_smooth.py [map…] [--preview]` (needs Pillow, numpy and scipy; about half a minute; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>-<part>.webp`, left to right, plus `cave.webp` for Cave Run entrances. Never edit those by hand; re-run the painter after moving stops in `worldMap.ts`. Only the map being shown is kept in memory (`loadMapArt` in `src/scenes/map/mapArt.ts`).
+- Where the land, trees, peaks and buildings stand is set in `scripts/art/paint_map.py`, the older pixel-art painter (its own pictures go to `art/map-pixel/`, not the game). Change a layout there, then run the smooth painter, which only does the drawing.
 - Stops have no art inside them for now (the emojis were removed); revisit later.
+
+## Story cards
+
+- Each passage gives an arched window of its story on its first win (`?scene=cards`, docs/DESIGN.md §2.5). Windows are storybook paintings (as is the stone hall behind them, `paint_screens.py cards`), each made from a **smooth** stained-glass scene, and written by `python scripts/art/paint_story_cards.py [id…] [--preview] [--list]` (needs Pillow and numpy) into `src/assets/cards/` as WebP; never edit those by hand. One scene file per passage in `scripts/art/story_cards/scenes/`; recurring people keep their colours from `CAST` in `people.py`.
+- **New windows use the `/story-card` skill:** three glass options per passage (in `options/`, compared with `--options` on a sheet in `art/story-card-options/`; the chosen one moves to `scenes/`), and the user picks. God is shown only as light, never as a person. Scenes stay `STATUS = 'draft'` until a human approves them. A passage without a scene shows the plain window, so nothing breaks while it waits.
+- **Storybook cards:** all 68 passages have a painting in `art/story-cards-painted/<id>.webp`, which the game shows instead of the glass scene. Made with local Qwen-Image-Edit by `scripts/art/comfy/paint_storybook.py` (skill step 7).
+- **Moving cards:** all 68 cards play one second of movement on the wall, on hover and when tapped before it opens (`playCardMove` in `src/scenes/menus/cardArt.ts`). Say what moves in `art/story-cards-animated/cards.json`, then run `scripts/art/comfy/animate_cards.py <id…> --preview` with ComfyUI's Python (local Wan 2.2 5B; models in its header). Look at every frame: words like "slowly" or "still" freeze the picture, "twinkle", "sparkle", "glitter" or "dust" scatter loose flecks over it, and try another `--seed` before another wording. Where the model will not move a card well (gen-002, gen-003), give it a `guide` in `scripts/art/comfy/card_guides.py`; where shapes must hold exactly (gen-004's wings and tail), move cut-out pieces there and set `"guide": 0`, which skips the model. Scenes without people (gen-128, gen-133, gen-145, gen-158) also look better moved that way. Say that people stay in their places and keep their hands where they are, or they jump about. It keeps the frames in `art/story-cards-animated/` and writes the sheets in `src/assets/cards/moving/`; never edit either by hand. They are drafts until a human approves them.
 
 ## Sound
 
@@ -98,6 +144,18 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - If the emulator crashes with `bad color buffer handle`, start it with `-gpu swiftshader_indirect`.
 - Debug builds allow WebView devtools: `adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof com.biblequest.app)` then connect Playwright with `chromium.connectOverCDP('http://localhost:9333')`.
 - The emulator window on the Mac also accepts clicks. If state changes unexpectedly, check whether someone was clicking in it.
+
+## Writing skills
+
+When creating or editing a skill (`SKILL.md`), follow Anthropic's authoring guide
+(https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices); re-read it rather than rely on memory.
+
+- `name`: lowercase, digits and hyphens, 64 characters at most, same as its folder, without "claude" or "anthropic".
+- `description`: third person ("Paints…"), says what it does and when to use it, under 1,024 characters.
+- Body under 500 lines: instructions only, not history or things Claude already knows.
+- Put side routes in their own files, linked directly from `SKILL.md` with when to read them (one level deep; a table of contents if over 100 lines).
+- Forward slashes in paths. Commands must run as written from the repo root (on this Windows PC `python`, not `python3`).
+- Try a new skill on a real task before calling it done, and say if you did not.
 
 ## Workflow
 

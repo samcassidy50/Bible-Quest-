@@ -1,7 +1,19 @@
 import Phaser from 'phaser';
 import type { Setting } from '../../core/content/schema';
 import { createRng, type Rng } from '../../core/rng';
+import { updateTestState } from '../../services/testHooks';
 import { addGlow, GOLD_RGB, rayTexture } from '../fx/light';
+import {
+  hasBirds,
+  loadedLayers,
+  SCENE_GROUND_Y,
+  SCENE_H,
+  SCENE_LANDMARK_X,
+  SCENE_LAYERS,
+  SCENE_TILE_W,
+  sceneKey,
+  type SceneLayer,
+} from './sceneArt';
 
 /** Width of the repeating parallax tiles. */
 const T = 1024;
@@ -24,7 +36,7 @@ export type Weather = 'storm' | 'clearing';
  * like the hero. A layer painted at a finer resolution is simply a larger image: the game
  * derives its scale from its width, so one native unit always covers 3 design pixels.
  */
-export const BACKDROP_PX = 3;
+const BACKDROP_PX = 3;
 const STRIP_DESIGN_W = 512 * BACKDROP_PX;
 const SKY_DESIGN_W = 560 * BACKDROP_PX;
 /** Transparent rows (native) under the painted far and middle strips. */
@@ -36,11 +48,15 @@ type Strip = 'far' | 'mid' | 'ground';
  * Pixel-art layers painted by scripts/art/paint_backdrops.py, named `<env>-<layer>.png`.
  * Any layer without an image falls back to the code-drawn version below.
  */
-const IMAGE_URLS = import.meta.glob<string>('../../assets/backdrops/*.png', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const IMAGE_URLS = import.meta.glob<string>(
+  // (The hearth is only the guide of the Forge's painting: menus/forgeFire.ts.)
+  ['../../assets/backdrops/*.png', '!../../assets/backdrops/forge-hearth.png'],
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
+);
 const IMAGES = Object.entries(IMAGE_URLS).map(([path, url]) => ({
   key: `bdimg-${path
     .split('/')
@@ -48,9 +64,7 @@ const IMAGES = Object.entries(IMAGE_URLS).map(([path, url]) => ({
     .replace(/\.png$/, '')}`,
   url,
 }));
-const imageKey = (env: string, layer: Layer | 'ceiling') => `bdimg-${env}-${layer}`;
-/** The texture key of a painted layer, for layers drawn outside this class (the cave's ceiling). */
-export const backdropImageKey = imageKey;
+const imageKey = (env: string, layer: Layer) => `bdimg-${env}-${layer}`;
 
 /** Where each painted landmark stands: x as a fraction of the width, bottom below the ground line. */
 const LANDMARK_AT: Record<string, { x: number; dy: number }> = {
@@ -174,6 +188,9 @@ function ridge(
  * Environment behind the reading and the battle (docs/DESIGN.md §2.1): a sky with its own light
  * and landmarks, three parallax layers that tile seamlessly, and small living effects.
  * All art is original: painted layers where they exist, drawn in code otherwise.
+ *
+ * With a `passage` whose smooth picture is loaded (./sceneArt), that picture takes the place of the
+ * sky and every layer, in parallax: its sky hangs back, its land drifts and its ground runs past.
  */
 export class Backdrop {
   private readonly key: string;
@@ -193,6 +210,10 @@ export class Backdrop {
   private fxTimers: Phaser.Time.TimerEvent[] = [];
   /** The effects' looping tweens: Phaser would keep them running after their objects are gone. */
   private fxTweens: Phaser.Tweens.Tween[] = [];
+  /** The layers of the passage's smooth picture, when it has one. */
+  private readonly picture?: { layer: SceneLayer; tile: Phaser.GameObjects.TileSprite }[];
+  /** How long the picture has been scrolling (ms of running). */
+  private ran = 0;
   private W = 0;
   private H = 0;
   private groundY = 0;
@@ -202,8 +223,11 @@ export class Backdrop {
     readonly setting: Setting,
     readonly weather: Weather | undefined,
     private readonly freeze = false,
+    private readonly passage?: string,
   ) {
     this.key = setting === 'flood' ? `flood-${weather ?? 'storm'}` : setting;
+    const layers = passage ? loadedLayers(scene.textures, passage) : [];
+    updateTestState({ backdropPicture: layers.length ? passage : null });
     const has = (layer: Layer) => scene.textures.exists(imageKey(this.key, layer));
     this.painted = {
       sky: has('sky'),
@@ -232,6 +256,18 @@ export class Backdrop {
     this.ground = this.strip('ground', GROUND_H, 0, -25);
     this.fx = scene.add.container(0, 0).setDepth(-24);
     this.flash = scene.add.rectangle(0, 0, 10, 10, 0xffffff, 0).setOrigin(0).setDepth(-23);
+    if (passage && layers.length) {
+      this.picture = layers.map((layer) => ({
+        layer,
+        tile: scene.add
+          .tileSprite(0, 0, 10, 10, sceneKey(passage, layer))
+          .setOrigin(0)
+          .setDepth(SCENE_LAYERS[layer].depth),
+      }));
+      for (const o of [this.sky, this.skyImage, this.landmarks, this.landmarkImage])
+        o?.setVisible(false);
+      for (const o of [this.far, this.mid, this.ground]) o.setVisible(false);
+    }
   }
 
   /** A tiling layer: the painted strip scaled up crisply, or the code-drawn texture. */
@@ -267,6 +303,12 @@ export class Backdrop {
     this.W = W;
     this.H = H;
     this.groundY = groundY;
+    if (this.picture) {
+      this.placePicture();
+      this.flash.setSize(W, H);
+      this.startFx();
+      return;
+    }
     this.drawSky();
     this.drawLandmarks();
     const gy = Math.round(groundY);
@@ -281,6 +323,36 @@ export class Backdrop {
     this.startFx();
   }
 
+  /** Design pixels per picture pixel: big enough to reach the top and the bottom of the screen. */
+  get pictureScale(): number {
+    const { H, groundY } = this;
+    return Math.max(groundY / SCENE_GROUND_Y, (H - groundY) / (SCENE_H - SCENE_GROUND_Y));
+  }
+
+  /** Fits the picture's ground line to the screen's. */
+  private placePicture(): void {
+    const k = this.pictureScale;
+    for (const { layer, tile } of this.picture!) {
+      const image = this.scene.textures.getFrame(sceneKey(this.passage!, layer));
+      const scale = (SCENE_TILE_W / image.width) * k; // the sky is stored at half size
+      tile
+        .setPosition(0, this.groundY + (SCENE_LAYERS[layer].top - SCENE_GROUND_Y) * k)
+        .setSize(this.W, image.height * scale)
+        // From the middle of the first pixel row to the middle of the last: at the very edges the
+        // repeating picture blends its top and bottom rows, which shows as a thin line.
+        .setTileScale(scale, (scale * image.height) / (image.height - 1));
+      tile.tilePositionY = 0.5;
+    }
+    this.slidePicture();
+  }
+
+  /** Parallax. The picture starts with its landmark towards the right, clear of the hero. */
+  private slidePicture(): void {
+    const start = SCENE_LANDMARK_X * SCENE_TILE_W * this.pictureScale - this.W * 0.74;
+    for (const { layer, tile } of this.picture!)
+      tile.tilePositionX = (start + this.ran * SCENE_LAYERS[layer].speed) / tile.tileScaleX;
+  }
+
   /** Which layers are painted images rather than drawn in code (exposed to tests). */
   get paintedLayers(): Layer[] {
     return (Object.keys(this.painted) as Layer[]).filter((l) => this.painted[l]);
@@ -288,6 +360,11 @@ export class Backdrop {
 
   /** Parallax: the ground moves fastest, distant layers slowest (same screen speed either way). */
   scroll(dt: number): void {
+    if (this.picture) {
+      this.ran += dt;
+      this.slidePicture();
+      return;
+    }
     const k = (layer: Strip) => (this.painted[layer] ? 1 / this.px : 1);
     this.far.tilePositionX += dt * 0.02 * k('far');
     this.mid.tilePositionX += dt * 0.07 * k('mid');
@@ -306,6 +383,7 @@ export class Backdrop {
       this.ground,
       this.fx,
       this.flash,
+      ...(this.picture ?? []).map((p) => p.tile),
     ])
       o?.destroy();
   }
@@ -1066,6 +1144,7 @@ export class Backdrop {
             ease: 'Sine.inOut',
           });
         }
+        if (this.picture) break; // its light is painted, and drifts with the scenery
         const hover = this.lightAt(W * 0.56, gy * 0.42);
         for (let i = 0; i < 14; i++) {
           const d = add(
@@ -1087,30 +1166,32 @@ export class Backdrop {
         break;
       }
       case 'light': {
-        const sun = this.lightAt(W * 0.64, gy - 30);
-        // A soft bloom around the sun, and rays that fade with distance and have no hard sides.
-        const bloom = add(addGlow(this.scene, sun.x, sun.y, 520, 0.3, { rgb: GOLD_RGB }));
-        loop(bloom, { alpha: 0.2, duration: 4000, yoyo: true, ease: 'Sine.inOut' });
-        const rays = add(this.scene.add.container(sun.x, sun.y));
-        const ray = rayTexture(this.scene.textures);
-        for (let i = 0; i < 14; i++) {
-          const r = this.scene.add
-            .image(0, 0, ray)
-            .setOrigin(0, 0.5)
-            .setRotation((i / 14) * Math.PI * 2 + rng.next() * 0.15)
-            .setScale(0.8 + rng.next() * 0.5, 0.6 + rng.next() * 0.6)
-            .setAlpha(0.1 + rng.next() * 0.08)
-            .setBlendMode(Phaser.BlendModes.ADD);
-          rays.add(r);
-          loop(r, {
-            alpha: r.alpha * 0.4,
-            duration: 2500 + rng.next() * 3000,
-            yoyo: true,
-            ease: 'Sine.inOut',
-            delay: rng.next() * 2000,
-          });
+        if (!this.picture) {
+          const sun = this.lightAt(W * 0.64, gy - 30);
+          // A soft bloom around the sun, and rays that fade with distance and have no hard sides.
+          const bloom = add(addGlow(this.scene, sun.x, sun.y, 520, 0.3, { rgb: GOLD_RGB }));
+          loop(bloom, { alpha: 0.2, duration: 4000, yoyo: true, ease: 'Sine.inOut' });
+          const rays = add(this.scene.add.container(sun.x, sun.y));
+          const ray = rayTexture(this.scene.textures);
+          for (let i = 0; i < 14; i++) {
+            const r = this.scene.add
+              .image(0, 0, ray)
+              .setOrigin(0, 0.5)
+              .setRotation((i / 14) * Math.PI * 2 + rng.next() * 0.15)
+              .setScale(0.8 + rng.next() * 0.5, 0.6 + rng.next() * 0.6)
+              .setAlpha(0.1 + rng.next() * 0.08)
+              .setBlendMode(Phaser.BlendModes.ADD);
+            rays.add(r);
+            loop(r, {
+              alpha: r.alpha * 0.4,
+              duration: 2500 + rng.next() * 3000,
+              yoyo: true,
+              ease: 'Sine.inOut',
+              delay: rng.next() * 2000,
+            });
+          }
+          loop(rays, { angle: 360, duration: 90000 });
         }
-        loop(rays, { angle: 360, duration: 90000 });
         for (let i = 0; i < 16; i++) {
           const s = add(
             this.scene.add.star(
@@ -1244,7 +1325,7 @@ export class Backdrop {
             delay: rng.next() * 1000,
           });
         }
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < (hasBirds(this.passage) ? 4 : 0); i++) {
           const b = add(this.scene.add.container(rng.next() * W, 70 + rng.next() * gy * 0.3));
           const left = this.scene.add.rectangle(-5, 0, 10, 2.5, 0x34588a, 0.85).setAngle(22);
           const right = this.scene.add.rectangle(5, 0, 10, 2.5, 0x34588a, 0.85).setAngle(-22);
@@ -1612,6 +1693,7 @@ export class Backdrop {
     color: number,
     n: number,
   ): void {
+    if (!hasBirds(this.passage)) return;
     const { W, groundY: gy } = this;
     for (let i = 0; i < n; i++) {
       const b = add(this.scene.add.container(rng.next() * W, 70 + rng.next() * gy * 0.35));

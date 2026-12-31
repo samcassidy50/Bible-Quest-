@@ -1,0 +1,20 @@
+{
+ "attack": {
+  "0": "Both twig arms reach forward to the left, beside one small round glowing green orb with a white centre.",
+  "1": "Both twig arms reach forward to the left, holding a medium round glowing green orb with a white centre, with thin curved green streaks of light swirling around it.",
+  "2": "Both twig arms reach forward to the left, holding a big round glowing green orb with a white centre, with curved green streaks of light around it.",
+  "3": "It launches one comet of green and white light to the left with a single green leaf inside its head. The only light is that comet on the left: there is nothing glowing above or to the right of the creature."
+ },
+ "hurt": {
+  "0": "It is being hit: a sharp white star-shaped flash covers the left side of its face, and only its right eye shows.",
+  "1": "Both eyes are shut. Both twig arms are raised.",
+  "2": "It leans back with narrowed eyes and a small frown. There is no orb and no flash.",
+  "3": "Its twig arms are raised. There is no orb and no flash."
+ },
+ "death": {
+  "2": "Its face has two narrowed solid dark eyes with no white in them, and a small frown.",
+  "3": "A loose cluster of leaves around one rounded four-lobed leaf clump.",
+  "4": "A few leaves around one smaller leaf clump.",
+  "5": "There are only nine tiny leaves, far apart, with wide empty space between them. Do not add any more."
+ }
+}

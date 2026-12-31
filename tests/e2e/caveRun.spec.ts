@@ -25,7 +25,7 @@ test('a winning run reaches the treasure chamber; its three stones collect thems
   });
   expect([...c.collected].sort()).toEqual(['creation-gem', 'recipe:valor', 'zeal']);
   expect(new Set(c.asked).size).toBe(5);
-  expect(c.painted).toEqual(['sky', 'far', 'mid', 'ground', 'ceiling']);
+  expect(c.painted).toEqual(['sky', 'land', 'ground', 'ceiling']);
   const s = await state(page);
   expect(s.save!.trials['cave-creation']).toEqual({ wins: 1 });
   // Zeal goes straight into the sword; the Valor recipe waits for the Forge.

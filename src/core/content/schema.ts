@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RUNE_IDS } from '../battle/runes';
+import { GUARD_IDS, HABIT_IDS } from '../battle/habits';
 import { RECIPE_IDS } from '../battle/recipes';
 import { SPECIAL_IDS } from '../battle/types';
 import { RIG_FOE_IDS } from './rigFoes.generated';
@@ -76,6 +77,8 @@ export const FOE_SPRITES = [
   // Painted by scripts/art/paint_foes.py, then redrawn by SDXL img2img (scripts/art/comfy/).
   'pecking-crow',
   'empty-basket',
+  // Painted, then its parts redrawn smooth and posed in code (scripts/art/comfy/build_smooth_snarl.py).
+  'chain-snarl',
   // Built by the body-plan rig (scripts/art/foe_rig/), listed in a generated file.
   ...RIG_FOE_IDS,
 ] as const;
@@ -89,6 +92,8 @@ export const foeSchema = z.object({
   color: hexColor,
   size: z.number().min(0.5).max(2),
   sprite: z.enum(FOE_SPRITES).optional(),
+  /** Replaces the habit and guard its look has (core/content/foeFamilies.ts); `none` = just hits. */
+  habit: z.enum([...HABIT_IDS, ...GUARD_IDS, 'none']).optional(),
 });
 
 /** The environments a passage can be set in (docs/DESIGN.md §2.1), in story order. */

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { UI } from '../ui/pixelUi';
 import { ITEMS, RUNES, type RuneId } from '../../core/battle/runes';
 import { RECIPES, type RecipeId } from '../../core/battle/recipes';
 import { recipeIcon, runeIcon } from '../runeIcon';
@@ -26,49 +27,20 @@ export type StoneContent =
 /** The item a recipe's blessing fits (its scroll's seal and glow colour). */
 const recipeItem = (r: RecipeId) => RUNES[RECIPES[r].output.kind].item;
 
-/**
- * The "tap me" arrow over an untapped stone, as pixel art: o ink outline, h highlight, g gold,
- * s shade. Drawn pointing down, its tip on the last row.
- */
-const ARROW_PIXELS = [
-  '....ooooo....',
-  '....ohggo....',
-  '....ohggo....',
-  '....ohgso....',
-  'ooooohgsooooo',
-  '.ohhhhggggso.',
-  '..ohhggggso..',
-  '...ohgggso...',
-  '....ohgso....',
-  '.....ogo.....',
-  '......o......',
-];
-const ARROW_PX = 4;
-const ARROW_COLORS: Record<string, number> = {
-  o: 0x4a2c12,
-  h: 0xfff2b8,
-  g: 0xf4c95d,
-  s: 0xc98a1c,
-};
+/** The "tap me" arrow's size on screen, and how far down its picture the tip is (0 to 1). */
+const ARROW_SIZE = 62;
+const ARROW_TIP = 0.89;
 
-/** The hint arrow, with a soft gold glow and a drop shadow; its origin is the arrow's tip. */
+/** The arrow over an untapped stone, with a soft gold glow; its origin is the arrow's tip. */
 function hintArrow(scene: Phaser.Scene, x: number, tipY: number): Phaser.GameObjects.Container {
-  const w = ARROW_PIXELS[0]!.length * ARROW_PX;
-  const h = ARROW_PIXELS.length * ARROW_PX;
-  const paint = (g: Phaser.GameObjects.Graphics, color: (ch: string) => number | null) =>
-    ARROW_PIXELS.forEach((row, r) =>
-      [...row].forEach((ch, c) => {
-        const fill = ch === '.' ? null : color(ch);
-        if (fill === null) return;
-        g.fillStyle(fill, 1).fillRect(-w / 2 + c * ARROW_PX, -h + r * ARROW_PX, ARROW_PX, ARROW_PX);
-      }),
-    );
-  const shadow = scene.add.graphics({ x: ARROW_PX, y: ARROW_PX }).setAlpha(0.35);
-  paint(shadow, () => 0x000000);
-  const art = scene.add.graphics();
-  paint(art, (ch) => ARROW_COLORS[ch] ?? null);
-  const glow = addGlow(scene, 0, -h / 2, w * 1.9, 0.55, { rgb: rgbOf(TREASURE_GLOW) });
-  return scene.add.container(x, tipY, [glow, shadow, art]);
+  const glow = addGlow(scene, 0, -ARROW_SIZE * 0.4, ARROW_SIZE * 1.7, 0.55, {
+    rgb: rgbOf(TREASURE_GLOW),
+  });
+  const art = scene.add
+    .image(0, 0, UI.arrow)
+    .setOrigin(0.5, ARROW_TIP)
+    .setDisplaySize(ARROW_SIZE, ARROW_SIZE);
+  return scene.add.container(x, tipY, [glow, art]);
 }
 
 /** `0xrrggbb` as the `r,g,b` string the soft-light painter wants. */

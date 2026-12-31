@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { FONT_PIXEL, FONT_READ, tweenAsync } from '../util';
-import { pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
+import { FONT_HEADING, FONT_READ, tweenAsync } from '../util';
+import { UI_SCALE, panelBox } from '../ui/pixelUi';
 import { ITEMS, RUNES, runeLabel, type RuneId } from '../../core/battle/runes';
 import { RECIPES, type RecipeId } from '../../core/battle/recipes';
 import { runeHex, runeIcon } from '../runeIcon';
@@ -36,7 +36,7 @@ export class BlessingCard extends Phaser.GameObjects.Container {
     const top = -ph / 2;
 
     const backdrop = scene.add.rectangle(0, 0, W * 2, H * 2, 0x05030d, 0.5).setInteractive();
-    const panel = pixelBox(scene, UI.panel, 0, 0, pw, ph);
+    const panel = panelBox(scene, 0, 0, pw, ph);
     const recipe =
       typeof content === 'object' && 'recipe' in content ? RECIPES[content.recipe] : null;
     const kind = typeof content === 'string' ? 'blessing' : recipe ? 'recipe' : 'treasure';
@@ -46,7 +46,7 @@ export class BlessingCard extends Phaser.GameObjects.Container {
         top + 64,
         kind === 'blessing' ? 'New Blessing!' : kind === 'recipe' ? 'New Recipe!' : 'Treasure!',
         {
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fontSize: '76px',
           fontStyle: 'bold',
           color: '#f4c95d',
@@ -69,11 +69,11 @@ export class BlessingCard extends Phaser.GameObjects.Container {
         scene.add.circle(170, gy, 90, ITEMS[item].color, 0.25),
         runeIcon(scene, -230, gy, 96, RUNES[a.kind].item, a.kind, true, a.tier),
         scene.add
-          .text(-150, gy, '+', { fontFamily: FONT_PIXEL, fontSize: '56px', color: INK })
+          .text(-150, gy, '+', { fontFamily: FONT_HEADING, fontSize: '56px', color: INK })
           .setOrigin(0.5),
         runeIcon(scene, -70, gy, 96, RUNES[b.kind].item, b.kind, true, b.tier),
         scene.add
-          .text(40, gy, '→', { fontFamily: FONT_PIXEL, fontSize: '64px', color: INK })
+          .text(40, gy, '→', { fontFamily: FONT_HEADING, fontSize: '64px', color: INK })
           .setOrigin(0.5),
         runeIcon(scene, 170, gy, 130, item, recipe.output.kind, true, recipe.output.tier),
       );
@@ -101,7 +101,7 @@ export class BlessingCard extends Phaser.GameObjects.Container {
     }
     const name = scene.add
       .text(0, top + 348, nameText, {
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_HEADING,
         fontSize: '44px',
         fontStyle: 'bold',
         color: nameColor,

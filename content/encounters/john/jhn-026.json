@@ -10,7 +10,7 @@
         "id": "missed-it-moth",
         "name": "Missed-It Moth",
         "maxHp": 50,
-        "attack": 13,
+        "attack": 12,
         "color": "#6a8a4a",
         "size": 0.9,
         "sprite": "leaf-wisp"

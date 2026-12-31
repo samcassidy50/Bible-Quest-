@@ -315,6 +315,23 @@ describe('armor rewards', () => {
   });
 });
 
+describe('foe habits', () => {
+  const build = (patch: object) =>
+    buildEncounter(
+      file({ sections: [{ verses: '1-2', foe: { ...foe(), ...patch }, orbs: [] }] }),
+      bible,
+    ).waves[0]!;
+  it('come from the look, or from the habit the file names', () => {
+    expect(build({ sprite: 'gust' }).habit).toBe('charge');
+    expect(build({ sprite: 'gust', habit: 'none' }).habit).toBeUndefined();
+    expect(build({ sprite: 'gust', habit: 'burn' }).habit).toBe('burn');
+    expect(build({ sprite: 'thorn-plant' }).guard).toBe('thorns');
+    expect(build({ sprite: 'gust', habit: 'armor' })).toMatchObject({ guard: 'armor' });
+    expect(build({ sprite: 'gust', habit: 'armor' }).habit).toBeUndefined();
+    expect(() => build({ habit: 'brun' })).toThrow(/habit/);
+  });
+});
+
 describe('foe sprites', () => {
   const withSprite = (sprite: string) =>
     file({ sections: [{ verses: '1-2', foe: { ...foe(), sprite }, orbs: [] }] });

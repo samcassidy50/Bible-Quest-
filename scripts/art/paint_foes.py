@@ -19,8 +19,9 @@ Paints the original foes that appear in the game, pixel by pixel. Deterministic,
                (the game's crow and basket sheets are SDXL redraws of these; see art/README.md)
   tempest      a waterspout under a thunderhead
   stone-golem  a hunched boulder golem that slams its fist (the game's sheet is an SDXL redraw)
+  chain-snarl  a padlock-faced heap of prison chain that whips an open cuff (guide for a smooth redraw)
 
-Every sheet is a grid of 128x128 cells, COLS wide, one row per state: idle, attack, hurt, death
+Every sheet is a grid of 128x128 cells (chain-snarl: 192x192, for its long whip), COLS wide, one row per state: idle, attack, hurt, death
 (frame counts in FRAMES; src/scenes/battle/FoeSprite.ts mirrors them). Foes face LEFT and meet
 the ground at (GX, GY). The engine is foe_engine.py.
 """
@@ -33,10 +34,10 @@ from pathlib import Path
 
 from PIL import Image
 
+import foe_engine
 from foe_engine import (
     GX,
     GY,
-    H,
     W,
     Canvas,
     ball,
@@ -44,6 +45,7 @@ from foe_engine import (
     curve,
     disc,
     ease,
+    fine,
     flash,
     hexc,
     lerp,
@@ -547,8 +549,8 @@ def paint_storm_cloud(c: Canvas, f: float, n: int, at: tuple[float, float] = (0,
     if mouth == 'roar':
         maw = poly([(mx - 8, my - 1), (mx + 7, my - 2), (mx + 6, my + 5), (mx - 6, my + 5)])
         c.put(maw, STORM['edge'])
-        c.put([(x, y) for (x, y) in maw if y >= my + 3 and mx - 5 <= x <= mx + 4], BOLT[1])
-        c.put([(x, y) for (x, y) in maw if y == my + 4 and mx - 4 <= x <= mx + 3], BOLT[2])
+        c.put(fine((x, y) for (x, y) in maw if y >= my + 3 and mx - 5 <= x <= mx + 4), BOLT[1])
+        c.put(fine((x, y) for (x, y) in maw if math.floor(y) == my + 4 and mx - 4 <= x <= mx + 3), BOLT[2])
         c.put([(mx - 6 + k * 3, my - 1 + (1 if k % 2 else 0)) for k in range(5)], STORM['tones'][4])
     else:
         frown = [(mx - 7, my + 3), (mx - 5, my + 1), (mx - 2, my), (mx + 2, my), (mx + 5, my + 1), (mx + 7, my + 3)]
@@ -684,7 +686,7 @@ def squall_frame(state: str, f: int) -> Image.Image:
         paint_squall(c, f, n, at=(wave01(f, n, 0.25) * 1.2, wave01(f, n) * 2.2), puff=max(0.0, wave01(f, n, 0.5)) * 0.4)
     elif state == 'attack':
         puff = (0.5, 1.0, 1.4, 0.2, 0, 0, 0, 0)[f]
-        blow = (0, 0, 0, 0.6, 1.0, 0.8, 0.4, 0)[f]
+        blow = (0, 0, 0, 0.6, 0.8, 0.7, 0.4, 0)[f]  # 0.8 at most: a longer gust leaves the cell and is cut off
         paint_squall(c, f, n, at=((3, 5, 6, -4, -5, -3, -1, 0)[f], (-1, -2, -3, 1, 2, 1, 0, 0)[f]), puff=puff, blow=blow,
                      sx=(1, 1, 1, 0.94, 0.92, 0.95, 0.98, 1)[f])
     elif state == 'hurt':
@@ -2022,6 +2024,301 @@ def golem_frame(state: str, f: int) -> Image.Image:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
+# The chain snarl (Joseph's unfair chains): a heap of prison chain with a padlock for a face, its
+# keyhole a mouth, and one chain raised like a scorpion's tail with an open cuff to whip.
+# A guide sheet: the game's sheet is a smooth redraw (/smooth-foe).
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+SNARL = dict(
+    iron=ramp('34313f', '514d5e', '77728a', 'a39fb4', 'd6d3e0'),
+    rust=ramp('4a2216', '73361c', '9f5228', 'c67a40', 'e6a868'),
+    brass=ramp('744312', 'a36a1a', 'd3962a', 'efc04c', 'ffe996'),
+    heap=ramp('1d1a26', '2a2634'),  # the dark between the links
+    mouth=ramp('1c0a10', '5c1420'),
+    eye=ramp('fff6dc', 'd9c8a4', '20121c'),
+    edge=hexc('1a1420'),
+    brass_edge=hexc('33190a'),
+)
+
+
+def slab(cx: float, cy: float, hw: float, hh: float, r: float, ang: float) -> dict:
+    """A thick rounded plate turned by `ang`: a flat, slightly domed front with round bevels."""
+    out: dict = {}
+    S = foe_engine.SCALE
+    ca, sa = math.cos(ang), math.sin(ang)
+    reach = math.hypot(hw, hh) + 1
+    for yi in range(int((cy - reach) * S), int((cy + reach) * S) + 1):
+        for xi in range(int((cx - reach) * S), int((cx + reach) * S) + 1):
+            x, y = (xi, yi) if S == 1 else (xi / S, yi / S)
+            ox, oy = x + 0.5 / S - cx, y + 0.5 / S - cy
+            lx, ly = ox * ca + oy * sa, -ox * sa + oy * ca
+            bx = math.copysign(max(0.0, abs(lx) - (hw - r)) / r, lx)
+            by = math.copysign(max(0.0, abs(ly) - (hh - r)) / r, ly)
+            if bx * bx + by * by > 1 or abs(lx) > hw or abs(ly) > hh:
+                continue
+            nx, ny = bx * 0.85 + lx / hw * 0.25, by * 0.85 + ly / hh * 0.3
+            q = min(0.98, nx * nx + ny * ny)
+            wx, wy = nx * ca - ny * sa, nx * sa + ny * ca
+            out[(x, y)] = (r, wx, wy, math.sqrt(1 - q), lx, ly)
+    return out
+
+
+def chain_link(c: Canvas, x: float, y: float, ang: float, flat: bool, k: float = 1.0, rusty: bool = False, dark: int = 0) -> None:
+    """One link: an open oval seen from the front (`flat`), or a bar seen edge-on."""
+    tones = SNARL['rust' if rusty else 'iron']
+    if dark:
+        tones = [tones[max(0, i - dark)] for i in range(5)]
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def at(u: float, v: float, r: float) -> tuple[float, float, float]:
+        return (x + (u * ca - v * sa) * k, y + (u * sa + v * ca) * k, r * k)
+
+    if flat:
+        ring = [at(5.2 * math.cos(t * math.tau / 12), 3.5 * math.sin(t * math.tau / 12), 1.65) for t in range(13)]
+        c.solid(tube(ring, smooth=0), tones, SNARL['edge'], lift=0.06)
+    else:
+        c.solid(tube([at(-3.4, 0, 1.9), at(3.4, 0, 1.9)], smooth=0), tones, SNARL['edge'], lift=0.06)
+
+
+def chain(c: Canvas, pts: list, k: float = 1.0, salt: int = 0, dark: int = 0) -> tuple[float, float, float]:
+    """A chain of links along a smooth path. Returns where it ends and which way it points."""
+    path = foe_engine.spline([(float(a), float(b)) for a, b in pts], 10)
+    step = 6.2 * k
+    spots, need = [], 0.0
+    for (x1, y1), (x2, y2) in zip(path, path[1:]):
+        seg = math.hypot(x2 - x1, y2 - y1)
+        while seg > 0 and need <= seg:
+            t = need / seg
+            spots.append((x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, math.atan2(y2 - y1, x2 - x1)))
+            need += step
+        need -= seg
+    for flat in (True, False):
+        for i, (x, y, a) in enumerate(spots):
+            if (i % 2 == 0) == flat:
+                chain_link(c, x, y, a, flat, k, rusty=noise(i, 5, salt) > 0.55, dark=dark)
+    (x1, y1), (x2, y2) = path[-2], path[-1]
+    return x2, y2, math.atan2(y2 - y1, x2 - x1)
+
+
+def cuff(c: Canvas, x: float, y: float, ang: float, gap: float = 0.7, r: float = 8.0) -> tuple[float, float]:
+    """An open wrist cuff hanging off the end of a chain. Returns its far lip."""
+    cx, cy = x + math.cos(ang) * (r + 1), y + math.sin(ang) * (r + 1)
+    n = 14
+    pts = []
+    for i in range(n + 1):
+        a = ang + gap + (math.tau - 2 * gap) * i / n
+        pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r, 2.6))
+    c.solid(tube(pts, smooth=0), SNARL['iron'], SNARL['edge'], lift=0.08)
+    for q in (pts[0], pts[-1]):
+        c.solid(ball(q[0], q[1], 3.2), SNARL['rust'], SNARL['edge'], lift=0.08)
+    return cx + math.cos(ang) * r, cy + math.sin(ang) * r
+
+
+def paint_lock(c: Canvas, x: float, y: float, ang: float, k: tuple[float, float], eye: str, gape: float, look: float, pop: float) -> None:
+    """The padlock face; (x, y) is the middle of its bottom edge. `pop` (0..1) springs the shackle open."""
+    kx, ky = k
+    ca, sa = math.cos(ang), math.sin(ang)
+    hw, hh = 23.0 * kx, 19.5 * ky
+    be = SNARL['brass_edge']
+
+    def P(u: float, v: float) -> tuple[float, float]:  # u right, v up from the bottom edge
+        u, v = u * kx, -v * ky
+        return x + u * ca - v * sa, y + u * sa + v * ca
+
+    # Shackle: a thick iron bow; its near leg lifts out of the lock when it pops.
+    up = pop * 9
+    bow = [(-13, 34 + up * 1.2), (-13.5, 47 + up), (-9, 56 + up), (0, 59.5 + up), (9, 56 + up * 0.8), (13.5, 47 + up * 0.5), (13, 34)]
+    c.solid(tube([(*P(u, v), 4.1) for u, v in bow], smooth=5), SNARL['iron'], SNARL['edge'], lift=0.08)
+
+    mid = P(0, 19.5)
+    brass = SNARL['brass']
+
+    def plate(_x, _y, tone, lx, ly):  # a raised rim round a slightly darker face
+        d = min(hw - abs(lx), hh - abs(ly))
+        return brass[max(0, tone - 2)] if 3.4 < d < 4.5 else None
+
+    c.solid(slab(mid[0], mid[1], hw, hh, 7, ang), brass, be, pick=plate)
+    for u in (-18.6, 18.6):  # rivets
+        for v in (4.4, 34.6):
+            c.solid(ball(*P(u, v), 1.6), brass[1:], be, seam=False)
+
+    # Eyes: big and angry under heavy brows, turned toward the hero.
+    for u, side in ((-12.5, 1), (3.5, -1)):
+        ex, ey = P(u, 26.5)
+        if eye == 'shut':
+            for q in (3.2, -3.2):
+                c.solid(tube([(*P(u - 4.5 * side, 26.5 + q), 1.1), (*P(u + 3.5 * side, 26.5), 1.1)], smooth=0), [be], seam=False)
+            continue
+        big = 1.15 if eye == 'wide' else 1.0
+        rx, ry = 5.6 * big, 6.0 * big
+        c.put(disc(ex, ey, rx + 1.1, ry + 1.1), be)
+        white = disc(ex, ey, rx, ry)
+        c.put(white, SNARL['eye'][0])
+        c.put(fine(p for p in white if p[1] < ey - ry * 0.35), SNARL['eye'][1])
+        pr = 2.0 if eye == 'wide' else 2.6
+        c.put(disc(ex + look * 2.4, ey + 0.8, pr, pr + 0.5), SNARL['eye'][2], only=set(white))
+        a, b = P(u - 7.5 * side, 35.5 if eye == 'wide' else 34), P(u + 6.5 * side, 29.5)
+        c.solid(tube([(*a, 2.3), (*b, 2.0)], smooth=0), SNARL['iron'][:3], SNARL['edge'], seam=False)
+
+    # Keyhole mouth: a round top and a flared slot, stretching into a roar with pin-tumbler teeth.
+    r = 3.6 + gape * 2.6
+    top_v = 14.5
+    m = P(-4.5, top_v)
+    foot = max(3.0, 7.0 - gape * 4.0)
+    fl = 3.6 + gape * 4.6
+    slot = [P(-4.5 - r * 0.6, top_v), P(-4.5 + r * 0.6, top_v), P(-4.5 + fl, foot), P(-4.5 - fl, foot)]
+    grow = [P(-4.5 - r * 0.6 - 1.2, top_v), P(-4.5 + r * 0.6 + 1.2, top_v), P(-4.5 + fl + 1.6, foot - 1.2), P(-4.5 - fl - 1.6, foot - 1.2)]
+    c.put(disc(*m, r + 1.2), be)
+    c.put(poly(grow), be)
+    hole = set(disc(*m, r)) | set(poly(slot))
+    c.put(fine(hole), SNARL['mouth'][0])
+    if gape > 0.35:
+        c.put(disc(*P(-4.5, foot + 2.2), fl * 0.62, 2.4 * gape + 0.6), SNARL['mouth'][1], only=hole)
+        for u in (-3.0, 0.6):  # upper teeth, then lower ones
+            c.put(poly([P(-3.3 + u - 1.6, top_v + r * 0.62), P(-3.3 + u + 1.6, top_v + r * 0.62), P(-3.3 + u, top_v - 1.6)]), SNARL['eye'][0], only=hole)
+        for u in (-0.55, 0.55):
+            c.put(poly([P(-4.5 + fl * u - 1.7, foot), P(-4.5 + fl * u + 1.7, foot), P(-4.5 + fl * u, foot + 3.6)]), SNARL['eye'][0], only=hole)
+
+
+# Its whip reaches far past a 128px cell, so it has its own: 192px, with the feet at (120, 184).
+SNARL_CELL = (192, 56, 64)
+SNARL_TAIL = [(86, 108), (103, 98), (111, 76), (104, 54)]
+
+
+def snarl_heap(c: Canvas, cx: float, w: float, h: float) -> None:
+    """The pile of chain under the lock, stretched `w` wide and `h` tall."""
+    def Q(u: float, v: float) -> tuple[float, float]:
+        return cx + u * w, GY - 6 - v * h
+
+    c.solid(union(ball(cx, GY - 5 - 11 * h, 30 * w, 15 * h + 2), ball(cx, GY - 7, 37 * w, 7)), SNARL['heap'], SNARL['edge'], bands=(0.5,))
+    # Coils of chain, back to front.
+    chain(c, [Q(-24, 18), Q(-9, 22), Q(9, 22), Q(25, 18)], 1.5, salt=11, dark=1)
+    chain(c, [Q(-31, 9), Q(-12, 13), Q(10, 11), Q(32, 9)], 1.6, salt=12)
+    chain(c, [Q(-37, 1), Q(-18, 2), Q(4, 0), Q(22, 2), Q(38, 1)], 1.65, salt=21)
+
+
+def paint_snarl(
+    c: Canvas,
+    dx: float = 0.0,
+    rise: float = 0.0,
+    squash: float = 0.0,
+    tilt: float = 0.0,
+    lock_dx: float = 0.0,
+    tail: list | None = None,
+    tail_front: bool = False,
+    gap: float = 0.7,
+    eye: str = 'open',
+    gape: float = 0.1,
+    look: float = -1.0,
+    pop: float = 0.0,
+    heap: float = 1.0,
+    lock_at: tuple[float, float, float] | None = None,
+    burst: float | None = None,
+) -> tuple[float, float]:
+    """
+    The chain snarl facing left. `rise` lifts the padlock off the heap (chain stretches under it),
+    `tilt` turns it (negative leans toward the hero), `tail` is the path of the whip chain, `heap`
+    is the pile's height (it falls to nothing as it dies) and `lock_at` places a loose padlock.
+    `burst` (0..1) throws loose links out behind the lock.
+    Returns the far lip of the cuff.
+    """
+    cx = GX - 2 + dx
+    lip = (0.0, 0.0)
+
+    def whip() -> tuple[float, float]:
+        ex, ey, a = chain(c, [(x + dx, y) for x, y in (tail or SNARL_TAIL)], 1.15, salt=2)
+        return cuff(c, ex, ey, a, gap)
+
+    if heap > 0.6 and not tail_front:
+        lip = whip()
+
+    h = heap * (1 - 0.12 * squash)
+    w = 1 + 0.08 * squash + (1 - heap) * 0.25
+
+    def Q(u: float, v: float) -> tuple[float, float]:  # heap space: v up from the ground
+        return cx + u * w, GY - 6 - v * h
+
+    top = Q(0, 27)
+    lx, ly = cx + lock_dx, top[1] - rise
+    if heap > 0.15:
+        if rise > 3 and lock_at is None:  # the neck of chain under a raised lock
+            for off in (-9, 9):
+                chain(c, [(cx + off, top[1] + 6), (lerp(cx, lx, 0.5) + off * 0.9, (top[1] + ly) / 2), (lx + off * 0.8, ly - 3)], 0.95, salt=6 + off)
+        snarl_heap(c, cx, w, h)
+    if burst is not None:
+        loose_links(c, 64, GY - 24, burst, salt=3)
+    if lock_at is not None:
+        paint_lock(c, *lock_at, (1, 1), eye, gape, look, pop)
+    else:
+        paint_lock(c, lx, ly + 3, tilt, (1 + 0.07 * squash, 1 - 0.09 * squash), eye, gape, look, pop)
+        # One loop thrown over the lock's lower corner ties it to the heap.
+        if heap > 0.6 and rise < 6:
+            chain(c, [Q(17, 10), Q(24, 22), Q(31, 8)], 1.3, salt=15)
+    if heap > 0.6 and tail_front:
+        lip = whip()
+    return lip
+
+
+def loose_links(c: Canvas, cx: float, cy: float, k: float, n: int = 6, salt: int = 0) -> None:
+    """Links bursting out of the heap, falling and coming to rest on the ground (k = 0..1)."""
+    for i in range(n):
+        vx = ((i + 0.5) / n - 0.5) * 84 + (noise(i, 1, salt) - 0.5) * 10
+        up = 26 + noise(i, 2, salt) * 26
+        t = k * 1.25
+        y = cy - up * t + 62 * t * t
+        landed = y > GY - 6
+        x = max(9, min(119, cx + vx * (0.5 + 0.5 * min(t, 1.0))))
+        chain_link(c, x, min(GY - 6, y), 0.2 * (i % 3 - 1) if landed else k * 6 + i, i % 3 != 2, 1.4, rusty=i % 2 == 0)
+
+
+def snarl_frame(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    n = FRAMES[state]
+    if state == 'idle':
+        # A slow rattling breath: the lock heaves, the raised cuff sways behind it like a tail.
+        a, b = wave01(f, n), wave01(f, n, -0.2)
+        tail = [(86, 108), (103 + b, 98), (111 + 1.5 * b, 77 - a), (104 + 4 * b, 55 - 2 * a)]
+        paint_snarl(c, rise=1.2 + 1.2 * a, squash=-0.35 * a, tilt=0.035 * b, tail=tail, gape=0.1 + 0.12 * max(0.0, a))
+    elif state == 'attack':
+        # Sink and coil, rear up with a roar, cuff drawn back; whip it over the top and CRACK; recoil.
+        dx, rise, sq, tilt, ldx, eye, gape, gap, front, tail = (
+            (3, 0, 0.7, 0.05, 2, 'open', 0.2, 0.7, False, [(86, 108), (104, 100), (114, 82), (112, 62)]),
+            (4, 4, 0.1, 0.12, 3, 'wide', 0.6, 0.8, False, [(86, 108), (106, 94), (113, 66), (107, 40)]),
+            (3, 9, -0.5, 0.14, 3, 'wide', 1.0, 0.9, False, [(86, 108), (110, 88), (118, 52), (111, 14)]),
+            (-3, 5, -0.2, -0.05, -3, 'wide', 1.0, 0.9, False, [(88, 108), (110, 78), (104, 30), (72, 2), (34, -10), (4, -6)]),
+            (-7, 0, 0.7, -0.12, -3, 'wide', 0.85, 0.8, True, [(94, 108), (110, 78), (96, 36), (60, 16), (18, 24), (-14, 50), (-30, 80)]),
+            (-6, 0, 0.5, -0.09, -2, 'open', 0.5, 0.7, True, [(94, 108), (112, 78), (100, 32), (66, 10), (26, 10), (-4, 30), (-18, 56)]),
+            (-3, 1, 0.1, -0.03, -1, 'open', 0.2, 0.7, False, [(88, 108), (111, 84), (110, 40), (82, 8), (50, 0)]),
+            (-1, 1, 0.0, 0.0, 0, 'open', 0.1, 0.7, False, [(86, 108), (107, 94), (114, 64), (101, 34)]),
+        )[f]
+        lip = paint_snarl(c, dx=dx, rise=rise, squash=sq, tilt=tilt, lock_dx=ldx, eye=eye, gape=gape, gap=gap, tail=tail, tail_front=front)
+        if f == 4:
+            for ox, oy, big in ((-6, 3, True), (5, 6, False), (-8, -9, False)):
+                spark(c, lip[0] + ox, min(GY - 5, lip[1] + oy), big=big)
+    elif state == 'hurt':
+        k = (1.0, 0.8, 0.4, 0.1)[f]
+        tail = [(86, 108), (102, 100), (111 - k, 84 + 4 * k), (108 - k, 62 + 10 * k)]
+        paint_snarl(c, dx=5 * k, rise=1 + 3 * k, squash=0.5 * k, tilt=0.2 * k, lock_dx=4 * k, eye='shut', gape=0.6 * k, tail=tail)
+    else:  # death: the lock springs open, the chains let go, and only loose links are left
+        if f < 6:
+            heap = (1.0, 0.95, 0.6, 0.35, 0.2, 0.14)[f]
+            lock_at = (None, None, (60, 96, -0.12), (57, 110, -0.22), (56, GY - 1, -0.1), (56, GY - 1, -0.1))[f]
+            paint_snarl(c, dx=2, rise=(3, 5, 0, 0, 0, 0)[f], tilt=0.1, eye='shut', gape=(0.7, 0.5, 0.3, 0.15, 0.1, 0.1)[f], pop=(0.3, 1, 1, 1, 1, 1)[f],
+                        heap=heap, lock_at=lock_at, tail=[(86, 108), (104, 104), (113, 96), (112, 84 + 6 * f)],
+                        burst=(f - 1) / 4 if f >= 2 else None)
+        c.outline()
+        if f >= 6:
+            loose_links(c, 64, GY - 24, 1.0, salt=3)
+        if f >= 5:
+            poof(c, 60, GY - 18, (f - 5 + 0.7) / 3, 1.4, salt=8)
+        c.outline()
+        return c.image(*SNARL_CELL)
+    c.outline()
+    im = c.image(*SNARL_CELL)
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
 
 FOES = {
     'hissling': hissling_frame,
@@ -2036,14 +2333,20 @@ FOES = {
     'pecking-crow': crow_frame,
     'empty-basket': basket_frame,
     'stone-golem': golem_frame,
+    'chain-snarl': snarl_frame,
 }
 
 
+# Foes painted in a bigger cell than 128px.
+CELLS = {'chain-snarl': SNARL_CELL[0]}
+
+
 def sheet_for(name: str) -> Image.Image:
-    sheet = Image.new('RGBA', (W * COLS, H * len(ROWS)), (0, 0, 0, 0))
+    w = h = CELLS.get(name, W) * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, h * len(ROWS)), (0, 0, 0, 0))
     for r, state in enumerate(ROWS):
         for f in range(FRAMES[state]):
-            sheet.paste(FOES[name](state, f), (f * W, r * H))
+            sheet.paste(FOES[name](state, f), (f * w, r * h))
     return sheet
 
 
@@ -2052,8 +2355,13 @@ def main() -> None:
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--out', help='write the sheets into this folder instead of src/assets/foes (guide sheets for an SDXL redraw)')
+    ap.add_argument('--scale', type=int, default=1, help='paint at this many fine pixels per native pixel (a guide for a finer SDXL redraw; '
+                    'tried on storm-cloud only); never into src/assets/foes')
     ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
+    if args.scale > 1 and not args.out:
+        ap.error('--scale needs --out (a guide sheet, not the game sheet)')
+    foe_engine.SCALE = args.scale
     out_dir = Path(args.out).resolve() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in args.names or list(FOES):
@@ -2061,13 +2369,15 @@ def main() -> None:
         out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
         colours = {c for c in sheet.getdata() if c[3] > 0}
-        print(f'wrote {out.relative_to(ROOT)} ({sheet.width}x{sheet.height}, {len(colours)} colours)')
+        shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
+        print(f'wrote {shown} ({sheet.width}x{sheet.height}, {len(colours)} colours)')
         if args.preview:
             bg = Image.new('RGBA', sheet.size, (126, 134, 150, 255))
             bg.alpha_composite(sheet)
             PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-            pv = PREVIEW_DIR / f'{name}.png'
-            bg.resize((bg.width * 4, bg.height * 4), Image.NEAREST).save(pv)
+            pv = PREVIEW_DIR / (f'{name}.png' if args.scale == 1 else f'{name}@{args.scale}x.png')
+            zoom = max(1, 4 // args.scale)
+            bg.resize((bg.width * zoom, bg.height * zoom), Image.NEAREST).save(pv)
             print(f'wrote {pv.relative_to(ROOT)}')
     if args.faces:
         import json

@@ -3,7 +3,7 @@ import type { BattleEngine } from '../../core/battle/BattleEngine';
 import { BATTLE_SPECIAL_IDS, type ActionId } from '../../core/battle/types';
 import { Button } from '../ui/Button';
 import { FONT_UI } from '../util';
-import { EnergyCount, iconScale, iconSource } from '../icons';
+import { EnergyCount, iconSource } from '../icons';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { TUNING } from '../../core/battle/tuning';
 import { drawGoldBar } from '../ui/goldFrame';
@@ -23,7 +23,7 @@ const GAUGE_VISIBLE_END =
   ULT.x - Math.sqrt((ULT.d / 2) ** 2 - (GAUGE.y + GAUGE.h / 2 - ULT.y) ** 2) - 6;
 
 /**
- * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the two
+ * Bottom-right action bar (docs/DESIGN.md §5): Attack in the thumb's resting spot, the
  * specials on an arc around it, and the Faith Ultimate further left.
  * The container's origin is the centre of the Attack button.
  */
@@ -33,6 +33,8 @@ export class ActionBar extends Phaser.GameObjects.Container {
   /** Energy cost badge on each special's upper right edge. */
   private readonly costs = new Map<ActionId, EnergyCount>();
   private readonly costGroups = new Map<ActionId, Phaser.GameObjects.Container>();
+  /** On the Sword while a thorny foe stands: using it would hurt the hero. */
+  private readonly swordWarning: Phaser.GameObjects.Container;
   private readonly ultGlow: Phaser.GameObjects.Arc;
   private glowTween?: Phaser.Tweens.Tween;
   private readonly gauge: Phaser.GameObjects.Graphics;
@@ -45,10 +47,11 @@ export class ActionBar extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, onAction: (a: ActionId) => void) {
     super(scene, 0, 0);
 
-    // Shield straight above Attack, Sword to its left, spaced so captions never overlap.
+    // Shield straight above Attack, Sword to its left, Sling between the two, spaced so captions never overlap.
     const specialPos: Record<(typeof BATTLE_SPECIAL_IDS)[number], { x: number; y: number }> = {
       sword: { x: -178, y: 22 },
       shield: { x: 0, y: -140 },
+      sling: { x: -138, y: -112 },
     };
     this.ultGlow = scene.add.circle(ULT.x, ULT.y, 66, COLOR.gold, 0.35).setVisible(false);
     // The gauge sits under the Ultimate button, so the button's ring covers its right end.
@@ -57,14 +60,14 @@ export class ActionBar extends Phaser.GameObjects.Container {
     this.gaugeFlash = scene.add.graphics();
     this.add([this.ultGlow, this.gaugeGlow, this.gauge, this.gaugeFlash]);
 
-    const make = (id: ActionId, x: number, y: number, diameter: number, iconSteps: number) => {
+    const make = (id: ActionId, x: number, y: number, diameter: number, iconSize: number) => {
       const info = ACTION_INFO[id];
       const b = new Button(scene, x, y, {
         width: diameter,
         height: diameter,
         radius: diameter / 2,
         label: '',
-        icon: { ...iconSource(id), scale: iconScale(id, iconSteps) },
+        icon: iconSource(id, iconSize),
         fill: id === 'ultimate' ? info.color : FACE,
         gold: true,
         onTap: () => onAction(id),
@@ -83,10 +86,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
       this.captions.set(id, caption);
     };
 
-    make('attack', 0, 0, 132, 4);
+    make('attack', 0, 0, 132, 84);
     BATTLE_SPECIAL_IDS.forEach((id) => {
       const { x, y } = specialPos[id];
-      make(id, x, y, 84, 3);
+      make(id, x, y, 84, 60);
       const badge = scene.add.circle(x + 32, y - 32, 19, FACE, 0.95).setStrokeStyle(3, 0xffb938);
       const cost = new EnergyCount(scene, x + 32, y - 32, 18, FONT_UI);
       const group = scene.add.container(0, 0, [badge, cost]);
@@ -94,7 +97,22 @@ export class ActionBar extends Phaser.GameObjects.Container {
       this.costGroups.set(id, group);
       this.costs.set(id, cost);
     });
-    make('ultimate', ULT.x, ULT.y, ULT.d, 4);
+    const { x: sx, y: sy } = specialPos.sword;
+    this.swordWarning = scene.add
+      .container(sx - 32, sy - 32, [
+        scene.add.circle(0, 0, 19, 0xc0392b).setStrokeStyle(3, 0xffffff),
+        scene.add
+          .text(0, 0, '!', {
+            fontFamily: FONT_UI,
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+          })
+          .setOrigin(0.5),
+      ])
+      .setVisible(false);
+    this.add(this.swordWarning);
+    make('ultimate', ULT.x, ULT.y, ULT.d, 72);
 
     // Specials and the Ultimate start hidden; refresh() shows the ones the hero has earned, so
     // unearned armor never flashes up while the battle starts.
@@ -106,6 +124,10 @@ export class ActionBar extends Phaser.GameObjects.Container {
     this.gauge.setVisible(false);
 
     scene.add.existing(this);
+  }
+
+  get warnsOfThorns(): boolean {
+    return this.swordWarning.visible;
   }
 
   /** Reflects the engine state: not yet earned / too little energy / ready, and whether input is allowed. */
@@ -133,11 +155,15 @@ export class ActionBar extends Phaser.GameObjects.Container {
         cost.setAlpha(0.6);
       } else {
         b.setEnabled(inputEnabled && available.has(id));
+        // The Sling has to wait a turn before it can stun the same foe again.
+        if (id === 'sling')
+          caption.setText(engine.slingReady ? ACTION_INFO.sling.short : 'Not yet');
         caption.setAlpha(1);
         cost.setAlpha(1);
       }
     }
 
+    this.swordWarning.setVisible(engine.isUnlocked('sword') && engine.thorny);
     this.buttons.get('attack')!.setEnabled(inputEnabled && available.has('attack'));
 
     const ult = this.buttons.get('ultimate')!;

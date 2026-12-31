@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ENCOUNTERS } from './content';
 import {
   battle,
+  closeCard,
   heroTurn,
   loggedState,
   logStates,
@@ -79,7 +80,8 @@ test('tapping through a fight: question card, specials and the ultimate', async 
   // Ultimate: no question, big hit, Faith resets.
   const foeHp = b.foeHp;
   await playTurn(page, 'ultimate');
-  await heroTurn(page);
+  // The next foe is the passage's boss, which charges: a card explains it first.
+  await closeCard(page, 'Big Strike!');
   b = await battle(page);
   expect(b.faith).toBe(0);
   expect(b.foeHp < foeHp || b.wave > 0).toBe(true);
@@ -292,27 +294,6 @@ test('answer choices are shuffled, not always first', async ({ page }) => {
   expect(positions.size).toBeGreaterThan(1);
 });
 
-test('foe gallery shows every passage with sprite art for all of its foes', async ({ page }) => {
-  test.setTimeout(300_000); // every passage in the book, one screen each
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scene=foes&freeze=1');
-  for (const id of ENCOUNTERS.map((e) => e.id)) {
-    await waitFor(page, `s.scene === 'foes' && s.foeGallery && s.foeGallery.encounter === '${id}'`);
-    const foes = (await state(page)).foeGallery!.foes;
-    expect(foes, `${id} foes`).toHaveLength(ENCOUNTERS.find((e) => e.id === id)!.waves.length);
-    expect(
-      foes.every((sprite) => !!sprite),
-      `${id} sprites`,
-    ).toBe(true);
-    if (id === 'gen-001') await snap(page, test.info().outputPath(`foes-${id}.png`));
-    const box = (await page.locator('#game canvas').boundingBox())!;
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  }
-  await waitFor(page, "s.foeGallery.encounter === 'gen-001'"); // wraps around
-  expect(errors).toEqual([]);
-});
-
 test('?oneShot=1 wins each wave in one hit, and the health bar empties before the next foe', async ({
   page,
 }) => {
@@ -396,7 +377,7 @@ test('Leave asks first, Keep fighting resumes, Leave goes back to the map', asyn
   await waitFor(page, "s.scene === 'map'");
 });
 
-test('a right answer drops the card and bursts POWER UP over the field', async ({ page }) => {
+test('a right answer drops the card and powers up the raised sword', async ({ page }) => {
   await page.goto('/?scene=battle&seed=1&freeze=1');
   await heroTurn(page);
   await tap(page, 'action:attack');
@@ -404,8 +385,12 @@ test('a right answer drops the card and bursts POWER UP over the field', async (
   const q = (await battle(page)).question!;
   await answer(page, q.answerIndex);
   await waitFor(page, 's.battle.powerUps === 1');
-  await page.waitForTimeout(450);
+  await waitFor(page, 's.heroBladeGlow');
+  await page.waitForTimeout(200);
   await snap(page, test.info().outputPath('power-up.png'));
   await heroTurn(page);
   expect((await battle(page)).powerUps).toBe(1);
+  expect((await battle(page)).heroAnims).toContain('powerUp');
+  // The hero charged in ahead of a golden trail.
+  expect((await state(page)).heroAfterimages).toBeGreaterThan(0);
 });

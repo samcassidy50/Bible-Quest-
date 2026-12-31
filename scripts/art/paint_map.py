@@ -8,7 +8,8 @@ parchment map. All art is original and deterministic.
     python3 scripts/art/paint_map.py --preview         # also art/map-previews/<map>.png (2x)
     python3 scripts/art/paint_map.py --style painted   # full-colour version, to try out
 
-Writes src/assets/map/<map>.png and src/assets/map/cave.png. One painted pixel covers 2x2 world
+Writes art/map-pixel/<map>.png and cave.png there. The game shows the smooth maps instead, which
+paint_map_smooth.py draws from the layouts in this file: change a layout here, then run that. One painted pixel covers 2x2 world
 pixels; the game scales the images up with nearest filtering. A map is painted 1000 world pixels
 tall (the layout uses 720) so taller screens, like 4:3 tablets, still show land below it.
 
@@ -37,7 +38,7 @@ from typing import Callable
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'src' / 'assets' / 'map'
+OUT = ROOT / 'art' / 'map-pixel'
 PREVIEW = ROOT / 'art' / 'map-previews'
 
 P = 2  # world pixels per painted pixel
@@ -1101,7 +1102,7 @@ def john_1(m: MapPainter) -> None:
     r = m.rng
     john_town(m, 1130, 420, 14)  # Cana
     john_town(m, 2060, 425, 26, 210, 50)  # Jerusalem
-    m.add(2060, 345, lambda cv, x, y: prison(cv, x, y))
+    m.add(2060, 345, lambda cv, x, y: house(cv, x, y))  # the temple
     for _ in range(30):  # Samaria's harvest fields
         fx, fy = 3000 + r.random() * 640, 320 + r.random() * 190
         if m.clear(fx, fy, 40):
@@ -1127,7 +1128,7 @@ def john_2_layout(m: MapPainter) -> None:
 def john_2(m: MapPainter) -> None:
     r = m.rng
     john_town(m, 1000, 430, 34, 320, 50)  # Jerusalem round the temple
-    m.add(1000, 340, lambda cv, x, y: prison(cv, x, y))
+    m.add(1000, 340, lambda cv, x, y: house(cv, x, y))  # the temple
     john_town(m, 2480, 340, 10, 150, 30)
     john_town(m, 2300, 740, 16, 170, 50)  # Bethany
     m.scatter(60, (450, 640, 1400, 800), lambda cv, x, y: palm(cv, x, y, r.random()), 28)  # palms on the road in
@@ -1151,7 +1152,7 @@ def john_3_layout(m: MapPainter) -> None:
 def john_3(m: MapPainter) -> None:
     r = m.rng
     john_town(m, 900, 430, 32, 330, 50)
-    m.add(900, 335, lambda cv, x, y: house(cv, x, y))
+    m.add(900, 335, lambda cv, x, y: house(cv, x, y))  # the temple
     for _ in range(34):  # rows of vines
         fx, fy = 1640 + r.random() * 720, 320 + r.random() * 190
         if m.clear(fx, fy, 40):
@@ -1160,14 +1161,14 @@ def john_3(m: MapPainter) -> None:
     m.scatter(40, (2480, 690, 2920, 860), lambda cv, x, y: thorn(cv, x, y), 28)
     m.add(2700, 760, lambda cv, x, y: hill(cv, x, y, 24, LAND['dry']))  # the bare hill
     m.scatter(70, (1330, 690, 1980, 900), lambda cv, x, y: tree(cv, x, y, r.random(), EDEN_TREE), 28)  # the garden
-    m.add(1650, 745, cave_mouth)
+    m.add(1650, 745, lambda cv, x, y: garden_tomb(cv, x, y))
     john_range(m, 2550, 3100, 330, 430, 10)
     john_range(m, 3000, 4000, 760, 950, 24)
     john_country(m, 4100)
     m.add(3880, 700, lambda cv, x, y: compass(cv, x, y))
 
 
-def cave_mouth(cv: Canvas, x: float, y: float) -> None:
+def garden_tomb(cv: Canvas, x: float, y: float) -> None:
     """The garden tomb: a rock with a dark doorway, its round stone rolled aside."""
     pts = {}
     for dx, dy, rx, ry in ((-9, -7, 10, 8), (6, -9, 12, 10), (0, -4, 17, 6)):

@@ -3,11 +3,13 @@ import type { DebugParams } from '../../core/debugParams';
 import type { EncounterFoe } from '../../core/content/types';
 import { ENCOUNTERS } from '../../content';
 import { Backdrop } from '../backdrop/Backdrop';
+import { fetchSceneArt } from '../backdrop/sceneArt';
 import { Fighter } from '../battle/Fighter';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { updateTestState, type TestState } from '../../services/testHooks';
 import { RIG_FOE_IDS, isDraftFoe, rigFoe } from '../../core/content/rigFoe';
-import type { FoeVariant } from '../battle/FoeSprite';
+import { loadHeavySheets, type FoeVariant } from '../battle/FoeSprite';
+import { FOE_SPRITES } from '../../core/content/schema';
 import { Button } from '../ui/Button';
 import { COLOR } from '../battle/actionInfo';
 import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
@@ -17,10 +19,11 @@ import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
  * that passage's backdrop and named. Every foe loops its whole cycle: idle for 5 seconds, then
  * attack, hurt and death (2 seconds of idle between each), then stands up and starts again. Tap (or press →) for the next passage;
  * `&encounter=gen-005` starts on a given one and `&freeze=1` holds still for screenshots.
- * The buttons along the bottom (or keys 1–6) swap the loop for one animation on repeat: idle,
- * move (walking up to the hero and back), attack, hurt or death. The choice stays across passages.
+ * The buttons along the bottom (or keys 1–7) swap the loop for one animation on repeat: idle,
+ * move (walking up to the hero and back), attack, heavy (charging, then the heavy attack; foes
+ * without their own art for it tremble and attack), hurt or death. The choice stays across passages.
  */
-export const GALLERY_MODES = ['loop', 'idle', 'move', 'attack', 'hurt', 'death'] as const;
+export const GALLERY_MODES = ['loop', 'idle', 'move', 'attack', 'hurt', 'death', 'heavy'] as const;
 export type GalleryMode = (typeof GALLERY_MODES)[number];
 
 /** How long each foe idles before it attacks, is hurt and dies. */
@@ -33,6 +36,8 @@ const DEAD_MS = 1000;
 const REPEAT_MS = 800;
 /** How far a foe walks toward the hero in move mode, in game pixels. */
 const WALK_PX = 90;
+/** How far a charging foe runs at the hero here, in game pixels. */
+const CHARGE_PX = 260;
 
 export class FoeGalleryScene extends Phaser.Scene {
   private index = 0;
@@ -50,6 +55,10 @@ export class FoeGalleryScene extends Phaser.Scene {
   private get pages(): number {
     const debug = this.registry.get('debug') as DebugParams;
     return debug.bakeoff ? RIG_FOE_IDS.length : ENCOUNTERS.length;
+  }
+
+  preload(): void {
+    loadHeavySheets(this, FOE_SPRITES); // every passage is a page here
   }
 
   create(): void {
@@ -120,7 +129,11 @@ export class FoeGalleryScene extends Phaser.Scene {
     }
     while (foe.active) {
       this.played(i, mode);
-      await foe.foeAct(mode);
+      await (mode === 'attack'
+        ? this.attack(foe)
+        : mode === 'heavy'
+          ? this.heavy(foe)
+          : foe.foeAct(mode));
       if (!foe.active) return;
       if (mode === 'death') {
         foe.foeSprite?.setVisible(false);
@@ -130,6 +143,37 @@ export class FoeGalleryScene extends Phaser.Scene {
         foe.foeRevive();
       }
       await wait(REPEAT_MS);
+    }
+  }
+
+  /** One attack; a charging foe runs toward the hero and walks back, as in a fight. */
+  private async attack(foe: Fighter): Promise<void> {
+    if (!foe.foeSprite?.charges) return foe.foeAct('attack');
+    const home = foe.x;
+    await foe.foeCharge(Math.max(Math.min(home, 120), home - CHARGE_PX), () => {});
+    if (!foe.active) return;
+    foe.foeMove(1);
+    await new Promise<void>((r) =>
+      this.tweens.add({ targets: foe, x: home, duration: 600, onComplete: () => r() }),
+    );
+    if (foe.active) foe.foeStop();
+  }
+
+  /** A charging turn, a hit while it is charged, then the heavy attack at where a hero stands. */
+  private async heavy(foe: Fighter): Promise<void> {
+    await foe.foePowerUp();
+    await new Promise<void>((r) => this.time.delayedCall(GAP_MS, r));
+    if (!foe.active) return;
+    if (foe.foeSprite?.hasHeavy) {
+      await foe.foeAct('hurt');
+      await new Promise<void>((r) => this.time.delayedCall(GAP_MS / 2, r));
+      if (!foe.active) return;
+      await foe.foeHeavy({ x: Math.max(70, foe.x - CHARGE_PX), y: foe.y - 90 }, () =>
+        foe.setCharged(false),
+      );
+    } else {
+      foe.setCharged(false);
+      await this.attack(foe);
     }
   }
 
@@ -146,7 +190,7 @@ export class FoeGalleryScene extends Phaser.Scene {
       await wait(IDLE_MS);
       if (!foe.active) return;
       this.played(i, 'attack');
-      await foe.foeAct('attack');
+      await this.attack(foe);
       await wait(GAP_MS);
       if (!foe.active) return;
       this.played(i, 'hurt');
@@ -175,8 +219,18 @@ export class FoeGalleryScene extends Phaser.Scene {
     this.backdrop?.destroy();
     this.shown.forEach((o) => o.destroy());
     this.shown = [];
-    this.backdrop = new Backdrop(this, encounter.setting, encounter.weather, debug.freeze);
-    this.backdrop.layout(W, H, groundY);
+    const drawBackdrop = () => {
+      const { id, setting, weather } = encounter;
+      this.backdrop = new Backdrop(this, setting, weather, debug.freeze, id);
+      this.backdrop.layout(W, H, groundY);
+      return this.backdrop;
+    };
+    const first = drawBackdrop();
+    fetchSceneArt(this, encounter.id, () => {
+      if (this.backdrop !== first) return; // the page has turned
+      first.destroy();
+      drawBackdrop();
+    });
 
     const label = (x: number, y: number, text: string, size: number, color = '#fdf6e3') =>
       this.add

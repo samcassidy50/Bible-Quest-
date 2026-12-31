@@ -14,7 +14,7 @@ export const SCENE_KEYS = [
   'battle',
   'runes',
   'forge',
-  'journal',
+  'cards',
   'settings',
   'rig',
   'sounds',
@@ -41,6 +41,8 @@ export interface DebugParams {
   faith?: number;
   /** Starting energy for specials, e.g. `?energy=10` (otherwise what the reading collected). */
   energy?: number;
+  /** Health the hero starts a fight with, e.g. `?hp=10` to test a defeat. */
+  hp?: number;
   /** `?narration=off`: silent reading that waits the estimated time (tests). */
   narrationOff: boolean;
   /** `?clip=slash` with `?scene=rig`: contact sheet of one hero animation. */
@@ -57,8 +59,15 @@ export interface DebugParams {
   map?: MapId;
   /** `?hero=girl`: draw this hero whatever the save says. */
   hero?: 'boy' | 'girl';
+  /**
+   * `?heroArt=pixel` (dev server only): draw the heroes from the old pixel-art sheets
+   * (src/assets/hero/hero.png, hero-girl.png) instead of the smooth ones, to compare.
+   */
+  heroArt?: 'pixel';
   /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
   name?: string;
+  /** `?habits=off`: every foe just hits (no charges, burns or habit cards). */
+  habitsOff: boolean;
   fast: boolean;
   freeze: boolean;
   /** `?scene=foes&bakeoff=1`: show each rig foe once per finisher, side by side. */
@@ -81,6 +90,7 @@ export function parseDebugParams(search: string): DebugParams {
     autoCollect: flag('autoCollect'),
     unlockAll: flag('unlockAll'),
     oneShot: flag('oneShot'),
+    habitsOff: p.get('habits') === 'off',
   };
 
   const scene = p.get('scene');
@@ -94,6 +104,7 @@ export function parseDebugParams(search: string): DebugParams {
 
   const hero = p.get('hero');
   if (hero === 'boy' || hero === 'girl') result.hero = hero;
+  if (p.get('heroArt') === 'pixel') result.heroArt = 'pixel';
 
   const name = p.get('name');
   if (name !== null) {
@@ -123,6 +134,9 @@ export function parseDebugParams(search: string): DebugParams {
 
   const energy = p.get('energy');
   if (energy !== null && /^\d{1,2}$/.test(energy)) result.energy = Number(energy);
+
+  const hp = p.get('hp');
+  if (hp !== null && /^[1-9]\d{0,2}$/.test(hp)) result.hp = Number(hp);
 
   const faith = p.get('faith');
   if (faith !== null && /^\d{1,2}$/.test(faith)) result.faith = Number(faith);

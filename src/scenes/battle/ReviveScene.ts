@@ -7,6 +7,7 @@ import { angelClip, createNarration, type Narration } from '../../services/narra
 import { progress } from '../../services/progress';
 import { updateTestState, type RevivePhraseRead } from '../../services/testHooks';
 import { sfx } from '../../services/sfx';
+import { ANGEL_HALF_WIDTH, Angel } from '../angel/Angel';
 import { paintBeam } from '../fx/light';
 import { FONT_TITLE, FONT_VERSE, tweenAsync, wait } from '../util';
 
@@ -35,10 +36,18 @@ export interface ReviveData {
   angel?: { enabled: boolean; rate: number };
   /** The angel's word of comfort before the prayer (default true; the intro has its own lines). */
   comfort?: boolean;
+  /**
+   * Where the guardian angel hovers as the prayer begins, facing right (the intro sets it, and hides
+   * its own angel meanwhile). She floats out of the beam to its right, turned to the hero, and is
+   * back in this place when `onFinished` is called.
+   */
+  angelFrom?: { x: number; y: number };
 }
 
 const DARK_KEY = 'revive-dark';
 const GLOW_KEY = 'revive-glow';
+/** How far the soft light reaches past the beam's drawn half width. */
+const BEAM_SPREAD = 1.7;
 const PRAYED = '#fff3c4';
 const WAITING = '#b9ae95';
 
@@ -61,6 +70,9 @@ export class ReviveScene extends Phaser.Scene {
   private read: RevivePhraseRead[] = [];
   /** Opened by `?scene=revive` on its own, not over a battle or the intro. */
   private standalone = false;
+  private angel?: Angel;
+  /** Where the angel hovers while the hero prays: clear of the beam. */
+  private angelSpot = { x: 0, y: 0 };
 
   constructor() {
     super('revive');
@@ -76,6 +88,7 @@ export class ReviveScene extends Phaser.Scene {
     this.ready = false;
     this.revived = false;
     this.cheered = false;
+    this.angel = undefined;
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
     this.time.timeScale = timeScale;
@@ -96,7 +109,7 @@ export class ReviveScene extends Phaser.Scene {
       .on('pointerdown', (p: Phaser.Input.Pointer) => this.tap(p.x, p.y, glow));
 
     // The prayer sits in the dark to the right of the hero, one phrase per line.
-    const colX = (data.heroX + W) / 2 + 20;
+    let colX = (data.heroX + W) / 2 + 20;
     const step = 58;
     const top = H / 2 - ((REVIVE_PRAYER.phrases.length - 1) * step) / 2;
     const heading = this.add
@@ -118,6 +131,19 @@ export class ReviveScene extends Phaser.Scene {
         .setAlpha(0);
       this.lines.push(t);
     });
+    if (data.angelFrom) {
+      this.angelSpot = {
+        x: this.beamRight() + ANGEL_HALF_WIDTH + 20,
+        y: data.heroFeet - 70,
+      };
+      // Drawn above the darkness, with only her own glow to light her.
+      const frozen = (this.registry.get('debug') as DebugParams).freeze;
+      this.angel = new Angel(this, data.angelFrom.x, data.angelFrom.y, !frozen).setScale(-1, 1);
+      // On a narrow screen the prayer makes room for her.
+      const half = Math.max(...this.lines.map((l) => l.width)) / 2;
+      colX = Math.max(colX, this.angelSpot.x + ANGEL_HALF_WIDTH + 20 + half);
+      for (const t of [heading, ...this.lines]) t.setX(colX);
+    }
     const ref = this.add
       .text(colX, top + REVIVE_PRAYER.phrases.length * step + 10, REVIVE_PRAYER.reference, {
         fontFamily: FONT_TITLE,
@@ -155,8 +181,11 @@ export class ReviveScene extends Phaser.Scene {
     glow: Phaser.GameObjects.Image,
     words: Phaser.GameObjects.Text[],
   ): Promise<void> {
-    // Darkness falls everywhere but the beam; then the prayer fades in.
+    // Darkness falls everywhere but the beam, and the angel floats out of it; then the prayer
+    // fades in.
+    this.angel?.setScale(1, 1);
     await Promise.all([
+      this.moveAngel(this.angelSpot, 1200),
       tweenAsync(this, { targets: dark, alpha: 1, duration: 900 }),
       tweenAsync(this, { targets: glow, alpha: 0.25, duration: 1400, delay: 300 }),
     ]);
@@ -167,6 +196,21 @@ export class ReviveScene extends Phaser.Scene {
     this.pulseNext();
     this.sync();
     if (this.data_.autoPray) this.autoPray(glow);
+  }
+
+  private async moveAngel(to: { x: number; y: number }, duration: number): Promise<void> {
+    if (!this.angel) return;
+    await tweenAsync(this, { targets: this.angel, ...to, duration, ease: 'Sine.inOut' });
+    this.sync();
+  }
+
+  /** Where the beam's light ends on the hero's right, at its widest (his feet). */
+  private beamRight(): number {
+    return this.data_.heroX + this.beamFootHalf() * BEAM_SPREAD;
+  }
+
+  private beamFootHalf(): number {
+    return (this.data_.heroFeet - this.data_.heroTop) * 0.45;
   }
 
   /**
@@ -291,7 +335,12 @@ export class ReviveScene extends Phaser.Scene {
     else await this.cheer();
     const finished = this.data_.onFinished;
     if (finished) {
-      await tweenAsync(this, { targets: this.children.list, alpha: 0, duration: 600 });
+      // The angel stays in sight and goes back to her place, where the intro's own angel takes over.
+      const rest = this.children.list.filter((o) => o !== this.angel);
+      await Promise.all([
+        tweenAsync(this, { targets: rest, alpha: 0, duration: 600 }),
+        this.data_.angelFrom && this.moveAngel(this.data_.angelFrom, 900),
+      ]);
       this.scene.stop();
       finished();
       return;
@@ -331,7 +380,7 @@ export class ReviveScene extends Phaser.Scene {
     const { heroX, heroTop, heroFeet } = this.data_;
     const figure = heroFeet - heroTop;
     const topHalf = Math.max(24, W * 0.03);
-    const footHalf = figure * 0.45;
+    const footHalf = this.beamFootHalf();
     const beam = (ctx: CanvasRenderingContext2D, rgb: string, alpha: number, spread: number) =>
       paintBeam(ctx, {
         cx: heroX,
@@ -366,7 +415,7 @@ export class ReviveScene extends Phaser.Scene {
     d.fillStyle = '#000';
     d.fillRect(0, 0, W, H);
     d.globalCompositeOperation = 'destination-out';
-    beam(d, '0,0,0', 0.7, 1.7);
+    beam(d, '0,0,0', 0.7, BEAM_SPREAD);
     pool(d, '0,0,0', 0.55);
     dark.refresh();
 
@@ -400,6 +449,12 @@ export class ReviveScene extends Phaser.Scene {
         revived: this.revived,
         cheered: this.cheered,
         read: this.read,
+        angel: this.angel
+          ? {
+              left: Math.round(this.angel.x - ANGEL_HALF_WIDTH),
+              beamRight: Math.round(this.beamRight()),
+            }
+          : null,
       },
     });
   }

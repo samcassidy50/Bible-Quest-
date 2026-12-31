@@ -5,7 +5,7 @@ export const HERO_SHEET = {
   frameWidth: 134,
   frameHeight: 108,
   originX: 67,
-  originY: 107,
+  originY: 104,
   /** Height of the standing hero in native pixels. */
   standingHeight: 64,
 } as const;
@@ -59,6 +59,12 @@ export const HERO_FRAMES = {
   hurt_0: 45,
   hurt_1: 46,
   hurt_2: 47,
+  sling_0: 48,
+  sling_1: 49,
+  sling_2: 50,
+  sling_3: 51,
+  sling_4: 52,
+  sling_5: 53,
 } as const;
 
 export type HeroFrame = keyof typeof HERO_FRAMES;

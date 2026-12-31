@@ -18,11 +18,12 @@ import { HeroSprite } from '../hero/HeroSprite';
 import { heroNameLine } from '../hero/heroName';
 import { BACK_FILL } from '../menus/menuFrame';
 import { Button } from '../ui/Button';
-import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
+import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { FONT_READ, FONT_TITLE, tweenAsync, wait } from '../util';
 import { CaveBackdrop } from './CaveBackdrop';
 import { CaveCard } from './CaveCard';
 import { CaveProgress } from './CaveProgress';
+import { loadCaveArt } from './caveArt';
 import { Obstacle } from './Obstacle';
 
 /** How fast the hero runs past an obstacle once it is cleared (px per ms of play). */
@@ -80,6 +81,10 @@ export class CaveRunScene extends Phaser.Scene {
     this.attempt = data.attempt ?? 0;
   }
 
+  preload(): void {
+    loadCaveArt(this);
+  }
+
   create(): void {
     this.debug = this.registry.get('debug') as DebugParams;
     this.timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
@@ -127,7 +132,13 @@ export class CaveRunScene extends Phaser.Scene {
     } else this.voice = undefined;
 
     this.buildHud(W);
-    this.obstacle = new Obstacle(this, this.track().from, this.floorY, this.run.current!.obstacle);
+    this.obstacle = new Obstacle(
+      this,
+      this.track().from,
+      this.floorY,
+      this.run.current!.obstacle,
+      this.backdrop.floorScale,
+    );
     this.cameras.main.fadeIn(250, 10, 6, 16);
     updateTestState({ ready: true, scene: 'caverun', battle: null, scripture: null });
     this.sync();
@@ -167,7 +178,13 @@ export class CaveRunScene extends Phaser.Scene {
         this.stumble(null);
         break;
       case 'approach':
-        this.obstacle = new Obstacle(this, this.track().from, this.floorY, e.question.obstacle);
+        this.obstacle = new Obstacle(
+          this,
+          this.track().from,
+          this.floorY,
+          e.question.obstacle,
+          this.backdrop.floorScale,
+        );
         this.scrolling = true;
         this.hero.loop('run');
         break;
@@ -468,14 +485,14 @@ export class CaveRunScene extends Phaser.Scene {
     const ph = 296;
     const cy = this.insets.top + 86 + ph / 2; // below the progress bar
     const c = this.add.container(W / 2, cy).setDepth(120);
-    c.add(pixelBox(this, UI.panel, 0, 0, pw, ph));
+    c.add(panelBox(this, 0, 0, pw, ph));
     c.add(
       this.add
         .text(0, -ph / 2 + 26, title, {
           fontFamily: FONT_TITLE,
           fontSize: '38px',
           fontStyle: 'bold',
-          color: PIXEL_INK,
+          color: PANEL_INK,
         })
         .setOrigin(0.5, 0),
     );
@@ -484,7 +501,7 @@ export class CaveRunScene extends Phaser.Scene {
         .text(0, -ph / 2 + 84, body, {
           fontFamily: FONT_READ,
           fontSize: '24px',
-          color: PIXEL_INK,
+          color: PANEL_INK,
           align: 'center',
           wordWrap: { width: pw - 60 },
         })

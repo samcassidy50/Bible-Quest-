@@ -1,5 +1,7 @@
 """Use frames of the game's own serpent sheet as the starting image (img2img), so each
-generated frame keeps the game's pose and silhouette but is redrawn in the new style."""
+generated frame keeps the game's pose and silhouette but is redrawn in the new style.
+CELL=512 (environment) reads a guide painted at a finer scale (paint_foes.py --scale 4); every
+cell is blown up to 1024px either way. LORA=0 runs plain SDXL (no pixel-art-xl LoRA); LORA=0.5 weakens it."""
 import json, sys, time, urllib.request
 from PIL import Image
 
@@ -11,6 +13,8 @@ NEG = ("blurry, photo, realistic, 3d render, gradient, smooth shading, anti-alia
 import os
 NEG += os.environ.get("EXTRA_NEG", "")      # optional extra "avoid" terms, e.g. ", fangs, red eyes"
 BG = (180, 179, 182)
+CELL = int(os.environ.get("CELL", "128"))
+LORA = float(os.environ.get("LORA", "1.0"))
 
 sheet = Image.open(GAME_SHEET).convert("RGBA")
 base = "http://127.0.0.1:8188"
@@ -27,6 +31,13 @@ def queue(name):
         "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
         "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": PREFIX + "_" + name}},
     }
+    if LORA != 1.0:
+        if LORA == 0:  # plain SDXL: the checkpoint's own model and text encoder
+            del wf["8"]
+            wf["2"]["inputs"]["clip"] = wf["3"]["inputs"]["clip"] = ["1", 1]
+            wf["5"]["inputs"]["model"] = ["1", 0]
+        else:
+            wf["8"]["inputs"]["strength_model"] = wf["8"]["inputs"]["strength_clip"] = LORA
     req = urllib.request.Request(base + "/prompt", data=json.dumps({"prompt": wf}).encode(), headers={"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req))["prompt_id"]
 
@@ -39,8 +50,8 @@ def wait(pid):
 
 for i in range(COUNT):
     name = f"game_{PREFIX}_{i}"
-    cell = sheet.crop((i * 128, ROW * 128, i * 128 + 128, ROW * 128 + 128))
-    bg = Image.new("RGBA", (128, 128), BG + (255,))
+    cell = sheet.crop((i * CELL, ROW * CELL, i * CELL + CELL, ROW * CELL + CELL))
+    bg = Image.new("RGBA", (CELL, CELL), BG + (255,))
     bg.alpha_composite(cell)
     bg.convert("RGB").resize((1024, 1024), Image.NEAREST).save(f"{INPUT_DIR}/{name}.png")
     out = wait(queue(name))

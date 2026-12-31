@@ -5,21 +5,26 @@ import { BOY_BLADE_TIPS, GIRL_BLADE_TIPS, type BladeTips } from '../../core/anim
 import { HERO_CLIPS, type HeroClipName } from '../../core/anim/heroClips';
 import { HERO_FRAMES, HERO_SHEET, type HeroFrame } from '../../core/anim/heroSheet';
 import { HERO_GIRL_SHEET } from '../../core/anim/heroGirlSheet';
+import { releaseHand, WHIRL_LIFT, whirlHand } from '../../core/anim/slingHands';
 import type { DebugParams } from '../../core/debugParams';
 import type { HeroKind } from '../../core/progress/progress';
 import { createRng, type Rng } from '../../core/rng';
 import { progress } from '../../services/progress';
 import { updateTestState } from '../../services/testHooks';
 import { GOLD_RGB, glowTexture } from '../fx/light';
-import heroSheetUrl from '../../assets/hero/hero.png';
-import heroGirlSheetUrl from '../../assets/hero/hero-girl.png';
+import heroSheetUrl from '../../assets/hero/hero-smooth.png';
+import heroGirlSheetUrl from '../../assets/hero/hero-girl-smooth.png';
 import heroBladeUrl from '../../assets/hero/hero-blade.png';
 import heroGirlBladeUrl from '../../assets/hero/hero-girl-blade.png';
 
 export const HERO_TEXTURE = 'hero';
 export const HERO_GIRL_TEXTURE = 'hero-girl';
 
-/** Each hero's sheet: same frames in the same order (HERO_FRAMES), own cell size and origin. */
+/**
+ * Each hero's sheet: same frames in the same order (HERO_FRAMES), own cell size and origin.
+ * The layouts are in native pixels (the pixel sheet, heroSheet.ts); the sheets the game draws
+ * are SMOOTH_DENSITY× larger (process_hero.py), and the glow sheets stay native size.
+ */
 interface SheetLayout {
   frameWidth: number;
   frameHeight: number;
@@ -52,6 +57,19 @@ const SHEETS: Record<
     blade: { texture: 'hero-girl-blade', url: heroGirlBladeUrl, tips: GIRL_BLADE_TIPS },
   },
 };
+
+/** Smooth sheet pixels per native hero pixel: the sprite draws its texture this much smaller. */
+const SMOOTH_DENSITY = 3;
+/** The old pixel-art sheets, read from the dev server only (`?heroArt=pixel`; not bundled). */
+const PIXEL_URLS: Record<HeroKind, string> = {
+  boy: `${import.meta.env.BASE_URL}src/assets/hero/hero.png`,
+  girl: `${import.meta.env.BASE_URL}src/assets/hero/hero-girl.png`,
+};
+
+/** Whether this run draws the old pixel-art heroes (dev server only, for comparison). */
+export function pixelHeroArt(debug: DebugParams | undefined): boolean {
+  return import.meta.env.DEV && debug?.heroArt === 'pixel';
+}
 /** Clips that swing the sword: the glow leaves a trail of sparks while they play. */
 const SWINGS = new Set<string>(['slash', 'slashPowered', 'jab']);
 const SPARK_COLORS = [0xfff1b8, 0xffd36b, 0xffc04a] as const;
@@ -64,17 +82,26 @@ export function currentHero(scene: Phaser.Scene): HeroKind {
 /** Native pixels → design pixels. The standing hero is 64 px tall natively, 192 on screen. */
 export const HERO_SCALE = 3;
 
-/** Queues the hero sheet on a loader (call from a scene's preload). */
-export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin): void {
-  for (const { texture, url, layout, blade } of Object.values(SHEETS)) {
-    const cell = { frameWidth: layout.frameWidth, frameHeight: layout.frameHeight };
-    load.spritesheet(texture, url, cell);
-    load.spritesheet(blade.texture, blade.url, cell);
+/** Queues the hero sheets on a loader (call from a scene's preload); `pixel`: pixelHeroArt. */
+export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin, pixel = false): void {
+  for (const [kind, { texture, url, layout, blade }] of Object.entries(SHEETS) as [
+    HeroKind,
+    (typeof SHEETS)[HeroKind],
+  ][]) {
+    const native = { frameWidth: layout.frameWidth, frameHeight: layout.frameHeight };
+    const k = pixel ? 1 : SMOOTH_DENSITY;
+    const cell = { frameWidth: native.frameWidth * k, frameHeight: native.frameHeight * k };
+    load.spritesheet(texture, pixel ? PIXEL_URLS[kind] : url, cell);
+    load.spritesheet(blade.texture, blade.url, native);
   }
 }
 
-/** Keeps the pixel art crisp when scaled up (call once the sheet has loaded). */
-export function useNearestFilter(textures: Phaser.Textures.TextureManager): void {
+/**
+ * The smooth heroes are filtered smoothly (the default). The old pixel sheets (`?heroArt=pixel`)
+ * stay crisp when scaled up (call once the sheets have loaded).
+ */
+export function useNearestFilter(textures: Phaser.Textures.TextureManager, pixel = false): void {
+  if (!pixel) return;
   for (const { texture, blade } of Object.values(SHEETS)) {
     textures.get(texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
     textures.get(blade.texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -82,8 +109,9 @@ export function useNearestFilter(textures: Phaser.Textures.TextureManager): void
 }
 
 /**
- * The hero: an original pixel-art shepherd drawn from AI-drafted strips (art/hero-raw/) and
- * played frame by frame from core/anim clips. Origin is at the feet; faces right.
+ * The hero: an original shepherd drawn from AI-drafted strips (art/hero-raw/), shown smooth (the
+ * strips' own shading at 3× native size) and played frame by frame from core/anim clips. Origin
+ * is at the feet; faces right.
  */
 export class HeroSprite extends Phaser.GameObjects.Sprite {
   private clip: Clip<HeroFrame> = HERO_CLIPS.idle;
@@ -104,6 +132,7 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   private glowClock = 0;
   private sparkClock = 0;
   private sparks = 0;
+  private afterimages = 0;
   private readonly sparkRng: Rng = createRng(0x5eed);
   private frameName: HeroFrame = 'idle_0';
   /** Loops stay on their first frame (?freeze=1 screenshots); one-shots still play. */
@@ -113,11 +142,15 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
 
   /** Which hero this sprite draws. */
   readonly kind: HeroKind;
+  /** Texture pixels per native hero pixel: SMOOTH_DENSITY, or 1 with `?heroArt=pixel`. */
+  private readonly density: number;
 
   constructor(scene: Phaser.Scene, x: number, y: number, kind: HeroKind = currentHero(scene)) {
     const { texture, layout } = SHEETS[kind];
     super(scene, x, y, texture, HERO_FRAMES.idle_0);
     this.kind = kind;
+    const pixel = pixelHeroArt(scene.registry.get('debug') as DebugParams | undefined);
+    this.density = pixel ? 1 : SMOOTH_DENSITY;
     this.setOrigin(layout.originX / layout.frameWidth, (layout.originY + 1) / layout.frameHeight);
     updateTestState({ heroSkin: kind });
     this.setScale(HERO_SCALE);
@@ -136,6 +169,23 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
 
   get currentClip(): string {
     return this.clip.name;
+  }
+
+  /**
+   * Scale in native hero pixels (HERO_SCALE = the battle size), whatever the texture's density:
+   * the smooth sheets are drawn `density`× smaller, so callers never need to know about them.
+   */
+  override setScale(x: number, y: number = x): this {
+    return super.setScale(x / this.density, y / this.density);
+  }
+
+  /** The scale in native hero pixels (what setScale was given). */
+  private get nativeScaleX(): number {
+    return this.scaleX * this.density;
+  }
+
+  private get nativeScaleY(): number {
+    return this.scaleY * this.density;
   }
 
   /** Switches the looping base animation (idle or run) and starts it now. */
@@ -219,7 +269,8 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     const pulse = this.frozen ? BLADE_GLOW.pulseMax : glowPulse(this.glowClock);
     blade
       .setPosition(this.x, this.y)
-      .setScale(this.scaleX, this.scaleY)
+      // The glow sheet is native size, under the smooth sheet's density.
+      .setScale(this.nativeScaleX, this.nativeScaleY)
       .setFrame(HERO_FRAMES[this.frameName])
       .setVisible(this.visible)
       .setAlpha(this.alpha * this.bladeLevel * pulse);
@@ -236,9 +287,9 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   /** One gold spark at the sword tip that drifts up and fades. */
   private spark(): void {
     const { blade: sheet } = SHEETS[this.kind];
-    const tip = bladeTip(sheet.tips, this.frameName, this.scaleX, this.scaleY);
+    const tip = bladeTip(sheet.tips, this.frameName, this.nativeScaleX, this.nativeScaleY);
     const rng = this.sparkRng;
-    const s = Math.abs(this.scaleY);
+    const s = Math.abs(this.nativeScaleY);
     const size = s * (rng.next() < 0.3 ? 2 : 1);
     const x = this.x + tip.x + (rng.next() - 0.5) * 3 * s;
     const y = this.y + tip.y + (rng.next() - 0.5) * 3 * s;
@@ -263,8 +314,57 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
     });
   }
 
+  /** Where the sword tip is on screen while the hero shows `frame` (default: the current one). */
+  tipAt(frame: HeroFrame = this.frameName): { x: number; y: number } {
+    const { tips } = SHEETS[this.kind].blade;
+    const tip = bladeTip(tips, frame, this.nativeScaleX, this.nativeScaleY);
+    const at = new Phaser.Math.Vector2(this.x + tip.x, this.y + tip.y);
+    this.parentContainer?.getWorldTransformMatrix().transformPoint(at.x, at.y, at);
+    return { x: at.x, y: at.y };
+  }
+
+  /** Leaves a golden afterimage of the hero where they are now, which fades behind them. */
+  afterimage(): void {
+    const m = this.getWorldTransformMatrix();
+    const ghost = this.scene.add
+      .sprite(m.tx, m.ty, this.texture.key, HERO_FRAMES[this.frameName])
+      .setOrigin(this.originX, this.originY)
+      .setScale(m.scaleX, m.scaleY)
+      // Painted over, not added: added to a bright sky, gold turns white.
+      .setTintFill(0xffc02e)
+      .setAlpha(0.6)
+      .setDepth(-1);
+    this.afterimages++;
+    updateTestState({ heroAfterimages: this.afterimages });
+    this.scene.tweens.add({
+      targets: ghost,
+      alpha: 0,
+      duration: 300,
+      onComplete: () => ghost.destroy(),
+    });
+  }
+
+  /** Where the throwing hand is now, from the hero's feet, in design pixels. */
+  get slingHand(): { x: number; y: number } {
+    return this.fromFeet(whirlHand(this.kind, this.frameName));
+  }
+
+  /** Where the hand lets the stone go, from the hero's feet, in design pixels. */
+  get slingRelease(): { x: number; y: number } {
+    return this.fromFeet(releaseHand(this.kind));
+  }
+
+  /** How far above the hand the sling circles, in design pixels. */
+  get slingLift(): number {
+    return WHIRL_LIFT * Math.abs(this.nativeScaleY);
+  }
+
+  private fromFeet([x, y]: readonly [number, number]): { x: number; y: number } {
+    return { x: x * this.nativeScaleX, y: y * this.nativeScaleY };
+  }
+
   face(dir: 1 | -1): void {
-    this.setScale(Math.abs(this.scaleX) * dir, this.scaleY);
+    this.setScale(Math.abs(this.nativeScaleX) * dir, this.nativeScaleY);
   }
 
   private start(
@@ -321,8 +421,8 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   private followHalo(): void {
     // The glow texture is 256 px; about 1.6 hero heights across, so it fades well clear of the hero.
     this.halo
-      ?.setPosition(this.x, this.y - 32 * this.scaleY)
-      .setScale((this.scaleY / HERO_SCALE) * 1.15)
+      ?.setPosition(this.x, this.y - 32 * this.nativeScaleY)
+      .setScale((this.nativeScaleY / HERO_SCALE) * 1.15)
       .setAlpha(0.85);
   }
 

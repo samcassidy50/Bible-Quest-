@@ -20,6 +20,7 @@ test('the gallery buttons pick one animation for every foe, and a tap on them ke
     'attack',
     'hurt',
     'death',
+    'heavy',
   ]);
 
   // Tap the Attack button: every foe attacks on repeat, and the passage stays.
@@ -30,7 +31,7 @@ test('the gallery buttons pick one animation for every foe, and a tap on them ke
   await waitFor(page, "s.foeGallery.playing.every((p) => p === 'attack')");
   expect((await state(page)).foeGallery!.encounter).toBe('gen-129');
 
-  // Keys 1–6 pick too; the mode carries over to the next passage.
+  // Keys 1–7 pick too; the mode carries over to the next passage.
   await page.keyboard.press('3');
   await waitFor(
     page,

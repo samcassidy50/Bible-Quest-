@@ -1,4 +1,5 @@
 import { resolvePassage, formatReference, parsePassage, verseNumbers, type Bible } from './bible';
+import { guardFor, habitFor, type HabitOverride } from './foeFamilies';
 import { encounterFileSchema } from './schema';
 import {
   encounterText,
@@ -42,7 +43,8 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
     return {
       reference: formatReference(parsePassage(sub)),
       verses: resolvePassage(bible, sub),
-      foe: toFoe(sec.foe),
+      // The passage's last foe is its boss.
+      foe: toFoe(sec.foe, i === f.sections.length - 1),
       orbs: sec.orbs,
     };
   });
@@ -73,11 +75,19 @@ export function buildEncounter(raw: unknown, bible: Bible, source = 'encounter')
   return encounter;
 }
 
-type RawFoe = { color: string; partner?: RawFoe } & Omit<EncounterFoe, 'color' | 'partner'>;
+type RawFoe = { color: string; partner?: RawFoe; habit?: HabitOverride } & Omit<
+  EncounterFoe,
+  'color' | 'partner' | 'habit' | 'guard'
+>;
 
-function toFoe({ partner, ...w }: RawFoe): EncounterFoe {
+function toFoe({ partner, habit: named, ...w }: RawFoe, boss = false): EncounterFoe {
+  const habit = habitFor(w.sprite, named, boss);
+  const guard = guardFor(w.sprite, named);
   return {
     ...w,
+    ...(habit ? { habit } : {}),
+    ...(guard ? { guard } : {}),
+    ...(boss ? { boss } : {}),
     color: parseInt(w.color.slice(1), 16),
     ...(partner ? { partner: toFoe(partner) } : {}),
   };

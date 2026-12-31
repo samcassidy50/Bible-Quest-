@@ -26,7 +26,7 @@ import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { EnergyCount } from '../icons';
 import { Orb } from '../scripture/Orb';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { type UiBox, panelBox } from '../ui/pixelUi';
 import {
   FONT_READ,
   FONT_TITLE,
@@ -66,7 +66,7 @@ export class IntroScene extends Phaser.Scene {
   private beam!: Phaser.GameObjects.Image;
   private dark!: Phaser.GameObjects.Rectangle;
   private bubble!: Phaser.GameObjects.Container;
-  private bubbleBg?: Phaser.GameObjects.Image;
+  private bubbleBg?: UiBox;
   private bubbleText!: Phaser.GameObjects.Text;
   private bubbleHint!: Phaser.GameObjects.Text;
   private verse?: Phaser.GameObjects.Container;
@@ -681,6 +681,7 @@ export class IntroScene extends Phaser.Scene {
           rate: READING_SPEEDS[progress.save.settings.readingSpeed],
         },
         comfort: false,
+        angelFrom: { x: this.angel.x, y: this.angel.y },
         onPrayed: async () => {
           sfx.play('heal');
           await this.hero.act('victory');
@@ -688,8 +689,11 @@ export class IntroScene extends Phaser.Scene {
         onFinished: resolve,
         cheer: false,
       };
+      // The prayer draws the angel itself, above its darkness.
+      this.scene.get('revive').events.once('create', () => this.angel.setVisible(false));
       this.scene.launch('revive', data);
     });
+    this.angel.setVisible(true);
     this.waiting = null;
     this.hero.loop('idle');
     await Promise.all([
@@ -707,6 +711,7 @@ export class IntroScene extends Phaser.Scene {
     this.advance?.();
     this.advance = undefined;
     if (this.scene.isActive('revive')) this.scene.stop('revive');
+    this.angel.setVisible(true);
     progress.update(markIntroSeen);
     this.done = true;
     this.sync();
@@ -779,7 +784,7 @@ export class IntroScene extends Phaser.Scene {
     this.bubbleText.setText(text);
     const bh = this.bubbleText.height + 84;
     this.bubbleBg?.destroy();
-    this.bubbleBg = pixelBox(this, UI.panel, 0, bh / 2, bw, bh);
+    this.bubbleBg = panelBox(this, 0, bh / 2, bw, bh);
     this.bubble.addAt(this.bubbleBg, 0);
     this.bubbleName.setPosition(0, 14);
     this.bubbleText.setPosition(0, 44);

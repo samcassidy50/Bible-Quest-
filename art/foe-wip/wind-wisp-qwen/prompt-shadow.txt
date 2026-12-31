@@ -1,0 +1,1 @@
+Change only one thing: remove every grey drop shadow under and behind the shapes, so it is plain flat grey background there. Keep everything else exactly the same.

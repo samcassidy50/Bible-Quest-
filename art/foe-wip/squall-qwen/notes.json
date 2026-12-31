@@ -1,0 +1,38 @@
+{
+  "idle": {
+    "0": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "1": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "2": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "3": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "4": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "5": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "6": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "7": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it."
+  },
+  "attack": {
+    "0": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "1": "The mouth is a small round dark open O, pursed and about to blow; it is not a frown. The cloud has taken a deep breath and is a little swollen. There is no nose and no wind yet. It is one single cloud with one smooth outline: no second cloud and no extra puffs.",
+    "2": "The mouth is a small round dark open O, pursed and about to blow; it is not a frown. The cloud has taken a deep breath and is a little swollen. There is no nose and no wind yet. It is one single cloud with one smooth outline: no second cloud and no extra puffs.",
+    "3": "The mouth is a small round dark open hole, blowing. Exactly where the dark round mouth is, three short streams of wind fan out of the mouth to the left, each curling into a small hook at its end, with three small round puffs between them. The wind is white with a pale blue edge. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it. The whole of the wind is inside the picture: its left end is complete and does not touch the edge.",
+    "4": "The mouth is a small round dark open hole, blowing. Exactly where the dark round mouth is, three long streams of wind fan out of the mouth to the left, each curling into a small hook at its end, with small round puffs between them. The wind is white with a pale blue edge. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it. The whole of the wind is inside the picture: its left end is complete and does not touch the edge.",
+    "5": "The mouth is a small round dark open hole, blowing. Exactly where the dark round mouth is, three long streams of wind fan out of the mouth to the left, each curling into a small hook at its end, with three small round puffs between them. The wind is white with a pale blue edge. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it. The whole of the wind is inside the picture: its left end is complete and does not touch the edge.",
+    "6": "The mouth is a small round dark open hole, blowing. Exactly where the dark round mouth is, three very short straight streams of wind fan out of the mouth to the left, without hooks, with three small round puffs between them. The wind is white with a pale blue edge. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it. The whole of the wind is inside the picture: its left end is complete and does not touch the edge.",
+    "7": "The mouth is a tiny pursed mouth. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it."
+  },
+  "hurt": {
+    "0": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "1": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "2": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "3": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it."
+  },
+  "death": {
+    "0": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "1": "Both eyes are squeezed shut in pain, drawn as short dark creases, and the mouth is a tiny wince. The cloud is squashed flatter and the wisps behind it are short. There is no wind coming out of the mouth. It is one single cloud with one smooth outline: no second cloud and no extra puffs behind or above it.",
+    "2": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. It is a clump of touching round cloud balls. Keep every ball at exactly the same place and size.",
+    "3": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. It is a loose group of round cloud balls drifting apart. Keep every ball at exactly the same place and size.",
+    "4": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. Only separate small round cloud balls are left, floating apart. Keep every ball at exactly the same place and size.",
+    "5": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. Only separate small round cloud balls are left, floating apart. Keep every ball at exactly the same place and size.",
+    "6": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. Only eight very small round cloud balls are left. Keep every ball at exactly the same place and size.",
+    "7": "The cloud has burst: there is no face, no eyes, no mouth, no wisps and no rain. Only three very tiny round cloud balls are left. Keep every ball at exactly the same place and size."
+  }
+}

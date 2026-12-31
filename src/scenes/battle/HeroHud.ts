@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FONT_UI } from '../util';
 import { EnergyBar } from '../EnergyBar';
+import { iconSprite } from '../icons';
 import { drawGlossyFill, drawGoldBar } from '../ui/goldFrame';
 
 export const HUD_W = 372;
@@ -35,6 +36,9 @@ export class HeroHud extends Phaser.GameObjects.Container {
   private readonly hp: Phaser.GameObjects.Graphics;
   private readonly hpText: Phaser.GameObjects.Text;
   private readonly energy: EnergyBar;
+  /** A flame and the turns it has left, past the end of the health bar while the hero burns. */
+  private readonly burnIcon: Phaser.GameObjects.Sprite;
+  private readonly burnText: Phaser.GameObjects.Text;
 
   private shown: number;
   private ghost: number;
@@ -63,7 +67,19 @@ export class HeroHud extends Phaser.GameObjects.Container {
       .setOrigin(0.5)
       .setShadow(2, 2, '#000', 3);
     this.energy = new EnergyBar(scene, BAR_X + BAR_W / 2, EN_Y + EN_H / 2, BAR_W, EN_H, 0, 1.7);
-    this.add([this.frame, this.hp, this.energy, this.hpText]);
+    const burnX = BAR_X + BAR_W + 40;
+    this.burnIcon = iconSprite(scene, 'move-burn', 40).setPosition(burnX, BAR_Y + BAR_H / 2 - 2);
+    this.burnText = scene.add
+      .text(burnX + 24, BAR_Y + BAR_H / 2, '', {
+        fontFamily: FONT_UI,
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#ffd34d',
+      })
+      .setOrigin(0, 0.5)
+      .setShadow(2, 2, '#000', 3);
+    this.add([this.frame, this.hp, this.energy, this.hpText, this.burnIcon, this.burnText]);
+    this.setBurn(0);
     this.drawFrame();
     this.drawHp();
     scene.add.existing(this);
@@ -125,6 +141,12 @@ export class HeroHud extends Phaser.GameObjects.Container {
         this.drawHp();
       },
     });
+  }
+
+  /** Turns of burning left (0 hides the flame). */
+  setBurn(turns: number): void {
+    this.burnIcon.setVisible(turns > 0);
+    this.burnText.setVisible(turns > 0).setText(`×${turns}`);
   }
 
   setEnergy(n: number): void {

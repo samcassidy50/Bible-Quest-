@@ -1,30 +1,26 @@
 import Phaser from 'phaser';
-import angelSheetUrl from '../../assets/angel/angel.png';
+import angelSheetUrl from '../../assets/angel/angel-smooth.png';
 import { addGlow, GOLD_RGB } from '../fx/light';
 import { stopTweensOnDestroy } from '../util';
 import { ANGEL_SHEET as SHEET } from './angelSheet';
 
 export const ANGEL_TEXTURE = 'angel';
-/** Same pixel size as the hero (native → design pixels). */
+/** Same size as the hero (native → design pixels). */
 const ANGEL_SCALE = 3;
+/** From her middle to the edge of her widest wing beat, in design pixels. */
+export const ANGEL_HALF_WIDTH = SHEET.originX * ANGEL_SCALE;
 
 /** Queues the angel sheet on a loader (call from a scene's preload). */
 export function loadAngelSheet(load: Phaser.Loader.LoaderPlugin): void {
   load.spritesheet(ANGEL_TEXTURE, angelSheetUrl, {
-    frameWidth: SHEET.frameWidth,
-    frameHeight: SHEET.frameHeight,
+    frameWidth: SHEET.frameWidth * SHEET.density,
+    frameHeight: SHEET.frameHeight * SHEET.density,
   });
 }
 
-/** Keeps the pixel art crisp when scaled up (call once the sheet has loaded). */
-export function useNearestFilterForAngel(textures: Phaser.Textures.TextureManager): void {
-  if (textures.exists(ANGEL_TEXTURE))
-    textures.get(ANGEL_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
-}
-
 /**
- * The armor-giving angel: an original pixel-art character matching the hero's style (golden hair,
- * halo, white robe, feathered wings). Origin is at the hem of the robe. It hovers and flaps
+ * The armor-giving angel: an original character, drawn smooth like the hero (golden hair, halo,
+ * white robe, feathered wings). Origin is at the hem of the robe. It hovers and flaps
  * gently; `hands` is where a presented gift sits.
  */
 export class Angel extends Phaser.GameObjects.Container {
@@ -44,7 +40,7 @@ export class Angel extends Phaser.GameObjects.Container {
         (SHEET.frameWidth - SHEET.originX) / SHEET.frameWidth,
         (SHEET.originY + 1) / SHEET.frameHeight,
       )
-      .setScale(s);
+      .setScale(s / SHEET.density);
     this.hands = scene.add.container(-SHEET.handsX * s, SHEET.handsY * s);
 
     // Parts sit in an inner container so the gentle hover doesn't fight tweens that move the angel itself.

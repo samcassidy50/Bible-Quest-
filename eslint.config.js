@@ -13,6 +13,7 @@ export default tseslint.config(
       'playwright-report',
       'test-results',
       '.venv-narration',
+      '.claude/worktrees',
     ],
   },
   js.configs.recommended,

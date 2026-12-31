@@ -1,0 +1,24 @@
+{
+ "attack": {
+  "0": "It is turned to the left with both arms out to the sides, its tail hanging down in a wavy S. There is no fireball.",
+  "1": "It is turned to the left and holds one small round fireball with a pale yellow centre in front of it on the left. Its other arm is raised behind it.",
+  "2": "It is turned to the left and holds one small round fireball with a pale yellow centre in front of it on the left. Its other arm is raised behind it.",
+  "3": "It is turned to the left and holds one big round fireball with a pale yellow centre in front of it on the left, beside its face and not covering it. One hand is under the fireball and the other fist is raised behind it on the right.",
+  "4": "It lunges to the left with its front fist punched out. Just beyond the fist a round fireball flies away to the far left with a few small cream sparks under it. Its tail streams diagonally down to the right. One small round ember floats behind its head.",
+  "5": "It lunges to the left with one front fist punched out. That same fist is wrapped in a small flame at the far left; there is no other front hand. The other fist is stretched back on the right. Its tail streams diagonally down to the right. One small round ember floats behind its head.",
+  "6": "It is turned to the left with both arms out to the sides. There is no fireball.",
+  "7": "It is turned to the left with both arms out to the sides. There is no fireball."
+ },
+ "hurt": {
+  "0": "It cries out with its mouth open and turned down. Keep the two thin dark impact lines up and to the left of its head.",
+  "1": "Its mouth is a small frown and both arms are curled up.",
+  "2": "Its mouth is a small frown and one arm is raised to the right.",
+  "3": "Its mouth is a small frown and one arm is raised high to the right."
+ },
+ "death": {
+  "2": "Its face is still visible, with eyes squeezed shut like > < and a small frown, while grey smoke puffs grow from its hair and arms.",
+  "3": "Its body is breaking apart into smoke puffs around a bright yellow glow. There is no face and no eyes at all, only the glow and smoke, with two tiny thin dark slivers in the glow that are not eyes.",
+  "4": "A loose cluster of smoke puffs with a small glow in the middle and a few orange embers around it.",
+  "5": "Only a few small separate smoke puffs and two tiny orange embers, far apart."
+ }
+}

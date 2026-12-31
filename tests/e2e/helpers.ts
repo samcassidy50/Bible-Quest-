@@ -99,6 +99,13 @@ export async function loggedState(
   );
 }
 
+/** Closes the card that explains a foe's habit the first time it is met. */
+export async function closeCard(page: Page, title: string): Promise<void> {
+  await waitFor(page, `s.battle && s.battle.habitCard === '${title}'`);
+  await tap(page, 'habit-continue');
+  await heroTurn(page);
+}
+
 /** Screenshot after the canvas has drawn the latest state (state updates land a frame early). */
 export async function snap(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(150);

@@ -1,0 +1,280 @@
+{
+  "gen-001": {
+    "text": "The very beginning, before there was a sun, a moon or any land: a dark, endless, stormy deep of teal-black water reaching to a flat empty horizon under a black sky. High above the waters hangs only a wide, soft, misty golden-white glow of light with no edge and no disc, like light through fog. No sun, no moon, no clouds, no stars, no hills, no islands. Dark wet stone with shallow pools in front. Nothing alive.",
+    "plainSky": 70,
+    "weather": "The sky holds nothing at all except darkness and one soft misty glow: no round shape, no disc, no clouds. "
+  },
+  "gen-002": {
+    "text": "The young earth on its first green morning: a wide bright sky with soft white clouds, a sparkling blue sea with small green islands, sandy beach, fresh palm trees and bushes, new green grass in front. No animals, no birds, no boats, no houses, and no sun: only soft bright light.",
+    "edits": [
+      {
+        "seed": 97,
+        "text": "Remove the sun and all the birds from the sky. The sky is only soft blue with white clouds, bright and even."
+      }
+    ]
+  },
+  "gen-003": {
+    "text": "The first sunrise: a huge golden sun rising over rolling purple hills on the right, and on the left the deep blue night with a pale full moon and many bright stars. Grassy earth in front with small plants. No animals, no houses.",
+    "markSeed": 41
+  },
+  "gen-004": {
+    "text": "The young earth full of life: a wide green savanna with flat-topped trees, a shining river, herds of deer and elephants small and far away, flocks of birds in a bright blue sky, long grass and wild flowers in front. No houses."
+  },
+  "gen-005": {
+    "text": "The young earth in golden morning light: a calm turquoise sea and green islands, palm trees, fruit bushes heavy with berries, many flowers in the green grass, a few small birds in a warm glowing sky with big golden clouds. No houses, no boats."
+  },
+  "gen-006": {
+    "text": "The quiet seventh day: a peaceful evening after sunset, layered lilac and rose hills, a soft golden glow low in the sky, a still lake, gentle mist, sleepy green meadow in front with small closed flowers. Very calm. No houses.",
+    "line": 556
+  },
+  "gen-007": {
+    "text": "The Garden of Eden: a lush bright garden with many fruit trees with red, orange and purple fruit, a glimpse of a clear blue river far away behind them, blossoms, ferns, soft green grass with flowers in front. No houses, no fences."
+  },
+  "gen-008": {
+    "text": "The Garden of Eden in warm afternoon light: tall leafy fruit trees, flowering bushes in pink and white, a small waterfall in the distance, a few gentle deer and sheep small and far away between the trees, green grass with daisies in front. No houses."
+  },
+  "gen-009": {
+    "text": "A deep green grove at dusk around one great old tree with glowing red fruit, standing in the middle of the garden. Blue-violet shadows between the trees behind it, a little golden light on its leaves, dark mossy grass in front with tiny flowers. Mysterious but not scary. No snake."
+  },
+  "gen-010": {
+    "text": "The garden in the cool of the evening: dark blue-green trees and thick bushes full of hiding places, long shadows, and far between the trunks a soft golden-white light shining along a pale path. Moss and grass in front. The great tree has no fruit within reach and stands in shadow."
+  },
+  "gen-011": {
+    "text": "A dry, hard land at sunset outside the garden: cracked orange-brown earth, red rock cliffs, bare thorn trees, clumps of purple thistles and brambles, dust in the warm orange air."
+  },
+  "gen-019": {
+    "text": "A wide clearing in the hills where a huge wooden ark is being built: only its bare curved ribs and first planks stand, with scaffolding, ladders, and stacks of cut logs. Grey-green hills with cypress trees, a sky with heavy grey clouds and a bright gap of light. Brown earth with wood shavings in front."
+  },
+  "gen-020": {
+    "text": "The huge wooden ark nearly finished: a long closed ship's hull fully covered with warm brown planks, no open ribs, with a low cabin and roof being built on top, a little scaffolding, and a long ramp to its open door. Green hills with cypress trees, piles of hay and food baskets, clouds gathering in a golden afternoon sky. Trodden brown earth with animal tracks in front."
+  },
+  "gen-021": {
+    "text": "The great wooden ark finished: a very long ship with a curved wooden hull, pointed at both ends, a low cabin with a roof along its top, and a wide ramp up to the open door in its side, warm light inside. Pairs of small animals far away walk toward it over the green hills. Heavy dark blue storm clouds roll in, but no rain falls yet. Brown earth in front with a few puddles."
+  },
+  "gen-022": {
+    "text": "A mighty storm: black-blue clouds, sheets of rain, wild foaming waves rising around dark hills, and the closed wooden ark floating with small warm lit windows. In front, dark muddy ground with rain puddles.",
+    "weather": "The whole sky is covered by heavy, soft, dark storm clouds with fine soft rain: no sun, no moon, no lightning. ",
+    "seed": 41
+  },
+  "gen-023": {
+    "text": "Water everywhere: an endless dark grey-blue sea with great rolling waves under a heavy rainy sky, only the last mountain tops far away sticking out of the water, the wooden ark small and lonely, riding high on the waves with one warm window. In front, dark wet rock washed with foam.",
+    "weather": "The whole sky is covered by heavy, soft, dark storm clouds with fine soft rain: no sun, no moon, no lightning. ",
+    "seed": 41
+  },
+  "gen-024": {
+    "text": "The flood going down: calm blue water shining under a clearing pale sky with parting clouds and soft sunbeams, the wooden ark resting on a grey rocky mountain top, other mountain tops showing above the water. In front, wet rocky ground with a few fresh green shoots and pools. There is no rainbow at all: the sky where it was is only clouds and light."
+  },
+  "gen-025": {
+    "text": "The dry new land: the wooden ark resting on a green mountainside with its big door open and a ramp down, fresh green hills, little streams, clear blue morning sky with small white clouds. In front, new grass with small flowers. There is no rainbow at all: the sky where it was is only clear and blue."
+  },
+  "gen-026": {
+    "text": "A new beginning: wide fresh green hills with young vines and new-ploughed fields, a small simple tent of brown cloth in place of the house, and the empty wooden ark tiny on a far mountain. Bright golden sunrise sky with soft clouds. Soft brown earth with green sprouts in front.",
+    "guide": "canaan",
+    "markSeed": 41
+  },
+  "gen-027": {
+    "text": "A huge bright rainbow, clear and glowing, arching across the whole sky over green mountains and blue water, the wooden ark resting on a hill beneath it, white clouds lit by the sun. Fresh wet green grass with flowers and small shining puddles in front."
+  },
+  "gen-031": {
+    "text": "The wide plain of Shinar: an enormous unfinished stepped tower of tan mud bricks reaching high into a clear blue sky, with scaffolding and ramps, small brick houses around it, brick kilns with thin smoke. Sandy ground with a few stacked bricks in front."
+  },
+  "gen-052": {
+    "text": "An old walled city of brick at nightfall: a big dark city gate with two torches, crowded flat-roofed houses with a few small lit windows, a deep purple sky with a thin moon and stars, long shadows. A cobbled street in front. Uneasy and quiet.",
+    "seed": 41
+  },
+  "gen-053": {
+    "text": "Just before sunrise on a wide plain: a pink and gold glow behind tall violet mountains, the tiny white town of Zoar at their foot, scattered olive trees, low mist, a winding dirt path and dry grass in front."
+  },
+  "gen-054": {
+    "text": "Fire from heaven: a dark red and orange sky with thick black smoke, burning streaks falling like shooting stars, far off the dark outline of the city in flames. In front, scorched dark ground with small glowing cracks and pale salt patches."
+  },
+  "gen-118": {
+    "text": "The green hill country of Canaan at night under a deep blue sky full of large bright stars and a golden moon, Jacob's wide dark goat-hair tent with warm lamplight at its door, olive trees, sheep asleep far away. Moonlit grass and a small path in front."
+  },
+  "gen-119": {
+    "text": "The dry pastures of Dothan under a hot noon sun: pale yellow grass, umbrella-shaped acacia trees, far tan hills, a small flock of sheep far away, and the dark round mouth of an old dry stone well-pit in the ground behind. Dry grass and dust in front."
+  },
+  "gen-120": {
+    "text": "A desert trade road at sunset: a long line of loaded camels tiny on a far dune, purple and orange sky with the first stars, palm trees by a small well, soft wind-rippled sand in front."
+  },
+  "gen-124": {
+    "text": "The sunny courtyard of a rich Egyptian house: cream walls, painted lotus columns, a tall painted doorway, palm trees and potted plants, a blue lotus pool, bright blue sky. Clean pale stone paving in front.",
+    "line": 520
+  },
+  "gen-125": {
+    "text": "The same rich Egyptian house in the still heat of the afternoon, empty: long blue shadows between painted columns, a dark doorway with a purple curtain blowing, heavy golden light, palm leaves. Pale stone paving with long shadows in front. No pool."
+  },
+  "gen-126": {
+    "text": "A deep stone prison at night: dark blue-grey stone walls, barred archways, one high barred window glowing with soft moonlight, small warm oil lamps. Stone floor with a little straw in front."
+  },
+  "gen-127": {
+    "text": "The stone prison in the early morning: grey stone walls and barred archways, a small high barred window glowing with fresh pink and gold morning light, clay jars and a wooden bench by the wall. Stone floor with straw in front.",
+    "line": 518,
+    "wall": [[1230, 50, 1500, 250]]
+  },
+  "gen-128": {
+    "text": "The stone prison with hopeful golden sunlight glowing at the high barred window, and a green grape vine with bunches of purple grapes growing in through the window and along the wall. Warm brown stone floor with straw in front.",
+    "wall": [
+      [1230, 50, 1462, 252],
+      [1462, 50, 1490, 196]
+    ]
+  },
+  "gen-129": {
+    "text": "The stone prison in cold grey evening light: heavy dark stone walls, barred archways, two black birds sitting on the ledge of the high barred window, three old woven bread baskets by the wall. Dim stone floor with crumbs and straw in front.",
+    "line": 546
+  },
+  "gen-130": {
+    "text": "The river Nile at night in a dream: deep blue water shining with moonlight, tall green reeds and lotus flowers, dark palm trees and pyramids far away, a big pale moon, swirling silver-blue mist. Dark green river bank in front."
+  },
+  "gen-131": {
+    "text": "Pharaoh's great throne hall in the morning: tall painted columns, red and blue banners, an empty golden throne on steps, soft golden light. A blue and cream checked stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall."
+  },
+  "gen-132": {
+    "text": "The banks of the Nile in bright daylight: on the left, rich green reeds and fat healthy brown cows small and far away; on the right the land turns dry, cracked and yellow with bare bushes. Pyramids and palms in the distance. Green grass turning to dry earth in front.",
+    "line": 530
+  },
+  "gen-133": {
+    "text": "Pharaoh's great hall open at the back to a wide view of endless golden wheat fields under a bright sky, tall painted columns, banners of green and gold, an empty golden throne on steps. A polished cream and gold stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "guideSky": "estate",
+    "seed": 41,
+    "line": 514
+  },
+  "gen-134": {
+    "text": "Pharaoh's great hall in clear noon light: tall white and blue painted columns, big scrolls and clay grain jars on low tables by the wall, an empty golden throne on steps, blue banners. A blue and cream checked stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "line": 500,
+    "markSeed": 41
+  },
+  "gen-135": {
+    "text": "The grand front of Pharaoh's palace outdoors in bright sunshine: huge painted gateway towers hung with colourful garlands, no flags and no poles, palm trees growing from the ground by the wall, blue sky, flower garlands for a parade, an empty golden throne on steps under a canopy. A wide pale stone road in front.",
+    "guide": "estate",
+    "line": 512,
+    "seed": 97
+  },
+  "gen-136": {
+    "text": "The years of plenty: big round clay granaries beside enormous golden heaps of grain, wheat fields shining behind the walls, palm trees, a rich golden sun in a warm sky. Packed earth with scattered golden grain in front.",
+    "line": 518
+  },
+  "gen-137": {
+    "text": "The grain market of Egypt in the dry years: tall clay granaries behind a guarded mud-brick wall, sacks of grain piled by the door, a dusty pale hot sky. Dry packed earth in front.",
+    "line": 518,
+    "seed": 41
+  },
+  "gen-138": {
+    "text": "A stern Egyptian hall: tall heavy columns in dark red and brown, high shadows, burning braziers, dark red banners, an empty golden throne on steps. A dark blue and grey checked stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "line": 510
+  },
+  "gen-139": {
+    "text": "An Egyptian hall at dusk with a barred prison gate in the back wall beside a golden throne on steps, plain walls without windows, dim blue light, two braziers burning low, tall painted columns. Sacks of grain by a column. A grey-blue checked stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "line": 522,
+    "seed": 41
+  },
+  "gen-140": {
+    "text": "The hill country of Canaan in a dry grey evening: Jacob's wide dark tent under heavy clouds, tired yellowed grass, olive trees with few leaves, a cold pale light on the hills. Dry pale grass and a dusty path in front.",
+    "markSeed": 41
+  },
+  "gen-141": {
+    "text": "The hill country of Canaan in a hard famine: a burning hot sun in an orange-yellow sky, brown bare hills, dried-up olive trees, a dry stream bed, Jacob's tent. Cracked dry earth with dead grass in front."
+  },
+  "gen-142": {
+    "text": "The desert way to Egypt early in the morning, nothing but sand and no road: soft golden dunes, resting donkeys with packs far away, palm trees by a small oasis, tiny pyramids on the horizon, a fresh pale blue and peach sky. Smooth sand with a few tracks in front.",
+    "seed": 41
+  },
+  "gen-143": {
+    "text": "The front of Joseph's fine Egyptian house in friendly morning light: a tall painted doorway standing open, columns, flowering plants in pots, a trough of water and hay for donkeys by the wall, palm trees. Warm stone paving in front with a small blue pool.",
+    "line": 526
+  },
+  "gen-144": {
+    "text": "Inside Joseph's dining hall at noon: painted columns, long low tables in the back full of bread, fruit, grapes and golden cups, hanging oil lamps, colourful woven cloths, a doorway open to a garden. Warm polished stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "guide": "palace",
+    "line": 520
+  },
+  "gen-145": {
+    "text": "A road at dawn just outside an Egyptian city: the city's white walls and gate far behind, palm trees, loaded donkeys tiny on the road, a pale rose and yellow sky. Smooth sandy road in front.",
+    "line": 516
+  },
+  "gen-146": {
+    "text": "The desert road under a heavy, dark, stormy-purple afternoon sky, open grain sacks lying by a palm tree, the city walls small and far away, wind-blown dunes. Dusty sand in front.",
+    "seed": 41,
+    "line": 522
+  },
+  "gen-147": {
+    "text": "Inside Joseph's great house: a quiet, serious hall with tall painted columns in deep blue and gold, a few small square openings high in the plain stone wall with cool light, no glass, an empty carved chair on a step. Smooth pale stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "guide": "palace",
+    "seed": 41,
+    "line": 528
+  },
+  "gen-148": {
+    "text": "Inside Joseph's great house in the late afternoon: tall painted columns, warm orange light mixed with deep blue shadow, a small barred door at one side and at the other a bright doorway to sunny green hills. Smooth stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "guide": "palace",
+    "line": 522
+  },
+  "gen-149": {
+    "text": "Inside Joseph's great house flooded with bright golden light from tall open windows, painted columns, white curtains blowing, an empty carved chair, flowers. Warm glowing stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "guide": "palace",
+    "line": 516
+  },
+  "gen-150": {
+    "text": "The garden court of Joseph's house in happy golden light: painted columns, blooming trees and pink flowers, white doves far off in the sky, an open gate with far green hills behind it, no pools and no pictures. Plain pale stone paving with a few flower petals in front.",
+    "seed": 41,
+    "line": 518
+  },
+  "gen-151": {
+    "text": "The yard before Pharaoh's palace in bright sunshine: big wooden two-wheeled carts loaded with cloth, baskets and jars by the painted wall, palm trees, red and blue banners, pyramids far away. Pale stone paving in front.",
+    "guide": "estate",
+    "line": 542
+  },
+  "gen-152": {
+    "text": "The hill country of Canaan in joyful morning light: Jacob's wide tent with its door open, wooden carts from Egypt standing beside it, olive trees, green hills, bright blue sky with golden clouds and a big warm sun. Green grass with small flowers and a path in front.",
+    "line": 514
+  },
+  "gen-153": {
+    "text": "Beersheba at night at the edge of the desert: a deep blue starry sky with one great soft golden-white light shining down, a simple altar of rough piled stones, low red-brown cliffs, a few small thorn trees, no cactus, a camp of small tents far away with warm lamps. Dry stony earth in front.",
+    "seed": 41,
+    "line": 548,
+    "markSeed": 41
+  },
+  "gen-154": {
+    "text": "The long road to Egypt: a great line of carts, camels, donkeys and sheep, tiny and far away along the dunes, a wide hot golden sky with blowing dust, palm trees, Egypt's green river land just showing on the horizon. Rippled sand in front.",
+    "line": 516
+  },
+  "gen-155": {
+    "text": "The green land of Goshen in happy bright morning light: rich pastures with many white sheep far away, palm trees, small mud-brick houses, a blue canal, no carts and no vehicles. Fresh green grass in front.",
+    "seed": 41,
+    "line": 508
+  },
+  "gen-156": {
+    "text": "Pharaoh's great hall in soft kind evening light: tall painted columns with lotus tops, golden lamps, purple and gold banners, an empty golden throne on steps, a warm glow. A cream and blue checked stone floor in front. No ropes or lines strung between the columns, and only a few columns, far apart, in front of a solid back wall.",
+    "line": 540
+  },
+  "gen-157": {
+    "text": "The hungry years in Egypt: big clay granaries behind a wall, empty baskets and jars lying about, bare palm trees, a hot white sun in a dusty grey-yellow sky, dry fields. Cracked dry earth in front.",
+    "line": 524
+  },
+  "gen-158": {
+    "text": "Egypt's fields being sown again: ploughed brown fields with the first green sprouts beside the clay granaries, seed sacks, an ox plough standing empty, a canal, palm trees, a hopeful soft blue and gold sky. Dark soft earth with sprouts in front.",
+    "line": 542
+  },
+  "gen-159": {
+    "text": "The land of Goshen at sunset: a small stone and thatch house with one warm lamp in its window, palm trees, sheep resting far away, a great orange and pink sky over a quiet canal. Soft grass in front in long evening light."
+  },
+  "gen-160": {
+    "guide": "palace",
+    "text": "Inside the simple home of old Jacob in Goshen, not a palace: plain warm mud-brick walls, a few rough wooden posts holding up a low wooden beam ceiling in place of the columns and the sky, one low bed with a red and gold blanket standing small and far back against the wall in place of the throne, woven rugs hanging on the wall, clay jars by the wall, small oil lamps, a window with a view of green fields and palm trees. No banners, no gold, no paint. A plain, empty, smooth earth floor in front.",
+    "line": 546,
+    "mark": "Paint the whole back wall of the room over in one perfectly flat plain bright magenta colour, RGB 255 0 255, together with everything that hangs on it: the rugs, the wall lamps and the window. The wooden posts, the wooden ceiling beams, the bed, the chair and its steps, the clay jars, the standing lamps and the whole earth floor stay exactly the same, in exactly the same place, in front of flat magenta. Clean sharp edges. No gradient, no glow.",
+    "note": "gen-160-land.webp was tidied by script after the magenta pass (flat wall, with its rugs and lamps); --mark or --paint would replace it"
+  },
+  "gen-161": {
+    "text": "Goshen in a glorious golden evening: the small stone and thatch house, tall palm trees, rich green and gold fields, two rays of golden light crossing in a soft cloudy sky, sheep far away. Bright green grass with small flowers in front."
+  },
+  "gen-166": {
+    "text": "The land of Goshen in quiet blue twilight: the small house with a dim lamp, still palm trees, low mist over the canal, one bright evening star in a soft blue and violet sky. Dark blue-green grass in front. Sad and gentle."
+  },
+  "gen-167": {
+    "text": "The journey home to Canaan: wide green and lilac hills under a peach evening sky, a long line of tiny carts and horses far away on a hill road, olive trees, the dark mouth of a cave in a far cliff. Grass and a pale dirt road in front.",
+    "markSeed": 41
+  },
+  "gen-168": {
+    "text": "The land of Goshen after rain in clear warm morning light: green fields full of flowers, the small stone and thatch house with an open door, palm trees, a shining canal, white clouds with broad golden sunbeams. Lush green grass with flowers in front. Peaceful and hopeful."
+  }
+}

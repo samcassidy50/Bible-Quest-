@@ -25,9 +25,9 @@ export function stopTweensOnDestroy(
   owner.once(Phaser.GameObjects.Events.DESTROY, () => owner.scene.tweens.killTweensOf(targets));
 }
 
-/** Pixel font (Pixelify Sans, OFL, bundled via @fontsource and loaded in main.ts) for titles and map buttons. */
-export const FONT_PIXEL = '"Pixelify Sans", system-ui, sans-serif';
-export const FONT_TITLE = FONT_PIXEL;
+/** Old-book lettering (Almendra, OFL, bundled via @fontsource and loaded in main.ts) for titles and map buttons. */
+export const FONT_HEADING = 'Almendra, Georgia, serif';
+export const FONT_TITLE = FONT_HEADING;
 /** Plain, easy-to-read face for all body text (questions, answers, menus, labels). */
 export const FONT_READ = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const FONT_UI = FONT_READ;

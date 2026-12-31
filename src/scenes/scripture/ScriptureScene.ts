@@ -31,7 +31,7 @@ import {
 } from '../../services/narration';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { updateTestState } from '../../services/testHooks';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { COLOR } from '../battle/actionInfo';
 import { Fighter } from '../battle/Fighter';
@@ -41,6 +41,7 @@ import { FONT_UI, FONT_VERSE, tweenAsync, wait } from '../util';
 import { EnergyBar } from '../EnergyBar';
 import { Orb } from './Orb';
 import { Backdrop } from '../backdrop/Backdrop';
+import { loadSceneArt } from '../backdrop/sceneArt';
 
 const BANNER_H = 118;
 /** Width of the energy bar's segment track. */
@@ -115,11 +116,15 @@ export class ScriptureScene extends Phaser.Scene {
     super('scripture');
   }
 
-  create(): void {
+  preload(): void {
     this.debug = this.registry.get('debug') as DebugParams;
     this.full = getEncounter(
       (this.registry.get('encounterId') as string | undefined) ?? this.debug.encounter,
     );
+    loadSceneArt(this, this.full.id);
+  }
+
+  create(): void {
     // The battle sets the next section before handing back to a reading; otherwise read the first.
     this.section = Math.min(
       (this.registry.get('readingSection') as number | undefined) ?? 0,
@@ -227,6 +232,7 @@ export class ScriptureScene extends Phaser.Scene {
       this.encounter.setting,
       this.encounter.weather,
       this.debug.freeze,
+      this.encounter.id,
     );
 
     this.hero = new Fighter(this, 0, 0, 'hero');
@@ -580,7 +586,7 @@ export class ScriptureScene extends Phaser.Scene {
     // As tall as the verses, but never past the banner: a long section scrolls inside the panel.
     const top = this.insets.top + 110;
     const ph = Math.min(text.height + 100, H - BANNER_H - 12 - top);
-    const bg = pixelBox(this, UI.panel, 0, ph / 2, pw, ph);
+    const bg = panelBox(this, 0, ph / 2, pw, ph);
     this.fullText = this.add.container(W / 2, top, [bg, title, text]).setDepth(35);
     const room = ph - 66 - 24;
     const clip = this.make.graphics({}, false).fillRect(W / 2 - pw / 2, top + 60, pw, room + 6);

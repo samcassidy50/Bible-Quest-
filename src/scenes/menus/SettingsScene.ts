@@ -11,9 +11,9 @@ import { updateTestState } from '../../services/testHooks';
 import { TEST_HOOKS_ENABLED } from '../../config';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
-import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
+import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
-import { center, menuFrame } from './menuFrame';
+import { center, loadMenuScene, menuFrame } from './menuFrame';
 import { heroNameLine } from '../hero/heroName';
 
 const SPEEDS: ReadingSpeed[] = ['slow', 'normal', 'fast'];
@@ -71,6 +71,10 @@ export class SettingsScene extends Phaser.Scene {
     super('settings');
   }
 
+  preload(): void {
+    loadMenuScene(this, 'fields');
+  }
+
   create(): void {
     // The scene instance outlives each visit: any other restart, or leaving Settings, forgets a
     // Reset that was asked for but not confirmed, so one tap later never erases progress.
@@ -97,13 +101,13 @@ export class SettingsScene extends Phaser.Scene {
     const rightX = leftX + panelW + gap;
 
     const panel = (x: number, title: string) => {
-      pixelBox(this, UI.panel, x + panelW / 2, top + panelH / 2, panelW, panelH);
+      panelBox(this, x + panelW / 2, top + panelH / 2, panelW, panelH);
       const ty = top + FRAME - 8;
       this.add.text(x + FRAME, ty, title, {
         fontFamily: FONT_TITLE,
         fontSize: '28px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       });
       this.add
         .rectangle(x + FRAME, ty + 38, panelW - 2 * FRAME, 3, 0x4a2c12, 0.35)
@@ -122,7 +126,7 @@ export class SettingsScene extends Phaser.Scene {
           fontFamily: FONT_UI,
           fontSize: '22px',
           fontStyle: 'bold',
-          color: PIXEL_INK,
+          color: PANEL_INK,
         })
         .setOrigin(0, 1);
       this.add.text(textX, cy + 2, t.hint, {
@@ -156,7 +160,7 @@ export class SettingsScene extends Phaser.Scene {
         fontFamily: FONT_UI,
         fontSize: '22px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       })
       .setOrigin(0, 0);
     const segW = Math.min(120, (panelW - 2 * FRAME - 200 - 16) / 3);

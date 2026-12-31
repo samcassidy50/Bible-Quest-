@@ -1,5 +1,5 @@
 import { HERO_BASE } from './hero';
-import { SPECIAL_IDS, type HeroStats, type SpecialId } from './types';
+import { ARMOR_IDS, type ArmorId, type HeroStats } from './types';
 
 /**
  * Blessings (docs/DESIGN.md §2.5): gems the hero earns along the map and sets into their items.
@@ -9,8 +9,8 @@ import { SPECIAL_IDS, type HeroStats, type SpecialId } from './types';
  */
 
 /** The items that take runes: the four armor pieces (the sword is carried from the start). */
-export const ITEM_IDS = SPECIAL_IDS;
-export type ItemId = SpecialId;
+export const ITEM_IDS = ARMOR_IDS;
+export type ItemId = ArmorId;
 
 /** Slots per item. */
 export const RUNE_SLOTS = 2;

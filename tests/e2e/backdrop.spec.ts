@@ -59,7 +59,12 @@ test('every environment but the cave has a passage set in it', () => {
   expect([...ENVIRONMENTS.keys()].sort()).toEqual(VIEWER_ORDER.filter((n) => n !== 'cave').sort());
 });
 
-for (const [name, id] of ENVIRONMENTS) {
+/**
+ * Four varied environments stand for the rest in the real screens: rays, a storm, falling fire and
+ * a room in Egypt. The backdrop viewer test below draws every environment.
+ */
+for (const name of ['light', 'flood-storm', 'brimstone', 'palace']) {
+  const id = ENVIRONMENTS.get(name);
   test(`${name}: renders in the reading and the battle without errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -100,6 +105,8 @@ const PAINTED: Record<string, string[]> = {
 };
 
 test('backdrop viewer shows every environment with no text, tap for the next', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scene=backdrops&freeze=1');
   for (const name of VIEWER_ORDER) {
     await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${name}'`);
@@ -112,6 +119,40 @@ test('backdrop viewer shows every environment with no text, tap for the next', a
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   }
   await waitFor(page, "s.backdrop === 'deep'"); // wraps around
+  expect(errors).toEqual([]);
+});
+
+test('each passage shows its own smooth picture', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // The viewer turns through the passages' pictures, dropping each one as the next loads.
+  await page.goto('/?scene=backdrops&encounter=gen-001');
+  for (const { id } of ENCOUNTERS.slice(0, 4)) {
+    await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${id}'`);
+    expect((await state(page)).backdropPicture).toBe(id);
+    await page.keyboard.press('ArrowRight');
+  }
+  for (const scene of ['scripture', 'battle']) {
+    await page.goto(`/?scene=${scene}&encounter=gen-118&seed=1&freeze=1`);
+    await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === 'gen-118'`);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the menus stand in front of smooth pictures', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const [scene, picture] of [
+    ['heroSelect', 'gen-008'],
+    ['heroName', 'gen-008'],
+    ['runes', 'gen-136'],
+    ['settings', 'gen-026'],
+  ]) {
+    await page.goto(`/?scene=${scene}&freeze=1`);
+    await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === '${picture}'`);
+    await snap(page, test.info().outputPath(`menu-${scene}.png`));
+  }
+  expect(errors).toEqual([]);
 });
 
 test('a resize or another environment replaces the effects instead of piling them up', async ({
