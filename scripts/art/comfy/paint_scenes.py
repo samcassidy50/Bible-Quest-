@@ -5,7 +5,7 @@
     $PY scripts/art/comfy/paint_scenes.py --edit gen-001 "Remove the ..."       # change a painted one
     $PY scripts/art/comfy/paint_scenes.py [--sheet out.jpg]                     # only build the game files
 
---paint lays the passage's pixel-art environment (its `setting`, src/assets/backdrops/) out as a
+--paint lays the passage's pixel-art environment (its `setting`, art/backdrop-guides/) out as a
 guide, has Qwen repaint it as art/scenes-painted/scenes.json describes, and keeps the picture as
 art/scenes-painted/<id>.webp (needs ComfyUI running, see gen_qwen_edit.py). It then has
 Qwen paint the sky, or indoors the wall behind the columns, over in flat magenta (<id>-land.webp),
@@ -35,7 +35,7 @@ sys.path.insert(0, str(HERE))
 from paint_storybook import qwen  # noqa: E402
 
 ROOT = HERE.parents[2]
-LAYERS = ROOT / 'src' / 'assets' / 'backdrops'
+LAYERS = ROOT / 'art' / 'backdrop-guides'
 PAINTED = ROOT / 'art' / 'scenes-painted'
 SCENES = PAINTED / 'scenes.json'
 GAME = ROOT / 'src' / 'assets' / 'scenes'
@@ -48,7 +48,7 @@ RISE, FADE = 15, 14  # the ground layer starts this far above the ground line an
 LAND_H = GROUND_Y + 30  # the land carries on a little way behind the ground
 GEN = (1728, 608)  # about a megapixel, the size Qwen edits without shifting the picture
 
-# Where each landmark stands: x across the tile, y of its foot from the ground line (as in Backdrop.ts).
+# Where each landmark stands: x across the tile, y of its foot from the ground line.
 LANDMARK_DY = {'flood-storm': -48, 'flood-clearing': -48, 'babel': -6, 'grove': -27, 'fields': -30, 'shipyard': -30,
                'sodom': -24, 'canaan': -24, 'dothan': -22, 'caravan': -24, 'estate': -30, 'palace': -10,
                'granary': -28, 'goshen': -26}

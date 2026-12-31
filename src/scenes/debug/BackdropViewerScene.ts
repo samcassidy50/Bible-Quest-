@@ -1,50 +1,18 @@
 import Phaser from 'phaser';
 import type { DebugParams } from '../../core/debugParams';
 import { ENCOUNTERS } from '../../content';
-import { Backdrop, type Weather } from '../backdrop/Backdrop';
+import { Backdrop } from '../backdrop/Backdrop';
 import { fetchSceneArt } from '../backdrop/sceneArt';
-import type { Setting } from '../../core/content/schema';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { updateTestState } from '../../services/testHooks';
 
-/** Every environment variant, in story order. */
-export const BACKDROP_VARIANTS: { id: string; setting: Setting; weather?: Weather }[] = [
-  { id: 'deep', setting: 'deep' },
-  { id: 'light', setting: 'light' },
-  { id: 'shore', setting: 'shore' },
-  { id: 'wilds', setting: 'wilds' },
-  { id: 'garden', setting: 'garden' },
-  { id: 'grove', setting: 'grove' },
-  { id: 'wilderness', setting: 'wilderness' },
-  { id: 'fields', setting: 'fields' },
-  { id: 'shipyard', setting: 'shipyard' },
-  { id: 'flood-storm', setting: 'flood', weather: 'storm' },
-  { id: 'flood-clearing', setting: 'flood', weather: 'clearing' },
-  { id: 'babel', setting: 'babel' },
-  { id: 'sodom', setting: 'sodom' },
-  { id: 'plain', setting: 'plain' },
-  { id: 'brimstone', setting: 'brimstone' },
-  { id: 'canaan', setting: 'canaan' },
-  { id: 'dothan', setting: 'dothan' },
-  { id: 'caravan', setting: 'caravan' },
-  { id: 'estate', setting: 'estate' },
-  { id: 'prison', setting: 'prison' },
-  { id: 'nile', setting: 'nile' },
-  { id: 'palace', setting: 'palace' },
-  { id: 'granary', setting: 'granary' },
-  { id: 'goshen', setting: 'goshen' },
-  { id: 'cave', setting: 'cave' },
-];
-
 /**
- * Backdrop viewer (dev builds, `?scene=backdrops`): one environment fills the screen with no
- * text or buttons, the hero runs through it with the layers scrolling. Tap (or press →) for the
- * next environment. `?env=garden` starts on a given one. `?encounter=gen-005` shows the passages'
- * own smooth pictures instead, starting on that one.
+ * Backdrop viewer (dev builds, `?scene=backdrops`): one passage's smooth picture fills the screen
+ * with no text or buttons, the hero runs through it with the layers scrolling. Tap (or press →)
+ * for the next passage. `?encounter=gen-005` starts on a given one.
  */
 export class BackdropViewerScene extends Phaser.Scene {
   private index = 0;
-  private pages: readonly { id: string; setting: Setting; weather?: Weather }[] = BACKDROP_VARIANTS;
   private backdrop?: Backdrop;
   private hero?: HeroSprite;
 
@@ -54,8 +22,7 @@ export class BackdropViewerScene extends Phaser.Scene {
 
   create(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    this.pages = debug.encounter ? ENCOUNTERS : BACKDROP_VARIANTS;
-    const start = this.pages.findIndex((v) => v.id === (debug.encounter ?? debug.env));
+    const start = ENCOUNTERS.findIndex((e) => e.id === debug.encounter);
     this.index = start >= 0 ? start : 0;
     this.show();
     this.scale.on('resize', this.layout, this);
@@ -66,21 +33,20 @@ export class BackdropViewerScene extends Phaser.Scene {
   }
 
   private next(step = 1): void {
-    this.index = (this.index + step + this.pages.length) % this.pages.length;
+    this.index = (this.index + step + ENCOUNTERS.length) % ENCOUNTERS.length;
     this.show();
   }
 
   private show(): void {
-    const page = this.pages[this.index]!;
+    const page = ENCOUNTERS[this.index]!;
     this.backdrop?.destroy();
     this.backdrop = undefined;
-    if (this.pages === BACKDROP_VARIANTS) return this.draw(page);
     fetchSceneArt(this, page.id, () => {
-      if (this.pages[this.index] === page) this.draw(page);
+      if (ENCOUNTERS[this.index] === page) this.draw(page);
     });
   }
 
-  private draw(v: { id: string; setting: Setting; weather?: Weather }): void {
+  private draw(v: (typeof ENCOUNTERS)[number]): void {
     const debug = this.registry.get('debug') as DebugParams;
     this.backdrop?.destroy();
     this.hero?.destroy();
@@ -94,7 +60,6 @@ export class BackdropViewerScene extends Phaser.Scene {
       battle: null,
       scripture: null,
       backdrop: v.id,
-      backdropPainted: this.backdrop.paintedLayers,
     });
   }
 

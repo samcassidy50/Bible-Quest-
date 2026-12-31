@@ -42,7 +42,7 @@ KEEP = ' Keep everything else exactly the same, including the painting style.'
 
 def forge_guide() -> Image.Image:
     """The old pixel hearth, its cracked-looking heap replaced by lumps of coal and soft flames."""
-    im = Image.open(ROOT / 'src' / 'assets' / 'backdrops' / 'forge-hearth.png').convert('RGB')
+    im = Image.open(ROOT / 'art' / 'backdrop-guides' / 'forge-hearth.png').convert('RGB')
     im = im.resize(SIZE, Image.LANCZOS)
     rng = random.Random(4)
     cx, base, half = 806, 696, 440

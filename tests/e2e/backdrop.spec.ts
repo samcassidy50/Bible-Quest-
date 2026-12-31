@@ -11,42 +11,9 @@ for (const e of ENCOUNTERS) {
   if (!ENVIRONMENTS.has(name)) ENVIRONMENTS.set(name, e.id);
 }
 
-/** The backdrop viewer's order (BACKDROP_VARIANTS in src/scenes/debug/BackdropViewerScene.ts). */
-const VIEWER_ORDER = [
-  'deep',
-  'light',
-  'shore',
-  'wilds',
-  'garden',
-  'grove',
-  'wilderness',
-  'fields',
-  'shipyard',
-  'flood-storm',
-  'flood-clearing',
-  'babel',
-  'sodom',
-  'plain',
-  'brimstone',
-  'canaan',
-  'dothan',
-  'caravan',
-  'estate',
-  'prison',
-  'nile',
-  'palace',
-  'granary',
-  'goshen',
-  'cave', // the Cave Run's, with no passage
-];
-
-test('every environment but the cave has a passage set in it', () => {
-  expect([...ENVIRONMENTS.keys()].sort()).toEqual(VIEWER_ORDER.filter((n) => n !== 'cave').sort());
-});
-
 /**
  * Four varied environments stand for the rest in the real screens: rays, a storm, falling fire and
- * a room in Egypt. The backdrop viewer test below draws every environment.
+ * a room in Egypt. The backdrop viewer test below draws every passage.
  */
 for (const name of ['light', 'flood-storm', 'brimstone', 'palace']) {
   const id = ENVIRONMENTS.get(name);
@@ -63,39 +30,19 @@ for (const name of ['light', 'flood-storm', 'brimstone', 'palace']) {
   });
 }
 
-/** Painted pixel-art layers (scripts/art/paint_backdrops.py); the rest falls back to code. */
-const PAINTED: Record<string, string[]> = {
-  grove: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  fields: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  shipyard: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  'flood-storm': ['sky', 'far', 'mid', 'ground', 'landmark'],
-  'flood-clearing': ['sky', 'far', 'mid', 'ground', 'landmark'],
-  babel: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  sodom: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  canaan: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  dothan: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  caravan: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  estate: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  palace: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  granary: ['sky', 'far', 'mid', 'ground', 'landmark'],
-  goshen: ['sky', 'far', 'mid', 'ground', 'landmark'],
-};
-
-test('backdrop viewer shows every environment with no text, tap for the next', async ({ page }) => {
+test('backdrop viewer shows every passage with no text, tap for the next', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scene=backdrops&freeze=1');
-  for (const name of VIEWER_ORDER) {
-    await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${name}'`);
-    const painted = (await state(page)).backdropPainted;
-    expect(painted, `${name} painted layers`).toEqual(
-      PAINTED[name] ?? ['sky', 'far', 'mid', 'ground'],
-    );
-    await snap(page, test.info().outputPath(`clean-${name}.png`));
+  const firsts = new Set(ENVIRONMENTS.values());
+  for (const { id } of ENCOUNTERS) {
+    await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${id}'`);
+    expect((await state(page)).backdropPicture).toBe(id);
+    if (firsts.has(id)) await snap(page, test.info().outputPath(`clean-${id}.png`));
     const box = (await page.locator('#game canvas').boundingBox())!;
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   }
-  await waitFor(page, "s.backdrop === 'deep'"); // wraps around
+  await waitFor(page, `s.backdrop === '${ENCOUNTERS[0]!.id}'`); // wraps around
   expect(errors).toEqual([]);
 });
 
@@ -132,12 +79,14 @@ test('the menus stand in front of smooth pictures', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('a resize or another environment replaces the effects instead of piling them up', async ({
+test('a resize or another passage replaces the effects instead of piling them up', async ({
   page,
 }) => {
   // Not frozen, so the storm's rain and mist loop.
-  await page.goto('/?scene=backdrops&env=flood-storm');
-  await waitFor(page, "s.scene === 'backdrops' && s.backdrop === 'flood-storm'");
+  const storm = ENVIRONMENTS.get('flood-storm')!;
+  const next = ENCOUNTERS[ENCOUNTERS.findIndex((e) => e.id === storm) + 1]!.id;
+  await page.goto(`/?scene=backdrops&encounter=${storm}`);
+  await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${storm}'`);
   const { backdropTweens: first, gameWidth } = await state(page);
   expect(first).toBeGreaterThan(50);
   // A narrower screen, then the first one again: each resize lays the backdrop out afresh.
@@ -147,10 +96,10 @@ test('a resize or another environment replaces the effects instead of piling the
   await page.setViewportSize(viewport);
   await waitFor(page, `s.gameWidth === ${gameWidth}`);
   expect((await state(page)).backdropTweens).toBe(first);
-  // Away to the next environment and back.
+  // Away to the next passage and back.
   await page.keyboard.press('ArrowRight');
-  await waitFor(page, "s.backdrop === 'flood-clearing'");
+  await waitFor(page, `s.backdrop === '${next}'`);
   await page.keyboard.press('ArrowLeft');
-  await waitFor(page, "s.backdrop === 'flood-storm'");
+  await waitFor(page, `s.backdrop === '${storm}'`);
   expect((await state(page)).backdropTweens).toBe(first);
 });

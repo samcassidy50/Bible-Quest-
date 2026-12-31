@@ -190,11 +190,9 @@ export interface TestState {
   mapEquipmentGlow: boolean;
   /** Map: the Story Cards button glows for a window not yet seen lit. */
   mapCardsGlow: boolean;
-  /** Backdrop viewer: the environment on screen. */
+  /** Backdrop viewer: the passage on screen. */
   backdrop: string | null;
-  /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
-  backdropPainted: string[];
-  /** The passage whose smooth picture the last backdrop made shows, or null for pixel art. */
+  /** The passage whose smooth picture the last backdrop made shows, or null if it is not loaded. */
   backdropPicture: string | null;
   /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
   backdropTweens: number;
@@ -339,7 +337,6 @@ let state: TestState = {
   mapEquipmentGlow: false,
   mapCardsGlow: false,
   backdrop: null,
-  backdropPainted: [],
   backdropPicture: null,
   backdropTweens: 0,
   cardOpen: null,

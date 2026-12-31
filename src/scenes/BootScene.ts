@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import type { DebugParams } from '../core/debugParams';
-import { loadBackdropImages, useNearestFilterForBackdrops } from './backdrop/Backdrop';
 import { loadHeroSheet } from './hero/HeroSprite';
 import { loadAngelSheet } from './angel/Angel';
 import { loadIconsSheet } from './icons';
@@ -8,7 +7,7 @@ import { loadRunesSheet } from './runeIcon';
 import { loadFoeSheets, useNearestFilterForFoes } from './battle/FoeSprite';
 import { loadPixelUi } from './ui/pixelUi';
 
-/** Loads assets (the hero sprite sheet, painted backdrop layers) and routes to the first scene, honouring `?scene=`. */
+/** Loads the art every scene shares (heroes, foes, icons) and routes to the first scene, honouring `?scene=`. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('boot');
@@ -16,7 +15,6 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     loadHeroSheet(this.load);
-    loadBackdropImages(this.load);
     loadAngelSheet(this.load);
     loadIconsSheet(this.load);
     loadRunesSheet(this.load);
@@ -25,7 +23,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    useNearestFilterForBackdrops(this.textures);
     useNearestFilterForFoes(this.textures);
     const debug = this.registry.get('debug') as DebugParams;
     const target = debug.scene && debug.scene !== 'boot' ? debug.scene : 'title';
