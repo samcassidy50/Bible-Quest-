@@ -7,8 +7,7 @@ Each one is painted in code first, as a guide, in a file of its own (`scripts/ar
 skill, step 1). The user approves the painted preview, and only then is it redrawn smooth and put in the game. No
 fight changes its picture before that.
 
-None of them stands for a person in the story, and beating one never suggests that the hero stops the cross. A
-monster has one attack, because it has one attack animation.
+None of them stands for a person in the story, and beating one never suggests that the hero stops the cross.
 
 | Monster         | Id                | Fights | Bosses | Batch              |
 | --------------- | ----------------- | ------ | ------ | ------------------ |
@@ -25,11 +24,37 @@ monster has one attack, because it has one attack animation.
 | Many-Eyed Cloud | `many-eyed-cloud` | 3      | 2      | 3                  |
 | Boulder-Heart   | `stone-golem`     | 7      | 2      | Reuse: no painting |
 
+Batch 1's painted guides (Lonely Blanket, Creeping Dark, Puffer Toad, Tangled Knot) were **approved by the user on
+2027-01-01** and wait for their smooth redraw. The user then asked for all the others, batch 3 included.
+
 Batch 1 is painted first, one session each: the most fights, and shapes unlike anything in the game. Batch 3 is worth
 doing only if John still feels repetitive after the first two.
 
 Two of these take the place of ideas in `docs/new-foes-plan.md`, so do not paint both: Puffer Toad is its
 `swellhead`, and Painted Mask its `fibber-mask`. Slump is its `slump`.
+
+## Second attacks
+
+The game gives a monster a second attack in one way: it charges for a turn, then lands a heavy blow (docs/DESIGN.md,
+`docs/foe-habits-spec.md`). Checked for all of them on 2027-01-01 (draft, not approved yet):
+
+| Monster         | Second attack                                                                | Style   | When        |
+| --------------- | ---------------------------------------------------------------------------- | ------- | ----------- |
+| Creeping Dark   | Draws the light around it into its curl, then hurls a ball of night          | `blast` | Bosses only |
+| Puffer Toad     | Swells up huge, then lets it all out in one giant croak of wind              | `gale`  | Always      |
+| Slammed Door    | Bolts itself shut, then jumps and falls flat on its face like a toppled door | `leap`  | Always      |
+| Stubborn Mule   | Paws the ground, then gallops head down                                      | `ram`   | Always      |
+| Crowned Serpent | Coils tight as a spring, then launches its whole body                        | `leap`  | Bosses only |
+
+The other six keep one attack, so that not every fight needs the Shield:
+
+- **Lonely Blanket, Slump, Lamp Moth:** loneliness, despair and forgetting wear you down; they do not wind up.
+- **Tangled Knot, Painted Mask:** quick tricksters, and most of the pictures they replace do not charge either.
+- **Many-Eyed Cloud:** its one attack, every eye glaring at once, is already its big moment.
+
+Boulder-Heart's `stone-golem` already charges, but has no art of its own for it (it trembles in a golden light), and it
+could get some later. Slump and Many-Eyed Cloud take over fights from `thunder-cloud`, which charges, so those fights
+get easier: check the balance tests when the pictures are swapped.
 
 ## 1. Lonely Blanket (`lonely-blanket`)
 
