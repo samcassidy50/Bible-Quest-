@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { pickAction, simulateBattle, winRate } from '../../src/core/battle/simulate';
 import { BattleEngine } from '../../src/core/battle/BattleEngine';
 import type { SpecialId } from '../../src/core/battle/types';
@@ -12,6 +12,10 @@ import { HERO_BASE } from '../../src/core/battle/hero';
  *   ~60% accuracy wins ≥ 80% of the time, 90% accuracy wins ~always,
  *   and struggling players (30%) still win sometimes. Specials must help, not be required.
  */
+// The simulations never pause by themselves; without a breath between tests the worker cannot answer
+// Vitest for over a minute, which fails the run although every test passes.
+afterEach(() => new Promise<void>((done) => setTimeout(done, 0)));
+
 const RUNS = 2_000;
 const ALL: SpecialId[] = ['sword', 'shield', 'breastplate', 'sandals'];
 
