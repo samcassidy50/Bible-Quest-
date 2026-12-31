@@ -13,7 +13,7 @@ import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
 import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
-import { center, menuFrame } from './menuFrame';
+import { center, loadMenuScene, menuFrame } from './menuFrame';
 import { heroNameLine } from '../hero/heroName';
 
 const SPEEDS: ReadingSpeed[] = ['slow', 'normal', 'fast'];
@@ -69,6 +69,10 @@ export class SettingsScene extends Phaser.Scene {
 
   constructor() {
     super('settings');
+  }
+
+  preload(): void {
+    loadMenuScene(this, 'fields');
   }
 
   create(): void {

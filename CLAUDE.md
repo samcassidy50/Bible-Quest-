@@ -94,7 +94,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ### Smooth passage backgrounds
 
-- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (the menus still use those, and so does a passage without a picture). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none.
+- Each passage has its own smooth painted background in the reading and the battle, `src/assets/scenes/<id>-<layer>.webp`, which takes the place of its environment's pixel layers (a passage without a picture still uses those). `scripts/art/comfy/paint_scenes.py` (local Qwen-Image-Edit; commands in its header) repaints the pixel environment as `art/scenes-painted/scenes.json` describes it, keeps the painting in `art/scenes-painted/`, and cuts it into parallax layers that tile sideways (sky, or the back wall indoors; land; ground). Never edit either by hand; a unit test fails while a passage has none.
 - No people in them, and nothing the passage has not reached yet (no animals before Gen 1:20, no rainbow before 9:12). They are drafts until a human approves them.
 - Layer speeds are in `src/scenes/backdrop/sceneArt.ts` (`SCENE_LAYERS`; `NO_BIRDS` there lists passages where the code-drawn birds would be wrong). Only the current passage's picture is kept in memory (`loadSceneArt` in `preload`).
 - Viewer: `?scene=backdrops&encounter=gen-001` (tap or → for the next passage).
@@ -105,6 +105,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ### Smooth menu screens
 
+- Choose your hero, Name your hero, Equipment and Settings scroll a passage's smooth picture behind them, so they add no pictures of their own: `MENU_SCENES` in `src/scenes/menus/menuFrame.ts` says which (load it with `loadMenuScene` in `preload`).
 - The Forge, Story Cards and Character screens stand in front of one smooth painting each, `src/assets/screens/<name>.webp`, painted by `scripts/art/comfy/paint_screens.py <name>` (local Qwen-Image-Edit) as `art/screens-painted/screens.json` describes it, and drawn with `screenPicture` in `src/scenes/menus/screenArt.ts`. The points of a painting that things stand on (the coals, the hero's step) are constants in its scene: check them after repainting. Never edit the pictures by hand.
 - The Forge's fire is a ten second video loop of its painting, `forge-fire.mp4` and `.webm`, made by `scripts/art/comfy/animate_forge.py --preview` (local Wan 2.2; about 12 minutes). Run it again after repainting the Forge. The video sits over the painting, which shows by itself with `&freeze=1` or where the video will not play.
 
@@ -119,7 +120,8 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Map art
 
-- Each passage map is one pixel-art image in an old parchment-map style, painted by `python scripts/art/paint_map.py [map…] [--preview]` (needs Pillow; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>.png`, plus `cave.png` for Cave Run entrances. Never edit those PNGs by hand; re-run the painter after moving stops in `worldMap.ts`. `--style painted` paints a full-colour version to try out (not used by the game).
+- Each passage map is a smooth old parchment map in ink and watercolour, painted in code by `python scripts/art/paint_map_smooth.py [map…] [--preview]` (needs Pillow, numpy and scipy; about half a minute; reads stop positions through `npx vite-node scripts/art/map_layout.ts`) into `src/assets/map/<map>-<part>.webp`, left to right, plus `cave.webp` for Cave Run entrances. Never edit those by hand; re-run the painter after moving stops in `worldMap.ts`. Only the map being shown is kept in memory (`loadMapArt` in `src/scenes/map/mapArt.ts`).
+- Where the land, trees, peaks and buildings stand is set in `scripts/art/paint_map.py`, the older pixel-art painter (its own pictures go to `art/map-pixel/`, not the game). Change a layout there, then run the smooth painter, which only does the drawing.
 - Stops have no art inside them for now (the emojis were removed); revisit later.
 
 ## Story cards

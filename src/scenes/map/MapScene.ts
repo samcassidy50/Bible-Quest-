@@ -43,7 +43,7 @@ import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { currentHeroName } from '../hero/heroName';
 import { Button } from '../ui/Button';
 import { FONT_HEADING, FONT_READ, tweenAsync, wait } from '../util';
-import { CAVE_TEXTURE, MAP_ART_SCALE, mapTexture } from './mapArt';
+import { caveMouth, drawMapArt, loadMapArt } from './mapArt';
 import { dashedPath, pointAlong } from '../../core/map/roads';
 
 const INK = 0x3a2410;
@@ -122,8 +122,20 @@ export class MapScene extends Phaser.Scene {
     super('map');
   }
 
-  create(): void {
+  /** Settles which map to show, so that only its art is loaded. */
+  preload(): void {
     this.debug = this.registry.get('debug') as DebugParams;
+    const save = progress.save;
+    const unlockAll = this.unlockAll();
+    const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
+    this.mapId =
+      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
+    this.registry.set('mapId', this.mapId);
+    this.world = worldMap(this.mapId);
+    loadMapArt(this, this.mapId);
+  }
+
+  create(): void {
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
     this.time.timeScale = timeScale;
@@ -140,11 +152,6 @@ export class MapScene extends Phaser.Scene {
 
     const save = progress.save;
     const unlockAll = this.unlockAll();
-    const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
-    this.mapId =
-      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
-    this.registry.set('mapId', this.mapId);
-    this.world = worldMap(this.mapId);
     const nodes = nodesOn(this.mapId);
 
     const { width: W, height: H } = this.scale.gameSize;
@@ -218,10 +225,10 @@ export class MapScene extends Phaser.Scene {
 
   // ── Drawing ────────────────────────────────────────────────────────────────
 
-  /** The parchment map (scripts/art/paint_map.py), scaled up from its pixel art. */
+  /** The parchment map (scripts/art/paint_map_smooth.py). */
   private drawMapArt(mapH: number): void {
     this.add.rectangle(0, 0, this.world.width, mapH, MAP_EDGE).setOrigin(0);
-    this.add.image(0, 0, mapTexture(this.mapId)).setOrigin(0).setScale(MAP_ART_SCALE);
+    drawMapArt(this, this.mapId);
   }
 
   private drawRegions(): void {
@@ -590,7 +597,7 @@ export class MapScene extends Phaser.Scene {
     const trial = getTrial(node.id);
     const c = this.add.container(node.x, node.y).setDepth(10);
     const glow = this.add.circle(0, 8, 26, 0xf4c95d, done ? 0 : 0.4);
-    const cave = this.add.image(0, 2, CAVE_TEXTURE).setScale(MAP_ART_SCALE * 0.75);
+    const cave = caveMouth(this, 0, 2);
     const label = this.add
       .text(0, PLATE_Y + 5, trial.title, {
         fontFamily: FONT_READ,

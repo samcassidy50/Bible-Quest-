@@ -22,7 +22,7 @@ import { Button } from '../ui/Button';
 import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { pulseGlow } from '../ui/pulseGlow';
 import { FONT_UI } from '../util';
-import { center, menuFrame } from './menuFrame';
+import { center, loadMenuScene, menuFrame } from './menuFrame';
 
 const SOFT_INK = '#7a5a3a';
 const SLOT = 120;
@@ -57,6 +57,10 @@ export class RunesScene extends Phaser.Scene {
   init(data: { item?: ItemId | null; selected?: string | null }): void {
     this.item = data.item ?? null;
     this.selected = data.selected ?? null;
+  }
+
+  preload(): void {
+    loadMenuScene(this, BACKDROP);
   }
 
   create(): void {

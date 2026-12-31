@@ -116,6 +116,22 @@ test('each passage shows its own smooth picture', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('the menus stand in front of smooth pictures', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const [scene, picture] of [
+    ['heroSelect', 'gen-008'],
+    ['heroName', 'gen-008'],
+    ['runes', 'gen-136'],
+    ['settings', 'gen-026'],
+  ]) {
+    await page.goto(`/?scene=${scene}&freeze=1`);
+    await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === '${picture}'`);
+    await snap(page, test.info().outputPath(`menu-${scene}.png`));
+  }
+  expect(errors).toEqual([]);
+});
+
 test('a resize or another environment replaces the effects instead of piling them up', async ({
   page,
 }) => {

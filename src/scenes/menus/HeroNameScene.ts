@@ -6,10 +6,10 @@ import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
-import { Backdrop } from '../backdrop/Backdrop';
+import type { Backdrop } from '../backdrop/Backdrop';
 import { currentHero, HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
-import { BACK_FILL } from './menuFrame';
+import { BACK_FILL, loadMenuScene, menuSceneBackdrop } from './menuFrame';
 import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
 
@@ -31,6 +31,10 @@ export class HeroNameScene extends Phaser.Scene {
     super('heroName');
   }
 
+  preload(): void {
+    loadMenuScene(this, 'garden');
+  }
+
   create(): void {
     const debug = this.registry.get('debug') as DebugParams;
     this.frozen = debug.freeze;
@@ -40,7 +44,7 @@ export class HeroNameScene extends Phaser.Scene {
     const { width: W, height: H } = this.scale.gameSize;
     const insets = toGameInsets(readSafeAreaInsets(), W, this.scale.displaySize.width);
 
-    this.backdrop = new Backdrop(this, 'garden', undefined, this.frozen);
+    this.backdrop = menuSceneBackdrop(this, 'garden', this.frozen);
     this.backdrop.layout(W, H, H * 0.82);
     this.add.rectangle(0, 0, W, H, 0x05030d, 0.35).setOrigin(0).setDepth(-5);
 

@@ -8,7 +8,8 @@ parchment map. All art is original and deterministic.
     python3 scripts/art/paint_map.py --preview         # also art/map-previews/<map>.png (2x)
     python3 scripts/art/paint_map.py --style painted   # full-colour version, to try out
 
-Writes src/assets/map/<map>.png and src/assets/map/cave.png. One painted pixel covers 2x2 world
+Writes art/map-pixel/<map>.png and cave.png there. The game shows the smooth maps instead, which
+paint_map_smooth.py draws from the layouts in this file: change a layout here, then run that. One painted pixel covers 2x2 world
 pixels; the game scales the images up with nearest filtering. A map is painted 1000 world pixels
 tall (the layout uses 720) so taller screens, like 4:3 tablets, still show land below it.
 
@@ -37,7 +38,7 @@ from typing import Callable
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'src' / 'assets' / 'map'
+OUT = ROOT / 'art' / 'map-pixel'
 PREVIEW = ROOT / 'art' / 'map-previews'
 
 P = 2  # world pixels per painted pixel

@@ -1,24 +1,6 @@
 import Phaser from 'phaser';
 import type { SpecialId } from '../core/battle/types';
-import itemsSheetUrl from '../assets/items/items.png';
-
 import { iconSprite } from './icons';
-
-/**
- * The older armor sheet painted by scripts/art/paint_items.py. It is still loaded by BootScene but
- * no longer drawn: the angel now presents the ability icons (itemSprite below).
- */
-const CELL = { frameWidth: 40, frameHeight: 44 };
-export const ITEMS_TEXTURE = 'items';
-
-export function loadItemsSheet(load: Phaser.Loader.LoaderPlugin): void {
-  load.spritesheet(ITEMS_TEXTURE, itemsSheetUrl, CELL);
-}
-
-export function useNearestFilterForItems(textures: Phaser.Textures.TextureManager): void {
-  if (textures.exists(ITEMS_TEXTURE))
-    textures.get(ITEMS_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
-}
 
 /** How large the angel presents an item, in px. */
 const GIFT_SIZE = 128;

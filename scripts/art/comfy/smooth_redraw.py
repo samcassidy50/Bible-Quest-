@@ -50,6 +50,8 @@ FOES = {
                     "yellow eyes and a sly grin", hurt=(1,), death=(1, 2)),
     # these two charge head down: their attack frames are posed in code (charge_poses.py)
     "rock-rhino": foe("a heavy rhinoceros made of grey stone blocks with a pale horn", bg=PINK, attack=()),
+    "stone-golem": foe("a hulking golem made of rounded grey boulders, seen from the side, with small glowing yellow eyes, "
+                       "a big raised stone fist in front and thick stone legs", bg=PINK, still=True),
     "grain-scarab": foe("a big golden beetle whose shell is made of rows of grain kernels, with small horns and six legs",
                         attack=()),
     "famine-cow": foe("a gaunt, bony, starving brown cow with visible ribs, crooked pale horns and dull yellow eyes",

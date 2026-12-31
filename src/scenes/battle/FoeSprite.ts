@@ -7,7 +7,7 @@ import slimeLavaUrl from '../../assets/foes/slime-lava-smooth.png';
 import thornPlantUrl from '../../assets/foes/thorn-plant-smooth.png';
 import fireSpiritUrl from '../../assets/foes/fire-spirit-smooth.png';
 import rockRhinoUrl from '../../assets/foes/rock-rhino-smooth.png';
-import stoneGolemUrl from '../../assets/foes/stone-golem.png';
+import stoneGolemUrl from '../../assets/foes/stone-golem-smooth.png';
 import hisslingUrl from '../../assets/foes/hissling-smooth.png';
 import viperUrl from '../../assets/foes/viper-smooth.png';
 import gustUrl from '../../assets/foes/gust-smooth.png';
@@ -361,7 +361,11 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     charge: true,
   },
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.
-  'stone-golem': { ...PAINTED, url: stoneGolemUrl, bodyHeight: 74, shadow: 64, front: 40 },
+  'stone-golem': smooth(stoneGolemUrl, 128, [64, 120], {
+    bodyHeight: 74,
+    shadow: 64,
+    front: 40,
+  }),
   // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
   // it hovers, so its lowest wisp sits above the ground line.
   // AI-drafted smooth wind wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py).
