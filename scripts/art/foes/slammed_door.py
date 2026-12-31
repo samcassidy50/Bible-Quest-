@@ -2,6 +2,8 @@
 The Slammed Door (being shut out, refusing to listen): a heavy old plank door with iron bands in a
 rough stone frame, a keyhole for a nose and iron brows, stomping on two stone feet. It throws itself
 wide open and slams. Behind it there is only plain darkness; when it is beaten it opens to warm light.
+Its second, heavy attack: it bolts itself shut until it glows through every crack, then jumps and falls
+flat on its face like a toppled door.
 
 The door and its frame are boxes in depth, turned three-quarters to the left and seen through a small
 perspective camera, so the door really swings on its hinges and covers what is behind it. A guide
@@ -24,6 +26,7 @@ MOUTH = ramp('1c0c10', '4a1a1e')
 DUST = ramp('8d7a68', 'b8a68f', 'dccdb4', 'f4ead6')
 DUST_EDGE = hexc('5a4a3f')
 GLOW = ramp('f0a63c', 'ffd069', 'ffeaa6', 'fffbe6')
+HOT = ramp('b8381a', 'f0702a', 'ffb63e', 'ffe89a')  # shut in, and glowing through the cracks
 DARK = hexc('17111c')
 EDGE = hexc('20130f')
 
@@ -35,7 +38,9 @@ LIGHT = (-0.55, 0.62, 0.56)  # here y points up
 
 DOOR_W, DOOR_H, THICK = 50.0, 62.0, 8.0
 SILL, POST, DEEP = 6.0, 9.5, 9.0  # the stone frame: threshold, post width, half its depth
+CELL = 128
 LEG = 17.0  # how high the frame rides over the ground
+TOES = 13.0  # how far in front of its middle it touches the ground when it topples
 
 Vec = tuple[float, float, float]
 
@@ -150,12 +155,18 @@ def iron_at(u: float, v: float, half: float, t: float, stud: float | None) -> tu
     return IRON[1]
 
 
-def plank_tone(u: float, v: float, t: float):
-    """Five upright planks with grain, a dark gap between them."""
+def ember(heat: float):
+    return HOT[max(0, min(3, int(heat * 4 - 0.4)))]
+
+
+def plank_tone(u: float, v: float, t: float, heat: float = 0.0):
+    """Five upright planks with grain, a dark gap between them (glowing with `heat`, 0..1)."""
     i, r = divmod(u, 10.0)
-    if r < 0.9:
-        return WOOD[0]
-    t += (-0.25, 0.3, -0.1, 0.35, -0.35)[int(i) % 5]
+    if r < (0.9 if heat < 0.6 else 1.4):
+        return ember(heat - 0.25 * noise(int(i), int(v / 5), 8)) if heat > 0.2 else WOOD[0]
+    if heat > 0.5 and (r < 2.4 or r > 9.0):
+        return mix(WOOD[3], HOT[1], 0.6 * heat)
+    t += (-0.25, 0.3, -0.1, 0.35, -0.35)[int(i) % 5] - 0.9 * heat
     if r < 2.1:
         t += 0.8
     elif r > 8.8:
@@ -169,11 +180,13 @@ def door_front(face: dict):
     """The face: iron brows, two eyes, the keyhole nose in its lock plate and a scowling mouth."""
     mode, look, gape = face['mode'], face['look'], face['gape']
     lb, rb, slant, frown = face['lb'], face['rb'], face['slant'], face['frown']
+    heat = face['heat']
+    crack = ember(heat) if heat > 0.2 else EDGE
     mid = DOOR_W / 2
 
     def paint(u: float, v: float, tone: float):
-        if min(u, DOOR_W - u) < 0.9 or min(v, DOOR_H - v) < 0.8:
-            return EDGE
+        if min(u, DOOR_W - u) < (0.9 if heat < 0.6 else 1.6) or min(v, DOOR_H - v) < (0.8 if heat < 0.6 else 1.5):
+            return crack
         x = u - mid
         side = -1 if x < 0 else 1
         ax = abs(x)
@@ -205,7 +218,9 @@ def door_front(face: dict):
             if abs(nx) > 5.2 or abs(ny) > 6.4 or abs(nx) + abs(ny) > 11:
                 return EDGE
             if nx * nx + (ny - 1.8) ** 2 < 6.8 or (-4.8 < ny < 1.8 and abs(nx) < 1.1 + (1.8 - ny) * 0.3):
-                return EDGE
+                return HOT[3] if heat > 0.7 and abs(nx) < 1.4 else crack
+            if heat > 0.5 and nx * nx + (ny + 0.6) ** 2 * 0.6 < 16:
+                return mix(IRON[3], HOT[2], 0.75 * heat)
             return IRON[4] if ny > 5 or nx < -4 else IRON[2] if ny < -5 or nx > 4 else IRON[3]
         # The mouth: a split in the planks, turned down; it tears open on a roar, with splinter teeth.
         half = 14.5
@@ -221,8 +236,10 @@ def door_front(face: dict):
                         return WOOD[4]
                     if v - low < 2.6 * (1 - tooth) and ax < 9 and gape > 0.6:
                         return WOOD[3]
+                    if heat > 0.5:
+                        return HOT[2] if v < lerp(low, top, 0.35) else HOT[1] if v < lerp(low, top, 0.7) else HOT[0]
                     return MOUTH[1] if v < lerp(low, top, 0.4) else MOUTH[0]
-                return EDGE
+                return crack
             if low - 1.6 < v <= low:
                 return pick(WOOD, tone + 1)  # the lower lip catches the light
         # Two straight iron bands, top and bottom.
@@ -231,7 +248,7 @@ def door_front(face: dict):
                 if abs(v - bv) > 2.9:
                     return EDGE
                 return iron_at(u, v - bv, 2.9, tone, min(abs(u - s) for s in (5, 15, 25, 35, 45)))
-        return plank_tone(u, v, tone)
+        return plank_tone(u, v, tone, heat)
     return paint
 
 
@@ -268,17 +285,41 @@ def iron_side(w: float, h: float):
 
 # ── The whole door ─────────────────────────────────────────────────────────────────────────────
 
-FACE = dict(mode='open', look=-2.2, gape=0.0, lb=0.0, rb=0.0, slant=1.0, frown=1.0)
+FACE = dict(mode='open', look=-2.2, gape=0.0, lb=0.0, rb=0.0, slant=1.0, frown=1.0, heat=0.0)
 
 
-def foot(c: Canvas, x: float, y: float, top: tuple[float, float], tones: list, tip: float = 0.0) -> None:
-    """A stone foot with three blunt toes to the left, on a short leg; `y` is its sole."""
-    c.solid(tube([(top[0], top[1], 7.5), (x + 2, y - 7, 7.5)], smooth=0), tones, EDGE)
-    sole = union(ball(x + 1, y - 6.0, 12.0, 7.6), ball(x + 4, y - 4.5, 10.5, 5.0))
-    c.solid({p: v for p, v in sole.items() if p[1] < y}, tones, EDGE)
+def egg(cx: float, cy: float, rx: float, ry: float, turn: float = 0.0) -> dict:
+    """A ball that can be turned (radians, counter-clockwise on screen)."""
+    if not turn:
+        return ball(cx, cy, rx, ry)
+    ct, st = math.cos(turn), math.sin(turn)
+    out, reach = {}, max(rx, ry)
+    for y in range(int(cy - reach) - 1, int(cy + reach) + 2):
+        for x in range(int(cx - reach) - 1, int(cx + reach) + 2):
+            ox, oy = x + 0.5 - cx, y + 0.5 - cy
+            u, v = (ox * ct - oy * st) / rx, (ox * st + oy * ct) / ry
+            q = u * u + v * v
+            if q <= 1:
+                out[(x, y)] = (min(rx, ry) * math.sqrt(1 - q), u * ct + v * st, -u * st + v * ct, math.sqrt(1 - q), 0.0, 0.0)
+    return out
+
+
+def foot(c: Canvas, x: float, y: float, top: tuple[float, float], tones: list, tip: float = 0.0, turn: float = 0.0) -> None:
+    """A stone foot with three blunt toes to the left, on a short leg; `y` is its sole. `turn` tips it forward."""
+    ct, st = math.cos(turn), math.sin(turn)
+
+    def at(ox: float, oy: float) -> tuple[float, float]:
+        return x + ox * ct + oy * st, y - ox * st + oy * ct
+
+    def cut(surf: dict) -> dict:  # flat under the sole
+        if not turn:
+            return {p: v for p, v in surf.items() if p[1] < y}
+        return {p: v for p, v in surf.items() if (p[0] + 0.5 - x) * st + (p[1] + 0.5 - y) * ct < 0.5}
+
+    c.solid(tube([(top[0], top[1], 7.5), (*at(2, -7), 7.5)], smooth=0), tones, EDGE)
+    c.solid(cut(union(egg(*at(1, -6.0), 12.0, 7.6, turn), egg(*at(4, -4.5), 10.5, 5.0, turn))), tones, EDGE)
     for i, (ox, r) in enumerate(((3.5, 4.0), (-3.5, 4.3), (-10.0, 4.4))):
-        toe = ball(x + ox, y - 3.4 - tip * (i + 1) / 3, r + 0.4, r)
-        c.solid({p: v for p, v in toe.items() if p[1] < y}, tones, EDGE, lift=0.06)
+        c.solid(cut(egg(*at(ox, -3.4 - tip * (i + 1) / 3), r + 0.4, r, turn)), tones, EDGE, lift=0.06)
 
 
 def paint_door(
@@ -292,23 +333,38 @@ def paint_door(
     yaw: float = 0.0,
     latch: bool = True,
     lit: float = 0.0,
+    pitch: float = 0.0,
+    dz: float = 0.0,
+    loose: bool = False,
+    view: float = 0.0,
+    bolts: tuple = (None, None, 0.0),
     **face,
 ) -> None:
     """
     The door facing left. `tilt` leans it (radians, positive tips its top to the right, away from the
     hero), `swing` opens it (degrees), `steps` lifts the left and the right foot, `lift` the whole of
     it. `lit` (0..1) fills the doorway with light instead of darkness; the rest sets the face (FACE).
+    `pitch` (degrees) topples it forward onto its face, about its toes, and `loose` lets its feet go with
+    it; `dz` moves it away from the viewer, and `view` (degrees) looks at it from higher up. `bolts`: how far the extra top and bottom bolts are shot
+    (0..1, None: not there) and how far the middle one has rattled loose.
     """
     turn = YAW + yaw
     cy, sy = math.cos(turn), math.sin(turn)
     ct, st = math.cos(tilt), math.sin(tilt)
     wide, tall = 1 + 0.05 * squash, 1 - 0.07 * squash
     leg = LEG - 5 * max(0.0, squash)
+    cv, sv = math.cos(math.radians(view)), math.sin(math.radians(view))
+    cp, sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
 
     def body(p: Vec) -> Vec:  # squash, turn to the left, lean about the ground, move
         x, y, z = p[0] * wide, leg + p[1] * tall, p[2]
+        if pitch:
+            y, z = y * cp - (z - TOES) * sp, TOES + y * sp + (z - TOES) * cp
         x, z = x * cy - z * sy, x * sy + z * cy
         x, y = x * ct + y * st, -x * st + y * ct
+        z += dz
+        if view:
+            y, z = y * cv - z * sv, y * sv + z * cv
         return (x + dx, y + lift, z)
 
     a = math.radians(swing)
@@ -322,6 +378,10 @@ def paint_door(
     for fx, fz, up, tones in ((-19, 2, steps[0], FAR), (19, 2, steps[1], STONE)):
         x, y = Scene.project((fx * cy - fz * sy + dx, 0, 0))
         hip = Scene.project(body((fx, 4, fz)))
+        if loose:  # the foot goes with the body, its sole square to the leg
+            sx, sy_ = Scene.project(body((fx, (up - leg) / tall, 0)))
+            foot(c, sx, sy_, hip, tones, turn=math.atan2(sx - hip[0], sy_ - hip[1]))
+            continue
         foot(c, x - 3, y - up - lift, hip, tones, tip=1.5 if up > 1 else 0)
 
     s = Scene()
@@ -333,6 +393,9 @@ def paint_door(
         q = math.hypot((u - half) / half, (v - 26) / 40) + 0.7 * (1 - lit)
         return GLOW[3] if q < 0.75 else GLOW[2] if q < 1.05 else GLOW[1] if q < 1.3 else GLOW[0]
     s.face(body((-half, SILL, -DEEP + 1)), body((half, SILL, -DEEP + 1)), body((-half, top, -DEEP + 1)), DOOR_W, DOOR_H, beyond)
+    if pitch > 45:  # seen from behind: the plain planks of its back, flush with the frame
+        s.face(body((half, SILL, -DEEP + 0.5)), body((-half, SILL, -DEEP + 0.5)), body((half, top, -DEEP + 0.5)), DOOR_W, DOOR_H,
+               lambda u, v, tone: door_back(u, v, 2.6))
     # The frame: a threshold, two posts of rough blocks, one long lintel.
     s.box(body, (-half - POST - 1, 0, -DEEP), (half + POST + 1, SILL, DEEP + 1), stone(1))
     for way in (-1, 1):
@@ -349,7 +412,10 @@ def paint_door(
     for v in (4.8, 57.2):
         s.box(leaf, (-3.5, v - 4, -1), (2.5, v + 4, 3), iron_side)
     if latch:
-        s.box(leaf, (39, 25.5, 0), (57 if swing < 3 else 51.5, 30.5, 3), iron_side)
+        s.box(leaf, (39 - bolts[2], 25.5, 0), ((57 if swing < 3 else 51.5) - bolts[2], 30.5, 3), iron_side)
+    for v, shot in ((48.5, bolts[0]), (11.5, bolts[1])):
+        if shot is not None:
+            s.box(leaf, (39 + 6 * shot, v, 0), (50 + 8 * shot, v + 5, 3), iron_side)
     s.paint(c)
 
 
@@ -448,4 +514,65 @@ def frame(state: str, f: int):
         return c.image()
     c.outline()
     im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+def sparks(c: Canvas, f: int, n: int, salt: int) -> None:
+    """Hot flecks rising off the cracks; they loop over charge frames 4-7."""
+    for i in range(n):
+        k = ((f % 4) / 4 + noise(i, 1, salt)) % 1.0
+        x, y = 32 + (i + 0.6 * noise(i, 2, salt)) * 76 / n + 3 * math.sin(k * 5 + i), 24 - noise(i, 3, salt) * 6 - 26 * k
+        r = 2.7 * (1 - 0.65 * k)
+        c.solid(ball(x, y, max(0.8, r)), HOT[1:], HOT[0], seam=False)
+
+
+def heavy(state: str, f: int):
+    """The second attack, one cell of the heavy sheet: `charge`, `heavy` (the fall) or `hurt` while charged."""
+    c = Canvas()
+    held = dict(squash=0.5, tilt=0.03, slant=1.35, bolts=(1, 1, 0), look=-2.6, frown=1.2)
+
+    def shaking(k: int) -> dict:  # the held charge: it trembles, and the glow swells and sinks
+        a = math.sin(k / 4 * math.tau)
+        return dict(held, dx=1 + (1.3, -1.3, 1.3, -1.3)[k % 4], squash=0.5 + 0.2 * a, tilt=0.03 + 0.012 * (-1) ** k, heat=0.86 + 0.14 * a)
+
+    if state == 'charge':
+        if f < 4:
+            # It hunches down and its bolts shoot home one by one: middle, top, bottom; the light builds.
+            pose = (
+                dict(dx=-1, squash=0.3, bolts=(0, 0, 7), slant=1.1),
+                dict(dx=2, squash=0.1, tilt=0.05, bolts=(0, 0, 0), slant=1.2, heat=0.3),
+                dict(dx=-1, squash=0.5, tilt=0.01, bolts=(1, 0, 0), slant=1.3, heat=0.5),
+                dict(dx=2, squash=0.3, tilt=0.05, bolts=(1, 1, 0), slant=1.35, heat=0.7, frown=1.2),
+            )[f]
+            paint_door(c, **pose)
+        else:
+            paint_door(c, **shaking(f))
+            sparks(c, f, 7, 21)
+    elif state == 'heavy':
+        poses = (
+            dict(held, dx=2, squash=1.5, tilt=-0.03, heat=1),
+            dict(held, dx=6, squash=-0.7, tilt=0.17, steps=(7, 0), heat=1, mode='wide', gape=0.7),
+            dict(held, dx=12, lift=5, squash=-0.3, yaw=0.24, pitch=27, loose=True, heat=1, mode='wide', gape=1),
+            dict(held, dx=12, lift=5, squash=-0.3, yaw=0.24, pitch=33, loose=True, heat=0.85, mode='wide', gape=1),
+            dict(held, dx=36, lift=8, squash=0, tilt=0, yaw=0.85, pitch=90, dz=-34, view=20, loose=True, heat=0.8),
+            dict(dx=30, yaw=0.7, pitch=56, dz=-24, view=12, loose=True, mode='shut'),
+            dict(dx=9, squash=0.3, yaw=0.2, pitch=17, mode='shut', gape=0.3, slant=0.6),
+            dict(dx=2, squash=0.5, tilt=0.03, slant=0.7, look=-1.2),
+        )
+        paint_door(c, **poses[f])
+    else:
+        k = (1.0, 0.95, 0.75, 0.5, 0.3, 0.15, 0.05, 0.0)[f]
+        rattle = (5, 1, 4, 0, 2, 0, 0, 0)[f]
+        pose = shaking(f)
+        pose.update(dx=pose['dx'] + 7 * k, tilt=pose['tilt'] + 0.13 * k, squash=pose['squash'] - 0.3 * k, steps=(7 * k if k > 0.2 else 0, 0),
+                    bolts=(1 - rattle / 8, 1 - ((rattle + 3) % 5 if k else 0) / 8, rattle), heat=pose['heat'] * (1 - 0.45 * k))
+        if f < 5:
+            pose.update(mode='shut', gape=0.6 * k)
+        paint_door(c, **pose)
+        if f < 3:
+            chips(c, 48, 66, 0.25 + 0.25 * f, 4, 7, spread=60)
+        elif f > 4:
+            sparks(c, f, 7, 21)
+    c.outline()
+    im = c.image(CELL + 80, 40, 64)
     return flash(im, 0.55) if state == 'hurt' and f == 0 else im
