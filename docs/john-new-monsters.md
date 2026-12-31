@@ -1,7 +1,6 @@
 # New monsters for John: the final list
 
-Status (2027-01-01): **eleven to paint, one to reuse.** John's 236 fights share 24 pictures; this list gives 68 of
-them, 34 of them bosses, a look of their own. Names, verses and questions stay as they are.
+Status (2027-01-01): **fourteen to paint, one to reuse.** John's 236 fights share 24 pictures; this list gives 90 of them, 45 of them bosses, a look of their own. Names, verses and questions stay as they are.
 
 Each one is painted in code first, as a guide, in a file of its own (`scripts/art/foes/<name>.py`, the `/new-foe`
 skill, step 1). The user approves the painted preview, and only then is it redrawn smooth and put in the game. No
@@ -22,9 +21,13 @@ None of them stands for a person in the story, and beating one never suggests th
 | Painted Mask    | `painted-mask`    | 4      | 2      | 3                  |
 | Crowned Serpent | `crowned-serpent` | 3      | 2      | 3                  |
 | Many-Eyed Cloud | `many-eyed-cloud` | 3      | 2      | 3                  |
+| Murk            | `murk`            | 10     | 5      | 4                  |
+| Shiverling      | `shiverling`      | 6      | 4      | 4                  |
+| Babble Imp      | `babble-imp`      | 6      | 2      | 4                  |
 | Boulder-Heart   | `stone-golem`     | 7      | 2      | Reuse: no painting |
 
 All eleven painted guides, second attacks included, were **approved by the user on 2027-01-01** and wait for their smooth redraw.
+The user then asked for three more (batch 4), first sketched in `docs/new-foes-plan.md`: Murk, Shiverling and Babble Imp.
 
 Batch 1 is painted first, one session each: the most fights, and shapes unlike anything in the game. Batch 3 is worth
 doing only if John still feels repetitive after the first two.
@@ -47,15 +50,17 @@ The game gives a monster a second attack in one way: it charges for a turn, then
 | Slammed Door    | Bolts itself shut, then jumps and falls flat on its face like a toppled door | `leap`  | Always      |
 | Stubborn Mule   | Paws the ground, then gallops head down                                      | `ram`   | Always      |
 | Crowned Serpent | Coils tight as a spring, then launches its whole body                        | `leap`  | Bosses only |
+| Shiverling      | Swells into a huge looming shadow, then pounces, no bigger than before       | `leap`  | Bosses only |
 
-The other six keep one attack, so that not every fight needs the Shield:
+The others keep one attack, so that not every fight needs the Shield:
 
 - **Lonely Blanket, Slump, Lamp Moth:** loneliness, despair and forgetting wear you down; they do not wind up.
 - **Tangled Knot, Painted Mask:** quick tricksters, and most of the pictures they replace do not charge either.
+- **Murk, Babble Imp:** fog and chatter muddle you a little at a time.
 - **Many-Eyed Cloud:** its one attack, every eye glaring at once, is already its big moment.
 
 Boulder-Heart's `stone-golem` already charges, but has no art of its own for it (it trembles in a golden light), and it
-could get some later. Slump and Many-Eyed Cloud take over fights from `thunder-cloud`, which charges, so those fights
+could get some later. Slump, Many-Eyed Cloud, Murk and Babble Imp take over fights from pictures that charge, so those fights
 get easier: check the balance tests when the pictures are swapped.
 
 ## 1. Lonely Blanket (`lonely-blanket`)
@@ -138,6 +143,27 @@ get easier: check the balance tests when the pictures are swapped.
 - **Fights:** 3 (2 bosses): Too-Sure Swirl (`jhn-038`), Know-All Eye (`jhn-051`, boss), Watching Eyes (`jhn-061`, boss)
 - **Replaces:** `thunder-cloud` ×3
 
+## 12. Murk (`murk`)
+
+- **Looks like:** Confusion and forgetting: a low, rolling bank of grey-green fog with two round lantern eyes glowing inside it.
+- **Attack:** Gathers itself up and rolls over the hero.
+- **Fights:** 10 (5 bosses): Too-Far-Away Fog (`jhn-003`), Mixed-Up Muddle (`jhn-010`, boss), Lost-Trail Fog (`jhn-030`), Puzzled Prowler (`jhn-039`), Mix-Up Mist (`jhn-057`), Suspicion Smoke (`jhn-070`), Lost-the-Way (`jhn-072`, boss), Forget-It Fog (`jhn-082`, boss), Who-Cares Fog (`jhn-088`, boss), Forgetful Fog (`jhn-093`, boss)
+- **Replaces:** `gust` ×10
+
+## 13. Shiverling (`shiverling`)
+
+- **Looks like:** Fear: a small, trembling shadow puppet with big white eyes that throws a shadow far bigger than itself.
+- **Attack:** Stretches up tall and lunges.
+- **Fights:** 6 (4 bosses): Night Nerves (`jhn-011`), Hush-Hush Fear (`jhn-049`), Road-of-Dread (`jhn-057`, boss), Scared-to-Say (`jhn-066`, boss), Shaking-Knees (`jhn-087`, boss), Tomorrow Fear (`jhn-101`, boss)
+- **Replaces:** `shade-wisp` ×2, `hissling` ×2, `thunder-cloud` ×1, `gust` ×1
+
+## 14. Babble Imp (`babble-imp`)
+
+- **Looks like:** Lies, gossip and noise: a big mouth on two short legs, shouting scrambled letters that spell nothing.
+- **Attack:** Shouts a burst of jumbled letter shapes.
+- **Fights:** 6 (2 bosses): Market Racket (`jhn-009`, boss), Left-Alone Lie (`jhn-043`, boss), Stranger’s Call (`jhn-052`), Midnight Plot (`jhn-061`), Table Whisper (`jhn-068`), Pass-the-Blame (`jhn-088`)
+- **Replaces:** `gust` ×2, `hissling` ×2, `whirlwind` ×1, `grabsack` ×1
+
 ## Reuse: Boulder-Heart (`stone-golem`)
 
 - **Looks like:** The game’s `stone-golem`, a hunched boulder golem that slams its fist. Finished smooth art that no
@@ -149,8 +175,8 @@ get easier: check the balance tests when the pictures are swapped.
 
 | Picture         | Fights now | Fights after the whole list |
 | --------------- | ---------- | --------------------------- |
-| `shade-wisp`    | 30         | 13                          |
+| `shade-wisp`    | 30         | 11                          |
 | `rock-rhino`    | 27         | 11                          |
-| `thunder-cloud` | 23         | 11                          |
-| `gust`          | 17         | 17                          |
-| `grabsack`      | 15         | 11                          |
+| `thunder-cloud` | 23         | 10                          |
+| `gust`          | 17         | 4                           |
+| `grabsack`      | 15         | 10                          |
