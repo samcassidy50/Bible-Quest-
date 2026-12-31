@@ -54,9 +54,9 @@ const ROWS: FoeAnim[] = ['idle', 'attack', 'hurt', 'death'];
 export type FoeGait = 'hop' | 'glide';
 
 /**
- * Foe sheets: third-party packs cut by scripts/art/process_foes.py, and original foes painted by
- * scripts/art/paint_foes.py (see art/README.md). One row per state, facing left; keep cells, columns and frame counts in sync with that
- * script's output.
+ * Foe sheets: smooth redraws of the pixel guides in art/foe-guides/ and of the raw sheets in
+ * art/foe-raw/ (see art/README.md). One row per state, facing left; keep cells, columns and frame
+ * counts in sync with the scripts that build them.
  */
 interface Sheet {
   url: string;
@@ -169,8 +169,8 @@ const GATHER_MS = 900;
 const FLINCH_MS = 640;
 
 /**
- * Original foes painted by scripts/art/paint_foes.py: every sheet has the same layout, with the
- * ground line eight pixels above the bottom of the cell.
+ * The painted layout (scripts/art/paint_foes.py), which the smooth sheets keep: the ground line is
+ * eight painted pixels above the bottom of the cell.
  */
 const PAINTED = {
   cell: 128,
@@ -371,8 +371,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     shadow: 64,
     front: 40,
   }),
-  // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
-  // it hovers, so its lowest wisp sits above the ground line.
   // AI-drafted smooth wind wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py).
   'wind-wisp': {
     ...PAINTED,

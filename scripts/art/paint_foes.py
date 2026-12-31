@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Paints the original foes that appear in the game, pixel by pixel. Deterministic, needs Pillow.
+Paints the original foes as pixel-art guides, from which the smooth sheets the game shows are redrawn
+(see art/README.md). Deterministic, needs Pillow.
 
-    python3 scripts/art/paint_foes.py [name…]    # writes src/assets/foes/<name>.png
+    python3 scripts/art/paint_foes.py [name…]    # writes art/foe-guides/<name>.png
     python3 scripts/art/paint_foes.py --preview  # also art/foe-previews/<name>.png (4x)
 
   hissling     a little coiled viper (the whisper of temptation)
@@ -60,7 +61,7 @@ from foe_engine import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / 'src' / 'assets' / 'foes'
+OUT_DIR = ROOT / 'art' / 'foe-guides'
 PREVIEW_DIR = ROOT / 'art' / 'foe-previews'
 
 ROWS = ('idle', 'attack', 'hurt', 'death')
@@ -2354,13 +2355,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
-    ap.add_argument('--out', help='write the sheets into this folder instead of src/assets/foes (guide sheets for an SDXL redraw)')
+    ap.add_argument('--out', help='write the sheets into this folder instead of art/foe-guides')
     ap.add_argument('--scale', type=int, default=1, help='paint at this many fine pixels per native pixel (a guide for a finer SDXL redraw; '
-                    'tried on storm-cloud only); never into src/assets/foes')
+                    'tried on storm-cloud only)')
     ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
     if args.scale > 1 and not args.out:
-        ap.error('--scale needs --out (a guide sheet, not the game sheet)')
+        ap.error('--scale needs --out (not the 1x guide)')
     foe_engine.SCALE = args.scale
     out_dir = Path(args.out).resolve() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)

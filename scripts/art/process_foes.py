@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the third-party foe sheets from free sprite packs. The packs themselves are not kept in
+Builds the third-party foes' guide sheets (redrawn smooth for the game) from free sprite packs. The packs themselves are not kept in
 this repository, so pass the unzipped folder of each pack you want to rebuild:
 
     python3 scripts/art/process_foes.py \
@@ -12,7 +12,7 @@ The first two are CraftPix free packs (https://craftpix.net, licence:
 https://craftpix.net/file-licenses/). `--galore` is Admurin's "Enemy Galore I"
 (https://opengameart.org/content/enemy-galore-i, CC-BY 4.0 — credit Admurin).
 
-Writes src/assets/foes/<id>.png: square cells, one row per state (idle, attack, hurt, death),
+Writes art/foe-guides/<id>.png: square cells, one row per state (idle, attack, hurt, death),
 every foe facing LEFT toward the hero (right-facing packs are mirrored cell by cell). Cell size,
 frame counts and the measurements FoeSprite.ts needs (feet, body height, shadow width) are
 printed; keep them in sync with src/scenes/battle/FoeSprite.ts. Needs Pillow.
@@ -26,7 +26,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / 'src' / 'assets' / 'foes'
+OUT_DIR = ROOT / 'art' / 'foe-guides'
 
 
 class Foe:
