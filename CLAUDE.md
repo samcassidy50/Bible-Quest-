@@ -71,7 +71,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ## Foe art
 
-- A foe shows sprite art by naming a sheet in `"sprite"` in its encounter JSON (ids in `FOE_SPRITES`, `src/core/content/schema.ts`; layouts in `src/scenes/battle/FoeSprite.ts`). Every sheet has one row per state: idle, attack, hurt, death, facing left.
+- A foe shows sprite art by naming a sheet in `"sprite"` in its encounter JSON (ids in `FOE_SPRITES`, `src/core/content/schema.ts`; layouts in `src/scenes/battle/FoeSprite.ts`). Every sheet has one row per state: idle, attack, hurt, death, facing left. All share one death, bursting into bits of what they are made of: `python scripts/art/burst_death.py <name>` writes that row from the hurt row (the bits are in its `KINDS`), so run it after building a foe's smooth sheet.
 - Every sheet the game loads is **smooth, hand-painted art** (`src/assets/foes/<name>-smooth.png`), drawn from a guide by local Qwen-Image-Edit and built in code; never edit one by hand. The guides are the older pixel sheets, kept in `art/foe-guides/` (and `art/foe-raw/` for the wisps) so a foe can be redrawn; the game never loads them. Most share one layout (`PAINTED` in `FoeSprite.ts`: 128px cells, 8 columns).
 - Guides are painted by `python scripts/art/paint_foes.py <name…> [--preview]` (engine in `scripts/art/foe_engine.py`, needs Pillow) or cut from third-party packs by `scripts/art/process_foes.py` (credits in `art/README.md`). Always name the foe: some guides were changed after they were painted.
 - **To redraw a foe smooth,** follow the `/smooth-foe` skill (`.claude/skills/smooth-foe/`).

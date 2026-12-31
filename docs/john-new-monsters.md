@@ -33,6 +33,9 @@ doing only if John still feels repetitive after the first two.
 Two of these take the place of ideas in `docs/new-foes-plan.md`, so do not paint both: Puffer Toad is its
 `swellhead`, and Painted Mask its `fibber-mask`. Slump is its `slump`.
 
+All of them die the way every foe does (chosen by the user 2027-01-01): a wince, then a burst into bits of what they
+are made of (cloth, rope, planks, pages…), which drift away. This replaces the endings some looks below describe.
+
 ## Second attacks
 
 The game gives a monster a second attack in one way: it charges for a turn, then lands a heavy blow (docs/DESIGN.md,

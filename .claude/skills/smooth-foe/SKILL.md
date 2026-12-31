@@ -62,7 +62,7 @@ on two idle frames, a raised arm, an open mouth), and the instructions must name
    colours as image 2." to the prompt. **Stop 1**: show them.
 3. Render the rows in the background. Idle frames built by `IDLE_BODY` (step 4) need rendering only
    when they carry extras below the body (rain, a flicker); otherwise idle 0 alone is enough. Render
-   hurt and death too when the guide's rows are real poses; the builder uses them when every frame
+   hurt too when the guide's rows are real poses; the builder uses them when every frame
    of the row exists.
 4. Build a comparison grid (guide row / old sheet / Qwen row per state) and inspect it at full
    size, since small views make a darker back layer look like a doubled body. Re-roll a bad frame
@@ -96,6 +96,10 @@ Re-rolling seeds rarely fixes sprouting puffs (two seeds failed on the cloud); b
 does. Then measure: overlay each built frame's silhouette on its guide frame (red = beyond the
 guide, blue = short of it) and check that no frame stands out. Make a labelled frame sheet
 (`frames.png`: idle then attack, "attack 3" over each cell). **Stop 3**: show it.
+
+Last, name what the foe breaks into in `KINDS` in `scripts/art/burst_death.py` and run
+`python scripts/art/burst_death.py <name>`: it writes the death every foe shares into the sheet's last
+row, from hurt frame 2. Run it again after every rebuild. Never render a death with Qwen.
 
 ## 5. Wire in and check
 

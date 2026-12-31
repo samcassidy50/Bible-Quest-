@@ -27,7 +27,9 @@ Every sheet is a grid of 128x128 cells (chain-snarl: 192x192, for its long whip)
 the ground at (GX, GY). The engine is foe_engine.py.
 
 New foes each have a file of their own, scripts/art/foes/<name>.py (`lonely_blanket.py` paints
-`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself. A foe that
+`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself. It paints
+idle, attack and hurt: every foe dies the same way, bursting into bits of what it is made of, which
+burst_death.py makes from hurt frame 2 once KINDS there names the bits. A foe that
 charges up and then strikes hard has a second function, `heavy(state, f)`, painted into
 art/foe-guides/<name>-heavy.png: 8 frames each of charge (0-3 gather strength, 4-7 loop), heavy
 (0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent) and hurt (struck while charged, ending
@@ -44,6 +46,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import burst_death
 import foe_engine
 from foe_engine import (
     GX,
@@ -2357,11 +2360,25 @@ def load_foes() -> None:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         name = path.stem.replace('_', '-')
-        FOES[name] = module.frame
+        FOES[name] = bursting(module.frame, name)
         if hasattr(module, 'CELL'):
             CELLS[name] = module.CELL
         if hasattr(module, 'heavy'):
             HEAVIES[name] = module.heavy
+
+
+def bursting(paint, name: str):
+    """The foe's painter with the shared death in place of any of its own."""
+    dying: list = []
+
+    def frame(state: str, f: int) -> Image.Image:
+        if state != 'death':
+            return paint(state, f)
+        if not dying:
+            dying.extend(burst_death.burst(paint('hurt', burst_death.WINCE), burst_death.KINDS[name], name, crisp=True))
+        return dying[f]
+
+    return frame
 
 
 def sheet_for(name: str) -> Image.Image:

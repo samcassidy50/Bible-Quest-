@@ -27,7 +27,9 @@ The user approves the **proposal** (concept + painted preview) before any redraw
    line y=120. Small palette (5-tone ramps), 1px outline (`c.outline()`), chunky shapes.
    Model the motion on `storm_cloud_frame`, `crow_frame`, `basket_frame`: squash and stretch, a
    clear windup then impact (keep the impact frame, usually 4), wide eyes and a roar on the attack,
-   `flash` on hurt frame 0, and a death that reads as defeat without gore (`poof`, falling bits).
+   `flash` on hurt frame 0, and a hurt frame 2 that winces with the whole foe in view. Do not paint a death: every foe shares
+   one (it bursts into bits of what it is made of). Name its bits in `KINDS` in
+   `scripts/art/burst_death.py` and the painter adds the row.
    Keep everything inside the cell and the body in one connected piece on idle/attack frames.
 3. `python scripts/art/paint_foes.py <name> --preview` writes the guide to `art/foe-guides/<name>.png`.
    **Look at** `art/foe-previews/<name>.png` yourself and fix it. Always give the name: without one the
