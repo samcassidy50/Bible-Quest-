@@ -3,6 +3,8 @@ Crowned Serpent (the "prince of this world" of John 12-17): a long dark snake pl
 tarnished gold crown far too big for it. The crown keeps sliding down over its eyes, and its own tail
 has to come round and push it back up. It strikes blind, and when beaten the crown rolls away and
 crumbles, and what is left is a very small, very ordinary snake.
+Its second, heavy attack winds the whole body into a spring under the crown, which shines with a
+false golden light, and lets go: the snake flies at the hero full length and lands in a heap.
 Painted by paint_foes.py (`crowned-serpent`); AI-drafted, needs human review.
 
 `slip` is the number that matters: 0 is the crown up and both sly eyes showing, 1 is the crown down
@@ -12,6 +14,7 @@ on the snout. The whole snake is drawn about its foot at (FX, GY) and can shrink
 from __future__ import annotations
 
 import math
+from typing import Callable
 
 from PIL import Image
 
@@ -29,6 +32,9 @@ FANG = hexc('f6f0e4')
 GOLD = ramp('4a3314', '765420', 'a47d2e', 'c4a046', 'e4cb78')
 INSIDE = ramp('33210f', '4a3314', '654a1e')
 PATINA = hexc('5f8a70')
+SHINE = ramp('8a5a14', 'c88a20', 'f0b832', 'ffdc5a', 'fff6c0')  # the crown lit up: all the tarnish gone
+SHINE_INSIDE = ramp('a8641a', 'e09a2c', 'ffc850')
+GLEAM = hexc('fff27a')
 GEM = ramp('5e1a3a', '9a2f56', 'e07a96')
 GOLD_EDGE = hexc('24160c')
 PLAIN = ramp('4c3d22', '6f5c30', '938044', 'b7a45e', 'd8c884')  # the ordinary little snake
@@ -177,6 +183,11 @@ def length_of(c: Canvas, surf: Surf, back_sign: float, belly_at: float, phase: f
     c.solid(surf, SKIN, EDGE, pick=pick)
 
 
+def seat(H: At, slip: float, tip: float = 0.0, off: Pt = (0.0, 0.0)) -> At:
+    """Where the crown sits on the head: round the brow (slip 0), or down on the snout (1)."""
+    return At(*H(2.0 - 3.0 * slip + off[0], -12.8 + 10.3 * slip + off[1]), H.ang - 0.2 + 0.34 * slip + tip, H.k)
+
+
 def paint_snake(
     c: Canvas,
     head: Pt = (50.0, 56.0),
@@ -211,7 +222,7 @@ def paint_snake(
     hx, hy = p(*head, 0)[:2]
     H = At(hx, hy, ang, k)
     # Where the crown sits: round the brow, or down on the snout.
-    K = At(*H(2.0 - 3.0 * slip + off[0], -12.8 + 10.3 * slip + off[1]), ang - 0.2 + 0.34 * slip + tip, k)
+    K = seat(H, slip, tip, off)
 
     # ── The far side of both coils.
     length_of(c, tube([p(40, 107, 7), p(56, 101, 7), p(84, 101, 7), p(104, 107, 7)], smooth=5), -1, 9, 2, k)
@@ -300,6 +311,11 @@ def paint_eye(c: Canvas, H: At, u: float, v: float, r: float, mode: str, far: bo
         a = [(u - d * r * 0.8, v - r * 0.6), (u + d * r * 0.6, v + 0.4), (u - d * r * 0.8, v + r * 0.75)]
         for d in (0, 0.9):
             c.put(polyline([H(q[0], q[1] + d) for q in a]), BELLY[4], EDGE)
+        return
+    if mode == 'gleam':  # burning in the shadow under the brim
+        c.put(fine(egg(H, u, v + 1.2, r + 0.8, r * 0.72)), EDGE, EDGE)
+        c.put(fine(egg(H, u, v + 1.2, r - 0.2, r * 0.72 - 1)), GLEAM, EDGE)
+        c.put(fine(egg(H, u - r * 0.2, v + 1.2, 1.3, r * 0.72 - 1)), EDGE, EDGE)
         return
     white = fine(egg(H, u, v, r, r * 0.95))
     c.put(fine(egg(H, u, v, r + 1, r * 0.95 + 1)), EDGE, EDGE)
@@ -440,3 +456,164 @@ def death(c: Canvas, f: int) -> None:
     else:
         gold_dust(c, 29, 1.0, 0.45)
         c.outline()
+
+
+# ── The second attack: a spring under a shining crown ──────────────────────────────────────────
+
+
+def spring(c: Canvas, rings: int, rx: float, pitch: float, x: float = 70.0, lean: float = 0.0, taper: float = 0.8, r: float = 6.6, tail: float = 0.0, neck: Callable[[], None] = lambda: None) -> None:
+    """
+    The whole body wound into a spring: `rings` turns of half-width `rx`, `pitch` apart, leaning over
+    by `lean` at the top. `neck` paints what comes up out of the top turn.
+    """
+    ry = 5.5
+    y0 = GY - 13.3
+    # The tail tip, poking out at the back.
+    length_of(c, tube([(x + rx - 10, y0 + 3, r), (x + rx + 4, y0 + 3.5, r * 0.8), (x + rx + 14, y0 - 1 - tail, r * 0.55), (x + rx + 18 + tail, y0 - 10 - tail, r * 0.32), (x + rx + 14 + tail * 2, y0 - 15 - tail, 1.2)]), -1, 9, 5)
+    cx, cy = x, y0
+    for i in range(rings):
+        t = i / max(1, rings - 1)
+        w = rx * (1 - (1 - taper) * t)
+        cx, cy = x + lean * t * t, y0 - pitch * i
+        rise = pitch * 0.32  # each turn climbs to the left, so it reads as one long coil
+        length_of(c, tube([(cx - w, cy - rise, r * 0.9), (cx - w * 0.6, cy - ry, r * 0.9), (cx + w * 0.6, cy - ry, r * 0.9), (cx + w, cy + rise * 0.4, r * 0.9)], smooth=5), -1, 9, i * 5)
+        if i == rings - 1:
+            neck()  # rises from inside the top turn
+        length_of(c, tube([(cx - w, cy - rise, r * 0.92), (cx - w * 0.72, cy + ry * 0.6 - rise * 0.6, r), (cx, cy + ry, r), (cx + w * 0.72, cy + ry * 0.8 + rise * 0.3, r), (cx + w, cy + rise * 0.4, r * 0.92)], smooth=5), -1, 0.66, i * 5)
+
+
+def gild(c: Canvas, K: At, amount: float) -> None:
+    """The crown's false light: the gold burns bright, and spills over what is under it."""
+    if amount <= 0:
+        return
+    swap = {a: mix(a, b, amount) for a, b in list(zip(GOLD, SHINE)) + list(zip(INSIDE, SHINE_INSIDE))}
+    swap[GOLD[0]] = mix(GOLD[0], SHINE[0], amount)
+    greens = {mix(PATINA, g, 0.25): mix(g, h, amount) for g, h in zip(GOLD, SHINE)}
+    skin = set(SKIN + BAND + BELLY)
+    for q, col in list(c.px.items()):
+        if col in greens:
+            c.px[q] = mix(col, greens[col], amount)
+        elif col in swap:
+            c.px[q] = swap[col]
+        elif col in skin:
+            d = math.hypot((q[0] - K.x) / 1.15, q[1] - K.y)
+            near = 0.2 if d < 22 else 0.1 if d < 31 else 0.0
+            if near:
+                c.px[q] = mix(col, SHINE[1], near * amount)
+
+
+def twinkles(c: Canvas, K: At, f: int) -> None:
+    """A few glints round the crown, each in its turn."""
+    for i, (u, v) in enumerate(((-29, -14), (28, -20), (-20, -34), (31, -2), (9, -36))):
+        if (f + i * 2) % 4 < 2:
+            spark(c, *K(u, v), big=(f + i * 2) % 4 == 0)
+
+
+def coiled(
+    c: Canvas, rings: int, rx: float, pitch: float, lean: float = 0.0, taper: float = 0.8, x: float = 70.0, tail: float = 0.0,
+    head: Pt = (-8.0, -13.0), ang: float = 0.0, slip: float = 0.44, tip: float = 0.0, off: Pt = (0.0, 0.0), spin: float = 0.0,
+    jaw: float = 0.0, eye: str = 'gleam', shine: float = 1.0,
+) -> At:
+    """The spring with the crowned head on top of it (`head` is measured from the top ring)."""
+    tx, ty = x + lean, GY - 13.3 - pitch * (rings - 1)
+    hx, hy = tx + head[0], ty + head[1]
+    H = At(hx, hy, ang)
+    K = seat(H, slip, tip, off)
+    nx, ny = H(9, 3)
+
+    def neck() -> None:
+        length_of(c, tube([(tx + 4, ty + 4, 6.4), (max(nx + 7, tx + 10), lerp(ty, ny, 0.6), 6.3), (nx, ny, 6.0), (hx + 2, hy + 1, 6.0)]), 1, 0.4, 3)
+
+    spring(c, rings, rx, pitch, x, lean, taper, tail=tail, neck=neck)
+    crown_half(c, K, spin, False)
+    paint_head(c, H, jaw, 0, 0, eye)
+    crown_half(c, K, spin, True)
+    gild(c, K, shine)
+    return K
+
+
+def flying(c: Canvas, f: int) -> None:
+    """Let go: the snake at full stretch, rippling, with the crown trailing by its brim."""
+    turn = f * math.pi
+    pts = []
+    n = 14
+    for i in range(n):
+        t = i / (n - 1)
+        swing = math.sin(t * math.tau * 1.75 + turn) * (2 + 10 * math.sin(math.pi * min(1, t * 1.1)))
+        pts.append((12 + 134 * t, 93 + 7 * t + swing, 6.8 - 0.6 * t if t < 0.6 else lerp(6.4, 1.2, (t - 0.6) / 0.4)))
+    length_of(c, tube(pts, smooth=5), -1, 0.34, 3)
+    H = At(4, 92 + (1 if f else -1), 0.04)
+    K = seat(H, 0.0, -0.62 + 0.14 * f, (10, 1.5))
+    crown_half(c, K, 0.12 + 0.2 * f, False)
+    paint_head(c, H, 1.0, 0, 0, 'wide')
+    crown_half(c, K, 0.12 + 0.2 * f, True)
+    gild(c, K, 0.45)
+
+
+def heap(c: Canvas, f: int) -> None:
+    """Landed: a tangle of its own loops, chin on the ground (0), then looking up out of it (1)."""
+    s = f * 1.0
+    length_of(c, tube([(92, 106, 6), (108, 98 - 2 * s, 5.2), (113, 80 + 4 * s, 4.2), (104, 68 + 8 * s, 3.2), (111, 57 + 12 * s, 2.2), (120, 58 + 13 * s, 1.2)]), -1, 9, 5)
+    length_of(c, tube([(40, 106, 6.6), (50, 88 + 4 * s, 6.8), (72, 80 + 6 * s, 7), (94, 90 + 3 * s, 6.8), (102, 108, 6.6)]), -1, 0.7, 2)
+    length_of(c, tube([(60, 109, 6.8), (66, 96, 6.8), (84, 92 + 2 * s, 7), (100, 102, 6.8), (106, 111, 6.4)]), -1, 0.62, 6)
+    length_of(c, tube([(38, 109, 6.6), (56, 112.2, 7), (78, 112.2, 7), (98, 111, 6.8), (108, 108, 6)]), -1, 0.55, 0)
+    hx, hy, ang = ((20, 103, 0.12), (27, 89, -0.12))[f]
+    H = At(hx, hy, ang)
+    nx, ny = H(9, 1)
+    length_of(c, tube([(76, 104, 7), (66, 90 + 2 * s, 6.8), (50, 87 - 3 * s, 6.6), (nx + 5, ny - 5 + 3 * s, 6.2), (nx, ny, 6), (hx + 2, hy, 6)]), 1, 0.36, 3)
+    K = seat(H, (0.75, 0.35)[f], (0.0, -0.4)[f], ((3, 0), (4, 0))[f])
+    crown_half(c, K, (0.25, 0.7)[f], False)
+    paint_head(c, H, (0.45, 0.2)[f], 0, 0, 'shut')
+    crown_half(c, K, (0.25, 0.7)[f], True)
+
+
+def charged(c: Canvas, f: int) -> None:
+    """Wound tight and trembling: one frame of a four-frame loop."""
+    b = math.sin(f / 4 * math.tau)
+    K = coiled(c, 5, 25 + 0.8 * b, 7.0 - 0.45 * b, tail=1.5 * math.cos(f / 4 * math.tau), lean=0.8 * math.cos(f / 4 * math.tau), slip=0.44 + 0.05 * b, shine=0.86 + 0.14 * b)
+    twinkles(c, K, f)
+
+
+def heavy(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    if state == 'charge':
+        # Draw in the coils, stack them, stretch up… and press down tight; then hold it, trembling.
+        if f == 0:
+            paint_snake(c, head=(56, 68), bow=(5, 0), ang=0.1, slip=0.3, squash=1.0, push=0.1)
+        elif f == 1:
+            coiled(c, 3, 30, 10.5, head=(-9, -19), slip=0.4, eye='sly', shine=0.15)
+        elif f == 2:
+            coiled(c, 4, 26, 10.5, head=(-9, -16), slip=0.35, tip=-0.08, eye='sly', shine=0.5, tail=2)
+        elif f == 3:
+            K = coiled(c, 5, 27, 6.0, head=(-9, -11), slip=0.58, shine=0.8, tail=-2)
+            twinkles(c, K, 1)
+        else:
+            charged(c, f - 4)
+    elif state == 'heavy':
+        if f == 0:
+            K = coiled(c, 5, 29, 4.9, head=(-9, -10), slip=0.6, shine=1.0, tail=-3)
+            twinkles(c, K, 0)
+        elif f == 1:
+            coiled(c, 5, 25, 12.0, lean=16, taper=0.72, head=(-13, -15), ang=-0.3, slip=0.0, tip=-0.12, jaw=0.7, eye='wide', shine=1.0, tail=3)
+        elif f in (2, 3):
+            flying(c, f - 2)
+        elif f in (4, 5):
+            heap(c, f - 4)
+        elif f == 6:
+            paint_snake(c, head=(44, 80), bow=(4, -6), ang=0.12, slip=1.0, tip=0.08, spin=0.85, squash=1.0, wag=-2)
+        else:
+            paint_snake(c, head=(49, 63), bow=(2, -1), slip=0.6, tip=0.04, spin=1.0, push=0.5)
+    else:
+        # Struck while wound up: the spring is knocked over backwards, wobbles to and fro and settles, charged.
+        if f < 6:
+            lean = (17, 22, -9, 9, -5, 2)[f]
+            coiled(
+                c, 5, 25, (8.4, 8.8, 7.6, 7.2, 7.2, 7.0)[f], lean=lean, head=(-8 + (4, 4, -2, 2, -1, 0)[f], -13), ang=(-0.35, -0.3, 0.12, -0.08, 0.05, 0)[f],
+                slip=(0.0, 0.2, 0.85, 0.35, 0.55, 0.42)[f], tip=(0.3, -0.4, 0.24, -0.26, 0.14, -0.08)[f], spin=(0.2, 0.4, 0.65, 0.8, 0.9, 1.0)[f],
+                jaw=(0.7, 0.4, 0, 0, 0, 0)[f], eye='shut' if f < 4 else 'gleam', shine=(0.2, 0.1, 0.25, 0.45, 0.7, 0.9)[f], tail=(3, -2, 2, -1, 1, 0)[f],
+            )
+        else:
+            charged(c, f - 4)
+    c.outline()
+    im = c.image(208, 40, 64)
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
