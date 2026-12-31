@@ -133,7 +133,10 @@ test('the run pauses while a question is up; time running out ends it; slow mode
   await waitFor(page, "s.caveRun.phase === 'lost' && s.caveRun.ended", 30_000);
   expect((await cave(page)).missed).toMatchObject({ chosen: null });
 
-  const slow = await page.context().newPage();
+  // Close the first game before the second opens: two at once starve a slow machine.
+  const context = page.context();
+  await page.close();
+  const slow = await context.newPage();
   await seedSave(slow, returningSave({}, { caveSlow: true }));
   await slow.goto('/?scene=caverun&seed=5&fast=1&narration=off');
   await waitFor(slow, "s.caveRun && s.caveRun.phase === 'question'");

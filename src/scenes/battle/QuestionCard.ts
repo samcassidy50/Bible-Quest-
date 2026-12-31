@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { type UiBox, panelBox } from '../ui/pixelUi';
 import type { Question } from '../../core/content/types';
 import { Button } from '../ui/Button';
+import { onTap } from '../ui/tap';
 import { FONT_READ, FONT_VERSE, tweenAsync, wait } from '../util';
 import { COLOR } from './actionInfo';
 import { spokenFeedback, spokenPrompt } from '../../core/audio/narrationClips';
@@ -83,8 +84,7 @@ export class QuestionCard extends Phaser.GameObjects.Container {
 
     this.add([backdrop, card, prompt]);
     // Tap the question to hear it again.
-    if (voice)
-      prompt.setInteractive({ useHandCursor: true }).on('pointerup', () => this.readQuestion());
+    if (voice) onTap(prompt.setInteractive({ useHandCursor: true }), () => this.readQuestion());
 
     // Answers: 2 columns of large thumb-sized buttons, right under the prompt.
     question.choices.forEach((choice, i) => {
@@ -154,6 +154,7 @@ export class QuestionCard extends Phaser.GameObjects.Container {
    * running out counts as a wrong answer (index -1), which then shows the right answer.
    */
   startTimer(ms: number): void {
+    if (this.answered) return; // answered while the card was still sliding in
     const cw = this.cardW;
     const y = -this.cardH / 2 + 18;
     this.timerBar = this.scene.add.graphics();

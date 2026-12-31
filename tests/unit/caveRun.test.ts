@@ -48,6 +48,18 @@ const types = (events: RunEvent[]) => events.map((e) => e.type);
 const wrongOf = (cq: { answerIndex: number; choices: readonly string[] }) =>
   (cq.answerIndex + 1) % cq.choices.length;
 
+describe('cave run: what the voice reads', () => {
+  it('gives true/false statements the lead-in the battle gives them', () => {
+    const tf = q('tf', { type: 'true_false', prompt: 'It rained.', choices: ['True', 'False'] });
+    const plan = planRun([tf, q('mc')], createRng(1));
+    expect(plan.find((c) => c.id === 'tf')).toMatchObject({
+      prompt: 'It rained.',
+      spoken: 'True or false? It rained.',
+    });
+    expect(plan.find((c) => c.id === 'mc')!.spoken).toBe('Question mc?');
+  });
+});
+
 describe('cave run: running up to an obstacle, then pausing for its question', () => {
   it('starts running toward the first obstacle, which is known from the start', () => {
     const run = new CaveRun({ questions: POOL, seed: 1 });

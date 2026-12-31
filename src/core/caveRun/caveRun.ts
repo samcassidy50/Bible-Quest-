@@ -1,3 +1,4 @@
+import { spokenPrompt } from '../audio/narrationClips';
 import { TUNING } from '../battle/tuning';
 import type { Question } from '../content/types';
 import { createRng, type Rng } from '../rng';
@@ -39,6 +40,8 @@ export interface CaveTuning {
 export interface CaveQuestion {
   id: string;
   prompt: string;
+  /** What the voice reads: a true/false statement gets its lead-in, as in battle. */
+  spoken: string;
   choices: readonly string[];
   answerIndex: number;
   /** The phrase of the verse it is about (shown with the right answer after a miss). */
@@ -91,7 +94,9 @@ export function planRun(questions: readonly Question[], rng: Rng): CaveQuestion[
     const kinds = OBSTACLES.filter((k) => k !== prev);
     const obstacle = kinds[rng.int(0, kinds.length - 1)]!;
     prev = obstacle;
-    return { id: q.id, highlight: q.highlight, obstacle, ...caveChoices(q, rng) };
+    const shown = caveChoices(q, rng);
+    const spoken = spokenPrompt({ type: q.type, prompt: shown.prompt });
+    return { id: q.id, highlight: q.highlight, obstacle, spoken, ...shown };
   });
 }
 

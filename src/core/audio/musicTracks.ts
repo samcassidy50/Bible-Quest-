@@ -14,6 +14,7 @@ export const MUSIC_VOLUME: Record<MusicTrack, number> = {
 const BY_SCENE: Record<string, MusicTrack | null> = {
   title: 'title',
   heroSelect: 'title',
+  heroName: 'title',
   intro: 'intro',
   map: 'map',
   settings: 'map',
@@ -31,7 +32,7 @@ const BY_SCENE: Record<string, MusicTrack | null> = {
 
 /**
  * The track a scene plays: a track name, `null` for silence, or `undefined` to leave the
- * current music alone (the revive screen, scenes this table doesn't know).
+ * current music alone (the revive screen). Scenes this table doesn't know (debug viewers) are silent.
  */
 export function trackForScene(sceneKey: string): MusicTrack | null | undefined {
   if (sceneKey === 'boot' || sceneKey === 'revive') return undefined;
