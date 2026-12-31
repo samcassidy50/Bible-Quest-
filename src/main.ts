@@ -66,7 +66,10 @@ async function start(): Promise<void> {
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     render: { antialias: true, roundPixels: false },
-    fps: { target: 60 },
+    // panicMax 0: Phaser otherwise caps every frame at 1/60 s for the first 120 frames after launch
+    // and after each return to the app. Below 60 fps that is slow motion: a reading at 15 fps ran at
+    // a quarter of its speed while the voice kept real time.
+    fps: { target: 60, panicMax: 0 },
     input: { activePointers: 2 },
     // HTML elements over the canvas (the hero name field needs a real <input> for the keyboard).
     dom: { createContainer: true },

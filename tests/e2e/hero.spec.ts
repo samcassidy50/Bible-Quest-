@@ -64,12 +64,13 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
 }) => {
   // Two whole battles and the revive prayer, each waited on for up to a minute.
   test.setTimeout(180_000);
+  // In fast mode the prayer and the rising pass in moments: log every state and check afterwards.
   await logStates(page);
   await page.goto(
     '/?scene=battle&encounter=gen-001&seed=1&autoAnswer=correct&fast=1&specials=sword&energy=10',
   );
   await waitFor(page, "s.battle && s.battle.result === 'VICTORY' && !!s.targets.primary", 60_000);
-  let anims = (await battle(page)).heroAnims;
+  const anims = (await battle(page)).heroAnims;
   expect(anims).toContain('slashPowered');
   // The win is celebrated, then the blessing is cast; the hero ends back at idle.
   expect(anims).toContain('victory');
@@ -83,16 +84,13 @@ test('powered Sword special slams, the hero celebrates a win and falls on a loss
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&autoAnswer=wrong&fast=1&specials=');
   await waitFor(page, 's.revive && s.revive.ready', 60_000);
-  anims = (await battle(page)).heroAnims;
-  expect(anims[anims.length - 1]).toBe('die');
   await snap(page, test.info().outputPath('defeat.png'));
+  await waitFor(page, "s.scene === 'map' && s.revive === null", 60_000);
+  const praying = (await loggedState(page, 's.revive && s.revive.ready'))!;
+  expect(praying.battle!.heroAnims.at(-1)).toBe('die');
   // The hero prays: each phrase chimes, then the hero is healed.
-  // In fast mode this lasts about a second, less than a slow screenshot, so read it from the log.
-  const revived = 's.revive && s.revive.revived';
-  await expect
-    .poll(async () => !!(await loggedState(page, revived)), { timeout: 60_000 })
-    .toBe(true);
-  sounds = (await loggedState(page, revived, 'last'))!.sounds;
+  const rose = (await loggedState(page, 's.revive && s.revive.revived && !!s.battle', 'last'))!;
+  sounds = rose.sounds;
   const fell = sounds.lastIndexOf('defeat');
   expect(fell).toBeGreaterThan(-1);
   expect(sounds.slice(fell).filter((c) => c === 'calm')).toHaveLength(5);

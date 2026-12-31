@@ -159,8 +159,8 @@ test('Full text panel opens and closes without stopping the reading', async ({ p
   await tap(page, 'fulltext');
   await waitFor(page, 's.scripture.fullTextOpen');
   const before = (await scripture(page)).elapsedMs;
-  await page.waitForTimeout(600);
-  expect((await scripture(page)).elapsedMs).toBeGreaterThan(before);
+  // The scene publishes its progress every 200 ms of reading, however long the frames take.
+  await waitFor(page, `s.scripture.fullTextOpen && s.scripture.elapsedMs > ${before}`);
   await snap(page, test.info().outputPath('full-text.png'));
   await tap(page, 'fulltext');
   await waitFor(page, '!s.scripture.fullTextOpen');
