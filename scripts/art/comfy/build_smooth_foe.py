@@ -5,9 +5,9 @@
 Reads <frames dir>/idle-0..7.png and attack-0..7.png (each a 128px guide cell blown up 8x on a flat
 grey background), cuts the background out with soft edges, and writes a 256px-cell sheet in the
 painted foes' layout (idle 8, attack 8, hurt 4, death 8; ground line at y=240), for a Sheet with
-`smooth: true, scale: 1.5` in FoeSprite.ts. Hurt (hurt-0..3.png) and death (death-0..7.png) are
-used when all their frames are there; otherwise they are built in code from idle frame 0, as
-build_foe.py does (HURT_FLASH=0.7 makes a redrawn hurt frame 0 a white flash of frame 1). Idle
+`scale: 1.5` in FoeSprite.ts. Hurt (hurt-0..3.png) and death (death-0..7.png) are
+used when all their frames are there; otherwise they are built in code from idle frame 0
+(HURT_FLASH=0.7 makes a redrawn hurt frame 0 a white flash of frame 1). Idle
 frames other than 0 may be left out when IDLE_BODY builds them. Also writes <out>_preview.png on a
 dark background.
 
@@ -195,7 +195,7 @@ if os.environ.get("GUIDE"):
     if own_death:
         own_death = [fit_if_body(f, guide_box(3, i)) for i, f in enumerate(own_death)]
 
-# ---- hurt + death from idle frame 0 (same recipe as build_foe.py, at this resolution) ----
+# ---- hurt + death from idle frame 0 ----
 base = idle[0]
 ys, xs = np.nonzero(base[..., 3] > 8)
 y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()

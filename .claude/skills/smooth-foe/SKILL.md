@@ -100,7 +100,7 @@ guide, blue = short of it) and check that no frame stands out. Make a labelled f
 ## 5. Wire in and check
 
 1. In `src/scenes/battle/FoeSprite.ts`, point the sheet at `<name>-smooth.png` with `cell: 256`,
-   `feet: { x: 128, y: 240 }`, `scale: 1.5`, `smooth: true`, and **double** every native size
+   `feet: { x: 128, y: 240 }`, `scale: 1.5`, and **double** every native size
    (`bodyHeight`, `shadow`, `front`).
 2. Gallery: `/?scene=foes&encounter=<id>`. Call `mcp__ccd_view__show_pane` with `preview` first: a
    hidden pane does not animate. Click Idle, Move, Attack, Hurt, Death and watch each.

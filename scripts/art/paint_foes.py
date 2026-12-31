@@ -1086,8 +1086,6 @@ PATCH = ramp('3a4a5c', '4f6478', '6a8296', '8aa2b4')
 HAND = ramp('3d1f10', '62351a', '8a5228', 'b0743c')
 GOLD = ramp('7a4a0c', 'b8801a', 'e8b42c', 'ffe070', 'fffbd8')
 GOLD_EDGE = hexc('4a2a06')
-BODY_AT = [(0.0, 0.0, 0.0, 0.0)]  # the last pouch painted: centre x, centre y, radii
-FACE_AT: dict[tuple[str, int], tuple[float, float, float, float]] = {}  # per frame, for scripts/art/comfy/lock_face.py
 
 
 def coin(c: Canvas, x: float, y: float, turn: float = 0.0, r: float = 3.4) -> None:
@@ -1139,7 +1137,6 @@ def paint_grabsack(
     by = GY - 1 - ry * 1.02 + bob  # no feet: the pouch sits on its bottom and hops
     top = by - ry * 0.92
     tx = bx + lean
-    BODY_AT[0] = (bx, by, rx, ry)
 
     arms = deflate > 0.7
     # Back hand (the right one), held up and rubbing its fingers.
@@ -1242,9 +1239,7 @@ def ground_dust(c: Canvas, cx: float, spread: float) -> None:
 
 
 def grabsack_frame(state: str, f: int) -> Image.Image:
-    im = _grabsack_frame(state, f)
-    FACE_AT[(state, f)] = BODY_AT[0]
-    return im
+    return _grabsack_frame(state, f)
 
 
 def _grabsack_frame(state: str, f: int) -> Image.Image:
@@ -1304,8 +1299,7 @@ def _grabsack_frame(state: str, f: int) -> Image.Image:
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 # The pecking crow (the hungry birds of the baker's dream) and the empty basket (the famine)
-# Both are guide sheets: the game's sheets are SDXL img2img redraws of their idle and attack rows
-# (scripts/art/comfy/gen_i2i.py + build_foe.py, see art/README.md).
+# Their guides in art/foe-guides/ are later redraws of these frames (see art/README.md).
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
 CROW = dict(
@@ -2356,9 +2350,8 @@ def main() -> None:
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--out', help='write the sheets into this folder instead of art/foe-guides')
-    ap.add_argument('--scale', type=int, default=1, help='paint at this many fine pixels per native pixel (a guide for a finer SDXL redraw; '
+    ap.add_argument('--scale', type=int, default=1, help='paint at this many fine pixels per native pixel (a finer guide; '
                     'tried on storm-cloud only)')
-    ap.add_argument('--faces', help='also write where the body is in every frame, as JSON (for scripts/art/comfy/lock_face.py)')
     args = ap.parse_args()
     if args.scale > 1 and not args.out:
         ap.error('--scale needs --out (not the 1x guide)')
@@ -2380,11 +2373,6 @@ def main() -> None:
             zoom = max(1, 4 // args.scale)
             bg.resize((bg.width * zoom, bg.height * zoom), Image.NEAREST).save(pv)
             print(f'wrote {pv.relative_to(ROOT)}')
-    if args.faces:
-        import json
-
-        Path(args.faces).write_text(json.dumps({f'{s}_{f}': v for (s, f), v in FACE_AT.items()}))
-        print(f'wrote {args.faces}')
 
 
 if __name__ == '__main__':
