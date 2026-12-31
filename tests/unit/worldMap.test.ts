@@ -13,6 +13,7 @@ import {
   nodeStates,
   nodesOn,
   parentOf,
+  revealsToAnimate,
   signpostsOn,
   startMap,
   trailPath,
@@ -207,6 +208,16 @@ describe('reveal rules', () => {
     expect(markSeenOnMap(s, ['gen-001'])).toBe(s);
     s = markSeenOnMap(won(...BEGINNINGS), BEGINNINGS);
     expect(newlyRevealed(s)).toEqual(['gen-019', 'gen-031', 'gen-052']);
+  });
+
+  it('draws in one new location or every path of a fork, but not bigger jumps', () => {
+    expect(revealsToAnimate([])).toEqual([]);
+    expect(revealsToAnimate(['gen-001'])).toEqual(['gen-001']);
+    const paths = ['gen-019', 'gen-031', 'gen-052'];
+    expect(revealsToAnimate(paths)).toEqual(paths);
+    expect(revealsToAnimate(paths.slice(1))).toEqual(paths.slice(1));
+    expect(revealsToAnimate(['gen-002', 'gen-003'])).toEqual([]);
+    expect(revealsToAnimate(['gen-001', 'gen-118'])).toEqual([]);
   });
 
   it('puts the hero at the furthest open location, or at the fork while choosing', () => {

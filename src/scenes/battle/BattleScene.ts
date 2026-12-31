@@ -870,6 +870,8 @@ export class BattleScene extends Phaser.Scene {
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
     const startX = this.hero.x;
+    // A hit aimed only at the back foe of a pair runs to it; anything else to the front foe.
+    const struck = res.damage === 0 && this.back ? this.back : this.foe;
     this.hero.run();
     let ghostX = startX;
     await tweenAsync(this, {
@@ -880,8 +882,7 @@ export class BattleScene extends Phaser.Scene {
         ghostX = this.hero.x;
         this.hero.rig?.afterimage();
       },
-      // A hit aimed only at the back foe of a pair runs to it; anything else to the front foe.
-      x: (res.damage === 0 && this.back ? this.back : this.foe).x - this.foe.strikeDistance,
+      x: struck.x - struck.strikeDistance,
       duration: 260,
       ease: 'Quad.in',
     });
@@ -1015,7 +1016,11 @@ export class BattleScene extends Phaser.Scene {
       this.backBar.setArmor(fell ? 0 : armor);
     }
     this.sync();
-    void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+    // Whoever was hit rocks back: a blow at the back foe of a pair leaves the front one standing still.
+    if (res.damage > 0)
+      void tweenAsync(this, { targets: this.foe, x: this.foe.x + 24, duration: 70, yoyo: true });
+    if (res.backDamage > 0 && this.back)
+      void tweenAsync(this, { targets: this.back, x: this.back.x + 24, duration: 70, yoyo: true });
   }
 
   /**

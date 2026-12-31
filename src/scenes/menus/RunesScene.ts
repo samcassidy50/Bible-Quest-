@@ -21,6 +21,7 @@ import { runeHex, runeIcon } from '../runeIcon';
 import { Button } from '../ui/Button';
 import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { pulseGlow } from '../ui/pulseGlow';
+import { onTap } from '../ui/tap';
 import { FONT_UI } from '../util';
 import { center, loadMenuScene, menuFrame } from './menuFrame';
 
@@ -180,13 +181,11 @@ export class RunesScene extends Phaser.Scene {
           })
           .setOrigin(0.5, 0);
 
-      const hit = this.add
-        .zone(cx, cy, cardW, cardH)
-        .setInteractive({ useHandCursor: true })
-        .on('pointerup', () => {
-          sfx.play('uiTap');
-          this.scene.restart({ item, selected: null });
-        });
+      const hit = this.add.zone(cx, cy, cardW, cardH).setInteractive({ useHandCursor: true });
+      onTap(hit, () => {
+        sfx.play('uiTap');
+        this.scene.restart({ item, selected: null });
+      });
       targets[`item:${item}`] = center(hit);
     });
 
@@ -282,7 +281,7 @@ export class RunesScene extends Phaser.Scene {
       } else {
         this.add.text(sx, slotY, '🔒', { fontSize: '34px' }).setOrigin(0.5).setAlpha(0.6);
       }
-      socket.setInteractive({ useHandCursor: open }).on('pointerup', () => this.tapSlot(item, s));
+      onTap(socket.setInteractive({ useHandCursor: open }), () => this.tapSlot(item, s));
       targets[`slot:${item}:${s}`] = center(socket);
     }
 
@@ -333,7 +332,7 @@ export class RunesScene extends Phaser.Scene {
           color: PANEL_INK,
         })
         .setOrigin(0, 0);
-      hit.setInteractive({ useHandCursor: true }).on('pointerup', () => this.tapBag(item, r.id));
+      onTap(hit.setInteractive({ useHandCursor: true }), () => this.tapBag(item, r.id));
       targets[`rune:${r.id}`] = center(hit);
     });
 

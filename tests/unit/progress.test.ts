@@ -123,6 +123,29 @@ describe('save data', () => {
     expect(loadSave(JSON.stringify({ version: 99 }))).toEqual(newSave());
   });
 
+  it('keeps the good entries when some are damaged', () => {
+    const raw = {
+      ...newSave(),
+      completed: {
+        'gen-001': { stars: 3, bestAccuracy: 1 },
+        'gen-002': { stars: 7, bestAccuracy: 1 },
+        'gen-003': { stars: 2, bestAccuracy: null },
+      },
+      trials: { 'cave-creation': { wins: 1 }, broken: { wins: 'two' } },
+      forged: [
+        { id: 'forge-1', recipe: 'might-2', from: ['a', 'b'] },
+        { id: 'forge-2', recipe: 'from-a-newer-version', from: ['c', 'd'] },
+      ],
+    };
+    const s = loadSave(JSON.stringify(raw));
+    expect(s.completed).toEqual({
+      'gen-001': { stars: 3, bestAccuracy: 1 },
+      'gen-003': { stars: 2, bestAccuracy: 0 },
+    });
+    expect(s.trials).toEqual({ 'cave-creation': { wins: 1 } });
+    expect(s.forged.map((f) => f.id)).toEqual(['forge-1']);
+  });
+
   it('repairs individual bad fields instead of wiping the save', () => {
     const raw = {
       version: SAVE_VERSION,

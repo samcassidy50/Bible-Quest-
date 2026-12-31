@@ -37,6 +37,33 @@ export const QUESTION_TIME_S = 20;
  */
 export const SAVE_VERSION = 2;
 
+/**
+ * A record or list that keeps its good entries when some are damaged (or from a newer version of
+ * the game), so one bad entry never costs the player all the others.
+ */
+const goodEntries = <T extends z.ZodTypeAny>(entry: T) =>
+  z
+    .record(z.unknown())
+    .catch({})
+    .transform((all) => {
+      const good: Record<string, z.output<T>> = {};
+      for (const [key, value] of Object.entries(all)) {
+        const parsed = entry.safeParse(value);
+        if (parsed.success) good[key] = parsed.data as z.output<T>;
+      }
+      return good;
+    });
+const goodItems = <T extends z.ZodTypeAny>(item: T) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .transform((all) =>
+      all.flatMap((value) => {
+        const parsed = item.safeParse(value);
+        return parsed.success ? [parsed.data as z.output<T>] : [];
+      }),
+    );
+
 /** A blessing slot holds the id of the passage that awarded the blessing, or null when empty. */
 const slotsSchema = z
   .array(z.string().nullable().catch(null))
@@ -51,14 +78,13 @@ export const emptyRuneSlots = (): Record<ItemId, (string | null)[]> =>
 
 export const saveSchema = z.object({
   version: z.literal(SAVE_VERSION),
-  completed: z
-    .record(
-      z.object({
-        stars: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-        bestAccuracy: z.number().min(0).max(1),
-      }),
-    )
-    .catch({}),
+  completed: goodEntries(
+    z.object({
+      stars: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      // Only the best score is lost when it is damaged, not the win.
+      bestAccuracy: z.number().min(0).max(1).catch(0),
+    }),
+  ),
   heard: z.array(z.string()).catch([]),
   /** Question ids already asked, so the next battle asks new ones first (see recordAsked). */
   asked: z.array(z.string()).catch([]),
@@ -85,21 +111,19 @@ export const saveSchema = z.object({
    * (`forge-<n>`), the recipe, and the two blessings it used up. Replayed against the rules on
    * load, so a save can't forge what they don't allow.
    */
-  forged: z
-    .array(
-      z.object({
-        id: z.string(),
-        recipe: z.enum(RECIPE_IDS),
-        from: z.tuple([z.string(), z.string()]),
-      }),
-    )
-    .catch([]),
+  forged: goodItems(
+    z.object({
+      id: z.string(),
+      recipe: z.enum(RECIPE_IDS),
+      from: z.tuple([z.string(), z.string()]),
+    }),
+  ),
   /** Recipes the player has seen at the Forge (newer ones make the Equipment and Forge buttons glow). */
   recipesSeen: z.array(z.string()).catch([]),
   /** Story cards whose window the player has seen light up (core/progress/storyCards.ts). */
   cardsSeen: z.array(z.string()).catch([]),
   /** Cave Run trials won (core/caveRun): wins per trial id. The first win gives its stones. */
-  trials: z.record(z.object({ wins: z.number().int().min(0) })).catch({}),
+  trials: goodEntries(z.object({ wins: z.number().int().min(0) })),
   settings: z
     .object({
       sound: z.boolean().catch(true),
