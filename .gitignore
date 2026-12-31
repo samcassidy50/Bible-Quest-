@@ -32,9 +32,6 @@ builds/
 dist-share/
 .bugflow/
 
-# Pixel lab sheets (scripts/art/pixel_levels.py; dev page /pixel-lab.html)
-art/pixel-lab/
-
 # Foe work images (trials, guides, single frames): hundreds of MB, so they stay on the PC that made
 # them. Their prompts and notes are tracked.
 art/foe-wip/**/*.png
