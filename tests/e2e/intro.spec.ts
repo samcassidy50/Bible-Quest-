@@ -45,8 +45,9 @@ async function playIntro(page: Page, shots: boolean): Promise<Set<string>> {
         await snap(page, test.info().outputPath('orb.png'));
         orbShot = true;
       }
+      // In fast mode an orb lives 0.4 s: wait in the page for the next one and tap it right away.
+      await waitFor(page, "!s.intro || s.intro.waiting !== 'orbs' || !!s.targets.orb");
       await tapIfPresent(page, 'orb');
-      await page.waitForTimeout(60);
     } else if (i.waiting === 'question' && s.targets['answer:1']) {
       if (!wrongTried) {
         if (shots) await snap(page, test.info().outputPath(`step-${i.step}-question.png`));
