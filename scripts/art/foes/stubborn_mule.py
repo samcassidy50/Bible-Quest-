@@ -1,7 +1,8 @@
 """
 Stubborn Mule (wanting my own way): a shaggy grey mule of dust and burrs, ears laid back, jaw stuck
 out, hooves dug in. It turns its back on the hero and kicks; beaten, it sits down with a huff and
-blows away as dust, leaving its burrs behind. Painted by paint_foes.py (`stubborn-mule`); AI-drafted,
+blows away as dust, leaving its burrs behind. `heavy` is its second attack: it paws the ground,
+bristling, then gallops head down and butts. Painted by paint_foes.py (`stubborn-mule`); AI-drafted,
 needs human review.
 
 It has to turn right round, so it is a little 3D model: every part is a string of balls hung on a
@@ -292,12 +293,13 @@ def paint_mule(
     kick: float = 0.0,
     ruffle: float = 0.0,
     sit: bool = False,
+    bristle: float = 0.0,
 ) -> Frame:
     """
     `hip` is how high its haunches are and `pitch` how far the chest is lifted above them; `neck` moves
     the head (ahead, up), `nod` lifts the nose, `turn` looks round to its left. `fore` and `hind` are the (ahead,
     up) places of the left and right hooves, `kick` turns the hind soles from down (0) to straight back (1).
-    `tail` is (swing to its left, lift). Returns the head's frame.
+    `tail` is (swing to its left, lift). `bristle` makes the burrs stand out, with more along its back. Returns the head's frame.
     """
     m = Model()
     g = Frame.facing(x, yaw)
@@ -334,7 +336,11 @@ def paint_mule(
             root = b(a - 2 * (s < 0), u * q, s * 3.5)
             shag(m, root, add(root, b.dir(-ln, 3.4 + ruffle * 4 - (5 if a < 0 else 0), s * 1.5)), 3.4, 2)
     for a, u, s, r in ((6, 8, 14.5, 3.4), (26, -3, 17, 3.0), (-9, -1, 13.5, 2.8), (43, 14, 11, 2.8), (17, 14, -10, 3.0), (30, 0, -16, 3.0), (2, 2, -16.5, 3.2), (-15, 8, 4, 2.8), (44, 0, -13, 2.6)):
-        burr(m, b(a, u * q, s * q), unit(b.dir(0, u * 0.6, s)), r)
+        burr(m, b(a, u * q, s * q), unit(b.dir(0, u * 0.6, s)), r * (1 + 0.25 * bristle))
+    if bristle > 0:
+        for i, a in enumerate((38, 29, 20, 10, 0, -9)):
+            s = 3.0 if i % 2 else -2.0
+            burr(m, b(a, (15.0 if a > -5 else 12.0) + 3.5 * bristle, s), unit(b.dir(0, 1, 0)), (2.4 + 0.5 * (i % 3)) * (0.6 + 0.5 * bristle))
 
     # ── Tail: a thin rope with a dusty tassel.
     t0 = b(-15, 8)
@@ -527,3 +533,134 @@ def death(c: Canvas, f: int) -> None:
         b.paint(d)
         d.outline()
         c.px.update(d.px)
+
+
+# ── The second attack: a head-down ram ─────────────────────────────────────────────────────────
+
+
+def low(nod: float = -1.1, dip: float = 1.0, **more) -> dict:
+    """Head down behind its forehead, ears flat along the neck."""
+    return {**dict(neck=(6 * dip, -27 * dip), nod=nod, turn=0.12, ears=(nod + 0.55, nod + 0.7), eye='low', look=(0.2, 0.35), flare=0.6, brow=0.8), **more}
+
+
+# One stroke of the pawing hoof (the near one): lifted ahead, set down, scraped back, swung up again.
+PAW = ((33, 9), (32, 0), (12, 0), (17, 11))
+
+
+def pawing(k: int) -> dict:
+    a = k / 4 * math.tau
+    return low(
+        nod=-1.05 + 0.06 * math.sin(a), pitch=0.02 + 0.03 * math.cos(a), hip=41 - 1.2 * math.cos(a), ruffle=0.75 + 0.2 * math.sin(a), bristle=1.0,
+        fore=(PAW[k], (33, 0)), hind=((-20, 0), (-8, 0)), tail=(0.5 * math.sin(a), 1.0 + 0.2 * math.cos(a)), flare=(0.5, 0.7, 1.1, 0.8)[k],
+    )
+
+
+def scraped(c: Canvas, k: float, size: float = 1.0) -> None:
+    """Dust thrown back from the pawing hoof (k = 0..1), low and settling behind it."""
+    for i in range(6):
+        t = (i + 1) / 6
+        puff(c, 60 + (14 + 34 * k) * t, GY + 1 - (4 + 20 * k * t * (1.5 - k) * (0.6 + 0.6 * noise(i, 3, 2))), (5.2 - 2.6 * t) * size * (1.1 - 0.7 * k))
+
+
+def snort(c: Canvas, h: Frame, k: float) -> None:
+    """Dust from both nostrils, blown down and ahead."""
+    p = h(29, 3)
+    x, y = p[0], GY - p[1] + p[2] * SLOPE
+    for i, (dx, dy, r) in enumerate(((-6, 3, 2.6), (-12, 1, 3.6), (-10, 8, 2.8), (-18, 5, 2.4))):
+        puff(c, x + dx * (0.6 + k), min(GY - 2, y + dy * (0.6 + 0.6 * k)), r * (1.15 - 0.6 * k))
+
+
+def heavy(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    if state == 'charge':
+        charge(c, f)
+    elif state == 'heavy':
+        ram(c, f)
+    else:
+        charged_hurt(c, f)
+    c.outline()
+    im = c.image(208, 40, 64)
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+def charge(c: Canvas, f: int) -> None:
+    """Head goes down, a hoof comes up, the coat bristles; then it paws and snorts until its next turn."""
+    if f < 4:
+        pose = (
+            dict(pitch=0.14, hip=38, neck=(1, -6), nod=-0.6, ears=(0.0, -0.1), eye='low', bristle=0.15, tail=(0.2, 0.6)),
+            low(-0.85, 0.55, pitch=0.08, hip=39, fore=((30, 7), (34, 0)), hind=((-18, 0), (-7, 0)), ruffle=0.3, bristle=0.45, tail=(0.4, 0.9)),
+            low(-1.0, 0.85, pitch=0.04, hip=40, fore=((14, 0), (33, 0)), hind=((-20, 0), (-8, 0)), ruffle=0.6, bristle=0.75, tail=(0.2, 1.1), flare=0.9),
+            low(-1.05, 1.0, pitch=0.03, hip=41, fore=((18, 9), (33, 0)), hind=((-20, 0), (-8, 0)), ruffle=0.8, bristle=1.0, tail=(-0.3, 1.1), flare=1.1),
+        )[f]
+        h = paint_mule(c, **pose)
+        if f in (2, 3):
+            scraped(c, (0.3, 0.75)[f - 2], 0.85)
+        if f == 3:
+            snort(c, h, 0.3)
+        return
+    k = f - 4
+    h = paint_mule(c, **pawing(k))
+    if k != 1:
+        scraped(c, {2: 0.25, 3: 0.6, 0: 0.95}[k])
+    if k >= 2:
+        snort(c, h, (0.15, 0.75)[k - 2])
+
+
+def ram(c: Canvas, f: int) -> None:
+    """Crouch, draw back, gallop on the spot (2-3), BUTT with its forehead, stagger, sit dazed, sulk."""
+    pose = (
+        low(-1.05, 0.85, x=70, pitch=-0.02, hip=36, fore=((24, 0), (34, 0)), hind=((-20, 0), (-8, 0)), ruffle=0.7, bristle=1.0, tail=(0, 0.6)),
+        low(-1.05, 0.6, x=80, pitch=0.02, hip=31, fore=((36, 0), (43, 0)), hind=((-18, 0), (-6, 0)), ruffle=0.5, bristle=1.0, tail=(0, 0.3), eye='sulk'),
+        low(-1.1, 0.8, x=66, pitch=0.06, hip=42, hop=7, fore=((44, 6), (50, 12)), hind=((-50, 9), (-45, 3)), kick=0.7, ruffle=1.0, bristle=1.0, tail=(0.2, 1.0), eye='sulk'),
+        low(-1.1, 0.7, x=66, pitch=-0.04, hip=45, hop=2, fore=((6, 10), (0, 5)), hind=((2, 3), (11, 0)), ruffle=0.8, bristle=1.0, tail=(-0.2, 1.4), eye='sulk'),
+        low(-1.0, 1.0, x=56, pitch=0.0, hip=40, fore=((30, 0), (38, 0)), hind=((-46, 0), (-36, 0)), ruffle=1.0, bristle=1.0, tail=(0, 1.5), eye='shut', neck=(15, -15)),
+        dict(x=65, pitch=0.16, hip=35, neck=(-5, -2), nod=-0.2, tilt=0.25, ears=(0.8, 0.1), eye='shut', fore=((27, 0), (36, 0)), hind=((-18, 0), (-6, 0)), ruffle=0.5, bristle=0.5, tail=(0.4, 0.8)),
+        dict(x=70, yaw=0.5, pitch=0.72, hip=17, neck=(-6, 0), nod=-0.4, tilt=-0.22, ears=(0.9, -0.3), eye='wide', look=(1.6, 0.1), fore=((17, 0), (24, 0)), hind=((4, 1), (8, 1)), sit=True, tail=(0.6, 0.0)),
+        dict(x=69, pitch=0.28, hip=33, neck=(0, -1), nod=-0.5, ears=(0.2, 0.05), eye='sulk', tail=(0.3, 0.2)),
+    )[f]
+    h = paint_mule(c, **pose)
+    if f == 0:
+        snort(c, h, 0.3)
+    if f == 1:
+        dug_in(c, [(27, GY - 1), (36, GY + 1)], 1.3)
+    if f in (2, 3):  # a trail of dust behind the hooves
+        for i in range(9):
+            t = noise(i, 1, 6)
+            puff(c, 100 + 42 * t + 4 * (f - 2), GY - 3 - 14 * noise(i, f, 6) * (0.4 + t), 5.8 - 3.4 * t)
+    if f == 4:
+        for x, y, r in ((0, 48, 5.0), (-5, 55, 3.8), (7, 44, 3.4), (-13, 113, 5.0), (-20, 109, 3.6), (-4, 116, 3.8), (-24, 101, 2.4), (-13, 47, 2.4)):
+            puff(c, x, y, r)  # dust knocked out of it by the blow
+        for x, y in ((-14, 66), (-20, 77), (-14, 87), (-25, 63)):
+            spark(c, x, y, big=True)
+        for i in range(4):
+            puff(c, 108 + i * 8, GY - 3 - 3 * (i % 2), 4.6 - 0.8 * i)
+    if f == 5:
+        for i in range(5):
+            puff(c, 2 + 24 * noise(i, 1, 3), 104 - 18 * noise(i, 2, 3), 4.4 - 2 * noise(i, 3, 3))
+    if f == 6:  # seeing specks: a ring of dust round its ears
+        for i in range(5):
+            a = i / 5 * math.tau + 0.4
+            puff(c, 60 + 25 * math.cos(a), 17 + 6 * math.sin(a), 2.4 + 0.7 * math.sin(a))
+
+
+def charged_hurt(c: Canvas, f: int) -> None:
+    """Struck while charged: head thrown up, shoved back, dust everywhere; then the head goes down again."""
+    pose = (
+        dict(x=74, pitch=0.3, hip=36, neck=(-4, 0), nod=0.1, ears=(1.0, 0.7), eye='shut', bray=0.7, fore=((30, 8), (38, 12)), hind=((-16, 0), (-5, 0)), ruffle=1.0, bristle=1.0, tail=(0.4, 1.4)),
+        dict(x=79, pitch=0.26, hip=33, neck=(-5, -2), nod=-0.05, ears=(0.8, 0.9), eye='shut', bray=0.5, fore=((32, 0), (40, 3)), ruffle=1.0, bristle=0.9, tail=(-0.4, 1.1)),
+        dict(x=78, pitch=0.2, hip=35, neck=(-3, -4), nod=-0.3, ears=(0.4, 0.5), eye='shut', bray=0.15, fore=((29, 0), (37, 0)), ruffle=0.7, bristle=0.8, tail=(0.3, 0.8)),
+        dict(x=75, pitch=0.16, hip=37, neck=(0, -8), nod=-0.55, ears=(0.0, -0.1), eye='low', ruffle=0.5, bristle=0.7, tail=(0, 0.6)),
+        low(-0.8, 0.5, x=72, pitch=0.1, hip=39, ruffle=0.5, bristle=0.8, tail=(0.2, 0.8)),
+        low(-0.95, 0.8, x=70, pitch=0.06, hip=40, fore=((29, 6), (34, 0)), hind=((-18, 0), (-7, 0)), ruffle=0.6, bristle=0.9, tail=(0.4, 1.0)),
+        dict(pawing(2), x=68),
+        pawing(3),
+    )[f]
+    h = paint_mule(c, **pose)
+    if f < 4:
+        k = f / 3
+        for i in range(9):  # dust beaten out of its coat
+            t = noise(i, 1, 8)
+            puff(c, 88 + 42 * t + 12 * k, 62 - 30 * noise(i, 2, 8) - 16 * k, (6.4 - 2.4 * noise(i, 3, 8)) * (1 - 0.62 * k))
+    if f in (6, 7):
+        scraped(c, (0.25, 0.6)[f - 6])
+        snort(c, h, (0.15, 0.75)[f - 6])
