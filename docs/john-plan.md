@@ -6,6 +6,24 @@ maps. The user asked for the whole book in one go, so the pilot gate and the up-
 below were skipped: every passage marked `hard` or `grown-up` still needs a person to read it. The
 sections below are the plan as first written.
 
+## Does it match the smooth-art game? (2027-01-01)
+
+`main` was merged into `john` on 2027-01-01. Checked against how the game looks and works now:
+
+| Area                         | State       | What is left                                                                                                                                                                                                                             |
+| ---------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verses, questions, narration | Matches     | Human review. Nothing had to be recorded again                                                                                                                                                                                           |
+| Maps                         | Matches     | Repainted smooth, with a garden tomb and the same white temple on all three                                                                                                                                                              |
+| Monsters                     | Matches     | Every picture used is a smooth one, with its habits. New looks: `docs/john-new-monsters.md`                                                                                                                                              |
+| Fight balance                | Matches     | One foe eased (Missed-It Moth, `jhn-026`, attack 13 to 12) now that monsters have habits                                                                                                                                                 |
+| **Passage backgrounds**      | **Missing** | The game no longer shows pixel backdrops, so all 102 passages show a plain sky. Each needs an entry in `art/scenes-painted/scenes.json` and a painting (`paint_scenes.py`); the fifteen pixel guides are ready in `art/backdrop-guides/` |
+| **Story cards**              | **Missing** | All 102 show the plain window. Jesus is never drawn, so each needs a scene that tells the story without Him                                                                                                                              |
+| Birds in the sky             | Check       | Nicodemus comes at night (`jhn-011`, `jhn-012`), but `jerusalem` draws day birds: add them to `NO_BIRDS` when their pictures are painted                                                                                                 |
+| App size                     | Watch       | Assets are about 183 MB, 117 of them narration. Backgrounds and cards at Genesis's sizes add about 33 MB                                                                                                                                 |
+
+`john` should not go into `main` before the backgrounds are painted. The sections below are from 2026-12-25 and describe
+the older pixel art.
+
 ## Decisions (2026-12-25)
 
 1. **Scope: all of John**, 879 verses, built in order in small finished batches until the weekly

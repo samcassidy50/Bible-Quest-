@@ -20,7 +20,9 @@ The user approves the **proposal** (concept + painted preview) before any redraw
 
 1. Read the encounter (`content/encounters/<book>/<id>.json`) and its passage. Foes are personified
    obstacles, chaos or temptations from the passage, **never biblical people** (CLAUDE.md).
-2. Write a `<name>_frame(state, f)` painter in `paint_foes.py` and add it to `FOES`. The layout is
+2. Write the painter in its own file, `scripts/art/foes/<name>.py` (`lonely_blanket.py` paints
+   `lonely-blanket`): a `frame(state, f)` that returns one cell. `paint_foes.py` finds it by itself; take
+   shapes from `foe_engine` and shared helpers (`poof`, `glare`…) from `paint_foes`. The layout is
    fixed: 128px cells, 8 columns, rows idle 8 / attack 8 / hurt 4 / death 8, facing **left**, ground
    line y=120. Small palette (5-tone ramps), 1px outline (`c.outline()`), chunky shapes.
    Model the motion on `storm_cloud_frame`, `crow_frame`, `basket_frame`: squash and stretch, a

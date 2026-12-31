@@ -25,11 +25,15 @@ Paints the original foes as pixel-art guides, from which the smooth sheets the g
 Every sheet is a grid of 128x128 cells (chain-snarl: 192x192, for its long whip), COLS wide, one row per state: idle, attack, hurt, death
 (frame counts in FRAMES; src/scenes/battle/FoeSprite.ts mirrors them). Foes face LEFT and meet
 the ground at (GX, GY). The engine is foe_engine.py.
+
+New foes each have a file of their own, scripts/art/foes/<name>.py (`lonely_blanket.py` paints
+`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import math
 from pathlib import Path
 
@@ -2336,6 +2340,19 @@ FOES = {
 CELLS = {'chain-snarl': SNARL_CELL[0]}
 
 
+def load_foes() -> None:
+    """Adds the foes that have a file of their own: `frame(state, f)`, and `CELL` if not 128px."""
+    for path in sorted((Path(__file__).resolve().parent / 'foes').glob('*.py')):
+        spec = importlib.util.spec_from_file_location(f'foe_{path.stem}', path)
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        name = path.stem.replace('_', '-')
+        FOES[name] = module.frame
+        if hasattr(module, 'CELL'):
+            CELLS[name] = module.CELL
+
+
 def sheet_for(name: str) -> Image.Image:
     w = h = CELLS.get(name, W) * foe_engine.SCALE
     sheet = Image.new('RGBA', (w * COLS, h * len(ROWS)), (0, 0, 0, 0))
@@ -2346,6 +2363,7 @@ def sheet_for(name: str) -> Image.Image:
 
 
 def main() -> None:
+    load_foes()
     ap = argparse.ArgumentParser()
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
