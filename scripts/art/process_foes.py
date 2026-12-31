@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """
-Builds the third-party foe sheets from free sprite packs. The packs themselves are not kept in
-this repository, so pass the unzipped folder of each pack you want to rebuild:
+Builds the third-party foes' guide sheets (redrawn smooth for the game) from free sprite packs. The
+packs themselves are not kept in this repository, so pass the unzipped folder of each pack you want to rebuild:
 
     python3 scripts/art/process_foes.py \
         --slimes   <free-slime-mobs-pixel-art-top-down-sprite-pack> \
-        --enemies  <free-fantasy-enemies-pixel-art-sprite-pack> \
-        --galore   <enemy_galore_i>
+        --enemies  <free-fantasy-enemies-pixel-art-sprite-pack>
 
-The first two are CraftPix free packs (https://craftpix.net, licence:
-https://craftpix.net/file-licenses/). `--galore` is Admurin's "Enemy Galore I"
-(https://opengameart.org/content/enemy-galore-i, CC-BY 4.0 — credit Admurin).
+Both are CraftPix free packs (https://craftpix.net, licence:
+https://craftpix.net/file-licenses/).
 
-Writes src/assets/foes/<id>.png: square cells, one row per state (idle, attack, hurt, death),
+Writes art/foe-guides/<id>.png: square cells, one row per state (idle, attack, hurt, death),
 every foe facing LEFT toward the hero (right-facing packs are mirrored cell by cell). Cell size,
 frame counts and the measurements FoeSprite.ts needs (feet, body height, shadow width) are
 printed; keep them in sync with src/scenes/battle/FoeSprite.ts. Needs Pillow.
@@ -26,19 +24,18 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / 'src' / 'assets' / 'foes'
+OUT_DIR = ROOT / 'art' / 'foe-guides'
 
 
 class Foe:
     """One sheet to build: where its four state strips live and how to read them.
 
     `row` picks one facing from packs that stack several (the slimes: down, up, left, right).
-    `wrap` reads a strip that runs on over several rows (Enemy Galore) in reading order, dropping
-    the empty cells that pad the last row. `mirror` flips a right-facing pack cell by cell.
+    `mirror` flips a right-facing pack cell by cell.
     """
 
-    def __init__(self, pack: str, files: list[str], *, row: int = 0, mirror: bool = False, wrap: bool = False):
-        self.pack, self.files, self.row, self.mirror, self.wrap = pack, files, row, mirror, wrap
+    def __init__(self, pack: str, files: list[str], *, row: int = 0, mirror: bool = False):
+        self.pack, self.files, self.row, self.mirror = pack, files, row, mirror
 
 
 def craftpix(pack: str, folder: str, states: tuple[str, str, str, str], **kw: object) -> Foe:
@@ -50,28 +47,20 @@ FOES: dict[str, Foe] = {
     'slime-lava': Foe('slimes', [f'PNG/Slime3/Without_shadow/Slime3_{s}_without_shadow.png' for s in ('Idle', 'Attack', 'Hurt', 'Death')], row=2),
     'thorn-plant': craftpix('enemies', 'Plent', ('Idle', 'Attack_1', 'Hurt', 'Dead'), mirror=True),
     'fire-spirit': craftpix('enemies', 'Fire_Spirit', ('Idle', 'Attack', 'Hurt', 'Dead'), mirror=True),
-    # Enemy Galore I: already facing left, one file per state, strips wrapping over several rows.
-    'night-bat': Foe('galore', [f'Bat/Bat_{s}.png' for s in ('Fly', 'Attack', 'Hit', 'Death')], wrap=True),
-    'spiked-slime': Foe('galore', [f'Slime/Slime_Spiked_{s}.png' for s in ('Idle', 'Ability', 'Hit', 'Death')], wrap=True),
 }
 
-# Cell size per pack; a few Enemy Galore characters are drawn on a smaller grid than the rest.
-CELL = {'slimes': 64, 'enemies': 128, 'galore': 64}
-CELL_OVERRIDE: dict[str, int] = {}
+# Cell size per pack.
+CELL = {'slimes': 64, 'enemies': 128}
 STATES = ('idle', 'attack', 'hurt', 'death')
 
 
 def read_frames(path: Path, cell: int, foe: Foe) -> list[Image.Image]:
     """The frames of one state strip, left to right, facing left."""
     src = Image.open(path).convert('RGBA')
-    rows = range(src.height // cell) if foe.wrap else [foe.row]
     frames = []
-    for r in rows:
-        for c in range(src.width // cell):
-            frame = src.crop((c * cell, r * cell, (c + 1) * cell, (r + 1) * cell))
-            if foe.wrap and not frame.getbbox():
-                continue  # padding at the end of a wrapped strip
-            frames.append(ImageOps.mirror(frame) if foe.mirror else frame)
+    for c in range(src.width // cell):
+        frame = src.crop((c * cell, foe.row * cell, (c + 1) * cell, (foe.row + 1) * cell))
+        frames.append(ImageOps.mirror(frame) if foe.mirror else frame)
     return frames
 
 
@@ -90,7 +79,7 @@ def measure(frames: list[Image.Image], cell: int) -> str:
 
 def build(name: str, pack: Path) -> None:
     foe = FOES[name]
-    cell = CELL_OVERRIDE.get(name, CELL[foe.pack])
+    cell = CELL[foe.pack]
     rows = [read_frames(pack / f, cell, foe) for f in foe.files]
     cols = max(len(r) for r in rows)
     sheet = Image.new('RGBA', (cell * cols, cell * len(rows)), (0, 0, 0, 0))

@@ -190,11 +190,9 @@ export interface TestState {
   mapEquipmentGlow: boolean;
   /** Map: the Story Cards button glows for a window not yet seen lit. */
   mapCardsGlow: boolean;
-  /** Backdrop viewer: the environment on screen. */
+  /** Backdrop viewer: the passage on screen. */
   backdrop: string | null;
-  /** Backdrop viewer: layers of that environment drawn from painted images (sky, far, mid…). */
-  backdropPainted: string[];
-  /** The passage whose smooth picture the last backdrop made shows, or null for pixel art. */
+  /** The passage whose smooth picture the last backdrop made shows, or null if it is not loaded. */
   backdropPicture: string | null;
   /** Backdrop viewer: tweens running in the scene (a new layout must replace the effects' loops). */
   backdropTweens: number;
@@ -222,10 +220,8 @@ export interface TestState {
   foeGallery: {
     encounter: string;
     foes: (string | null)[];
-    /** Rig foes on screen whose art is still an AI draft (tagged DRAFT). */
+    /** Foes on screen whose art is still an AI draft (tagged DRAFT). */
     drafts: string[];
-    /** Bake-off mode: each foe shown as `<id>@<finisher>`. */
-    bakeoff: string[] | null;
     /** Which button is picked: the whole loop, or one animation on repeat. */
     mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death';
     /** What each foe on screen is playing now (null until it starts). */
@@ -341,7 +337,6 @@ let state: TestState = {
   mapEquipmentGlow: false,
   mapCardsGlow: false,
   backdrop: null,
-  backdropPainted: [],
   backdropPicture: null,
   backdropTweens: 0,
   cardOpen: null,

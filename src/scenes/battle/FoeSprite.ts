@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import type { FoeSpriteId } from '../../core/content/schema';
 import type { Tint } from '../fx/heavyFx';
-import { RIG_FOE_IDS, rigFoe, type RigFoeId } from '../../core/content/rigFoe';
 import slimeBlueUrl from '../../assets/foes/slime-blue-smooth.png';
 import slimeLavaUrl from '../../assets/foes/slime-lava-smooth.png';
 import thornPlantUrl from '../../assets/foes/thorn-plant-smooth.png';
@@ -55,9 +54,9 @@ const ROWS: FoeAnim[] = ['idle', 'attack', 'hurt', 'death'];
 export type FoeGait = 'hop' | 'glide';
 
 /**
- * Foe sheets: third-party packs cut by scripts/art/process_foes.py, and original foes painted by
- * scripts/art/paint_foes.py (see art/README.md). One row per state, facing left; keep cells, columns and frame counts in sync with that
- * script's output.
+ * Foe sheets: smooth redraws of the pixel guides in art/foe-guides/ and of the raw sheets in
+ * art/foe-raw/ (see art/README.md). One row per state, facing left; keep cells, columns and frame
+ * counts in sync with the scripts that build them.
  */
 interface Sheet {
   url: string;
@@ -98,11 +97,9 @@ interface Sheet {
   impact?: number;
   /** How long its attack takes, in ms (default: 70 per frame, at least 400). */
   attackMs?: number;
-  /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
-  smooth?: boolean;
   /**
    * Sheet pixels per painted pixel (default 1). `scale` is then the painted foes' own scale, so a
-   * finer sheet steps through the same sizes on screen as the pixel art it replaces.
+   * finer sheet steps through the same sizes on screen as the painted guides.
    */
   detail?: number;
   /**
@@ -170,8 +167,8 @@ const GATHER_MS = 900;
 const FLINCH_MS = 640;
 
 /**
- * Original foes painted by scripts/art/paint_foes.py: every sheet has the same layout, with the
- * ground line eight pixels above the bottom of the cell.
+ * The painted layout (scripts/art/paint_foes.py), which the smooth sheets keep: the ground line is
+ * eight painted pixels above the bottom of the cell.
  */
 const PAINTED = {
   cell: 128,
@@ -207,7 +204,6 @@ function smooth(
     cell: window * 2,
     feet: { x: feet[0] * 2, y: feet[1] * 2 },
     detail: 2,
-    smooth: true,
     bodyHeight: m.bodyHeight * 2,
     shadow: m.shadow * 2,
     front: (m.front ?? 0) * 2,
@@ -217,7 +213,7 @@ function smooth(
   };
 }
 
-const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
+const SHEETS: Record<FoeSpriteId, Sheet> = {
   // The third-party slimes, plant and flame, redrawn smooth from their pack sheets' poses.
   'slime-blue': smooth(slimeBlueUrl, 144, [72, 120], {
     bodyHeight: 56,
@@ -268,7 +264,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     cell: 256,
     feet: { x: 128, y: 240 },
     scale: 1.5,
-    smooth: true,
     bodyHeight: 184,
     shadow: 128,
     front: 72,
@@ -297,7 +292,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     cell: 256,
     feet: { x: 128, y: 240 },
     scale: 1.5,
-    smooth: true,
     bodyHeight: 108,
     shadow: 80,
     front: 48,
@@ -344,7 +338,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     cell: 288,
     feet: { x: 180, y: 276 },
     scale: 2,
-    smooth: true,
     bodyHeight: 141,
     shadow: 123,
     front: 75,
@@ -360,14 +353,18 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     }),
     charge: true,
   },
+  'famine-cow': smooth(famineCowUrl, 128, [64, 120], {
+    bodyHeight: 53,
+    shadow: 60,
+    front: 53,
+    impact: 4,
+  }),
   // A brand-new AI-drafted creature, side-on (drawn from a hand-made silhouette), animated in code.
   'stone-golem': smooth(stoneGolemUrl, 128, [64, 120], {
     bodyHeight: 74,
     shadow: 64,
     front: 40,
   }),
-  // AI-drafted (art/foe-raw), cut by scripts/art/process_generated_foes.py into the painted layout;
-  // it hovers, so its lowest wisp sits above the ground line.
   // AI-drafted smooth wind wisp (redrawn by Qwen-Image-Edit, built by build_smooth_wisp.py).
   'wind-wisp': {
     ...PAINTED,
@@ -376,7 +373,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     cell: 320,
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 244,
     shadow: 136,
     front: 88,
@@ -391,7 +387,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 248,
     shadow: 136,
     front: 96,
@@ -416,7 +411,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 252,
     shadow: 144,
     front: 120,
@@ -432,7 +426,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     frames: { idle: 8, attack: 5, hurt: 4, death: 6 },
     feet: { x: 280, y: 408 },
     detail: 4,
-    smooth: true,
     bodyHeight: 244,
     shadow: 136,
     front: 112,
@@ -451,7 +444,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     frames: { idle: 8, attack: 7, hurt: 4, death: 6 },
     feet: { x: 240, y: 368 },
     detail: 4,
-    smooth: true,
     bodyHeight: 256,
     shadow: 136,
     front: 112,
@@ -468,7 +460,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 260, y: 388 },
     detail: 4,
-    smooth: true,
     bodyHeight: 224,
     shadow: 128,
     front: 120,
@@ -476,44 +467,6 @@ const HAND_SHEETS: Record<Exclude<FoeSpriteId, RigFoeId>, Sheet> = {
     impact: 5,
     attackMs: 1000,
   },
-};
-
-const SHEETS = HAND_SHEETS as Record<FoeSpriteId, Sheet>;
-
-/**
- * Rig foes (scripts/art/foe_rig/build.py): every sheet has the painted layout, and their numbers
- * come from the generated registry, so a new one needs no edit here. Bake-off variants (the
- * other finisher's sheet) live in assets/foes/variants/<id>@<finisher>.png.
- */
-const RIG_URLS = import.meta.glob<string>('../../assets/foes/*.png', {
-  eager: true,
-  import: 'default',
-});
-const VARIANT_URLS = import.meta.glob<string>('../../assets/foes/variants/*.png', {
-  eager: true,
-  import: 'default',
-});
-
-for (const id of RIG_FOE_IDS) {
-  const foe = rigFoe(id)!;
-  const url = RIG_URLS[`../../assets/foes/${id}.png`];
-  if (!url) continue;
-  SHEETS[id] = {
-    ...PAINTED,
-    url,
-    bodyHeight: foe.bodyHeight,
-    shadow: foe.shadow,
-    front: foe.front,
-    gait: foe.gait,
-    impact: foe.impact,
-  };
-}
-
-// The famine cow's smooth redraw stands in for its rig sheet; its numbers stay the rig's.
-const cow = rigFoe('famine-cow')!;
-SHEETS['famine-cow'] = {
-  ...smooth(famineCowUrl, 128, [64, 120], cow),
-  gait: cow.gait,
 };
 
 /** Charging and heavy-attack sheets built from each foe's own poses: url, style, colour, and where it leaves them. */
@@ -543,26 +496,14 @@ for (const [id, [url, style, tint, tall, mouth]] of Object.entries(HEAVY)) {
   sheet.heavy = heavy(url, sheet, style, tint, tall, mouth);
 }
 
-/** A finisher's sheet kept for comparison, e.g. `frames` for a foe whose game sheet is `parts`. */
-export type FoeVariant = 'parts' | 'frames';
-
-const textureKey = (id: FoeSpriteId, variant?: FoeVariant) =>
-  variant ? `foe-${id}@${variant}` : `foe-${id}`;
+const textureKey = (id: FoeSpriteId) => `foe-${id}`;
 
 const heavyKey = (id: FoeSpriteId) => `foe-${id}-heavy`;
-
-function variantUrl(id: FoeSpriteId, variant: FoeVariant): string | undefined {
-  return VARIANT_URLS[`../../assets/foes/variants/${id}@${variant}.png`];
-}
 
 export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
   for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
     const size = { frameWidth: SHEETS[id].cell, frameHeight: SHEETS[id].cell };
     load.spritesheet(textureKey(id), SHEETS[id].url, size);
-    for (const v of rigFoe(id)?.variants ?? []) {
-      const url = variantUrl(id, v);
-      if (url) load.spritesheet(textureKey(id, v), url, size);
-    }
   }
 }
 
@@ -588,22 +529,6 @@ export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId |
   }
 }
 
-export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager): void {
-  for (const id of Object.keys(SHEETS) as FoeSpriteId[])
-    for (const key of [
-      textureKey(id),
-      ...(rigFoe(id)?.variants ?? []).map((v) => textureKey(id, v)),
-    ])
-      if (textures.exists(key))
-        textures
-          .get(key)
-          .setFilter(
-            SHEETS[id].smooth
-              ? Phaser.Textures.FilterMode.LINEAR
-              : Phaser.Textures.FilterMode.NEAREST,
-          );
-}
-
 /**
  * A sprite foe with its feet at the origin. Frames are stepped by tweens rather than Phaser
  * animations so they follow the scene's time scale (`?fast=1`) like everything else in battle.
@@ -626,10 +551,9 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     private readonly id: FoeSpriteId,
     size: number,
-    variant?: FoeVariant,
   ) {
     super(scene, 0, 0);
-    this.texture = textureKey(id, variant);
+    this.texture = textureKey(id);
     this.sheet = SHEETS[id];
     // Whole-number scale keeps the pixels even; bosses (size > 1) are a step bigger.
     this.pixelScale = Math.round(this.sheet.scale * Math.max(1, size)) / (this.sheet.detail ?? 1);

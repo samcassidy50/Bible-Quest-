@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Turns AI-drafted foe sheets kept in art/foe-raw/ into game sheets (the foe counterpart of
-process_hero.py).
+Turns the wisps' AI-drafted sheets in art/foe-raw/ into pixel sheets. The game shows smooth redraws;
+scripts/art/comfy/wisp_guide.py uses this script to place the frames of their guides.
 
     python3 scripts/art/process_generated_foes.py [name…] [--preview]
 
@@ -11,9 +11,9 @@ this script floods in from the picture's edge through neutral grey/white to key 
 each frame with a box filter to the native pixel size, drops specks and reduces every frame to one
 shared palette so the art snaps back to crisp, flat pixels.
 
-Writes src/assets/foes/<name>.png in the shared painted-foe layout (128px cells, 8 columns, rows
-idle 8, attack 8, hurt 4, death 8; the ground line 8px above the bottom of the cell) so FoeSprite.ts
-can treat it like the foes from paint_foes.py. Needs Pillow.
+Writes art/foe-guides/<name>.png in the shared painted-foe layout (128px cells, 8 columns, rows
+idle 8, attack 8, hurt 4, death 8; the ground line 8px above the bottom of the cell) like the
+foes from paint_foes.py. Needs Pillow.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / 'art' / 'foe-raw'
-OUT_DIR = ROOT / 'src' / 'assets' / 'foes'
+OUT_DIR = ROOT / 'art' / 'foe-guides'
 PREVIEW_DIR = ROOT / 'art' / 'foe-previews'
 
 CELL = 128
@@ -377,7 +377,7 @@ def build(name: str, preview: bool) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT_DIR / f'{name}.png')
     counts = {state: len(fl) for state, fl in zip(STATES, lists)}
-    print(f'{name}: wrote src/assets/foes/{name}.png, frames {counts}')
+    print(f'{name}: wrote art/foe-guides/{name}.png, frames {counts}')
     # Measurements FoeSprite.ts needs (resting height, width).
     box = frames[0].getbbox()
     if box:

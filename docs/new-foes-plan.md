@@ -28,9 +28,10 @@ Abraham, Jacob).
   Weary Wind; drafts for review).
 - Fits the verses read before the fight: no thorns or wild beasts before Gen 3:17, no storms after
   the rain stops (DESIGN.md §2.4 foe review).
-- Cute-scary, bright cartoon pixel art of our own, in the same style as the hissling and gust.
-- Painted by `scripts/art/paint_foes.py` in the shared `PAINTED` layout: 128px cells, 8 columns,
-  rows idle / attack / hurt / death, facing left.
+- Cute-scary, bright, smooth hand-painted cartoon art of our own, in the same style as the smooth
+  hissling and gust.
+- Painted by `scripts/art/paint_foes.py` as a guide in the shared `PAINTED` layout (128px cells, 8
+  columns, rows idle / attack / hurt / death, facing left), then redrawn smooth for the game.
 - Each has a clear **death that reads as defeat but not gore**: it pops, melts, crumbles, fades or
   shrinks away.
 
@@ -90,16 +91,16 @@ Work in batches of two or three foes, one commit each.
 
 1. **Paint.** Add a `<name>_frame(state, f)` painter to `scripts/art/paint_foes.py`, reusing the
    engine helpers (`poof`, `glare`, `cloud_body`, `debris`…), and register it. Run
-   `python3 scripts/art/paint_foes.py <name> --preview` and look at the preview sheet.
-2. **Wire up.** Add the id to `FOE_SPRITES` (`src/core/content/schema.ts`) and a layout entry in
-   `src/scenes/battle/FoeSprite.ts` (`...PAINTED`, plus `GLIDE` for floaters, with `bodyHeight`,
-   `shadow`, `front`).
-3. **Check in the gallery.** `?scene=foes&encounter=<id>` shows the foe in its own backdrop through
+   `python scripts/art/paint_foes.py <name> --preview` and look at the preview sheet.
+2. **Redraw.** Turn the guide into a smooth sheet with the `/smooth-foe` skill.
+3. **Wire up.** Add the id to `FOE_SPRITES` (`src/core/content/schema.ts`) and a layout entry in
+   `src/scenes/battle/FoeSprite.ts` (`smooth(…)`, plus `GLIDE` for floaters).
+4. **Check in the gallery.** `?scene=foes&encounter=<id>` shows the foe in its own backdrop through
    idle → attack → hurt → death. Take `&freeze=1` screenshots and look at them.
-4. **Swap.** Change only the `sprite` field (and the name, where it helps) in the encounter JSON.
+5. **Swap.** Change only the `sprite` field (and the name, where it helps) in the encounter JSON.
    HP and attack stay, so balance tests don't move. Run `npm run validate:content`.
-5. **Docs.** Update DESIGN.md §2.4 (foe table and review note) and `art/README.md`.
-6. **Checks.** `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e`.
+6. **Docs.** Update DESIGN.md §2.4 (foe table and review note) and `art/README.md`.
+7. **Checks.** `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e`.
 
 Suggested order (most swaps first): shiverling, grabsack, slump → babble-imp, murk,
 swellhead → grudge-stone, green-eye, chain-crawler → Tier 2 as those arcs are built.

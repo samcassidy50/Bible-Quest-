@@ -1,10 +1,10 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { ItemId } from '../core/battle/runes';
 import { iconSprite } from './icons';
 
 /**
- * Where an item is shown big, such as the Equipment screen, it is its ability icon
- * (icons.ts) drawn large, so it looks the same everywhere.
+ * Where an item is shown big, such as the Equipment screen, it is its ability icon (icons.ts)
+ * drawn large, so it looks the same everywhere. An item is this many px across per step of `scale`.
  */
 export const ITEM_ART_CELL = 32;
 

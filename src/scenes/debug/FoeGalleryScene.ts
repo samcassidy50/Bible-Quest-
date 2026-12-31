@@ -7,8 +7,8 @@ import { fetchSceneArt } from '../backdrop/sceneArt';
 import { Fighter } from '../battle/Fighter';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { updateTestState, type TestState } from '../../services/testHooks';
-import { RIG_FOE_IDS, isDraftFoe, rigFoe } from '../../core/content/rigFoe';
-import { loadHeavySheets, type FoeVariant } from '../battle/FoeSprite';
+import { isDraftFoe } from '../../core/content/foeArt';
+import { loadHeavySheets } from '../battle/FoeSprite';
 import { FOE_SPRITES } from '../../core/content/schema';
 import { Button } from '../ui/Button';
 import { COLOR } from '../battle/actionInfo';
@@ -51,23 +51,13 @@ export class FoeGalleryScene extends Phaser.Scene {
     super('foes');
   }
 
-  /** Bake-off mode: one screen per rig foe instead of one per passage. */
-  private get pages(): number {
-    const debug = this.registry.get('debug') as DebugParams;
-    return debug.bakeoff ? RIG_FOE_IDS.length : ENCOUNTERS.length;
-  }
-
   preload(): void {
     loadHeavySheets(this, FOE_SPRITES); // every passage is a page here
   }
 
   create(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    const start = debug.bakeoff
-      ? RIG_FOE_IDS.findIndex((id) =>
-          ENCOUNTERS.find((e) => e.id === debug.encounter)?.waves.some((w) => w.sprite === id),
-        )
-      : ENCOUNTERS.findIndex((e) => e.id === debug.encounter);
+    const start = ENCOUNTERS.findIndex((e) => e.id === debug.encounter);
     this.index = start >= 0 ? start : 0;
     this.show();
     // A tap on empty screen turns the page; a tap on a mode button only picks the mode.
@@ -178,7 +168,7 @@ export class FoeGalleryScene extends Phaser.Scene {
   }
 
   private next(step = 1): void {
-    this.index = (this.index + step + this.pages) % this.pages;
+    this.index = (this.index + step + ENCOUNTERS.length) % ENCOUNTERS.length;
     this.show();
   }
 
@@ -210,10 +200,7 @@ export class FoeGalleryScene extends Phaser.Scene {
 
   private show(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    const rigId = debug.bakeoff ? RIG_FOE_IDS[this.index] : undefined;
-    const encounter = rigId
-      ? (ENCOUNTERS.find((e) => e.waves.some((w) => w.sprite === rigId)) ?? ENCOUNTERS[0]!)
-      : ENCOUNTERS[this.index]!;
+    const encounter = ENCOUNTERS[this.index]!;
     const { width: W, height: H } = this.scale.gameSize;
     const groundY = H * 0.7;
     this.backdrop?.destroy();
@@ -243,37 +230,23 @@ export class FoeGalleryScene extends Phaser.Scene {
           strokeThickness: Math.max(4, size / 5),
         })
         .setOrigin(0.5, 0);
-    const title = rigId
-      ? `Bake-off · ${rigId} (${encounter.id})`
-      : `${encounter.reference} · ${encounter.title}`;
+    const title = `${encounter.reference} · ${encounter.title}`;
     this.shown.push(label(W / 2, 22, title, 34).setFontFamily(FONT_TITLE));
 
-    // Bake-off: the game's sheet, then each other finisher's sheet, side by side.
     const waves = encounter.waves as EncounterFoe[];
-    const rig = rigFoe(rigId);
-    const lineup: { spec: EncounterFoe; variant?: FoeVariant; caption: string }[] = rigId
-      ? [
-          { caption: `${rig!.finisher} (in game)` },
-          ...rig!.variants.map((v) => ({ variant: v, caption: v })),
-        ].map((l) => ({
-          ...l,
-          spec: { ...(waves.find((w) => w.sprite === rigId) ?? waves[0]!), sprite: rigId },
-        }))
-      : waves.map((spec, i) => ({ spec, caption: `Wave ${i + 1}` }));
-
     // Left to right, leaving the right of the screen to the passage's landmark.
     const slots =
-      lineup.length === 3 ? [0.13, 0.35, 0.6] : lineup.map((_, i) => (i + 1) / (lineup.length + 1));
+      waves.length === 3 ? [0.13, 0.35, 0.6] : waves.map((_, i) => (i + 1) / (waves.length + 1));
     const drafts: string[] = [];
     const foes: Fighter[] = [];
-    lineup.forEach(({ spec, variant, caption }, i) => {
+    waves.forEach((spec, i) => {
       const x = W * slots[i]!;
-      const foe = new Fighter(this, x, groundY, 'foe', spec.color, spec.size, spec.sprite, variant);
+      const foe = new Fighter(this, x, groundY, 'foe', spec.color, spec.size, spec.sprite);
       foes.push(foe);
       this.shown.push(
         foe,
         label(x, groundY + 24, spec.name, 26),
-        label(x, groundY + 58, caption, 18),
+        label(x, groundY + 58, `Wave ${i + 1}`, 18),
       );
       if (isDraftFoe(spec.sprite)) {
         drafts.push(spec.sprite!);
@@ -305,9 +278,8 @@ export class FoeGalleryScene extends Phaser.Scene {
 
     this.gallery = {
       encounter: encounter.id,
-      foes: rigId ? [] : waves.map((w) => w.sprite ?? null),
+      foes: waves.map((w) => w.sprite ?? null),
       drafts: [...new Set(drafts)],
-      bakeoff: rigId ? lineup.map((l) => `${rigId}@${l.variant ?? rig!.finisher}`) : null,
       mode: this.mode,
       playing: foes.map(() => null),
       buttons,

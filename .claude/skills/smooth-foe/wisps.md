@@ -26,7 +26,7 @@ example is `shade-wisp` (`art/foe-wip/shade-wisp-qwen/`: `prompt*.txt`, `notes.j
    It sways idle 0 in code, because Qwen changes the tail between frames. `sway()` is shaped to the shade
    wisp (hair above y 390, tail below y 620 of 1024): check it fits, and keep the surf wisp's splash still.
    If a hurt or death frame is missing it prints DRAFT and fakes that row. **Stop 3:** show the sheet.
-6. **Wire in** `FoeSprite.ts`: `cell: 320`, `feet: { x: 160, y: 288 }`, `detail: 4`, `smooth: true`, leave
+6. **Wire in** `FoeSprite.ts`: `cell: 320`, `feet: { x: 160, y: 288 }`, `detail: 4`, leave
    `scale` at the painted 3 (`detail` keeps small and boss foes their old size), and multiply
    `bodyHeight`, `shadow` and `front` by 4. Keep the frame counts and `impact`.
 7. **A thrown orb** (only if the user wants it): remove the orb from the last attack frame with

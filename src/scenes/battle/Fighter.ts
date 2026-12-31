@@ -18,7 +18,7 @@ import {
 import { DizzyStars } from '../fx/slingFx';
 import type { FoeSpriteId } from '../../core/content/schema';
 import { FOE_FAMILY } from '../../core/content/foeFamilies';
-import { FoeSprite, type FoeAnim, type FoeVariant } from './FoeSprite';
+import { FoeSprite, type FoeAnim } from './FoeSprite';
 
 /** Layers of the beam, outside in: width in px and colour. */
 const BEAM_LAYERS = [
@@ -64,7 +64,7 @@ function drawBeam(
 }
 
 /**
- * A combatant on the field. The hero is the pixel-art sprite (scenes/hero/HeroSprite.ts);
+ * A combatant on the field. The hero is the sprite (scenes/hero/HeroSprite.ts);
  * foes with a `sprite` use FoeSprite, the rest are placeholder shapes until their sprites land.
  * Origin is at the fighter's feet so both stand on the same ground line.
  */
@@ -89,7 +89,6 @@ export class Fighter extends Phaser.GameObjects.Container {
     color = 0x3b6fd8,
     size = 1,
     readonly spriteId?: FoeSpriteId,
-    variant?: FoeVariant,
   ) {
     super(scene, x, y);
     const sprite = spriteId;
@@ -101,8 +100,8 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.figure.setScale(size);
       this.baseScaleY = size;
     } else if (sprite) {
-      // Sprite foes pick their own whole-number pixel scale from `size`.
-      this.foeSprite = new FoeSprite(scene, sprite, size, variant);
+      // Sprite foes pick their own scale from `size`.
+      this.foeSprite = new FoeSprite(scene, sprite, size);
       this.figure.add(this.foeSprite);
     } else {
       this.drawFoe(color);

@@ -5,7 +5,6 @@ import { parseDebugParams } from '../../src/core/debugParams';
 const DEFAULTS = {
   fast: false,
   freeze: false,
-  bakeoff: false,
   fps: false,
   narrationOff: false,
   autoCollect: false,
@@ -101,9 +100,6 @@ describe('parseDebugParams: hero', () => {
     expect(parseDebugParams('?hero=girl').hero).toBe('girl');
     expect(parseDebugParams('?hero=boy').hero).toBe('boy');
     expect(parseDebugParams('?hero=dragon').hero).toBeUndefined();
-    expect(parseDebugParams('?heroArt=pixel').heroArt).toBe('pixel');
-    expect(parseDebugParams('?heroArt=smooth').heroArt).toBeUndefined();
-    expect(parseDebugParams('').heroArt).toBeUndefined();
     expect(parseDebugParams('?scene=heroSelect').scene).toBe('heroSelect');
     expect(parseDebugParams('?scene=heroName').scene).toBe('heroName');
   });
@@ -123,11 +119,5 @@ describe('parseDebugParams: name', () => {
     expect(parseDebugParams('?name=%20Mary%20Ann7').name).toBe('Mary Ann');
     expect(parseDebugParams('?name=123').name).toBeUndefined();
     expect(parseDebugParams('').name).toBeUndefined();
-  });
-});
-
-describe('parseDebugParams bakeoff', () => {
-  it('turns on the foe gallery bake-off with ?bakeoff=1', () => {
-    expect(parseDebugParams('?scene=foes&bakeoff=1').bakeoff).toBe(true);
   });
 });

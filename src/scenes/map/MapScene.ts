@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { buttonBox, panelBox } from '../ui/pixelUi';
 
-/** Parchment tint for the pixel name plates. */
+/** Parchment tint for the name plates. */
 const PLATE = 0xfff0c8;
 import { ENCOUNTERS, getTrial, isBuilt, RUNE_SOURCES } from '../../content';
 import type { DebugParams } from '../../core/debugParams';

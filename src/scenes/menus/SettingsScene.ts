@@ -257,7 +257,7 @@ export class SettingsScene extends Phaser.Scene {
     updateTestState({ ready: true, scene: 'settings', targets, gameWidth: W, gameHeight: H });
   }
 
-  /** A chunky pixel-style checkbox: cream when off, green with a white tick when on. */
+  /** A chunky checkbox: cream when off, green with a white tick when on. */
   private drawCheckbox(x: number, y: number, checked: boolean): void {
     const g = this.add.graphics();
     const h = BOX / 2;

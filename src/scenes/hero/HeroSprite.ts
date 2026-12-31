@@ -22,7 +22,7 @@ export const HERO_GIRL_TEXTURE = 'hero-girl';
 
 /**
  * Each hero's sheet: same frames in the same order (HERO_FRAMES), own cell size and origin.
- * The layouts are in native pixels (the pixel sheet, heroSheet.ts); the sheets the game draws
+ * The layouts are in native pixels (heroSheet.ts); the sheets the game draws
  * are SMOOTH_DENSITY× larger (process_hero.py), and the glow sheets stay native size.
  */
 interface SheetLayout {
@@ -60,16 +60,6 @@ const SHEETS: Record<
 
 /** Smooth sheet pixels per native hero pixel: the sprite draws its texture this much smaller. */
 const SMOOTH_DENSITY = 3;
-/** The old pixel-art sheets, read from the dev server only (`?heroArt=pixel`; not bundled). */
-const PIXEL_URLS: Record<HeroKind, string> = {
-  boy: `${import.meta.env.BASE_URL}src/assets/hero/hero.png`,
-  girl: `${import.meta.env.BASE_URL}src/assets/hero/hero-girl.png`,
-};
-
-/** Whether this run draws the old pixel-art heroes (dev server only, for comparison). */
-export function pixelHeroArt(debug: DebugParams | undefined): boolean {
-  return import.meta.env.DEV && debug?.heroArt === 'pixel';
-}
 /** Clips that swing the sword: the glow leaves a trail of sparks while they play. */
 const SWINGS = new Set<string>(['slash', 'slashPowered', 'jab']);
 const SPARK_COLORS = [0xfff1b8, 0xffd36b, 0xffc04a] as const;
@@ -82,29 +72,15 @@ export function currentHero(scene: Phaser.Scene): HeroKind {
 /** Native pixels → design pixels. The standing hero is 64 px tall natively, 192 on screen. */
 export const HERO_SCALE = 3;
 
-/** Queues the hero sheets on a loader (call from a scene's preload); `pixel`: pixelHeroArt. */
-export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin, pixel = false): void {
-  for (const [kind, { texture, url, layout, blade }] of Object.entries(SHEETS) as [
-    HeroKind,
-    (typeof SHEETS)[HeroKind],
-  ][]) {
-    const native = { frameWidth: layout.frameWidth, frameHeight: layout.frameHeight };
-    const k = pixel ? 1 : SMOOTH_DENSITY;
-    const cell = { frameWidth: native.frameWidth * k, frameHeight: native.frameHeight * k };
-    load.spritesheet(texture, pixel ? PIXEL_URLS[kind] : url, cell);
-    load.spritesheet(blade.texture, blade.url, native);
-  }
-}
-
-/**
- * The smooth heroes are filtered smoothly (the default). The old pixel sheets (`?heroArt=pixel`)
- * stay crisp when scaled up (call once the sheets have loaded).
- */
-export function useNearestFilter(textures: Phaser.Textures.TextureManager, pixel = false): void {
-  if (!pixel) return;
-  for (const { texture, blade } of Object.values(SHEETS)) {
-    textures.get(texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
-    textures.get(blade.texture).setFilter(Phaser.Textures.FilterMode.NEAREST);
+/** Queues the hero sheets on a loader (call from a scene's preload). */
+export function loadHeroSheet(load: Phaser.Loader.LoaderPlugin): void {
+  for (const { texture, url, layout, blade } of Object.values(SHEETS)) {
+    const { frameWidth, frameHeight } = layout;
+    load.spritesheet(texture, url, {
+      frameWidth: frameWidth * SMOOTH_DENSITY,
+      frameHeight: frameHeight * SMOOTH_DENSITY,
+    });
+    load.spritesheet(blade.texture, blade.url, { frameWidth, frameHeight });
   }
 }
 
@@ -142,15 +118,11 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
 
   /** Which hero this sprite draws. */
   readonly kind: HeroKind;
-  /** Texture pixels per native hero pixel: SMOOTH_DENSITY, or 1 with `?heroArt=pixel`. */
-  private readonly density: number;
 
   constructor(scene: Phaser.Scene, x: number, y: number, kind: HeroKind = currentHero(scene)) {
     const { texture, layout } = SHEETS[kind];
     super(scene, x, y, texture, HERO_FRAMES.idle_0);
     this.kind = kind;
-    const pixel = pixelHeroArt(scene.registry.get('debug') as DebugParams | undefined);
-    this.density = pixel ? 1 : SMOOTH_DENSITY;
     this.setOrigin(layout.originX / layout.frameWidth, (layout.originY + 1) / layout.frameHeight);
     updateTestState({ heroSkin: kind });
     this.setScale(HERO_SCALE);
@@ -172,20 +144,20 @@ export class HeroSprite extends Phaser.GameObjects.Sprite {
   }
 
   /**
-   * Scale in native hero pixels (HERO_SCALE = the battle size), whatever the texture's density:
-   * the smooth sheets are drawn `density`× smaller, so callers never need to know about them.
+   * Scale in native hero pixels (HERO_SCALE = the battle size): the smooth sheets are drawn
+   * SMOOTH_DENSITY× smaller, so callers never need to know about them.
    */
   override setScale(x: number, y: number = x): this {
-    return super.setScale(x / this.density, y / this.density);
+    return super.setScale(x / SMOOTH_DENSITY, y / SMOOTH_DENSITY);
   }
 
   /** The scale in native hero pixels (what setScale was given). */
   private get nativeScaleX(): number {
-    return this.scaleX * this.density;
+    return this.scaleX * SMOOTH_DENSITY;
   }
 
   private get nativeScaleY(): number {
-    return this.scaleY * this.density;
+    return this.scaleY * SMOOTH_DENSITY;
   }
 
   /** Switches the looping base animation (idle or run) and starts it now. */

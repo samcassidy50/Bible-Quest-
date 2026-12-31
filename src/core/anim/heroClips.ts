@@ -2,7 +2,7 @@ import { frameClip, type FrameStep } from './clip';
 import type { HeroFrame } from './heroSheet';
 
 /**
- * Animation clips for the pixel-art hero. Frames come from the sprite sheet built by
+ * Animation clips for the hero. Frames come from the sprite sheet built by
  * scripts/art/process_hero.py (see heroSheet.ts for the frame names).
  *
  * `jab` is the wrong-answer attack: a short, unlit sword jab built from the slash and thrust

@@ -1,6 +1,6 @@
 ---
 name: smooth-foe
-description: Redraws a painted Bible Quest foe in the smooth hand-painted style with local Qwen-Image-Edit (ComfyUI) and builds it into a smooth 256px game sheet. Use when the user asks for a smooth, painted or non-pixel foe, to redraw a foe with Qwen, or to fix a smooth foe whose frames grow, sprout extra puffs or drift.
+description: Redraws a painted Bible Quest foe in the smooth hand-painted style with local Qwen-Image-Edit (ComfyUI) and builds it into a smooth 256px game sheet. Use when the user asks for a smooth or painted foe, to redraw a foe with Qwen, or to fix a smooth foe whose frames grow, sprout extra puffs or drift.
 ---
 
 # Smooth foe (Qwen redraw)
@@ -30,8 +30,11 @@ sheet. Show each one with `SendUserFile` and wait for their word before moving o
 ## 1. Guide
 
 `python scripts/art/paint_foes.py <name> --scale 4 --out art/foe-wip/painted-4x` paints the 4×
-guide Qwen reads (`CELL=512`); the 1× guide in `art/foe-wip/painted/<name>.png` is what the builder
+guide Qwen reads (`CELL=512`); the 1× guide in `art/foe-guides/<name>.png` is what the builder
 fits to. A foe with no painter goes through the `/new-foe` skill's paint step first.
+
+For a foe listed in `FOES` in `scripts/art/comfy/smooth_redraw.py`, that script does steps 1–4 (`guide`,
+`render`, `build`; see its header).
 
 Lay out both guide rows large and **look at every frame**: each one differs (a lightning flicker
 on two idle frames, a raised arm, an open mouth), and the instructions must name those differences.
@@ -77,7 +80,7 @@ frame touches the edge of its cell (the end would be cut off).
 
 ## 4. Build
 
-`GUIDE=art/foe-wip/painted/<name>.png IDLE_BODY=0 $PY scripts/art/comfy/build_smooth_foe.py art/foe-wip/<name>-qwen src/assets/foes/<name>-smooth.png`,
+`GUIDE=art/foe-guides/<name>.png IDLE_BODY=0 $PY scripts/art/comfy/build_smooth_foe.py art/foe-wip/<name>-qwen src/assets/foes/<name>-smooth.png`,
 then move `<name>-smooth_preview.png` out of `src/assets/foes/`. Options are in the script's
 docstring; reach for them by symptom:
 
@@ -97,8 +100,8 @@ guide, blue = short of it) and check that no frame stands out. Make a labelled f
 ## 5. Wire in and check
 
 1. In `src/scenes/battle/FoeSprite.ts`, point the sheet at `<name>-smooth.png` with `cell: 256`,
-   `feet: { x: 128, y: 240 }`, `scale: 1.5`, `smooth: true`, and **double** every native size
-   (`bodyHeight`, `shadow`, `front`). The old PNG stays, so switching back is one line.
+   `feet: { x: 128, y: 240 }`, `scale: 1.5`, and **double** every native size
+   (`bodyHeight`, `shadow`, `front`).
 2. Gallery: `/?scene=foes&encounter=<id>`. Call `mcp__ccd_view__show_pane` with `preview` first: a
    hidden pane does not animate. Click Idle, Move, Attack, Hurt, Death and watch each.
 3. Battle: `/?scene=battle&encounter=<id>&narration=off`, checking the HP bar and shadow sit right.

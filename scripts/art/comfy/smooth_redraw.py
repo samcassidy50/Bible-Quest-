@@ -4,7 +4,7 @@
     python smooth_redraw.py render <name…>      (needs ComfyUI on :8188; skips frames already drawn)
     python smooth_redraw.py build  <name…>      (ComfyUI's embedded Python: numpy, scipy)
 
-The guide is the foe's current game sheet, upscaled and softened, laid out like the painted foes
+The guide is the foe's old pixel sheet in art/foe-guides/, upscaled and softened, laid out like the painted foes
 (idle 8, attack 8, hurt 4, death 8). Qwen redraws only the frames a foe needs (FOES below); `build`
 makes the rest in code from those and from the guide's motion, and writes
 src/assets/foes/<name>-smooth.png at 2 sheet pixels per painted pixel (`smooth()` in FoeSprite.ts).
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
 FOE_DIR = ROOT / "src/assets/foes"
+GUIDES = ROOT / "art/foe-guides"
 ROWS = ["idle", "attack", "hurt", "death"]
 COUNTS = [8, 8, 4, 8]
 QCELL = 512          # guide cell Qwen reads
@@ -94,9 +95,9 @@ def layout(name):
 # ---------------------------------------------------------------- guide
 
 def source_frames(name):
-    """The current sheet as the painted layout's rows, each frame with its place relative to the feet."""
+    """The pixel sheet as the painted layout's rows, each frame with its place relative to the feet."""
     spec = FOES[name]
-    sheet = Image.open(FOE_DIR / f"{name}.png").convert("RGBA")
+    sheet = Image.open(GUIDES / f"{name}.png").convert("RGBA")
     c = spec["cell"]
     rows = []
     for r, state in enumerate(ROWS):

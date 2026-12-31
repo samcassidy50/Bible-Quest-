@@ -1,33 +1,32 @@
 #!/usr/bin/env python3
 """
-Paints the backdrop layers pixel by pixel. All art is original and deterministic.
+Paints the pixel-art guides of the passages' backgrounds, layer by layer, into art/backdrop-guides/.
+The game never shows them: scripts/art/comfy/paint_scenes.py repaints them as the smooth pictures it
+does show. All art is original and deterministic.
 
     python3 scripts/art/paint_backdrops.py                  # every environment
     python3 scripts/art/paint_backdrops.py garden deep      # only these
     python3 scripts/art/paint_backdrops.py --preview        # also art/backdrop-previews/<env>.png
     python3 scripts/art/paint_backdrops.py --res 3 garden   # chunkier pixels (see --res)
 
-Shapes are described in native units (a 512-wide strip, a 560x200 sky) and shown 3x larger in
-the game. `--res` is how many screen pixels one painted pixel covers:
+Shapes are described in native units (a 512-wide strip, a 560x200 sky), 3 screen pixels each. `--res` is how many screen pixels one painted pixel covers:
   3  chunky pixel art with ordered dithering, the same pixel size as the hero
-  2  finer pixel art, painted 1.5x larger (default; the look chosen for the game)
+  2  finer pixel art, painted 1.5x larger (default; what the guides use)
   1  smooth: painted at full resolution, colours blended instead of dithered
 
-Layers per environment (any may be missing; the game then draws that layer in code):
+Layers per environment (any may be missing):
   <env>-sky.png       static, bottom anchored just below the ground line
   <env>-far.png       strip, tiles horizontally, transparent top (distant hills)
   <env>-mid.png       strip, tiles horizontally, transparent top (trees, buildings)
   <env>-ground.png    strip, tiles horizontally, top rows hold tufts on transparency
   <env>-landmark.png  optional, static, bottom-centre anchored (ship, tower)
-  <env>-ceiling.png   optional strip, tiles, hangs from the top of the screen (the cave's
-                      stalactites; drawn by the Cave Run, not by battles)
 
 Scene pictures are one whole-screen image each (`SCENES`), scaled to cover the screen:
-  forge-hearth.png    the Forge screen: a close-up of the forge's fire (flames drawn in code)
+  forge-hearth.png    the Forge screen: guide of the Forge screen's painting (scripts/art/comfy/paint_screens.py)
 
 Strips are painted with wrap-around (shapes that cross an edge reappear on the other side, noise
 and ridge lines are periodic), and the script checks that the left and right edges match before
-saving. The game works out each layer's scale from its width. Needs Pillow.
+saving. Needs Pillow.
 """
 
 from __future__ import annotations
@@ -42,7 +41,7 @@ from typing import Callable, Iterable, Optional
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'src' / 'assets' / 'backdrops'
+OUT = ROOT / 'art' / 'backdrop-guides'
 PREVIEW = ROOT / 'art' / 'backdrop-previews'
 
 SCALE = 3  # native → screen
@@ -815,7 +814,6 @@ class Layers:
         self.mid = Canvas(T, MID_H, wrap=True)
         self.ground = Canvas(T, GROUND_H, wrap=True)
         self.landmark: Optional[Canvas] = None
-        self.ceiling: Optional[Canvas] = None  # only the cave has one
 
 
 def paint_garden() -> Layers:
@@ -3460,9 +3458,6 @@ def paint_goshen() -> Layers:
     return L
 
 
-# ── The Cave Run's cave (not a passage setting) ───────────────────────────────
-
-
 # ── The Gospel of John ────────────────────────────────────────────────────────
 #
 # Fifteen settings built from one outdoor recipe (sky, two hill lines, a middle band, a ground) or
@@ -4407,7 +4402,6 @@ ENVIRONMENTS: dict[str, tuple[Callable[[], Layers], tuple[float, int]]] = {
     'courtyard': (paint_courtyard, (0.75, 0)),
     'golgotha': (paint_golgotha, (0.75, 0)),
     'garden-tomb': (paint_garden_tomb, (0.75, -26)),
-    'cave': (paint_cave, (0.75, 0)),
 }
 
 
@@ -4440,8 +4434,6 @@ def preview(name: str, L: Layers, landmark_at=(0.75, 0)) -> Path:
         img.alpha_composite(lm, (int(W * landmark_at[0] - lm.width / 2), gy + landmark_at[1] - lm.height))
     tile(L.mid, gy + 15 + PAD * SCALE - L.mid.nh * SCALE)
     tile(L.ground, gy - 15)
-    if L.ceiling:
-        tile(L.ceiling, 0)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     path = PREVIEW / f'{name}.png'
     img.convert('RGB').save(path)
@@ -4453,7 +4445,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('envs', nargs='*', help='environments to paint (default: all)')
     ap.add_argument('--res', type=int, choices=(1, 2, 3), default=2, help='screen pixels per painted pixel')
-    ap.add_argument('--out', type=Path, default=OUT, help='output folder (default: src/assets/backdrops)')
+    ap.add_argument('--out', type=Path, default=OUT, help='output folder (default: art/backdrop-guides)')
     ap.add_argument('--preview', action='store_true', help='also write art/backdrop-previews/<env>.png')
     args = ap.parse_args()
     K = SCALE / args.res
@@ -4479,7 +4471,7 @@ def main() -> int:
         painter, landmark_at = ENVIRONMENTS[name]
         L = painter()
         sizes = []
-        for layer in ('sky', 'far', 'mid', 'ground', 'landmark', 'ceiling'):
+        for layer in ('sky', 'far', 'mid', 'ground', 'landmark'):
             cv = getattr(L, layer)
             if cv is not None:
                 p = save(cv, f'{name}-{layer}', args.out)

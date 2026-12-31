@@ -47,8 +47,6 @@ export interface DebugParams {
   narrationOff: boolean;
   /** `?clip=slash` with `?scene=rig`: contact sheet of one hero animation. */
   clip?: string;
-  /** `?env=garden` with `?scene=backdrops`: which environment to show first. */
-  env?: string;
   /** `?unlockAll=1`: every passage open on the passage screen. */
   unlockAll: boolean;
   /** `?autoCollect=1`: orbs collect themselves (accessibility setting, until Phase 5 settings). */
@@ -59,19 +57,12 @@ export interface DebugParams {
   map?: MapId;
   /** `?hero=girl`: draw this hero whatever the save says. */
   hero?: 'boy' | 'girl';
-  /**
-   * `?heroArt=pixel` (dev server only): draw the heroes from the old pixel-art sheets
-   * (src/assets/hero/hero.png, hero-girl.png) instead of the smooth ones, to compare.
-   */
-  heroArt?: 'pixel';
   /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
   name?: string;
   /** `?habits=off`: every foe just hits (no charges, burns or habit cards). */
   habitsOff: boolean;
   fast: boolean;
   freeze: boolean;
-  /** `?scene=foes&bakeoff=1`: show each rig foe once per finisher, side by side. */
-  bakeoff: boolean;
   fps: boolean;
 }
 
@@ -84,7 +75,6 @@ export function parseDebugParams(search: string): DebugParams {
   const result: DebugParams = {
     fast: flag('fast'),
     freeze: flag('freeze'),
-    bakeoff: flag('bakeoff'),
     fps: flag('fps'),
     narrationOff: p.get('narration') === 'off',
     autoCollect: flag('autoCollect'),
@@ -104,7 +94,6 @@ export function parseDebugParams(search: string): DebugParams {
 
   const hero = p.get('hero');
   if (hero === 'boy' || hero === 'girl') result.hero = hero;
-  if (p.get('heroArt') === 'pixel') result.heroArt = 'pixel';
 
   const name = p.get('name');
   if (name !== null) {
@@ -128,9 +117,6 @@ export function parseDebugParams(search: string): DebugParams {
 
   const clip = p.get('clip');
   if (clip && /^[a-zA-Z]{1,20}$/.test(clip)) result.clip = clip;
-
-  const env = p.get('env');
-  if (env && /^[a-z-]{1,20}$/.test(env)) result.env = env;
 
   const energy = p.get('energy');
   if (energy !== null && /^\d{1,2}$/.test(energy)) result.energy = Number(energy);

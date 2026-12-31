@@ -1,5 +1,5 @@
 {
-  "_readme": "Where the sword blade is in each hero frame, as [hiltX, hiltY, tipX, tipY] in cell pixels of src/assets/hero/hero.png (boy) and hero-girl.png (girl), measured from the cell's top-left corner. Rough is fine: scripts/art/paint_blade_glow.py snaps each line onto the blade's pixels. Re-mark after re-running process_hero.py if the cell size changes.",
+  "_readme": "Where the sword blade is in each hero frame, as [hiltX, hiltY, tipX, tipY] in cell pixels of art/hero-guides/hero.png (boy) and hero-girl.png (girl), measured from the cell's top-left corner. Rough is fine: scripts/art/paint_blade_glow.py snaps each line onto the blade's pixels. Re-mark after re-running process_hero.py if the cell size changes.",
   "boy": {
     "idle_0": [62, 90, 77, 99],
     "idle_1": [63, 90, 79, 99],

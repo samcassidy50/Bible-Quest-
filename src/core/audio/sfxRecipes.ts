@@ -224,7 +224,7 @@ export const SFX = {
       },
     ],
   },
-  // Attack voices for rig foes, one per body plan (scripts/art/foe_rig/, `voice` in the spec).
+  // Attack voices for foes without a recorded one (`voice` in core/content/foeArt.ts).
   /** Four-legged beasts: a low, breathy bellow. */
   foeBeast: {
     layers: [

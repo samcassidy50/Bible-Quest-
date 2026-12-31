@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS } from '../../src/content';
 
 const DIR = 'src/assets/scenes';
-/** John's pictures are still to be painted; until then its passages show their pixel backdrops. */
+/** John's pictures are still to be painted; until then its passages show a plain sky. */
 const waiting = (id: string) => id.startsWith('jhn-');
 
 describe('smooth backgrounds', () => {
