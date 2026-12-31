@@ -5,7 +5,7 @@ Paints the glow that lights up the hero's sword after a right answer.
     python3 scripts/art/paint_blade_glow.py            # both heroes
     python3 scripts/art/paint_blade_glow.py --preview  # also art/hero-blade-preview*.png
 
-Reads the hero sheets built by process_hero.py and art/hero-blades.json, which marks the blade
+Reads the pixel sheets in art/hero-guides/ (process_hero.py) and art/hero-blades.json, which marks the blade
 in every frame as a rough hilt→tip line. Each line is snapped onto the blade's pixels, the light
 pixels along it are the blade, and a soft gold glow is painted around them. The result is a
 second sheet with exactly the hero sheet's cells, so the game draws it as an overlay sprite on
@@ -35,9 +35,9 @@ ROOT = Path(__file__).resolve().parents[2]
 MARKS = ROOT / 'art' / 'hero-blades.json'
 OUT_TS = ROOT / 'src' / 'core' / 'anim' / 'heroBlade.ts'
 HEROES = {
-    'boy': (ROOT / 'src/assets/hero/hero.png', ROOT / 'src/core/anim/heroSheet.ts', 'hero-blade'),
+    'boy': (ROOT / 'art/hero-guides/hero.png', ROOT / 'src/core/anim/heroSheet.ts', 'hero-blade'),
     'girl': (
-        ROOT / 'src/assets/hero/hero-girl.png',
+        ROOT / 'art/hero-guides/hero-girl.png',
         ROOT / 'src/core/anim/heroGirlSheet.ts',
         'hero-girl-blade',
     ),

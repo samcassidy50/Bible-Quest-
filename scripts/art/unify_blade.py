@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gives the boy's sword the same two blade colours in every frame of src/assets/hero/hero.png.
+"""Gives the boy's sword the same two blade colours in every frame of art/hero-guides/hero.png.
 
 The strips were drafted separately, so the blade's light/shade mix drifted between idle and the
 attacks. For each frame this takes the blade line from art/hero-blades.json (snapped like the glow

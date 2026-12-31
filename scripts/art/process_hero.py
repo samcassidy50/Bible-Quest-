@@ -13,14 +13,14 @@ All frames are packed into equal cells with the feet on one baseline, so the gam
 anchor every frame at the same origin.
 
 Needs Pillow (pip install pillow). Outputs:
-  src/assets/hero/hero.png      sprite sheet (cells in a grid, row-major)
+  src/assets/hero/hero-smooth.png  the sheet the game draws (cells in a grid, row-major)
+  art/hero-guides/hero.png      pixel sheet with the same layout at native size (not in the game)
   src/core/anim/heroSheet.ts    frame names → indices, cell size and origin
-For the girl (--hero girl): src/assets/hero/hero-girl.png and src/core/anim/heroGirlSheet.ts.
-The game draws the smooth sheet: src/assets/hero/hero-smooth.png (girl: hero-girl-smooth.png),
-the same frames shrunk only to 3× native size and never snapped to the palette (ChatGPT's own
+For the girl (--hero girl): hero-girl-smooth.png, hero-girl.png and src/core/anim/heroGirlSheet.ts.
+The smooth sheet has the same frames, shrunk only to 3× native size and never snapped to the palette (ChatGPT's own
 shading, soft edges). Its cells are exactly 3× the pixel sheet's. The pixel sheet is still built:
-it sets the layout (cells, origin, frame placement), the blade glow is painted on it
-(paint_blade_glow.py), and `?heroArt=pixel` shows it on the dev server for comparison.
+it sets the layout (cells, origin, frame placement) and the blade glow is painted on it
+(paint_blade_glow.py).
 Her sheet has exactly the boy's frames in the boy's order, so every clip works for both; frames
 without art yet borrow another of her frames (GIRL_FALLBACKS).
 """
@@ -36,7 +36,7 @@ from PIL import Image, ImageChops, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / 'art' / 'hero-raw'
-OUT_PNG = ROOT / 'src' / 'assets' / 'hero' / 'hero.png'
+OUT_PNG = ROOT / 'art' / 'hero-guides' / 'hero.png'
 OUT_TS = ROOT / 'src' / 'core' / 'anim' / 'heroSheet.ts'
 PREVIEW = ROOT / 'art' / 'hero-preview.png'
 
@@ -643,7 +643,7 @@ def use_girl() -> None:
     global RAW, OUT_PNG, OUT_SMOOTH, OUT_TS, PREVIEW, IDLE_SOURCE_HEIGHT, STRIPS, STEEL, TUNIC_COLOURS
     order = boy_frame_order()
     RAW = ROOT / 'art' / 'hero-girl-raw'
-    OUT_PNG = ROOT / 'src' / 'assets' / 'hero' / 'hero-girl.png'
+    OUT_PNG = ROOT / 'art' / 'hero-guides' / 'hero-girl.png'
     OUT_SMOOTH = ROOT / 'src' / 'assets' / 'hero' / 'hero-girl-smooth.png'
     OUT_TS = ROOT / 'src' / 'core' / 'anim' / 'heroGirlSheet.ts'
     PREVIEW = ROOT / 'art' / 'hero-girl-preview.png'
