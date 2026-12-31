@@ -1,6 +1,7 @@
 """
 Puffer Toad (pride): a fat toad in a crooked crown of folded paper, nose in the air, that swells
-itself up. It belly-flops on the hero, and when beaten it lets go like a balloon and ends up small
+itself up. It belly-flops on the hero, or (`heavy`) holds a giant breath for a turn and lets it all
+out in one croak of wind, and when beaten it lets go like a balloon and ends up small
 and sheepish. Painted by paint_foes.py (`puffer-toad`); AI-drafted, needs human review.
 
 `puff` is the one number that matters: 0 is an ordinary fat toad, 1 is nearly a ball. Everything
@@ -109,7 +110,7 @@ def paint_crown(c: Canvas, at: At, flop: float = 0.0, small: float = 1.0) -> Non
 
 
 def paint_eye(c: Canvas, at: At, r: float, mode: str, look: Pt, far: bool = False) -> None:
-    """One bulging toad eye on its own bump. Modes: haughty (half shut), wide, shut, sheepish, dizzy."""
+    """One bulging toad eye on its own bump. Modes: haughty (half shut), wide, shut, sheepish, tired."""
     tones = FAR if far else SKIN
     c.solid(egg(at, 0, 0, r + 2, r + 1.6), tones, EDGE, lift=0.06)
     x, y = at(-0.8, 0.2)
@@ -126,8 +127,8 @@ def paint_eye(c: Canvas, at: At, r: float, mode: str, look: Pt, far: bool = Fals
     px, py = x + look[0] * rr * 0.45, y + look[1] * rr * 0.45
     c.put(fine(p for p in egg(At(px, py), 0, 0, pw + 0.4, ph + 0.4) if p in ball_), PUPIL)
     # The lid: heavy and level for scorn, sloping outward for a sheepish look, just a rim when wide.
-    drop = {'haughty': -0.3 if far else 0.0, 'sheepish': -0.35, 'wide': -0.95}.get(mode, 0.0)
-    slope = {'haughty': 0.12, 'sheepish': -0.5 if far else 0.5}.get(mode, 0.0)
+    drop = {'haughty': -0.3 if far else 0.0, 'sheepish': -0.35, 'tired': 0.05, 'wide': -0.95}.get(mode, 0.0)
+    slope = {'haughty': 0.12, 'sheepish': -0.5 if far else 0.5, 'tired': -0.35 if far else 0.35}.get(mode, 0.0)
     lid = [p for p in ball_ if p[1] + 0.5 < y + rr * drop + (p[0] - x) * slope]
     c.put(fine(lid), tones[3], EDGE)
     c.put(fine(p for p in lid if (p[0], p[1] + 1) in ball_ and (p[0], p[1] + 1) not in lid), EDGE)
@@ -178,13 +179,18 @@ def paint_toad(
     crown: tuple[float, float, float] | None = (0.0, 0.0, 0.0),
     flop: float = 0.6,
     grump: bool = False,
+    cheek: float = 0.0,
+    croak: float = 0.0,
+    pant: bool = False,
 ) -> At:
     """
     `puff` swells the body, `throat` the sac under the chin, `sx`/`sy` stretch and squash, `nose`
     lifts the snout, `ang` tips the whole toad (positive: onto its belly), `gape` opens the mouth,
     `pout` purses it round (blowing), `legs` is sit or splay (flung out: `arms` is how far
     the near arm, far arm and hind leg point down, -1..1),
-    `crown` is a push from its place (x, y, turn) or None. Returns where the mouth is.
+    `crown` is a push from its place (x, y, turn) or None. `cheek` blows out the cheek with held
+    breath, `croak` opens the mouth into a big round hole facing left, `pant` hangs the tongue out.
+    Returns where the mouth is.
     """
     rx = (27 + 15 * puff) * sx
     ry = (21 + 20 * puff) * sy
@@ -236,7 +242,17 @@ def paint_toad(
         c.put([H(u * hs, v * hs)], EDGE)
     # Mouth.
     lip = [(-18.6, 1.6), (-11, 5.2), (0, 6.2), (9, 4.6), (12.5, 0.8)]
-    if pout > 0:
+    if croak > 0:
+        # A great round hole at the end of the snout, lips stretched into a ring round it.
+        m = H.sub((-14 - 3 * croak) * hs, 3.5 * hs)
+        c.solid(egg(m, 0, 0, (7 + 5 * croak) * hs, (7 + 10 * croak) * hs), SKIN, EDGE, lift=0.14)
+        maw = egg(m, -2.2 * hs, 0.3, (4 + 4.4 * croak) * hs, (4.5 + 8.6 * croak) * hs)
+        c.put(fine(maw), MAW[0], EDGE)
+        c.put(fine(p for p in egg(m, 1.5 * hs, 0.3, (4 + 4.4 * croak) * hs, (4.5 + 8.6 * croak) * hs) if p in maw), MAW[1], EDGE)
+        c.put(fine(p for p in egg(m, 0, (4 + 8 * croak) * hs, 6 * croak * hs, 5 * croak * hs) if p in maw), TONGUE[0], EDGE)
+        c.put(fine(p for p in egg(m, -1.5 * hs, (3.4 + 7 * croak) * hs, 3 * croak * hs, 2 * croak * hs) if p in maw), TONGUE[1], EDGE)
+        c.put(fine(p for p in maw if any(q not in maw for q in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)))), EDGE)
+    elif pout > 0:
         m = H.sub(-19.5 * hs, 3.4 * hs)
         c.solid(egg(m, 0, 0, 4.4, 4.0), SKIN, EDGE, lift=0.15)
         c.put(fine(egg(m, -1.2, 0, 1.2 + pout, 1.4 + pout)), MAW[0], EDGE)
@@ -251,6 +267,10 @@ def paint_toad(
         c.put(fine(p for p in tongue if p in maw), TONGUE[0], EDGE)
         c.put(fine(p for p in egg(H, -6 * hs, (4 + 9 * gape) * hs, 4 * hs, 2 * gape * hs) if p in maw), TONGUE[1], EDGE)
         c.put(polyline([H(*q) for q in rim[:5]]), EDGE)
+        if pant:
+            tx, ty = H(-11 * hs, 5 * hs)
+            c.solid(tube([(tx + 3, ty - 1, 3.2), (tx, ty + 4, 3.4), (tx - 1, ty + 9, 3.0)]), [TONGUE[0], TONGUE[1]], MAW[0], bands=(0.45,), seam=MAW[1])
+            c.put(polyline([(tx + 1, ty + 2), (tx - 1, ty + 8)]), TONGUE[0])
     else:
         if eye == 'sheepish':
             lip = [(-18.6, 1.5), (-14, 4.6), (-8, 3.2), (-2, 5.4), (4, 3.0)]
@@ -258,6 +278,13 @@ def paint_toad(
             lip = [(-18.6, 4.6), (-11, 2.4), (0, 3.4), (8, 2.6), (12, 5.6)]
         c.put([p for p in curve([H(u * hs, v * hs) for u, v in lip])], EDGE)
         c.put([(p[0], p[1] + 1) for p in curve([H(u * hs, v * hs) for u, v in lip[1:4]])], SKIN[1], EDGE, only=head_px)
+
+    if cheek > 0:
+        # Held breath: the cheek stands out like a ball, with a smug, pinched smile pressed into it.
+        c.solid(egg(H, 1.5 * hs, 4.5 * hs, (7 + 5 * cheek) * hs, (5.5 + 4.5 * cheek) * hs), SKIN, EDGE, lift=0.16, seam=SKIN[1])
+        smirk = curve([H(u * hs, v * hs) for u, v in ((-18.6, 1.8), (-13, 4.8), (-7, 5.6), (-2.5, 3.6), (-1.2, 0.2))])
+        c.put(smirk, EDGE)
+        c.put([(p[0], p[1] + 1) for p in smirk[2:-5]], SKIN[1])
 
     # ── The paper crown, pushed back and crooked, then the near eye in front of it.
     if crown is not None:
@@ -273,7 +300,7 @@ def paint_toad(
         leg(c, [(q.x, q.y + 4 * k, 4 * k), (f.x + 2 * k, f.y - 3 * k, 3 * k)], f, SKIN, 1.15)
         c.solid(haunch, SKIN, EDGE, lift=0.05)
         c.put([(q.x + 3 * k, q.y - 4 * k), (q.x + 4 * k, q.y - 4 * k), (q.x - 3 * k, q.y - 1 * k)], WART[0])
-        a = B(-rx * 0.34, ry * 0.4)
+        a = B(-rx * 0.34, ry * (0.4 + 0.5 * max(0.0, puff - 1.05)))
         f = ground.sub(-rx * 0.34 - 7, -1)
         leg(c, [(a[0], a[1], 5 * k), (lerp(a[0], f.x, 0.4) + 3 * k, lerp(a[1], f.y, 0.5), 4.2 * k), (f.x + 2 * k, f.y - 3 * k, 3.4 * k)], f, SKIN)
     else:
@@ -281,7 +308,7 @@ def paint_toad(
         paddle(c, [(a[0], a[1], 7 * k), (a[0] + 9 * k, a[1] + t * 5 * k, 4.8 * k), (a[0] + 15 * k, a[1] + t * 13 * k, 3 * k)], SKIN, k * 1.1)
         a, t = B(-rx * 0.32, ry * 0.42), arms[0]
         paddle(c, [(a[0], a[1], 4.8 * k), (a[0] - 6 * k, a[1] + t * 6 * k, 4 * k), (a[0] - 14 * k, a[1] + t * 14 * k, 3 * k)], SKIN, k)
-    return H.sub(-21 * hs, 3 * hs)
+    return H.sub((-21 - 3 * croak) * hs, 3 * hs)
 
 
 def air(c: Canvas, x: float, y: float, dx: float, dy: float, n: int = 4, size: float = 3.4) -> None:
@@ -362,3 +389,57 @@ def death(c: Canvas, f: int) -> None:
     c.outline()
     paint_crown(c, At(*crown), 0.6)
     c.outline()
+
+
+HELD = dict(x=70, puff=1.5, throat=1.0, nose=0.42, cheek=1.0, look=(-0.7, 0.75))
+
+
+def heavy(state: str, f: int) -> Image.Image:
+    """The second attack: a giant breath held for a turn, then one enormous croak. It never leaves its spot."""
+    c = Canvas()
+    if state == 'charge':
+        if f < 4:
+            # Breathe out and lean in; gulp; gulp again; clap the mouth shut, too full.
+            paint_toad(c, **(
+                dict(x=68, puff=0.12, throat=0.1, nose=0.1, sx=1.06, sy=0.86, eye='haughty', pout=0.6),
+                dict(x=69, puff=0.55, throat=0.4, nose=0.35, sx=0.97, sy=1.05, eye='wide', look=(-0.6, -0.3), croak=0.35, crown=(0, 0, 0.12)),
+                dict(x=70, puff=1.1, throat=0.8, nose=0.5, sx=0.97, sy=1.04, eye='wide', look=(-0.6, -0.2), croak=0.5, crown=(0, 0, 0.18)),
+                dict(x=70, puff=1.6, throat=1.0, nose=0.52, sx=1.03, sy=0.97, eye='shut', cheek=1.15, crown=(0, -1, -0.12)),
+            )[f])
+        else:
+            # Trembling with held breath, and very pleased with itself.
+            i = f - 4
+            a = math.sin(i / 4 * math.tau)
+            paint_toad(c, **{**HELD, 'x': 70 + (-1, 1, -1, 1)[i], 'sx': 1 + 0.02 * a, 'sy': 1 - 0.02 * a, 'cheek': 1.0 + 0.12 * a, 'throat': 1.0 + 0.12 * a},
+                       crown=(0, (0, -1, 0, -1)[i], (0.05, -0.05, 0.05, -0.05)[i]))
+    elif state == 'heavy':
+        if f in (2, 3, 4):
+            # The croak: planted low, head thrust out, everything shaking.
+            i = f - 2
+            paint_toad(c, x=70 + (0, 1, -1)[i], puff=(1.16, 1.1, 1.22)[i], throat=(0.9, 1.15, 0.7)[i], nose=(0.02, 0.05, -0.02)[i], sx=(1.04, 1.06, 1.02)[i], sy=(0.92, 0.9, 0.94)[i],
+                       eye='shut', croak=(1.25, 1.4, 1.3)[i], crown=((7, -1, -0.5), (8, -1, -0.62), (7, -1, -0.42))[i], flop=0.0)
+        else:
+            paint_toad(c, **{
+                0: dict(x=70, puff=1.45, throat=1.0, nose=0.2, sx=1.08, sy=0.84, eye='shut', cheek=1.2, crown=(0, 0, 0.1)),
+                1: dict(x=74, puff=1.6, throat=1.2, nose=0.6, ang=-0.14, sx=0.97, sy=1.05, eye='wide', look=(-0.7, 0.3), cheek=1.25, crown=(0, 0, 0.15)),
+                5: dict(x=69, puff=0.5, throat=0.3, nose=0.05, sx=1.06, sy=0.84, eye='shut', croak=0.45, crown=(4, 0, -0.4)),
+                6: dict(x=68, puff=0.0, throat=-0.3, nose=-0.12, sx=1.2, sy=0.56, eye='tired', look=(-0.3, 0.8), gape=0.3, pant=True, crown=(1, 1, -0.25), flop=1.0),
+                7: dict(x=68, puff=0.0, throat=0.0, nose=0.12, sx=1.07, sy=0.84, eye='tired', look=(-0.5, 0.8), gape=0.2, pant=True, crown=(0, 0, -0.1), flop=0.8),
+            }[f])
+    else:
+        # Struck while full: knocked back and leaking, it claps its mouth shut and gulps itself round again.
+        m = paint_toad(c, **(
+            dict(x=78, puff=1.35, throat=0.7, nose=0.3, ang=-0.16, sx=0.94, sy=1.04, eye='shut', croak=0.3, crown=(4, -1, -0.45)),
+            dict(x=80, puff=1.05, throat=0.5, nose=0.2, ang=-0.12, sx=1.05, sy=0.9, eye='shut', croak=0.3, crown=(5, -1, -0.5)),
+            dict(x=78, puff=0.8, throat=0.3, nose=0.2, ang=-0.05, eye='wide', look=(-0.7, 0.5), croak=0.2, crown=(3, 0, -0.35)),
+            dict(x=75, puff=0.78, throat=0.5, nose=0.3, sx=1.04, sy=0.94, eye='wide', look=(-0.7, 0.5), cheek=0.7, crown=(2, 0, -0.2)),
+            dict(x=73, puff=0.95, throat=0.6, nose=0.45, sx=0.98, sy=1.03, eye='wide', look=(-0.6, -0.2), croak=0.4),
+            dict(x=71, puff=1.25, throat=0.9, nose=0.5, eye='wide', look=(-0.6, -0.2), croak=0.45, crown=(0, 0, 0.1)),
+            dict(x=70, puff=1.56, throat=1.1, nose=0.48, sx=1.02, sy=0.98, eye='shut', cheek=1.1),
+            dict(HELD),
+        )[f])
+        if f < 3:
+            air(c, m.x - 9, m.y + 2, -(26, 22, 12)[f], -(7, 4, 0)[f], n=4, size=(6, 5, 3.4)[f])
+    c.outline()
+    im = c.image(208, 40, 64)
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
