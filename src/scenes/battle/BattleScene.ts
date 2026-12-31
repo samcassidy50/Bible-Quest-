@@ -47,7 +47,7 @@ import { BlessingStone, STONE_HINT_MS, type StoneContent } from './BlessingStone
 import { ResultPanel } from './ResultPanel';
 import type { ReviveData } from './ReviveScene';
 import { ArmorPage } from './ArmorPage';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { Backdrop } from '../backdrop/Backdrop';
 import { loadSceneArt } from '../backdrop/sceneArt';
@@ -554,7 +554,7 @@ export class BattleScene extends Phaser.Scene {
     const { width: W, height: H } = this.scale.gameSize;
     // Full-screen blocker so nothing under the prompt can be tapped.
     const dim = this.add.rectangle(0, 0, W * 3, H * 3, 0x000000, 0.55).setInteractive();
-    const panel = pixelBox(this, UI.panel, 0, 0, 520, 260);
+    const panel = panelBox(this, 0, 0, 520, 260);
     const title = this.add
       .text(0, -70, 'Leave this battle?', {
         fontFamily: FONT_TITLE,
@@ -1352,7 +1352,7 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5, 0);
     line.setY(tag.height + 6);
     const bh = line.y + line.height + 64;
-    const bubbleBg = pixelBox(this, UI.panel, 0, bh / 2 - 32, bw, bh);
+    const bubbleBg = panelBox(this, 0, bh / 2 - 32, bw, bh);
     const bubble = this.add
       .container(W / 2, this.insets.top + 48, [bubbleBg, tag, line])
       .setDepth(153)

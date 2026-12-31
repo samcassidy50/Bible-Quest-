@@ -26,7 +26,7 @@ import { addBeam, addGlow, GOLD_RGB } from '../fx/light';
 import { EnergyCount } from '../icons';
 import { Orb } from '../scripture/Orb';
 import { Button } from '../ui/Button';
-import { pixelBox, UI, type UiBox } from '../ui/pixelUi';
+import { type UiBox, panelBox } from '../ui/pixelUi';
 import {
   FONT_READ,
   FONT_TITLE,
@@ -784,7 +784,7 @@ export class IntroScene extends Phaser.Scene {
     this.bubbleText.setText(text);
     const bh = this.bubbleText.height + 84;
     this.bubbleBg?.destroy();
-    this.bubbleBg = pixelBox(this, UI.panel, 0, bh / 2, bw, bh);
+    this.bubbleBg = panelBox(this, 0, bh / 2, bw, bh);
     this.bubble.addAt(this.bubbleBg, 0);
     this.bubbleName.setPosition(0, 14);
     this.bubbleText.setPosition(0, 44);

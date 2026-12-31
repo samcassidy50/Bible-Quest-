@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { FONT_PIXEL, FONT_READ, tweenAsync } from '../util';
+import { FONT_HEADING, FONT_READ, tweenAsync } from '../util';
 import { iconSprite } from '../icons';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import type { MoveCard } from './moveInfo';
 
 const INK = '#4a2c12';
@@ -32,10 +32,10 @@ export class HabitCard extends Phaser.GameObjects.Container {
         .setOrigin(0.5);
 
     const dim = scene.add.rectangle(0, 0, width * 2, height * 2, 0x05030d, 0.55).setInteractive();
-    const panel = pixelBox(scene, UI.panel, 0, 0, W, H);
+    const panel = panelBox(scene, 0, 0, W, H);
     const title = scene.add
       .text(0, -H / 2 + 56, info.title, {
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_HEADING,
         fontSize: '56px',
         fontStyle: 'bold',
         color: '#f4c95d',

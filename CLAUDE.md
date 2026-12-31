@@ -110,7 +110,8 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 
 ### Cards and menus
 
-- Every card and menu frame is one smooth picture, `src/assets/ui/panel-smooth.webp`, painted by `python scripts/art/paint_ui.py` (needs Pillow, numpy and scipy) and stretched to size by `pixelBox(scene, UI.panel, …)` in `src/scenes/ui/pixelUi.ts`. Never edit it by hand.
+- The card and menu frame, the stars and the bouncing hint arrow are smooth pictures in `src/assets/ui/`, painted by `python scripts/art/paint_ui.py` (needs Pillow, numpy and scipy); never edit them by hand. Draw them with `panelBox` and `starImage` in `src/scenes/ui/pixelUi.ts`. Buttons (`src/scenes/ui/Button.ts`, or `buttonBox` for a plain plate) are drawn there in code: a glossy face of any colour in a gold rim.
+- Headings and map buttons use Almendra (`FONT_HEADING` and `FONT_TITLE` in `src/scenes/util.ts`), body text the phone's own font.
 
 ### Title screen
 

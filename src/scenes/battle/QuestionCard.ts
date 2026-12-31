@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { pixelBox, UI, type UiBox } from '../ui/pixelUi';
+import { type UiBox, panelBox } from '../ui/pixelUi';
 import type { Question } from '../../core/content/types';
 import { Button } from '../ui/Button';
 import { FONT_READ, FONT_VERSE, tweenAsync, wait } from '../util';
@@ -78,7 +78,7 @@ export class QuestionCard extends Phaser.GameObjects.Container {
     this.feedbackTop = top + answersH + 18;
 
     const backdrop = scene.add.rectangle(0, 0, W * 2, H * 2, 0x05030d, 0.6).setInteractive();
-    const card = pixelBox(scene, UI.panel, 0, 0, cw, ch);
+    const card = panelBox(scene, 0, 0, cw, ch);
     this.card = card;
 
     this.add([backdrop, card, prompt]);
@@ -278,7 +278,7 @@ export class QuestionCard extends Phaser.GameObjects.Container {
     const end = Math.max(this.cardH / 2, bottom);
     const extra = end - this.cardH / 2;
     if (extra <= 0) return end;
-    const box = pixelBox(this.scene, UI.panel, 0, (top + end) / 2, this.cardW, end - top);
+    const box = panelBox(this.scene, 0, (top + end) / 2, this.cardW, end - top);
     this.addAt(box, this.getIndex(this.card));
     this.card.destroy();
     this.card = box;

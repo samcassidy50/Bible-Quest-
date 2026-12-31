@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FONT_UI } from '../util';
 import { sfx } from '../../services/sfx';
-import { pixelBox, UI, type UiBox } from './pixelUi';
+import { buttonBox, buttonTexture } from './pixelUi';
 import { drawGoldRing } from './goldFrame';
 
 export interface ButtonOptions {
@@ -27,14 +27,14 @@ export interface ButtonOptions {
 
 /**
  * Button with a generous transparent hit area and press feedback. Round buttons (radius =
- * width / 2, the battle actions) are drawn as vector circles; every other button is the pixel-art
- * button (scenes/ui/pixelUi.ts) tinted to its fill colour.
+ * width / 2, the battle actions) are drawn as vector circles; every other button has the
+ * gold-rimmed body drawn in scenes/ui/pixelUi.ts.
  * The hit area is a child rectangle, which avoids Container hit-area offset quirks.
  */
 export class Button extends Phaser.GameObjects.Container {
   private readonly bg: Phaser.GameObjects.Graphics;
-  /** The pixel-art body (null for round buttons). */
-  private readonly pixel: UiBox | null;
+  /** The gold-rimmed body (null for round buttons). */
+  private readonly plate: Phaser.GameObjects.Image | null;
   readonly label: Phaser.GameObjects.Text;
   private readonly hit: Phaser.GameObjects.Rectangle;
   private fill: number;
@@ -50,7 +50,7 @@ export class Button extends Phaser.GameObjects.Container {
     this.fill = opts.fill;
     this.bg = scene.add.graphics();
     const round = opts.width === opts.height && (opts.radius ?? 0) >= opts.width / 2;
-    this.pixel = round ? null : pixelBox(scene, UI.button, 0, 0, opts.width, opts.height);
+    this.plate = round ? null : buttonBox(scene, 0, 0, opts.width, opts.height, opts.fill);
     this.label = scene.add
       .text(0, 0, opts.label, {
         fontFamily: opts.fontFamily ?? FONT_UI,
@@ -61,7 +61,7 @@ export class Button extends Phaser.GameObjects.Container {
         wordWrap: { width: opts.width - 24, useAdvancedWrap: true },
       })
       .setOrigin(0.5);
-    if (this.pixel) this.label.setStroke('#1d1838', 5);
+    if (this.plate) this.label.setStroke('#1d1838', 5);
     const icon = opts.icon
       ? scene.add.sprite(0, 0, opts.icon.texture, opts.icon.frame).setScale(opts.icon.scale)
       : null;
@@ -78,7 +78,7 @@ export class Button extends Phaser.GameObjects.Container {
     this.hit.on('pointerup', () => this.setScale(1));
     this.hit.on('pointerout', () => this.setScale(1));
     const parts: Phaser.GameObjects.GameObject[] = [this.bg];
-    if (this.pixel) parts.push(this.pixel);
+    if (this.plate) parts.push(this.plate);
     parts.push(this.label);
     if (icon) parts.push(icon);
     parts.push(this.hit);
@@ -106,8 +106,9 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   private draw(): void {
-    if (this.pixel) {
-      this.pixel.setTint(lighten(this.fill));
+    if (this.plate) {
+      const { width, height } = this.opts;
+      this.plate.setTexture(buttonTexture(this.scene, width, height, this.fill));
       return;
     }
     const { width: w, height: h } = this.opts;
@@ -123,15 +124,4 @@ export class Button extends Phaser.GameObjects.Container {
       .lineStyle(3, this.opts.stroke ?? 0xffffff, this.opts.strokeAlpha ?? 0.35)
       .strokeRoundedRect(-w / 2, -h / 2, w, h, r);
   }
-}
-
-/** The grey pixel button is darker than white, so lift the tint a little to keep the colour true. */
-function lighten(color: number): number {
-  const c = Phaser.Display.Color.IntegerToColor(color);
-  const k = 1.15;
-  return Phaser.Display.Color.GetColor(
-    Math.min(255, c.red * k),
-    Math.min(255, c.green * k),
-    Math.min(255, c.blue * k),
-  );
 }

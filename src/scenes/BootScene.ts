@@ -8,7 +8,7 @@ import { loadIconsSheet } from './icons';
 import { loadRunesSheet } from './runeIcon';
 import { loadItemArt, useNearestFilterForItemArt } from './itemArt';
 import { loadFoeSheets, useNearestFilterForFoes } from './battle/FoeSprite';
-import { loadPixelUi, useNearestFilterForUi } from './ui/pixelUi';
+import { loadPixelUi } from './ui/pixelUi';
 import { loadMapArt, useNearestFilterForMapArt } from './map/mapArt';
 
 /** Loads assets (the hero sprite sheet, painted backdrop layers) and routes to the first scene, honouring `?scene=`. */
@@ -36,7 +36,6 @@ export class BootScene extends Phaser.Scene {
     useNearestFilterForItems(this.textures);
     useNearestFilterForItemArt(this.textures);
     useNearestFilterForFoes(this.textures);
-    useNearestFilterForUi(this.textures);
     useNearestFilterForMapArt(this.textures);
     const debug = this.registry.get('debug') as DebugParams;
     const target = debug.scene && debug.scene !== 'boot' ? debug.scene : 'title';

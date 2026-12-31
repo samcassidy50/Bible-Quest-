@@ -9,7 +9,7 @@ import { Backdrop } from '../backdrop/Backdrop';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
 import { BACK_FILL } from './menuFrame';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
 import { COLOR } from '../battle/actionInfo';
 
@@ -62,7 +62,7 @@ export class HeroSelectScene extends Phaser.Scene {
       const cx = W / 2 + (i === 0 ? -1 : 1) * (cardW / 2 + 40);
       const chosen = current === kind;
       if (chosen) this.add.circle(cx, cy, cardW * 0.62, COLOR.gold, 0.35);
-      const card = pixelBox(this, UI.panel, cx, cy, cardW, cardH);
+      const card = panelBox(this, cx, cy, cardW, cardH);
       const hero = new HeroSprite(this, cx, cy + 90, kind).setScale(HERO_SCALE * 1.25);
       hero.frozen = this.frozen;
       hero.loop('idle');

@@ -16,7 +16,7 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox, starImage } from '../ui/pixelUi';
 import { enableTextScroll, scrolled, scrolls, type ScrollingText } from '../ui/textScroll';
 import { FONT_READ, FONT_UI, FONT_VERSE } from '../util';
 import {
@@ -204,9 +204,7 @@ export class CardsScene extends Phaser.Scene {
     const window = cardWindow(this, x, top + h / 2, SMALL, card);
     if (card.lit)
       for (let i = 0; i < 3; i++)
-        this.add
-          .image(x + (i - 1) * 32, top + h - 12, i < card.stars ? UI.star : UI.starEmpty)
-          .setAlpha(i < card.stars ? 1 : 0.9);
+        starImage(this, x + (i - 1) * 32, top + h - 12, 32, i < card.stars);
     const title = ENCOUNTERS.find((e) => e.id === card.id)!.title;
     this.plaque(
       x,
@@ -372,7 +370,7 @@ export class CardsScene extends Phaser.Scene {
 
     const x = insets.left + 36 + windowW + 32;
     const w = W - insets.right - 24 - x;
-    pixelBox(this, UI.panel, x + w / 2, TOP + h / 2, w, h);
+    panelBox(this, x + w / 2, TOP + h / 2, w, h);
     const left = x + PAGE_FRAME + 4;
     const right = x + w - PAGE_FRAME - 4;
     this.add.text(left, TOP + PAGE_FRAME - 4, e.reference, {
@@ -382,11 +380,7 @@ export class CardsScene extends Phaser.Scene {
       color: '#8a5a00',
     });
     for (let i = 0; i < 3; i++)
-      this.add.image(
-        right - 16 - (2 - i) * 34,
-        TOP + PAGE_FRAME + 10,
-        i < card.stars ? UI.star : UI.starEmpty,
-      );
+      starImage(this, right - 16 - (2 - i) * 34, TOP + PAGE_FRAME + 10, 32, i < card.stars);
     this.add
       .rectangle(left, TOP + PAGE_FRAME + 38, right - left, 3, 0x4a2c12, 0.3)
       .setOrigin(0, 0.5);

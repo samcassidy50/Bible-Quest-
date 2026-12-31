@@ -31,7 +31,7 @@ import {
 } from '../../services/narration';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { updateTestState } from '../../services/testHooks';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import { quickTestOn } from '../quickTest';
 import { COLOR } from '../battle/actionInfo';
 import { Fighter } from '../battle/Fighter';
@@ -586,7 +586,7 @@ export class ScriptureScene extends Phaser.Scene {
     // As tall as the verses, but never past the banner: a long section scrolls inside the panel.
     const top = this.insets.top + 110;
     const ph = Math.min(text.height + 100, H - BANNER_H - 12 - top);
-    const bg = pixelBox(this, UI.panel, 0, ph / 2, pw, ph);
+    const bg = panelBox(this, 0, ph / 2, pw, ph);
     this.fullText = this.add.container(W / 2, top, [bg, title, text]).setDepth(35);
     const room = ph - 66 - 24;
     const clip = this.make.graphics({}, false).fillRect(W / 2 - pw / 2, top + 60, pw, room + 6);

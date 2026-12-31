@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { buttonBox, panelBox } from '../ui/pixelUi';
 
 /** Parchment tint for the pixel name plates. */
 const PLATE = 0xfff0c8;
@@ -42,7 +42,7 @@ import { recordNameShown, updateTestState } from '../../services/testHooks';
 import { HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { currentHeroName } from '../hero/heroName';
 import { Button } from '../ui/Button';
-import { FONT_PIXEL, FONT_READ, tweenAsync, wait } from '../util';
+import { FONT_HEADING, FONT_READ, tweenAsync, wait } from '../util';
 import { CAVE_TEXTURE, MAP_ART_SCALE, mapTexture } from './mapArt';
 import { dashedPath, pointAlong } from '../../core/map/roads';
 
@@ -268,7 +268,7 @@ export class MapScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const w = Math.max(title.width, sub.width) + 40;
-    const plate = pixelBox(this, UI.button, 0, 0, w, 74).setTint(PLATE);
+    const plate = buttonBox(this, 0, 0, w, 74, PLATE);
     const post = this.add.rectangle(0, 58, 10, 50, 0x6b4a22).setStrokeStyle(2, INK);
     // Above the fork, clear of the hero who waits there and of the neighbouring name plates.
     return this.add.container(fork.x + 20, fork.y - 230, [post, plate, title, sub]).setDepth(15);
@@ -292,7 +292,7 @@ export class MapScene extends Phaser.Scene {
       .text(0, 14, 'Tap to travel ▶', { fontFamily: FONT_READ, fontSize: '16px', color: '#6b4a22' })
       .setOrigin(0.5);
     const w = Math.max(title.width, sub.width) + 36;
-    const plate = pixelBox(this, UI.button, 0, 0, w, 66).setTint(PLATE);
+    const plate = buttonBox(this, 0, 0, w, 66, PLATE);
     const post = this.add.rectangle(0, 56, 10, 48, 0x6b4a22).setStrokeStyle(2, INK);
     const hit = this.add.rectangle(0, 10, w, 110, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
@@ -334,7 +334,7 @@ export class MapScene extends Phaser.Scene {
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, PLATE_Y, label.width + 22, 26).setTint(PLATE);
+    const plate = buttonBox(this, 0, PLATE_Y, label.width + 22, 26, PLATE);
     const stars = progress.save.completed[node.id]?.stars ?? 0;
     const starText = this.add
       .text(0, PLATE_Y + 21, state === 'done' ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '', {
@@ -402,7 +402,7 @@ export class MapScene extends Phaser.Scene {
       return o;
     };
 
-    fixed(pixelBox(this, UI.button, W / 2, ins.top + 41, 480, 63).setTint(PLATE));
+    fixed(buttonBox(this, W / 2, ins.top + 41, 480, 63, PLATE));
     fixed(
       this.add
         .text(W / 2, ins.top + 41, this.world.title, {
@@ -431,7 +431,7 @@ export class MapScene extends Phaser.Scene {
     fixed(
       this.add
         .text(stars.x - stars.width - 22, ins.top + 41, name, {
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fontSize: '26px',
           fontStyle: 'bold',
           color: '#fdf6e3',
@@ -452,7 +452,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label: `🗺️ ${worldMap(next).short}`,
           fontSize: 19,
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fill: 0x6b4a22,
           onTap: () => !this.revealing && this.switchTo(next),
         }),
@@ -477,7 +477,7 @@ export class MapScene extends Phaser.Scene {
           radius: 28,
           label,
           fontSize: 20,
-          fontFamily: FONT_PIXEL,
+          fontFamily: FONT_HEADING,
           fill,
           onTap: () => this.scene.start(key),
         }),
@@ -534,7 +534,7 @@ export class MapScene extends Phaser.Scene {
     const cw = 560;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
+    const bg = panelBox(this, 0, 0, cw, ch);
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, enc.title, {
       fontFamily: FONT_READ,
       fontSize: '30px',
@@ -562,7 +562,7 @@ export class MapScene extends Phaser.Scene {
       radius: 36,
       label: done ? 'Play again' : 'Begin',
       fontSize: 26,
-      fontFamily: FONT_PIXEL,
+      fontFamily: FONT_HEADING,
       fill: 0x27ae60,
       onTap: () => this.begin(id),
     });
@@ -599,7 +599,7 @@ export class MapScene extends Phaser.Scene {
         color: INK_TEXT,
       })
       .setOrigin(0.5);
-    const plate = pixelBox(this, UI.button, 0, PLATE_Y + 6, label.width + 22, 26).setTint(PLATE);
+    const plate = buttonBox(this, 0, PLATE_Y + 6, label.width + 22, 26, PLATE);
     const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
     hit.on('pointerup', () => {
       if (this.drag.moved || this.revealing) return;
@@ -628,7 +628,7 @@ export class MapScene extends Phaser.Scene {
     const cw = 600;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = pixelBox(this, UI.panel, 0, 0, cw, ch);
+    const bg = panelBox(this, 0, 0, cw, ch);
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, trial.title, {
       fontFamily: FONT_READ,
       fontSize: '28px',

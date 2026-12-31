@@ -16,8 +16,8 @@ import { sfx } from '../../services/sfx';
 import { updateTestState } from '../../services/testHooks';
 import { recipeIcon, runeHex, runeIcon } from '../runeIcon';
 import { Button } from '../ui/Button';
-import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
-import { FONT_PIXEL, FONT_UI, tweenAsync, wait } from '../util';
+import { PANEL_INK, panelBox } from '../ui/pixelUi';
+import { FONT_HEADING, FONT_UI, tweenAsync, wait } from '../util';
 import { center, menuFrame } from './menuFrame';
 import { forgeHearth, loadForgeFire, type ForgeFire } from './forgeFire';
 import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
@@ -105,13 +105,13 @@ export class ForgeScene extends Phaser.Scene {
     const top = insets.top + 96;
     const bottom = H - insets.bottom - 16;
     const bookX = bookRight - bookW / 2;
-    pixelBox(this, UI.panel, bookX, (top + bottom) / 2, bookW, bottom - top);
+    panelBox(this, bookX, (top + bottom) / 2, bookW, bottom - top);
     this.add
       .text(bookX, top + 20, `Recipes found: ${known.length} of ${RECIPE_IDS.length}`, {
         fontFamily: FONT_UI,
         fontSize: '20px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       })
       .setOrigin(0.5, 0);
     const listTop = top + 54;
@@ -125,7 +125,7 @@ export class ForgeScene extends Phaser.Scene {
     const panelW = Math.min(W - bookRight - insets.right - 40, 560);
     const panelX = fireX;
     const panelY = top + 100;
-    pixelBox(this, UI.panel, panelX, panelY, panelW, 200);
+    panelBox(this, panelX, panelY, panelW, 200);
     const sel = this.selected;
     if (!sel) {
       this.add
@@ -133,7 +133,7 @@ export class ForgeScene extends Phaser.Scene {
           fontFamily: FONT_UI,
           fontSize: '22px',
           fontStyle: 'bold',
-          color: PIXEL_INK,
+          color: PANEL_INK,
           align: 'center',
         })
         .setOrigin(0.5);
@@ -158,7 +158,7 @@ export class ForgeScene extends Phaser.Scene {
     if (!found) {
       recipeIcon(this, left + 12, y, h * 0.8, null);
       this.add
-        .text(left + 32, y, '???', { fontFamily: FONT_PIXEL, fontSize: '22px', color: SOFT_INK })
+        .text(left + 32, y, '???', { fontFamily: FONT_HEADING, fontSize: '22px', color: SOFT_INK })
         .setOrigin(0, 0.5);
       return;
     }
@@ -180,7 +180,7 @@ export class ForgeScene extends Phaser.Scene {
           .text(ix, y, '+', {
             fontFamily: FONT_UI,
             fontSize: '18px',
-            color: PIXEL_INK,
+            color: PANEL_INK,
           })
           .setOrigin(0.5);
         ix += icon * 0.78;
@@ -204,7 +204,7 @@ export class ForgeScene extends Phaser.Scene {
     const item = RUNES[r.output.kind].item;
     this.add
       .text(px, py - 70, out.name, {
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_HEADING,
         fontSize: '30px',
         fontStyle: 'bold',
         color: runeHex(item),
@@ -216,7 +216,7 @@ export class ForgeScene extends Phaser.Scene {
       .text(px, py - 42, `${out.effect}  ·  ${ITEMS[item].name}`, {
         fontFamily: FONT_UI,
         fontSize: '18px',
-        color: PIXEL_INK,
+        color: PANEL_INK,
         align: 'center',
         wordWrap: { width: pw - 40 },
       })

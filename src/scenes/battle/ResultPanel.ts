@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
-import { FONT_PIXEL, FONT_READ, tweenAsync } from '../util';
+import { FONT_HEADING, FONT_READ, tweenAsync } from '../util';
 import { COLOR } from './actionInfo';
 import { heroNameLine } from '../hero/heroName';
-import { pixelBox, UI, UI_SCALE } from '../ui/pixelUi';
+import { UI_SCALE, panelBox, starImage } from '../ui/pixelUi';
 
 /** Dark brown ink for text on the parchment panel. */
 const INK = '#4a2c12';
@@ -27,11 +27,11 @@ export class ResultPanel extends Phaser.GameObjects.Container {
     const ph = 140 * UI_SCALE;
 
     const backdrop = scene.add.rectangle(0, 0, W * 2, H * 2, 0x05030d, 0.65).setInteractive();
-    const panel = pixelBox(scene, UI.panel, 0, 0, pw, ph);
+    const panel = panelBox(scene, 0, 0, pw, ph);
 
     const title = scene.add
       .text(0, -ph / 2 + 66, victory ? 'Victory!' : 'Try again!', {
-        fontFamily: FONT_PIXEL,
+        fontFamily: FONT_HEADING,
         fontSize: '92px',
         fontStyle: 'bold',
         color: victory ? '#f4c95d' : '#c9a36b',
@@ -76,13 +76,11 @@ export class ResultPanel extends Phaser.GameObjects.Container {
     this.add([backdrop, panel, title, detail, this.primaryButton, this.secondaryButton]);
 
     if (victory && stats.stars) {
-      // The pack's look: a big star in the middle, smaller ones either side.
+      // A big star in the middle, smaller ones either side.
       const y = -ph / 2 + 150;
       [-1, 0, 1].forEach((side, i) => {
-        const star = scene.add
-          .image(side * 92, y + (side ? 6 : 0), i < stats.stars! ? UI.star : UI.starEmpty)
-          .setScale(side ? 2.4 : UI_SCALE);
-        this.add(star);
+        const lit = i < stats.stars!;
+        this.add(starImage(scene, side * 92, y + (side ? 6 : 0), side ? 72 : 92, lit));
       });
       detail.setY(-ph / 2 + 210);
       if (stats.newBest) {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-700.css';
+import '@fontsource/almendra/latin-400.css';
+import '@fontsource/almendra/latin-700.css';
 import { COLORS, DESIGN_HEIGHT, DESIGN_WIDTH, TEST_HOOKS_ENABLED } from './config';
 import { parseDebugParams, type DebugParams } from './core/debugParams';
 import { randomSeed } from './core/rng';
@@ -34,10 +34,10 @@ import { forgetStartData } from './scenes/sceneData';
 async function start(): Promise<void> {
   await initPlatform();
   await progress.load();
-  // Canvas text can't wait for a web font, so load the pixel font before any scene draws.
+  // Canvas text can't wait for a web font, so load the heading font before any scene draws.
   await Promise.all([
-    document.fonts.load('400 32px "Pixelify Sans"'),
-    document.fonts.load('700 32px "Pixelify Sans"'),
+    document.fonts.load('400 32px Almendra'),
+    document.fonts.load('700 32px Almendra'),
   ]).catch(() => undefined);
 
   const debug: DebugParams = TEST_HOOKS_ENABLED

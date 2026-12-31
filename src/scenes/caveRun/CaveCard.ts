@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { CaveQuestion } from '../../core/caveRun/caveRun';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import { FONT_READ, tweenAsync } from '../util';
 
 const ANSWER_FILL = 0x3c3366;
@@ -51,7 +51,7 @@ export class CaveCard extends Phaser.GameObjects.Container {
     super(scene, W / 2, top + cardH / 2);
     this.cardH = cardH;
     prompt.setY(-cardH / 2 + pad);
-    this.add([pixelBox(scene, UI.panel, 0, 0, cw, cardH), prompt]);
+    this.add([panelBox(scene, 0, 0, cw, cardH), prompt]);
     const rowW = n * btnW + (n - 1) * gap;
     const y = -cardH / 2 + pad + prompt.height + 20 + btnH / 2;
     question.choices.forEach((choice, i) => {

@@ -19,7 +19,7 @@ import { ACTION_INFO } from '../battle/actionInfo';
 import { ITEM_ART_CELL, itemArtSprite } from '../itemArt';
 import { runeHex, runeIcon } from '../runeIcon';
 import { Button } from '../ui/Button';
-import { PIXEL_INK, pixelBox, UI } from '../ui/pixelUi';
+import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { pulseGlow } from '../ui/pulseGlow';
 import { FONT_UI } from '../util';
 import { center, menuFrame } from './menuFrame';
@@ -119,7 +119,7 @@ export class RunesScene extends Phaser.Scene {
       const y0 = cy - cardH / 2;
       // One parchment card per item: the picture on a soft glow, then its name, slots and news
       // under a divider. Locked items are greyed.
-      const card = pixelBox(this, UI.panel, cx, cy, cardW, cardH);
+      const card = panelBox(this, cx, cy, cardW, cardH);
       if (!open) card.setTint(0xc4b8a2);
       if (open)
         this.add.circle(cx, y0 + picH / 2 + 8, (ITEM_ART_CELL * artScale) / 2, 0xfff1b0, 0.7);
@@ -137,7 +137,7 @@ export class RunesScene extends Phaser.Scene {
           fontFamily: FONT_UI,
           fontSize: '36px',
           fontStyle: 'bold',
-          color: open ? PIXEL_INK : SOFT_INK,
+          color: open ? PANEL_INK : SOFT_INK,
         })
         .setOrigin(0.5);
       // Long names (Breastplate) shrink to fit the panel rather than spill over its edge.
@@ -218,7 +218,7 @@ export class RunesScene extends Phaser.Scene {
 
     // Left: the item and its two slots.
     const lx = x0 + leftW / 2;
-    const card = pixelBox(this, UI.panel, lx, top + panelH / 2, leftW, panelH);
+    const card = panelBox(this, lx, top + panelH / 2, leftW, panelH);
     if (!open) card.setTint(0x9a9080);
     // The item picture big and centred, its name under it, then its two slots.
     itemArtSprite(this, item, DETAIL_SCALE).setPosition(
@@ -230,7 +230,7 @@ export class RunesScene extends Phaser.Scene {
         fontFamily: FONT_UI,
         fontSize: '30px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       })
       .setOrigin(0.5, 0);
 
@@ -269,7 +269,7 @@ export class RunesScene extends Phaser.Scene {
             {
               fontFamily: FONT_UI,
               fontSize: '15px',
-              color: rune ? PIXEL_INK : SOFT_INK,
+              color: rune ? PANEL_INK : SOFT_INK,
               align: 'center',
               wordWrap: { width: SLOT + 20, useAdvancedWrap: true },
             },
@@ -284,14 +284,14 @@ export class RunesScene extends Phaser.Scene {
 
     // Right: the blessings for this item still in the bag.
     const rx = x0 + leftW + gap;
-    pixelBox(this, UI.panel, rx + rightW / 2, top + panelH / 2, rightW, panelH);
+    panelBox(this, rx + rightW / 2, top + panelH / 2, rightW, panelH);
     const bag = runes.filter((r) => !r.slot);
     this.add
       .text(rx + 28, top + 26, `${ITEMS[item].name} blessings in your bag (${bag.length})`, {
         fontFamily: FONT_UI,
         fontSize: '21px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       })
       .setOrigin(0, 0);
     // One row per kind of blessing (each item takes two kinds), with how many are waiting: a long
@@ -326,7 +326,7 @@ export class RunesScene extends Phaser.Scene {
         .text(rx + 114, y + 2, label.effect, {
           fontFamily: FONT_UI,
           fontSize: '16px',
-          color: PIXEL_INK,
+          color: PANEL_INK,
         })
         .setOrigin(0, 0);
       hit.setInteractive({ useHandCursor: true }).on('pointerup', () => this.tapBag(item, r.id));

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { pixelBox, UI } from '../ui/pixelUi';
+import { panelBox } from '../ui/pixelUi';
 import type { SpecialId } from '../../core/battle/types';
 import { TUNING } from '../../core/battle/tuning';
 import type { Insets } from '../../services/safeArea';
@@ -28,7 +28,7 @@ export class ArmorPage extends Phaser.GameObjects.Container {
 
     const cw = Math.min(W - insets.left - insets.right - 48, 860);
     const ch = Math.min(H - insets.top - insets.bottom - 48, 400);
-    const bg = pixelBox(scene, UI.panel, 0, 0, cw, ch);
+    const bg = panelBox(scene, 0, 0, cw, ch);
 
     // The item on a soft glow on the left; the words on the right.
     const ix = -cw / 2 + 150;

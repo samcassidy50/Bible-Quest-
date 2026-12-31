@@ -14,7 +14,7 @@ import { HERO_SCALE, HeroSprite, currentHero } from '../hero/HeroSprite';
 import { iconSprite, type IconId } from '../icons';
 import { Button } from '../ui/Button';
 import { drawGoldBar, drawGlossyFill, drawGoldRing } from '../ui/goldFrame';
-import { PIXEL_INK } from '../ui/pixelUi';
+import { PANEL_INK } from '../ui/pixelUi';
 import { FONT_UI } from '../util';
 import type { DebugParams } from '../../core/debugParams';
 import { center, menuFrame } from './menuFrame';
@@ -201,7 +201,7 @@ export class CharacterScene extends Phaser.Scene {
         fontFamily: FONT_UI,
         fontSize: '23px',
         fontStyle: 'bold',
-        color: PIXEL_INK,
+        color: PANEL_INK,
       })
       .setOrigin(0, 0.5);
     const value = this.add

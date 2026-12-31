@@ -10,7 +10,7 @@ import { Backdrop } from '../backdrop/Backdrop';
 import { currentHero, HERO_SCALE, HeroSprite } from '../hero/HeroSprite';
 import { Button } from '../ui/Button';
 import { BACK_FILL } from './menuFrame';
-import { pixelBox, PIXEL_INK, UI } from '../ui/pixelUi';
+import { PANEL_INK, panelBox } from '../ui/pixelUi';
 import { FONT_TITLE, FONT_UI } from '../util';
 
 /**
@@ -63,7 +63,7 @@ export class HeroNameScene extends Phaser.Scene {
     const gap = 24;
     const fieldX = W / 2 - (startW + gap) / 2;
     const startX = fieldX + fieldW / 2 + gap + startW / 2;
-    pixelBox(this, UI.panel, fieldX, rowY, fieldW + 20, fieldH + 16);
+    panelBox(this, fieldX, rowY, fieldW + 20, fieldH + 16);
 
     const input = document.createElement('input');
     Object.assign(input, {
@@ -85,12 +85,12 @@ export class HeroNameScene extends Phaser.Scene {
       border: 'none',
       outline: 'none',
       background: 'transparent',
-      color: PIXEL_INK,
+      color: PANEL_INK,
       fontFamily: FONT_UI,
       fontSize: '40px',
       fontWeight: 'bold',
       textAlign: 'center',
-      caretColor: PIXEL_INK,
+      caretColor: PANEL_INK,
       userSelect: 'text',
       webkitUserSelect: 'text',
       touchAction: 'manipulation',
@@ -101,7 +101,7 @@ export class HeroNameScene extends Phaser.Scene {
     const cardW = 300;
     const cardH = Math.min(380, H - (rowY + fieldH / 2) - insets.bottom - 40);
     const cy = rowY + fieldH / 2 + 24 + cardH / 2;
-    pixelBox(this, UI.panel, W / 2, cy, cardW, cardH);
+    panelBox(this, W / 2, cy, cardW, cardH);
     const hero = new HeroSprite(this, W / 2, cy + cardH / 2 - 92, currentHero(this)).setScale(
       HERO_SCALE * 1.1,
     );

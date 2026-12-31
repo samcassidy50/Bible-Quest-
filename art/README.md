@@ -419,15 +419,9 @@ Eyes, pupils and outlines always come from the rig. Rebuild with
 
 # UI art
 
-- `src/assets/ui/panel-smooth.webp` (the gold-rimmed frame of every card and menu) is original art,
-  painted in code by `python scripts/art/paint_ui.py`.
-- The rest of `src/assets/ui/` (blank buttons, stars) is **third-party art** from the
-  CraftPix free pack "Free Basic Pixel Art UI for RPG" (https://craftpix.net), under the CraftPix
-  file licence (https://craftpix.net/file-licenses/). Only plain pieces are used, never the
-  pack's built-in words. The pack is not kept here; rebuild with
-  `python3 scripts/art/process_ui.py --pack <unzipped pack> --preview` (tiles the frame edges so
-  they stay crisp; preview in `art/ui-preview.png`). Used by the win/lose screen
-  (`ResultPanel.ts`) via `src/scenes/ui/pixelUi.ts`.
+- `src/assets/ui/` (the gold-rimmed frame of every card and menu, the stars and the hint arrow) is
+  original art, painted in code by `python scripts/art/paint_ui.py`. Buttons are drawn by the game
+  in the same style (`src/scenes/ui/pixelUi.ts`). They replaced pieces of a CraftPix pixel-art pack.
 
 # Item art
 
