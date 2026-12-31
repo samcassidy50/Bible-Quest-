@@ -45,8 +45,9 @@ belt and helmet for later maps.)
 
 ## Environments
 
-9 new environments and 2 reused. Each new one is painted by `paint_backdrops.py` (sky, far, mid,
-ground, landmark).
+9 new environments and 2 reused. Each new one was painted by `paint_backdrops.py` (sky, far, mid,
+ground, landmark). Since 2026-12-29 those pixel layers are only guides: every passage has its own
+smooth picture (`scripts/art/comfy/paint_scenes.py`).
 
 | Setting      | New?  | Look                                                                         | Landmark                   | Used by                          |
 | ------------ | ----- | ---------------------------------------------------------------------------- | -------------------------- | -------------------------------- |
