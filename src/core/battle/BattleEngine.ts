@@ -85,9 +85,18 @@ export class BattleEngine {
       0,
       TUNING.energy.max,
     );
-    // Guarding: each whole 100% of chance is a sure block; the rest is a roll (only rolled when
-    // there is one, so fights without Guarding draw the same numbers as before).
-    const chance = Math.max(0, config.startingBlockChance ?? 0);
+    this.guardUp();
+  }
+
+  /**
+   * Blessing of Guarding, at the start of every fight of the passage: each whole 100% of chance is
+   * a sure block; the rest is a roll (only rolled when there is one, so fights without Guarding
+   * draw the same numbers as before). It adds nothing to a block still up from the fight before,
+   * so blocks never pile up.
+   */
+  private guardUp(): void {
+    if (this._blocks > 0) return;
+    const chance = Math.max(0, this.config.startingBlockChance ?? 0);
     const sure = Math.floor(chance + 1e-9);
     const rest = chance - sure;
     this._blocks = sure + (rest > 1e-9 && this.rng.next() < rest ? 1 : 0);
@@ -510,6 +519,7 @@ export class BattleEngine {
       this._backStun = 'none';
       this._target = 'front';
       result.nextWave = this._waveIndex;
+      this.guardUp();
       this._phase = 'HERO_CHOOSE';
     } else {
       result.victory = true;

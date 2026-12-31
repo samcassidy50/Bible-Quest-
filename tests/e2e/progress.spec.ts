@@ -137,7 +137,7 @@ test('runes: tap an item, then a rune to set it; swap when full; tap a set rune 
 
   await page.goto('/?scene=battle&encounter=gen-001&seed=1&freeze=1');
   await heroTurn(page);
-  expect((await battle(page)).heroMaxHp).toBe(120); // Blessing of Life
+  expect((await battle(page)).heroMaxHp).toBe(115); // Blessing of Life
 });
 
 test('settings are saved; reset needs two taps and keeps settings', async ({ page }) => {
@@ -247,7 +247,7 @@ test('the character sheet shows the hero, armor and stats', async ({ page }) => 
   await waitFor(page, "s.scene === 'character' && !!s.character");
   const sheet = (await state(page)).character!;
   expect(sheet.hero).toBe('boy');
-  expect(sheet.stats.find((s) => s.id === 'health')!.value).toBe('120 HP');
+  expect(sheet.stats.find((s) => s.id === 'health')!.value).toBe('115 HP');
   expect(sheet.stats.map((s) => s.id)).toEqual([
     'health',
     'attack',

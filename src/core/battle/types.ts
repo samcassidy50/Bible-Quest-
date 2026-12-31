@@ -69,7 +69,7 @@ export interface BattleConfig {
   /** Blessings (core/battle/runes.ts), all optional: extra multiplier on hits after a right answer. */
   poweredBonus?: number;
   /**
-   * Blessing of Guarding: the chance the hero starts the fight with a block ready (0.25 = 25%).
+   * Blessing of Guarding: the chance the hero starts each fight (wave) with a block ready (0.25 = 25%).
    * Chances add up; each whole 100% is one sure block.
    */
   startingBlockChance?: number;

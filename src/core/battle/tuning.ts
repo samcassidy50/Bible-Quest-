@@ -13,10 +13,10 @@ export const TUNING = {
   /** Shield also lands a normal (1×) hit when powered. */
   shield: { poweredBlocks: 2, baseBlocks: 1, poweredHit: 1 },
   /**
-   * Shepherd's Sling: a light hit that, after a right answer, makes the foe miss its next turn.
+   * Shepherd's Sling: a right answer hits like an Attack and makes the foe miss its next turn.
    * A boss is only shaken: its next hit lands at `bossWeaken` of its strength.
    */
-  sling: { powered: 2, base: 1, bossWeaken: 0.5 },
+  sling: { powered: 3, base: 1, bossWeaken: 0.5 },
   /** Breastplate: a heal orb appears in each reading between fights; it heals this fraction of max HP. */
   breastplate: { orbHeal: 0.25 },
   /** Sandals: every energy orb collected gives this much extra energy. */
@@ -26,8 +26,11 @@ export const TUNING = {
 
   faith: { max: 5, perCorrect: 1, streakLength: 3, streakBonus: 1 },
 
-  /** Energy from reading orbs; each special costs some (docs/DESIGN.md §2.6). */
-  energy: { max: 10, cost: { sword: 3, shield: 2, sling: 2 } },
+  /**
+   * Energy from reading orbs; each special costs some (docs/DESIGN.md §2.6). The Shield costs the
+   * most because it saves the most; at 2 it was the only special worth using.
+   */
+  energy: { max: 10, cost: { sword: 2, shield: 3, sling: 1 } },
 
   /**
    * Foe habits (core/battle/habits.ts). A strike lands hard because the turn spent charging

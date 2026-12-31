@@ -5,16 +5,17 @@ The design doc is the source of truth: `docs/DESIGN.md`. Read the relevant secti
 
 ## Commands
 
-| Task                                    | Command                                                 |
-| --------------------------------------- | ------------------------------------------------------- |
-| Dev server (phone on LAN can open it)   | `npm run dev`                                           |
-| Unit tests / with coverage              | `npm test` / `npm run test:coverage`                    |
-| E2E (phone-landscape Chromium + WebKit) | `npm run test:e2e`                                      |
-| Lint / typecheck / format               | `npm run lint` / `npm run typecheck` / `npm run format` |
-| Validate encounter content              | `npm run validate:content`                              |
-| Build web + copy into native projects   | `npm run cap:sync`                                      |
-| Run on Android emulator / iOS simulator | `npm run android` / `npm run ios`                       |
-| Android debug APK                       | `cd android && ./gradlew assembleDebug`                 |
+| Task                                       | Command                                                 |
+| ------------------------------------------ | ------------------------------------------------------- |
+| Dev server (phone on LAN can open it)      | `npm run dev`                                           |
+| Unit tests / with coverage                 | `npm test` / `npm run test:coverage`                    |
+| E2E (phone-landscape Chromium + WebKit)    | `npm run test:e2e`                                      |
+| Lint / typecheck / format                  | `npm run lint` / `npm run typecheck` / `npm run format` |
+| Validate encounter content                 | `npm run validate:content`                              |
+| Balance bot's report (docs/DESIGN.md §8.4) | `npx vite-node scripts/balance/report.ts quick`         |
+| Build web + copy into native projects      | `npm run cap:sync`                                      |
+| Run on Android emulator / iOS simulator    | `npm run android` / `npm run ios`                       |
+| Android debug APK                          | `cd android && ./gradlew assembleDebug`                 |
 
 Python commands here use `python` (this Windows PC); on macOS use `python3`.
 

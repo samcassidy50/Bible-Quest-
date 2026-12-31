@@ -96,7 +96,7 @@ test('tapping through a fight: question card, specials and the ultimate', async 
   await heroTurn(page);
   b = await battle(page);
   expect(b.faith).toBe(1);
-  expect(b.energy).toBe(7); // Sword costs 3 energy
+  expect(b.energy).toBe(8); // Sword costs 2 energy
 
   // Shield with a wrong answer: shows the verse and Continue, still adds a block.
   await tap(page, 'action:shield');
@@ -108,7 +108,7 @@ test('tapping through a fight: question card, specials and the ultimate', async 
   await tap(page, 'continue');
   await heroTurn(page);
   b = await battle(page);
-  expect(b.energy).toBe(5); // Shield costs 2, even with a wrong answer
+  expect(b.energy).toBe(5); // Shield costs 3, even with a wrong answer
   expect(b.faith).toBe(1); // wrong answers don't drain faith
 });
 

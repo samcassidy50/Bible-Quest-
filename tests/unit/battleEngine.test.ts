@@ -123,12 +123,15 @@ describe('Special attacks', () => {
   it('specials spend energy and can be used again while energy lasts', () => {
     const e = withAll(); // 10 energy
     expect(e.energy).toBe(10);
-    expect(e.costOf('sword')).toBe(3);
+    expect(e.costOf('sword')).toBe(2);
     act(e, 'sword');
-    expect(e.energy).toBe(7);
+    expect(e.energy).toBe(8);
     e.enemyTurn();
     act(e, 'sword', false); // a wrong answer still spends the energy
-    expect(e.energy).toBe(4);
+    expect(e.energy).toBe(6);
+    e.enemyTurn();
+    act(e, 'shield');
+    expect(e.energy).toBe(3);
     e.enemyTurn();
     act(e, 'sword');
     expect(e.energy).toBe(1);

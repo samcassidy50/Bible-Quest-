@@ -10,7 +10,7 @@
         "id": "shadow-wisp-1",
         "name": "Shadow Wisp",
         "maxHp": 45,
-        "attack": 9,
+        "attack": 8,
         "color": "#4b3b78",
         "size": 0.8,
         "sprite": "shade-wisp"
@@ -30,7 +30,7 @@
         "id": "shade-of-the-deep",
         "name": "Shade of the Deep",
         "maxHp": 80,
-        "attack": 12,
+        "attack": 11,
         "color": "#241a45",
         "size": 1.25,
         "sprite": "shade-wisp"

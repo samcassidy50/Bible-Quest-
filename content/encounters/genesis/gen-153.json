@@ -30,7 +30,7 @@
         "id": "clinging-home",
         "name": "Clinging Home",
         "maxHp": 80,
-        "attack": 14,
+        "attack": 12,
         "color": "#4a6a3a",
         "size": 1.35,
         "sprite": "thorn-plant"
