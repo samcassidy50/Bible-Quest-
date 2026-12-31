@@ -25,6 +25,9 @@ monster has one attack, because it has one attack animation.
 | Many-Eyed Cloud | `many-eyed-cloud` | 3      | 2      | 3                  |
 | Boulder-Heart   | `stone-golem`     | 7      | 2      | Reuse: no painting |
 
+Batch 1's painted guides (Lonely Blanket, Creeping Dark, Puffer Toad, Tangled Knot) were **approved by the user on
+2027-01-01** and wait for their smooth redraw. The user then asked for all the others, batch 3 included.
+
 Batch 1 is painted first, one session each: the most fights, and shapes unlike anything in the game. Batch 3 is worth
 doing only if John still feels repetitive after the first two.
 
