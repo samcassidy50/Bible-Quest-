@@ -24,8 +24,7 @@ None of them stands for a person in the story, and beating one never suggests th
 | Many-Eyed Cloud | `many-eyed-cloud` | 3      | 2      | 3                  |
 | Boulder-Heart   | `stone-golem`     | 7      | 2      | Reuse: no painting |
 
-Batch 1's painted guides (Lonely Blanket, Creeping Dark, Puffer Toad, Tangled Knot) were **approved by the user on
-2027-01-01** and wait for their smooth redraw. The user then asked for all the others, batch 3 included.
+All eleven painted guides, second attacks included, were **approved by the user on 2027-01-01** and wait for their smooth redraw.
 
 Batch 1 is painted first, one session each: the most fights, and shapes unlike anything in the game. Batch 3 is worth
 doing only if John still feels repetitive after the first two.
@@ -39,7 +38,7 @@ are made of (cloth, rope, planks, pages…), which drift away. This replaces the
 ## Second attacks
 
 The game gives a monster a second attack in one way: it charges for a turn, then lands a heavy blow (docs/DESIGN.md,
-`docs/foe-habits-spec.md`). Checked for all of them on 2027-01-01 (draft, not approved yet):
+`docs/foe-habits-spec.md`). Checked for all of them on 2027-01-01:
 
 | Monster         | Second attack                                                                | Style   | When        |
 | --------------- | ---------------------------------------------------------------------------- | ------- | ----------- |

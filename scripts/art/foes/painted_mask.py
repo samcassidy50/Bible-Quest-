@@ -144,7 +144,7 @@ def sneer_side(u: float, v: float, d: float, gape: float, wince: bool) -> tuple[
         return z, 'ember' if abs(u - side - 1.0) + abs(v + 2.6) < 2.0 else 'hole'
     if abs(a - 11.5) < 10 and abs(v - (-8.6 - (a - 11.5) * 0.46)) < 2.5 - 0.1 * abs(a - 11.5):
         return z + 1.8, 'lime'
-    # The mouth: a crooked slash, one corner hitched up in a sneer over jagged teeth.
+    # The mouth: a crooked slash, one corner hitched up in a sneer over blunt, clenched teeth.
     t = (u + 1) / 18.5
     if abs(t) < 1:
         line = 17 - 7.5 * t - 3 * t * t + 2.0 * math.sin(t * 4)
@@ -152,9 +152,10 @@ def sneer_side(u: float, v: float, d: float, gape: float, wince: bool) -> tuple[
         if abs(v - line) < half + 1.5:
             if abs(v - line) > half:
                 return z + 1.2, 'lime'
-            saw = abs((u + 60) % 6.4 - 3.2) / 3.2
-            if abs(v - line - (saw - 0.5) * half * 1.1) < 0.9 + 1.7 * gape:
+            if abs(v - line) < 0.6 + 0.9 * gape:
                 return z, 'hole'
+            if abs((u + 60) % 6.4 - 3.2) < 0.5:
+                return z, 'ink'
             return z + 0.4, 'teeth'
     if u > 0 and arc(u, v, 21, 9, 3.5, 3.4, 1, 1.0) or a < 5 and abs(v + 9.5 - a * 0.7) < 0.7:
         return z - 0.8, 'ink'
