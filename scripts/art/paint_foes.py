@@ -27,7 +27,12 @@ Every sheet is a grid of 128x128 cells (chain-snarl: 192x192, for its long whip)
 the ground at (GX, GY). The engine is foe_engine.py.
 
 New foes each have a file of their own, scripts/art/foes/<name>.py (`lonely_blanket.py` paints
-`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself.
+`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself. A foe that
+charges up and then strikes hard has a second function, `heavy(state, f)`, painted into
+art/foe-guides/<name>-heavy.png: 8 frames each of charge (0-3 gather strength, 4-7 loop), heavy
+(0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent) and hurt (struck while charged, ending
+charged again), as HeavySheet in FoeSprite.ts plays them. Its cells are 80px bigger, so a painter
+working in its usual coordinates ends with `c.image(CELL + 80, 40, 64)` (128px foes: 208).
 """
 
 from __future__ import annotations
@@ -71,6 +76,8 @@ PREVIEW_DIR = ROOT / 'art' / 'foe-previews'
 ROWS = ('idle', 'attack', 'hurt', 'death')
 FRAMES = {'idle': 8, 'attack': 8, 'hurt': 4, 'death': 8}
 COLS = 8
+HEAVY_ROWS = ('charge', 'heavy', 'hurt')
+HEAVY_ROOM = 80  # a heavy cell is this much bigger: 40px each side, 64 above, 16 below
 
 WHITE = hexc('ffffff')
 INK = hexc('141222')
@@ -2338,6 +2345,8 @@ FOES = {
 
 # Foes painted in a bigger cell than 128px.
 CELLS = {'chain-snarl': SNARL_CELL[0]}
+# Second sheets, for foes with a heavy attack: heavy(state, f) from their own files.
+HEAVIES: dict = {}
 
 
 def load_foes() -> None:
@@ -2351,6 +2360,8 @@ def load_foes() -> None:
         FOES[name] = module.frame
         if hasattr(module, 'CELL'):
             CELLS[name] = module.CELL
+        if hasattr(module, 'heavy'):
+            HEAVIES[name] = module.heavy
 
 
 def sheet_for(name: str) -> Image.Image:
@@ -2359,6 +2370,15 @@ def sheet_for(name: str) -> Image.Image:
     for r, state in enumerate(ROWS):
         for f in range(FRAMES[state]):
             sheet.paste(FOES[name](state, f), (f * w, r * h))
+    return sheet
+
+
+def heavy_sheet_for(name: str) -> Image.Image:
+    w = (CELLS.get(name, W) + HEAVY_ROOM) * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, w * len(HEAVY_ROWS)), (0, 0, 0, 0))
+    for r, state in enumerate(HEAVY_ROWS):
+        for f in range(COLS):
+            sheet.paste(HEAVIES[name](state, f), (f * w, r * w))
     return sheet
 
 
@@ -2376,8 +2396,12 @@ def main() -> None:
     foe_engine.SCALE = args.scale
     out_dir = Path(args.out).resolve() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
+    sheets = []
     for name in args.names or list(FOES):
-        sheet = sheet_for(name)
+        sheets.append((name, sheet_for(name)))
+        if name in HEAVIES:
+            sheets.append((f'{name}-heavy', heavy_sheet_for(name)))
+    for name, sheet in sheets:
         out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
         colours = {c for c in sheet.getdata() if c[3] > 0}
