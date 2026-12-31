@@ -222,10 +222,8 @@ export interface TestState {
   foeGallery: {
     encounter: string;
     foes: (string | null)[];
-    /** Rig foes on screen whose art is still an AI draft (tagged DRAFT). */
+    /** Foes on screen whose art is still an AI draft (tagged DRAFT). */
     drafts: string[];
-    /** Bake-off mode: each foe shown as `<id>@<finisher>`. */
-    bakeoff: string[] | null;
     /** Which button is picked: the whole loop, or one animation on repeat. */
     mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death';
     /** What each foe on screen is playing now (null until it starts). */

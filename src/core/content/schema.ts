@@ -3,7 +3,6 @@ import { RUNE_IDS } from '../battle/runes';
 import { GUARD_IDS, HABIT_IDS } from '../battle/habits';
 import { RECIPE_IDS } from '../battle/recipes';
 import { SPECIAL_IDS } from '../battle/types';
-import { RIG_FOE_IDS } from './rigFoes.generated';
 import { VERSE_LIST } from './bible';
 
 /** Shape of an encounter file in content/encounters/ (docs/DESIGN.md §3.2). */
@@ -79,8 +78,7 @@ export const FOE_SPRITES = [
   'empty-basket',
   // Painted, then its parts redrawn smooth and posed in code (scripts/art/comfy/build_smooth_snarl.py).
   'chain-snarl',
-  // Built by the body-plan rig (scripts/art/foe_rig/), listed in a generated file.
-  ...RIG_FOE_IDS,
+  'famine-cow',
 ] as const;
 export type FoeSpriteId = (typeof FOE_SPRITES)[number];
 

@@ -60,7 +60,7 @@ import { Button } from '../ui/Button';
 import { hapticTap } from '../../services/haptics';
 import { sfx } from '../../services/sfx';
 import { FOE_IDLE_SOUND_MS, FOE_SOUNDS } from './foeSounds';
-import { rigFoeVoice } from '../../core/content/rigFoe';
+import { foeVoice } from '../../core/content/foeArt';
 import { flyStone, whirlSling, type Point } from '../fx/slingFx';
 import { hitExplosion } from '../fx/hitExplosion';
 import { darkenSky } from '../fx/heavyFx';
@@ -1103,7 +1103,7 @@ export class BattleScene extends Phaser.Scene {
     const cry = () => {
       const voice = attacker.spriteId ? FOE_SOUNDS[attacker.spriteId]?.attack : undefined;
       if (voice) sfx.playSample(voice.name, voice.url, { vary: true });
-      else sfx.play(rigFoeVoice(attacker.spriteId), { vary: true });
+      else sfx.play(foeVoice(attacker.spriteId), { vary: true });
     };
     const hit = () => {
       attacker.setCharged(false);

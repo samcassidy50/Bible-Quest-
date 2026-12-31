@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { loggedState, logStates, state, waitFor } from './helpers';
 
-/** AI-drafted foes: the body-plan rig (scripts/art/foe_rig/) and the painted-then-SDXL ones (gen-137's empty basket). */
+/** How foes attack: their voices and the distance they strike from. */
 test.describe.configure({ timeout: 90_000 });
 
-test('a drafted foe attacks with its body plan voice', async ({ page }) => {
+test('a drafted foe attacks with its own synthesized voice', async ({ page }) => {
   await page.goto('/?scene=battle&encounter=gen-137&seed=1&autoAnswer=wrong&fast=1&narration=off');
   await waitFor(page, "s.sounds.includes('foeObject')", 60_000);
   expect((await state(page)).sounds).not.toContain('foeAttack');
