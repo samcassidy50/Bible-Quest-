@@ -64,7 +64,7 @@ function drawBeam(
 }
 
 /**
- * A combatant on the field. The hero is the pixel-art sprite (scenes/hero/HeroSprite.ts);
+ * A combatant on the field. The hero is the sprite (scenes/hero/HeroSprite.ts);
  * foes with a `sprite` use FoeSprite, the rest are placeholder shapes until their sprites land.
  * Origin is at the fighter's feet so both stand on the same ground line.
  */
@@ -100,7 +100,7 @@ export class Fighter extends Phaser.GameObjects.Container {
       this.figure.setScale(size);
       this.baseScaleY = size;
     } else if (sprite) {
-      // Sprite foes pick their own whole-number pixel scale from `size`.
+      // Sprite foes pick their own scale from `size`.
       this.foeSprite = new FoeSprite(scene, sprite, size);
       this.figure.add(this.foeSprite);
     } else {

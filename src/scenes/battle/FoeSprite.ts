@@ -97,11 +97,9 @@ interface Sheet {
   impact?: number;
   /** How long its attack takes, in ms (default: 70 per frame, at least 400). */
   attackMs?: number;
-  /** High-resolution art, drawn smooth rather than as chunky pixels: scaled with linear filtering. */
-  smooth?: boolean;
   /**
    * Sheet pixels per painted pixel (default 1). `scale` is then the painted foes' own scale, so a
-   * finer sheet steps through the same sizes on screen as the pixel art it replaces.
+   * finer sheet steps through the same sizes on screen as the painted guides.
    */
   detail?: number;
   /**
@@ -206,7 +204,6 @@ function smooth(
     cell: window * 2,
     feet: { x: feet[0] * 2, y: feet[1] * 2 },
     detail: 2,
-    smooth: true,
     bodyHeight: m.bodyHeight * 2,
     shadow: m.shadow * 2,
     front: (m.front ?? 0) * 2,
@@ -267,7 +264,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cell: 256,
     feet: { x: 128, y: 240 },
     scale: 1.5,
-    smooth: true,
     bodyHeight: 184,
     shadow: 128,
     front: 72,
@@ -296,7 +292,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cell: 256,
     feet: { x: 128, y: 240 },
     scale: 1.5,
-    smooth: true,
     bodyHeight: 108,
     shadow: 80,
     front: 48,
@@ -343,7 +338,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cell: 288,
     feet: { x: 180, y: 276 },
     scale: 2,
-    smooth: true,
     bodyHeight: 141,
     shadow: 123,
     front: 75,
@@ -379,7 +373,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     cell: 320,
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 244,
     shadow: 136,
     front: 88,
@@ -394,7 +387,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 248,
     shadow: 136,
     front: 96,
@@ -419,7 +411,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 160, y: 288 },
     detail: 4,
-    smooth: true,
     bodyHeight: 252,
     shadow: 144,
     front: 120,
@@ -435,7 +426,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     frames: { idle: 8, attack: 5, hurt: 4, death: 6 },
     feet: { x: 280, y: 408 },
     detail: 4,
-    smooth: true,
     bodyHeight: 244,
     shadow: 136,
     front: 112,
@@ -454,7 +444,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     frames: { idle: 8, attack: 7, hurt: 4, death: 6 },
     feet: { x: 240, y: 368 },
     detail: 4,
-    smooth: true,
     bodyHeight: 256,
     shadow: 136,
     front: 112,
@@ -471,7 +460,6 @@ const SHEETS: Record<FoeSpriteId, Sheet> = {
     frames: { idle: 8, attack: 8, hurt: 4, death: 6 },
     feet: { x: 260, y: 388 },
     detail: 4,
-    smooth: true,
     bodyHeight: 224,
     shadow: 128,
     front: 120,
@@ -539,18 +527,6 @@ export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId |
       );
     }
   }
-}
-
-export function useNearestFilterForFoes(textures: Phaser.Textures.TextureManager): void {
-  for (const id of Object.keys(SHEETS) as FoeSpriteId[])
-    if (textures.exists(textureKey(id)))
-      textures
-        .get(textureKey(id))
-        .setFilter(
-          SHEETS[id].smooth
-            ? Phaser.Textures.FilterMode.LINEAR
-            : Phaser.Textures.FilterMode.NEAREST,
-        );
 }
 
 /**

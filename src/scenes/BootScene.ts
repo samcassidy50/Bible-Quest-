@@ -4,7 +4,7 @@ import { loadHeroSheet } from './hero/HeroSprite';
 import { loadAngelSheet } from './angel/Angel';
 import { loadIconsSheet } from './icons';
 import { loadRunesSheet } from './runeIcon';
-import { loadFoeSheets, useNearestFilterForFoes } from './battle/FoeSprite';
+import { loadFoeSheets } from './battle/FoeSprite';
 import { loadPixelUi } from './ui/pixelUi';
 
 /** Loads the art every scene shares (heroes, foes, icons) and routes to the first scene, honouring `?scene=`. */
@@ -23,7 +23,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    useNearestFilterForFoes(this.textures);
     const debug = this.registry.get('debug') as DebugParams;
     const target = debug.scene && debug.scene !== 'boot' ? debug.scene : 'title';
     // Scenes not built yet (battle, scripture) fall back to the title placeholder.

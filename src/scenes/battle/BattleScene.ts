@@ -1306,7 +1306,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(151)
       .setAlpha(0);
     const angel = new Angel(this, W * 0.5, -260, !this.debug.freeze).setDepth(152);
-    // The angel holds the real item (pixel art, smaller than life) with a soft glow behind it.
+    // The angel holds the real item (smaller than life) with a soft glow behind it.
     const glow = addGlow(this, 0, 6, 190, 0.75, { rgb: GOLD_RGB });
     const item = this.add.container(0, 4, [glow, itemSprite(this, unlock)]).setScale(0.55);
     angel.hands.add(item);
