@@ -6,6 +6,9 @@ Painted as the guide for a smooth redraw, so poses and motion matter more than p
 is one tapered tube along an eight-point spine (foot to curling tip); every pose is a list of those
 points plus the two eyes, and the smoke, strands and stars are placed along the spine, so they follow
 the body through every pose.
+
+Its second attack (`heavy`): it draws the light around it into the curl of its crest, then flings the curl
+open to the left. The game draws the flying ball, which leaves from THROW.
 """
 
 from __future__ import annotations
@@ -172,15 +175,15 @@ def eye(c: Canvas, x: float, y: float, w: float, h: float, tilt: float) -> None:
 
 
 def paint(c: Canvas, pose: Pose, phase: float, wild: float = 0.0, trail: float = 0.0, reach: float = 0.0,
-          eyes: bool = True, thin: float = 1.0, hook: float = 1.0) -> Spine:
+          eyes: bool = True, thin: float = 1.0, hook: float = 1.0, stars: list = STARS, hollow: float = 0.84) -> Spine:
     """
     The whole creature. `phase` (0..1, loops) drives the strands and smoke, `wild` lengthens the smoke,
     `trail` swings it (radians, positive: blown back to the right and up), `reach` stretches the
     tendrils that creep along the ground, `thin` shrinks the smoke as it dies, and `hook` is the size of
-    the curl at the tip of the crest.
+    the curl at the tip of the crest. `hollow` is how far along the body its dark underside runs.
     """
     body, eyeballs = pose
-    sp = Spine(body)
+    sp = Spine(body[:8])
     wob = phase * math.tau
 
     # Smoke fraying off the back, behind the body.
@@ -216,7 +219,7 @@ def paint(c: Canvas, pose: Pose, phase: float, wild: float = 0.0, trail: float =
         tone = 1 if strand < 0.5 else 2
         if 0.70 < strand < 0.88 and u > -0.3:
             tone = 3
-        if u < -0.3 and k < 0.84:
+        if u < -0.3 and k < hollow:
             tone = 0 if u < -0.55 or strand < 0.5 else 1  # the hollow under the curl
         if u > 0.85 + 0.07 * math.sin(k * 23 - wob):
             tone = 4 if ny < 0.35 else 3  # moonlit rim along the back and over the crest
@@ -224,7 +227,7 @@ def paint(c: Canvas, pose: Pose, phase: float, wild: float = 0.0, trail: float =
             tone = 3 if strand > 0.3 else tone
         c.put([p], T[tone], EDGE)
     c.smooth(T, surf, 2)
-    for i, (t, u, big) in enumerate(STARS):
+    for i, (t, u, big) in enumerate(stars):
         x, y, _, _ = sp.at(t, u)
         x, y = int(x), int(y)
         glow = math.sin(wob + i * 2.4)
@@ -317,4 +320,175 @@ def frame(state: str, f: int) -> Image.Image:
         paint(c, sway(pose, f / 4, 0.4), f / 4, wild=(1, 0.8, 0.4, 0)[f], trail=(-0.2, -0.1, 0, 0)[f])
     c.outline()
     im = c.image()
+    return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# The second attack. These bodies have two more points, so that the crest can close round what it holds.
+CHARGED: Pose = (  # leaning back, the crest closed round the light it has taken
+    [(86, 120, 38), (89, 110, 28.5), (95, 92, 22), (97, 68, 20), (86, 41, 19), (61, 26, 15.5), (36, 34, 11.5), (25, 55, 8.5), (32, 74, 5.5), (48, 82, 2)],
+    [(82, 66, 5.8, 6.0, 2.6), (99, 64, 7.4, 6.8, -3.0)],
+)
+OPENING: Pose = (  # REST with the same number of points: where the charge begins and the attack ends
+    REST[0][:7] + [(33, 69, 5), (37, 75, 3), (43, 76, 1.4)],
+    REST[1],
+)
+COIL: Pose = (  # crouched over the light, wound tight
+    [(86, 120, 41), (89, 112, 32), (95, 99, 25), (97, 82, 22), (87, 61, 20), (64, 49, 16), (41, 56, 12), (30, 74, 9), (36, 91, 6), (50, 98, 2)],
+    [(82, 82, 5.8, 4.2, 2.8), (99, 80, 7.4, 5.0, -3.0)],
+)
+COCKED: Pose = (  # reared up and swung back, the curl held high behind the throw
+    [(86, 120, 35), (91, 109, 25), (101, 88, 20), (107, 60, 19.5), (99, 30, 19), (76, 11, 16), (51, 16, 12), (39, 36, 9), (45, 55, 6), (60, 63, 2)],
+    [(94, 54, 5.8, 6.4, 2.8), (111, 52, 7.4, 7.2, -3.0)],
+)
+THROWN: Pose = (  # lunging, the curl flung wide open to the left; `burst` tears its edge into smoke
+    [(84, 120, 38), (90, 110, 29), (101, 92, 23), (104, 68, 21.5), (91, 44, 21.5), (67, 29, 21), (42, 27, 18.5), (20, 34, 14.5), (3, 43, 10), (-10, 47, 5)],
+    [(92, 68, 5.8, 6.2, 3.0), (109, 66, 7.2, 7.0, -2.6)],
+)
+SPENT: Pose = (  # emptied, hanging loose
+    [(82, 120, 38), (83, 111, 28), (84, 97, 22), (81, 78, 20), (68, 60, 18), (47, 57, 12.5), (31, 69, 8), (27, 83, 5.5), (32, 94, 3.5), (40, 97, 1.4)],
+    [(66, 77, 4.8, 2.6, 2.0), (81, 75, 6.2, 3.2, -2.4)],
+)
+STRUCK: Pose = (  # hit while charged: knocked back, the curl jolted half open
+    [(82, 120, 38), (86, 110, 28), (97, 93, 22), (106, 71, 20), (101, 45, 18.5), (79, 28, 15), (54, 29, 11), (36, 43, 8), (32, 61, 5.5), (40, 74, 2)],
+    [(92, 69, 5.4, 1.6, -1.6), (108, 68, 6.8, 2.0, 1.8)],
+)
+THROW = (38, 70)  # the ball leaves from the hollow of the open curl: 26 left of its feet and 50 up
+
+
+def held(pose: Pose, size: float) -> tuple[float, float]:
+    """Where the light sits: the middle of the curl, or up against the crest while it is small."""
+    pts = pose[0][5:9]
+    x, y = sum(p[0] for p in pts) / 4 + 14, sum(p[1] for p in pts) / 4 + 10
+    (cx, cy, cr) = pose[0][5]
+    d = math.hypot(cx - x, cy - y) or 1
+    move = max(0.0, d - cr - size + 2)
+    return x + (cx - x) / d * move, y + (cy - y) / d * move
+
+
+def night(c: Canvas, x: float, y: float, r: float, spin: float) -> None:
+    """The light it has taken, wound up in the dark like a small whirl of stars."""
+    for px, py in disc(x, y, r, r):
+        dx, dy = px + 0.5 - x, py + 0.5 - y
+        d = math.hypot(dx, dy) / r
+        arm = (math.atan2(dy, dx) / math.tau * 2 + d * 1.25 + spin) % 1.0
+        if d < 0.26:
+            col = STAR[1]
+        elif d < 0.42:
+            col = EYE[0]
+        elif arm < 0.2 + 0.12 * (1 - d):
+            col = STAR[1] if d < 0.8 else EYE[0]
+        elif arm < 0.46:
+            col = HALO[1]
+        elif arm < 0.62:
+            col = HALO[0]
+        else:
+            col = T[0] if d < 0.86 else T[3]
+        c.put([(px, py)], col, EDGE)
+
+
+def glow(c: Canvas, x: float, y: float, r: float) -> None:
+    """Lights the body around a point, strongest close to it."""
+    for p, col in list(c.px.items()):
+        if col in T:
+            d = math.hypot(p[0] + 0.5 - x, p[1] + 0.5 - y) / r
+            if d < 1:
+                c.px[p] = T[min(4, T.index(col) + (2 if d < 0.62 else 1))]
+
+
+def streaming(c: Canvas, x: float, y: float, phase: float, near: float, far: float, count: int = 9) -> None:
+    """Stars drawn in from all round toward (x, y), each trailing a short tail. `phase` 0..1 loops."""
+    for i in range(count):
+        a0 = math.tau * (0.30 + 0.62 * i / count)  # from the left, above and below, not through its body
+        k = (phase + i * 0.381966) % 1.0
+
+        def at(q: float) -> tuple[float, float]:
+            d, a = lerp(far, near, max(0.0, q) ** 1.3), a0 + 0.8 * max(0.0, q)
+            return x + math.cos(a) * d, y + math.sin(a) * d * 0.92
+
+        for j in range(24, 0, -1):
+            px, py = (int(v) for v in at(k - j * 0.009))
+            if py < GROUND - 2 and (px, py) not in c.px:
+                c.put([(px, py)], STAR[0] if j < 8 else HALO[1 if j < 16 else 0])
+        px, py = (int(v) for v in at(k))
+        if py < GROUND - 3 and (px, py) not in c.px:
+            c.put([(px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)], STAR[0])
+            c.put([(px, py)], STAR[1])
+
+
+def mend(c: Canvas) -> None:
+    """Fills the slits its leaning foot leaves at the ground."""
+    for x in range(30, 80):
+        ys = [y for y in range(GROUND - 26, GROUND + 1) if (x, y) in c.px]
+        for a, b in zip(ys, ys[1:]):
+            if 1 < b - a < 9:
+                c.put([(x, y) for y in range(a + 1, b)], T[0], EDGE)
+    for y in range(GROUND - 26, GROUND - 8):  # and the teeth they leave along its edge
+        left = [min((x for x in range(30, 90) if (x, v) in c.px), default=90) for v in (y - 1, y, y + 1)]
+        c.put([(x, y) for x in range(sorted(left)[1], left[1])], T[0], EDGE)
+
+
+def burst(c: Canvas, body: list, phase: float, k: float) -> None:
+    """The edge of the open crest, torn into smoke that streams forward after the throw. `k` 0..1."""
+    path = Spine(body)
+    for i, (t, u, ang, ln, w, bend) in enumerate((
+        (0.62, 0.6, 0.62, 30, 6.5, 2.4), (0.76, 0.55, 0.42, 32, 6.8, 2.2), (0.88, 0.4, 0.2, 28, 6.4, 2.0), (0.95, 0.0, -0.1, 23, 5.6, 1.8), (0.86, -0.5, -0.3, 27, 5.6, 1.7),
+    )):
+        x, y, _, _ = path.at(t, u)
+        a = phase * math.tau - i * 1.3
+        curl(c, x, y, math.pi + ang + 0.1 * math.sin(a), (ln + 2.5 * math.sin(a - 0.6)) * k, w * (0.5 + 0.5 * k), bend + 0.4 * math.sin(a - 1), T[1:4])
+
+
+def blaze(c: Canvas, eyes: list, size: float) -> None:
+    """A flare of light round each eye, painted before the eye itself."""
+    for x, y, w, h, _ in eyes:
+        for grow, col in ((3.6, T[3]), (2.2, T[4])):
+            c.tint(disc(x, y + 0.5, w + grow * size, h + grow * size), col)
+
+
+def heavy(state: str, f: int) -> Image.Image:
+    c = Canvas()
+    loop = (f % 4) / 4
+    rising = [((i / 7 + loop / 7) * 0.72, 0.42 * math.sin(i * 2.4), i % 2) for i in range(7)]
+    if state == 'charge':
+        k = (0.15, 0.45, 0.8, 1, 1, 1, 1, 1)[f]
+        pose = sway(blend(OPENING, CHARGED, k), loop, 0.35)
+        size, wild, trail, reach = 15 * k + 0.8 * math.sin(loop * math.tau), 0.8 * k, -0.25 * k, -3 * k
+    elif state == 'heavy':
+        pose = (COIL, COCKED, THROWN, THROWN, THROWN, blend(THROWN, SPENT, 0.6), SPENT, blend(SPENT, OPENING, 0.7))[f]
+        loop = (f - 2) / 3 if 2 <= f <= 4 else f / 8
+        pose = sway(pose, loop, 0.7 if 2 <= f <= 4 else 0.3)
+        size = (15, 16, 0, 0, 0, 0, 0, 0)[f]
+        wild, trail, reach = (0.4, 1.2, 2.0, 2.0, 2.0, 1.0, 0.2, 0)[f], (0, 0.3, 0.25, 0.25, 0.25, 0.1, 0, 0)[f], 0
+        rising = STARS
+    else:
+        k = (0, 0.05, 0.2, 0.4, 0.62, 0.82, 0.95, 1)[f]
+        pose = sway(blend(STRUCK, CHARGED, k), loop, 0.35)
+        size = (6, 11, 5, 10, 7, 13, 14, 15)[f]
+        wild, trail, reach = 1.2 - 0.4 * k, 0.2 - 0.45 * k, -3 * k
+    x, y = held(pose, size)
+    if state == 'heavy' and 2 <= f <= 5:
+        burst(c, pose[0], loop, 1 if f < 5 else 0.45)
+    paint(c, pose, loop, wild=wild, trail=trail, reach=reach, hook=0, stars=rising, eyes=False,
+          hollow=1.3 if state == 'heavy' and 2 <= f <= 5 else 0.84)
+    mend(c)
+    if size:
+        glow(c, x, y, size + 13)
+        night(c, x, y, size, -loop)
+    elif 2 <= f <= 5:
+        glow(c, *THROW, (0, 0, 60, 53, 57, 34)[f])
+    if state != 'heavy' or f < 5:
+        blaze(c, pose[1], 0.5 if state == 'hurt' and f < 4 else 1)
+    for e in pose[1]:
+        eye(c, *e)
+    c.outline()
+    if state == 'charge' or (state == 'heavy' and f < 2) or (state == 'hurt' and f > 4):
+        streaming(c, x, y, loop, 20, 68)
+    if state == 'hurt' and 1 <= f <= 4:  # the light sputters: sparks of it knocked loose
+        for i in range(6):
+            a, d = 2.0 + i * 0.75, 12 + 7 * f + 6 * noise(i, 3, 1)
+            q = (int(x + math.cos(a) * d), int(y + math.sin(a) * d + f * f * 0.8))
+            if q not in c.px and q[1] < GROUND - 3:
+                c.put([(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)], STAR[0] if f < 4 else HALO[1])
+                c.put([q], STAR[1])
+    im = c.image(208, 40, 64)
     return flash(im, 0.55) if state == 'hurt' and f == 0 else im
