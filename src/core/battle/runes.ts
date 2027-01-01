@@ -80,10 +80,10 @@ export interface RuneInfo {
 export const RUNE_TUNING = {
   might: { attack: 1 },
   zeal: { poweredBonus: 0.25 },
-  life: { maxHp: 20 },
-  guard: { blockChance: 0.25 },
-  mending: { healPower: 0.4 },
-  renewal: { healOnCorrect: 3 },
+  life: { maxHp: 15 },
+  guard: { blockChance: 0.2 },
+  mending: { healPower: 0.8 },
+  renewal: { healOnCorrect: 4 },
   haste: { bonusEnergy: 2 },
   peace: { firstOrbEnergy: 1 },
 } as const;
@@ -91,7 +91,7 @@ export const RUNE_TUNING = {
 /**
  * Tiers (docs/DESIGN.md §2.5): two plain blessings of a kind forge into one tier II, two tier IIs
  * into one tier III (the top). A tier II is worth at least the two plain ones it was made from; a
- * tier III is a step up from one tier II but less than two (Guarding: a sure block), because a
+ * tier III is a step up from one tier II but less than two, because a
  * hero full of tier IIIs must still find fights a challenge. Forging mostly frees a slot (for a
  * second kind of blessing) plus a small bonus, never a runaway gain. Mending, Haste and Peace change how a fight plays rather than how
  * hard it hits, so they have no tiers (they still go into mixes). Draft numbers:
@@ -100,17 +100,17 @@ export const RUNE_TUNING = {
 export const RUNE_TIER2 = {
   might: { attack: 3 },
   zeal: { poweredBonus: 0.6 },
-  life: { maxHp: 50 },
-  guard: { blockChance: 0.5 },
-  renewal: { healOnCorrect: 7 },
+  life: { maxHp: 35 },
+  guard: { blockChance: 0.4 },
+  renewal: { healOnCorrect: 8 },
 } as const;
 
 export const RUNE_TIER3 = {
   might: { attack: 4 },
-  zeal: { poweredBonus: 0.8 },
-  life: { maxHp: 60 },
-  guard: { blockChance: 1 },
-  renewal: { healOnCorrect: 9 },
+  zeal: { poweredBonus: 0.7 },
+  life: { maxHp: 45 },
+  guard: { blockChance: 0.5 },
+  renewal: { healOnCorrect: 10 },
 } as const;
 
 /** The kinds of blessing that have tiers II and III. */
@@ -145,7 +145,7 @@ const EFFECT_TEXT: Record<RuneId, (t: Record<string, number>) => string> = {
     `${Math.round(t.blockChance! * 100)}% chance to block the first attack of each fight`,
   mending: (t) => `Heal orbs heal +${Math.round(t.healPower! * 100)}%`,
   renewal: (t) => `Heal ${t.healOnCorrect} HP on each right answer`,
-  haste: (t) => `Start each fight with +${t.bonusEnergy} energy`,
+  haste: (t) => `Start each passage with +${t.bonusEnergy} energy`,
   peace: (t) => `First energy orb of each reading gives +${t.firstOrbEnergy} energy`,
 };
 
@@ -206,7 +206,7 @@ export interface RuneLoadout {
   healPower: number;
   /** HP healed on each right answer. */
   healOnCorrect: number;
-  /** Energy added at the start of each fight. */
+  /** Energy added at the start of each passage. */
   bonusEnergy: number;
   /** Extra energy from the first energy orb of each reading. */
   firstOrbEnergy: number;

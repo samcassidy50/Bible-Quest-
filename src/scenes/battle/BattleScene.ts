@@ -1273,6 +1273,7 @@ export class BattleScene extends Phaser.Scene {
       this.heroHud.setHp(this.engine.heroHp);
       this.floatText(this.hero.x, this.hero.y - 220, `+${healed}`, COLOR.heal, 44);
     }
+    this.hero.setShield(this.engine.blocks); // Guarding may have raised one for this fight
     this.drawFaith();
     this.dealDeck();
     this.actionBar.refresh(this.engine, false);

@@ -10,7 +10,7 @@
         "id": "churning-wave-1",
         "name": "Churning Wave",
         "maxHp": 50,
-        "attack": 10,
+        "attack": 7,
         "color": "#2f6f9a",
         "size": 0.8,
         "sprite": "surf-wisp"
@@ -27,7 +27,7 @@
         "id": "churning-wave-2",
         "name": "Rolling Surf",
         "maxHp": 50,
-        "attack": 11,
+        "attack": 8,
         "color": "#285f85",
         "size": 0.9,
         "sprite": "surf-wisp"
@@ -44,7 +44,7 @@
         "id": "restless-deep",
         "name": "Restless Deep",
         "maxHp": 80,
-        "attack": 13,
+        "attack": 10,
         "color": "#173e5c",
         "size": 1.3,
         "sprite": "deluge"

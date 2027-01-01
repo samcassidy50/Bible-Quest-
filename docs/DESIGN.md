@@ -137,29 +137,29 @@ One Shield block stops a whole hit and anything that comes with it. A card expla
   | ----------------------------- | -------- | ----------------------------------------- |
   | Sword (red ruby ◆)            | Might    | +1 attack                                 |
   |                               | Zeal     | Hits after a right answer land 25% harder |
-  | Shield (blue sapphire ⬣)      | Life     | +20 max HP                                |
-  |                               | Guarding | 25% chance to start a fight with a block  |
-  | Breastplate (green emerald ■) | Mending  | Heal orbs heal 40% more                   |
-  |                               | Renewal  | Heal 3 HP on each right answer            |
-  | Sandals (gold topaz ▲)        | Haste    | Start each fight with +2 energy           |
+  | Shield (blue sapphire ⬣)      | Life     | +15 max HP                                |
+  |                               | Guarding | 20% chance to start a fight with a block  |
+  | Breastplate (green emerald ■) | Mending  | Heal orbs heal 80% more                   |
+  |                               | Renewal  | Heal 4 HP on each right answer            |
+  | Sandals (gold topaz ▲)        | Haste    | Start each passage with +2 energy         |
   |                               | Peace    | First energy orb of each reading gives +1 |
 
-  Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, then the Might II recipe (10 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, the Zeal II recipe, Mending, the Life II and Renewal II recipes, Peace, and Babel the Restoration recipe (Sodom and Joseph passages award more of the same kinds and the other recipes; each kind drops 7 times in all). Guarding (2026-12-18) is a chance: 25% per Guarding, 50% for Guarding II and certain for Guarding III; chances add, and each whole 100% is a sure block. Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
+  Beginnings awards, in order: Might, Zeal, Might, Life, Guarding, Life, Mending, Renewal, Haste, Peace, then the Might II recipe (10 blessings for 8 slots, so there is a choice); the Noah path awards Zeal, Guarding, Renewal, Haste, the Zeal II recipe, Mending, the Life II and Renewal II recipes, Peace, and Babel the Restoration recipe (Sodom and Joseph passages award more of the same kinds and the other recipes; each kind drops 7 times in all). Guarding is a chance: 20% per Guarding, 40% for Guarding II and 50% for Guarding III; chances add, and each whole 100% is a sure block. Since 2027-01-01 it is rolled at the start of every fight of a passage (it used to be the first only), and never adds to a block still up. Saves from before blessings drop their upgrade levels on load; stars and progress are kept.
 
 - **The Forge (2026-12-18; replaced Merge Stones):** blessings combine only at the Forge, and only by recipe. Recipes are found along the map: 13 passages give a recipe instead of a blessing on their first win (`recipe` in the encounter file), and a Cave Run's chamber holds a recipe stone in place of one of its blessings (`recipe` in the trial file). The foe drops a glowing scroll instead of a crystal; tapping it opens a New Recipe! card (ingredients → result, 5 s). A found recipe can be used again as often as the hero holds its ingredients, which forging uses up (blessings in the bag before set ones; the result takes the slot of a set ingredient). There is no un-forging. 14 recipes (names and numbers are drafts):
 
-  | Recipe                    | Makes                                                                 | Found at (replacing)        |
-  | ------------------------- | --------------------------------------------------------------------- | --------------------------- |
-  | Might II                  | 2 Might → Might II (+3 attack)                                        | gen-011 (Haste)             |
-  | Zeal II                   | 2 Zeal → Zeal II (+60%)                                               | gen-023 (Life)              |
-  | Life II                   | 2 Life → Life II (+50 max HP)                                         | gen-025 (Peace)             |
-  | Renewal II                | 2 Renewal → Renewal II (7 HP)                                         | gen-026 (Might)             |
-  | Guarding II               | 2 Guarding → Guarding II (50% chance of a block)                      | gen-130 (Zeal)              |
-  | Valor (sword)             | Might + Zeal → both effects in one slot                               | Cave of Creation (Guarding) |
-  | Restoration (breastplate) | Mending + Renewal → both effects in one slot                          | gen-031 (Zeal)              |
-  | Readiness (sandals)       | Haste + Peace → both effects in one slot                              | gen-053 (Haste)             |
-  | Fortress (shield)         | Life + Guarding → both effects in one slot                            | gen-054 (Mending)           |
-  | Might III … Renewal III   | 2 tier II → tier III: +4 attack, +80%, +60 max HP, a sure block, 9 HP | gen-147, 154, 156, 161, 168 |
+  | Recipe                    | Makes                                                               | Found at (replacing)        |
+  | ------------------------- | ------------------------------------------------------------------- | --------------------------- |
+  | Might II                  | 2 Might → Might II (+3 attack)                                      | gen-011 (Haste)             |
+  | Zeal II                   | 2 Zeal → Zeal II (+60%)                                             | gen-023 (Life)              |
+  | Life II                   | 2 Life → Life II (+35 max HP)                                       | gen-025 (Peace)             |
+  | Renewal II                | 2 Renewal → Renewal II (8 HP)                                       | gen-026 (Might)             |
+  | Guarding II               | 2 Guarding → Guarding II (40% chance of a block)                    | gen-130 (Zeal)              |
+  | Valor (sword)             | Might + Zeal → both effects in one slot                             | Cave of Creation (Guarding) |
+  | Restoration (breastplate) | Mending + Renewal → both effects in one slot                        | gen-031 (Zeal)              |
+  | Readiness (sandals)       | Haste + Peace → both effects in one slot                            | gen-053 (Haste)             |
+  | Fortress (shield)         | Life + Guarding → both effects in one slot                          | gen-054 (Mending)           |
+  | Might III … Renewal III   | 2 tier II → tier III: +4 attack, +70%, +45 max HP, 50% block, 10 HP | gen-147, 154, 156, 161, 168 |
 
   Rules: tiers II and III exist for Might, Zeal, Life, Guarding and Renewal only (Mending, Haste and Peace change how a fight plays, so they only stack, but they go into mixes). Tier III (two tier IIs, so four plain blessings) is the top; a mix carries both blessings' plain effects in one slot, combines two blessings of the same item, and is final. Tier II is worth two to three tier Is, and tier III more than tier II but at most twice it: the point is freeing a slot for a second kind, not raw power; `tests/unit/runes.test.ts` keeps the best forged loadout from trivialising fights (median 4+ hero turns at 60% accuracy, real damage taken at 30%, with every tier III and mix set). A recipe is placed only where every way of reaching it has already given its ingredients (passages always won before it, never side paths or caves; a tier III also needs its tier II recipe on the way), checked at startup and by `validate:content` (`recipeErrors`, `alwaysBefore` in `core/map/worldMap.ts`). Every kind keeps 7 blessing drops.
 
@@ -181,15 +181,15 @@ The hero's abilities are themed on the armor of God (Ephesians 6:13–17). The n
 
 - **Armor is earned along the map.** The hero starts with only Attack. The guardian angel (original character) presents each piece the first time its passage is won: Sword of the Spirit after passage 1, Shield of Faith after 5, Breastplate of Righteousness after 7, Sandals of Peace after 9, and the Full Armor of God ultimate after 11, the last passage of Beginnings, so every later path starts fully armed (`unlocks` in each encounter file; `ownedArmor()` in `core/progress`). A page about the new armor follows the gift.
 - **Reading orbs give energy.** Each energy orb tapped during a reading is +1 ⚡ (up to 4 per reading, `orbs` in each section). Energy carries across a passage's fights, max 10.
-- **Specials cost energy** (Sword 3, Shield 2) and can be used as often as energy allows. A wrong answer still spends the energy. Attack is always free, so a player who collected no orbs can still win.
+- **Specials cost energy** (Sword 2, Shield 3, Sling 1) and can be used as often as energy allows. A wrong answer still spends the energy. Attack is always free, so a player who collected no orbs can still win.
 - **Breastplate and Sandals work while you read (2026-12-14)**, not as battle actions. The Sandals make every energy orb worth +1 extra. The Breastplate adds one red **heal orb** to each reading between two fights of the same passage (not the first reading, where the hero is at full health); tapping it heals 25% of max HP when the fight resumes. Nothing damages the hero while reading. Rules: `core/scripture/reading.ts`.
 - **Faith Ultimate:** the Faith meter (§2.2) fills to 5; the Ultimate needs no question and can be used whenever the meter is full, so more than once in a long fight.
 
 | Ability                                | Earned after                     | Powered effect (correct answer)                                                   | Base effect (wrong answer) |
 | -------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
-| **Sword of the Spirit** (3 ⚡)         | Passage 1                        | Heavy strike: 4× damage                                                           | 1.5× damage                |
-| **Shield of Faith** (2 ⚡)             | Passage 5                        | Normal hit, and blocks the next 2 foe attacks                                     | Blocks the next foe attack |
-| **Shepherd's Sling** (2 ⚡)            | Joseph's Dreams (`gen-118`)      | 2× damage to the chosen foe and stuns it: it misses its next turn                 | 1× damage, no stun         |
+| **Sword of the Spirit** (2 ⚡)         | Passage 1                        | Heavy strike: 4× damage                                                           | 1.5× damage                |
+| **Shield of Faith** (3 ⚡)             | Passage 5                        | Normal hit, and blocks the next 2 foe attacks                                     | Blocks the next foe attack |
+| **Shepherd's Sling** (1 ⚡)            | Joseph's Dreams (`gen-118`)      | 3× damage to the chosen foe and stuns it: it misses its next turn                 | 1× damage, no stun         |
 | **Breastplate of Righteousness**       | Passage 7                        | Not a battle action: a heal orb in each reading between fights (25% of max HP)    | —                          |
 | **Sandals of Peace**                   | Passage 9                        | Not a battle action: every energy orb gives +1 extra energy                       | —                          |
 | **Full Armor of God** (Faith Ultimate) | Passage 11; full Faith meter (5) | 5× damage to the current foe and heals 20%. Needs no question. Meter resets to 0. | —                          |
@@ -547,6 +547,8 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 | **Production** | Players                | Tagged releases are promoted from beta in App Store Connect and the Play Console.                                                                                                                                                                                                                 |
 
 ### 8.4 Balance simulation
+
+**The balance bot (2027-01-01).** `npx vite-node scripts/balance/report.ts [quick] [part…]` plays tens of thousands of passages along the real campaign (readings, energy, armor, blessings, Forge; `src/core/balance/`) as four players: one who taps anything, one who only Attacks, a sensible one, and one who thinks ahead. It reports how often each action is used, what each piece of gear and blessing is worth, what each foe costs, and how hard each passage is. Run it after changing any number in `tuning.ts` or `runes.ts`. `tests/unit/balanceBot.test.ts` keeps its guard rails: every action is used in at least a third of the passages that offer it, plain blessings are worth about the same, and the first passages are won more often than not at 30%. What the first round found and changed: `docs/balance-report.md`.
 
 `tests/unit/balance.test.ts` runs 2,000 simulated passages per encounter at answer accuracies of 30%, 60%, and 90%. Targets (decided 2026-12-18): 60% accuracy wins at least 80% of the time, 90% accuracy at least 98%, and 30% more than 5%; at full accuracy each foe takes 2–3 hits. Passages with foe habits must meet the same targets in the hardest case (the Shield owned but no energy for it), where a charging foe takes 3 hits and a boss with a strike 4. Struggling players can still win, so the game never blocks someone from moving on to the next passage.
 

@@ -123,7 +123,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
       label: 'Energy',
       value: build.bonusEnergy > 0 ? `+${build.bonusEnergy} start` : `${TUNING.energy.max} max`,
       detail:
-        (build.bonusEnergy > 0 ? `Starts each fight with ${build.bonusEnergy} energy. ` : '') +
+        (build.bonusEnergy > 0 ? `Starts each passage with ${build.bonusEnergy} energy. ` : '') +
         'Collect energy orbs while the verse is read to use your armor.' +
         (hasSandals
           ? ` The Sandals make each orb give ${1 + TUNING.sandals.extraEnergyPerOrb} energy.`

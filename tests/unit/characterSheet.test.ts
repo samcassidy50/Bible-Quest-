@@ -3,6 +3,7 @@ import { characterSheet } from '../../src/core/progress/characterSheet';
 import { newSave, recordVictory } from '../../src/core/progress/progress';
 import { heroLoadout, setRune } from '../../src/core/progress/runes';
 import { HERO_BASE } from '../../src/core/battle/hero';
+import { RUNE_TIER3, RUNE_TUNING } from '../../src/core/battle/runes';
 import { TUNING } from '../../src/core/battle/tuning';
 
 const ENCOUNTERS = [
@@ -33,7 +34,9 @@ describe('characterSheet', () => {
 
   it('fills a bar only when the strongest blessings are set', () => {
     const start = characterSheet(newSave(), ENCOUNTERS);
-    expect(stat(start, 'health').fill).toBeCloseTo(HERO_BASE.maxHp / (HERO_BASE.maxHp + 120));
+    expect(stat(start, 'health').fill).toBeCloseTo(
+      HERO_BASE.maxHp / (HERO_BASE.maxHp + 2 * RUNE_TIER3.life.maxHp),
+    );
     expect(stat(start, 'attack').fill).toBeCloseTo(HERO_BASE.attack / (HERO_BASE.attack + 8));
     expect(stat(start, 'healing').fill).toBe(0);
     for (const id of ['defence', 'energy', 'ultimate']) expect(stat(start, id).fill).toBeNull();
@@ -44,7 +47,9 @@ describe('characterSheet', () => {
     ];
     let save = newSave();
     for (const e of twoMending) save = recordVictory(save, e.id, 3, 3).save;
-    expect(stat(characterSheet(save, twoMending), 'healing').fill).toBeCloseTo(1 / 1.8);
+    expect(stat(characterSheet(save, twoMending), 'healing').fill).toBeCloseTo(
+      1 / (1 + 2 * RUNE_TUNING.mending.healPower),
+    );
     save = setRune(save, twoMending, 'a', 'breastplate', 0);
     save = setRune(save, twoMending, 'b', 'breastplate', 1);
     expect(stat(characterSheet(save, twoMending), 'healing').fill).toBeCloseTo(1);
@@ -71,10 +76,10 @@ describe('characterSheet', () => {
     );
     expect(stat(sheet, 'defence').value).toBe('Shield');
     expect(stat(sheet, 'defence').detail).toContain(
-      'A 25% chance to start each fight with a block ready.',
+      'A 20% chance to start each fight with a block ready.',
     );
     expect(stat(sheet, 'healing').value).toBe('25%');
-    expect(stat(sheet, 'healing').detail).toContain('Heals 3 HP on each right answer.');
+    expect(stat(sheet, 'healing').detail).toContain('Heals 4 HP on each right answer.');
     expect(stat(sheet, 'energy').value).toBe('+2 start');
     expect(stat(sheet, 'attack').runes).toEqual(['might', 'zeal']);
     expect(stat(sheet, 'defence').runes).toEqual(['guard']);

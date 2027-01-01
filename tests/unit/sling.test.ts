@@ -150,7 +150,11 @@ describe('the Sling against a pair', () => {
   it('stuns only the foe it is aimed at, on that foe’s own turn', () => {
     const e = pair();
     e.setTarget('back');
-    expect(act(e, 'sling')).toMatchObject({ damage: 0, backDamage: 20, stun: 'stunned' });
+    expect(act(e, 'sling')).toMatchObject({
+      damage: 0,
+      backDamage: 10 * S.powered,
+      stun: 'stunned',
+    });
     expect([e.nextMove, e.backNextMove]).toEqual(['hit', 'stunned']);
     expect(e.enemyTurn()).toMatchObject({ attacker: 'front', move: 'hit' });
     expect(e.slingReady).toBe(false); // the back foe is still seeing stars

@@ -27,7 +27,7 @@
         "id": "clinging-lure",
         "name": "Clinging Lure",
         "maxHp": 80,
-        "attack": 12,
+        "attack": 10,
         "color": "#4a6a3a",
         "size": 1.35,
         "sprite": "thorn-plant"

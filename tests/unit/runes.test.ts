@@ -243,7 +243,7 @@ describe('runes in battle', () => {
       oneWave({ ...big, ...runeLoadout(['might', 'zeal', 'life']), unlockedSpecials: ['sword'] }),
       flat,
     );
-    expect(e.heroMaxHp).toBe(120);
+    expect(e.heroMaxHp).toBe(115);
     e.start();
     e.choose('attack');
     expect(e.answer(true).damage).toBe(41); // 11 × 3 × 1.25 = 41.25
@@ -255,27 +255,31 @@ describe('runes in battle', () => {
     expect(e.answer(true).damage).toBe(55); // 11 × 4 × 1.25
   });
 
-  it('Guarding is a chance to start with a block (sure at tier III); Haste adds energy (capped)', () => {
+  it('Guarding is a chance to start with a block (sure with two tier IIIs); Haste adds energy (capped)', () => {
     const roll = (v: number): Rng => ({ ...createRng(1), next: () => v });
     const guard = (set: Parameters<typeof runeLoadout>[0], v: number) =>
       new BattleEngine(oneWave({ ...big, ...runeLoadout(set) }), roll(v)).blocks;
-    expect(guard(['guard'], 0.2)).toBe(1); // 25%: a low roll blocks
-    expect(guard(['guard'], 0.3)).toBe(0);
-    expect(guard([{ kind: 'guard', tier: 2 }], 0.45)).toBe(1); // 50%
-    expect(guard(['guard', 'guard'], 0.45)).toBe(1); // two plain ones add up to 50%
-    expect(guard([{ kind: 'guard', tier: 3 }], 0.99)).toBe(1); // 100%: always
+    expect(guard(['guard'], 0.15)).toBe(1); // 20%: a low roll blocks
+    expect(guard(['guard'], 0.25)).toBe(0);
+    expect(guard([{ kind: 'guard', tier: 2 }], 0.35)).toBe(1); // 40%
+    expect(guard(['guard', 'guard'], 0.35)).toBe(1); // two plain ones add up to 40%
+    expect(guard([{ kind: 'guard', tier: 3 }], 0.45)).toBe(1); // 50%
     expect(
       guard(
         [
           { kind: 'guard', tier: 3 },
-          { kind: 'guard', tier: 2 },
+          { kind: 'guard', tier: 3 },
         ],
-        0.99,
+        0.99, // two tier IIIs make it certain
       ),
     ).toBe(1);
     expect(guard([], 0)).toBe(0);
     const e = new BattleEngine(
-      oneWave({ ...big, ...runeLoadout([{ kind: 'guard', tier: 3 }, 'haste']), startingEnergy: 3 }),
+      oneWave({
+        ...big,
+        ...runeLoadout([{ kind: 'guard', tier: 3 }, { kind: 'guard', tier: 3 }, 'haste']),
+        startingEnergy: 3,
+      }),
       flat,
     );
     expect(e.blocks).toBe(1);
@@ -288,6 +292,33 @@ describe('runes in battle', () => {
     expect(capped.energy).toBe(TUNING.energy.max);
   });
 
+  it('Guarding raises a block for every fight of a passage, but never a second one', () => {
+    const wave = { id: 'w', name: 'W', maxHp: 10, attack: 10 };
+    const e = new BattleEngine(
+      oneWave({ waves: [wave, { ...wave, id: 'x' }, wave], startingBlockChance: 1 }),
+      flat,
+    );
+    e.start();
+    e.choose('attack');
+    expect(e.answer(true).nextWave).toBe(1);
+    expect(e.blocks).toBe(1); // the first fight's block was not used: still one
+    e.choose('attack');
+    e.answer(false); // a jab of 10 fells this foe too
+    expect(e.blocks).toBe(1);
+    const long = new BattleEngine(
+      oneWave({ waves: [{ ...wave, maxHp: 40 }, wave], startingBlockChance: 1 }),
+      flat,
+    );
+    long.start();
+    long.choose('attack');
+    long.answer(true);
+    expect(long.enemyTurn().blocked).toBe(true);
+    expect(long.blocks).toBe(0);
+    long.choose('attack');
+    expect(long.answer(true).nextWave).toBe(1);
+    expect(long.blocks).toBe(1); // up again for the next fight
+  });
+
   it('Renewal heals on right answers', () => {
     const e = new BattleEngine(oneWave({ ...big, ...runeLoadout(['renewal']) }), flat);
     e.start();
@@ -295,8 +326,8 @@ describe('runes in battle', () => {
     expect(e.answer(true).healed).toBe(0); // already full
     e.enemyTurn(); // 100 → 80
     e.choose('attack');
-    expect(e.answer(true).healed).toBe(3);
-    e.enemyTurn(); // 83 → 63
+    expect(e.answer(true).healed).toBe(RUNE_TUNING.renewal.healOnCorrect);
+    e.enemyTurn(); // 84 → 64
     e.choose('attack');
     expect(e.answer(false).healed).toBe(0); // no Renewal on a wrong answer
   });
