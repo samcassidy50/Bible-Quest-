@@ -271,7 +271,7 @@ export class Fighter extends Phaser.GameObjects.Container {
     const foe = this.foeSprite;
     if (!foe) return;
     const hold = (frame: number, ms: number) => {
-      foe.attackFrames([frame]);
+      foe.attackFrame(frame);
       return new Promise<void>((resolve) =>
         this.scene.tweens.addCounter({ duration: ms, onComplete: () => resolve() }),
       );
@@ -279,14 +279,14 @@ export class Fighter extends Phaser.GameObjects.Container {
     foe.beginAttack();
     await hold(1, 130);
     await hold(2, 380);
-    foe.attackFrames([3, 4]);
+    foe.gallop();
     await tweenAsync(this.scene, {
       targets: this,
       x: toX,
-      duration: Math.max(260, Math.abs(this.x - toX) * 0.55),
+      duration: Math.max(360, Math.abs(this.x - toX) * 0.8),
       ease: 'Quad.in',
     });
-    foe.attackFrames([5]);
+    foe.attackFrame(5);
     onImpact();
     await hold(5, 180);
     await hold(6, 240);
@@ -413,8 +413,9 @@ export class Fighter extends Phaser.GameObjects.Container {
     foe.heavyFrames([1]);
     await this.fly(home + 46, 0, 380); // draws back
     await this.pause(160);
-    const ms = Math.max(260, Math.abs(this.x - toX) * 0.6);
-    foe.heavyFrames([2, 3], 70);
+    const ms = Math.max(260, Math.abs(this.x - toX) * (foe.charges ? 0.8 : 0.6));
+    if (foe.charges) foe.gallop(true);
+    else foe.heavyFrames([2, 3], 70);
     const fiery = this.spriteId && FOE_FAMILY[this.spriteId] === 'fire';
     const trail = style === 'crash' ? 0xd8f4ff : fiery ? foe.tint.line : undefined;
     rushTrail(this.scene, this.x, toX, this.y, this.figureHeight, ms, foe.tint, trail);

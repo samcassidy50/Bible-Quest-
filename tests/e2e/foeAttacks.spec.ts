@@ -43,6 +43,8 @@ test('a charging foe runs at the hero from its own spot, lands its blow and walk
   // Other foes walk up first ('move', then 'attack'); a charge is the attack itself.
   expect(scarab.foeAnims.indexOf('attack')).toBeGreaterThanOrEqual(0);
   expect(scarab.foeAnims.indexOf('attack')).toBeLessThan(scarab.foeAnims.indexOf('move'));
+  // Its legs run on the way there.
+  expect(scarab.foeAnims[scarab.foeAnims.indexOf('attack') + 1]).toBe('run');
   expect(scarab.heroHp).toBeLessThan(scarab.heroMaxHp);
   expect(errors).toEqual([]);
 });
