@@ -21,3 +21,4 @@
 - 2027-01-01: merged into `john`. Web build output: 118.8 MB (113.3 MiB) without John, 182.1 MB with him.
 - The narration index still held the full text of John's verses, questions and answers. Ticket 05 asks for none of it in an ordinary build, so it is removed with the fixes from the code review.
 - Not run here: the browser tests, native builds and anything on Windows.
+- After the code review: an ordinary build's JavaScript holds none of John's 879 verses, and the web build output is 118.5 MB without John, 182.1 MB with him. Only the John maps' names and places remain, as fixed data.

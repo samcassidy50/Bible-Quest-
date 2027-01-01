@@ -16,3 +16,5 @@
 - [ ] CI passes on `main`, including its browser tests
 
 ## Comments
+
+- 2027-01-01, before this ticket was started: an ordinary build of `hidden-john/review-fixes` had no John recordings, maps or verse text, and its web output was 118.5 MB. Check again on the commit that is merged.
