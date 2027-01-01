@@ -118,6 +118,22 @@ them yet.** What they could be for:
   no new rule.
 - **Trick** is a second look for an ordinary hit, so that one foe does not repeat itself. It does the same damage.
 
+## Batch 6: shared by Genesis and John (2027-01-01)
+
+Status: **being painted in code; drafts**, like batch 5. Dazzle Trap is only for passages that come after plants are made.
+
+| Foe                               | Attack                                        | Move                                                  | Guard                                              | Trick                                | Heavy attack                                                 |
+| --------------------------------- | --------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| Dither Crab (`dither-crab`)       | Dithers left and right, then snaps both claws | Scuttles one way, then back, then on                  | Shuts both claws in front of its face like a gate  | Kicks up a spray of sand             | –                                                            |
+| Hollow Pelican (`hollow-pelican`) | Scoops at the hero with its great beak        | Waddles, tripping over its own pouch                  | Folds its wings round itself and pulls its beak in | Claps its beak in a hungry clatter   | Gulps its pouch full of air, then spits it all out (`blast`) |
+| Cling Octopus (`cling-octopus`)   | Flings out two arms and squeezes              | Hauls itself along, arm over arm, dragging its things | Wraps itself up in all its arms                    | Slaps the ground with one long arm   | –                                                            |
+| Dazzle Trap (`dazzle-trap`)       | Snaps its trap shut on the hero               | Pulls itself along on its roots, bait bobbing         | Folds its leaves shut round the bait               | Flashes its bait in a dazzling burst | –                                                            |
+
+- **Dither Crab:** Doubt: a crab that cannot make up its mind, its two big claws always pointing opposite ways. 10 fights: Tangled Doubt (`gen-128`), Doubting Murmur (`gen-134`, boss), Locked Doubt (`gen-138`, boss), Wavering Heart (`gen-141`, boss), Grumbling Doubt (`gen-158`, boss), Guessing Gloom (`jhn-003`, boss), Not-Sure Swirl (`jhn-005`, boss), Prove-It Prickle (`jhn-010`), Won't-Believe-It (`jhn-098`), The Last Doubt (`jhn-102`, boss).
+- **Hollow Pelican:** Hunger and never having enough: a scrawny pelican whose huge, empty beak pouch drags on the ground. 11 fights: Lean Hunger (`gen-130`), Gnawing Want (`gen-132`), Great Famine (`gen-136`, boss), Hungry Ache (`gen-141`), Gnawing Famine (`gen-156`, boss), Hollow Hunger (`gen-157`, boss), Endless Thirst (`jhn-017`), Growly Tummy (`jhn-019`), Not-Enough Bug (`jhn-027`), Grumbling Hunger (`jhn-028`), Tummy Troll (`jhn-030`, boss).
+- **Cling Octopus:** Holding on too tight: a pouting octopus that hugs odds and ends in every arm and will not let go. 11 fights: Tight Grip (`gen-139`), Clinging Fear (`gen-140`, boss), Holding Back (`gen-144`), Selfish Pull (`gen-148`, boss), Stingy Grip (`gen-151`), Clinging Home (`gen-153`, boss), Mine-Mine Magpie (`jhn-014`), Clutching Shadow (`jhn-038`, boss), Snatch-Claw (`jhn-054`, boss), Hold-It-Back (`jhn-062`), Clenched-Tight (`jhn-064`, boss).
+- **Dazzle Trap:** Temptation: a plant with a glittering golden bait over a wide, leafy snapping trap. 6 fights: Clinging Lure (`gen-125`, boss), Sly Temptation (`gen-125`), Gleaming Trap (`gen-145`), Look-at-Me Flame (`jhn-002`), Show-Me-More (`jhn-031`), Show-Off Sprite (`jhn-035`).
+
 ## How to build it
 
 Work in batches of two or three foes, one commit each.
