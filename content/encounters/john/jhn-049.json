@@ -73,9 +73,14 @@
     {
       "id": "jhn-049-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did the leaders send for?",
-      "choices": ["The man’s parents", "The disciples", "The king", "His neighbors"],
+      "choices": [
+        "The man’s parents",
+        "The man’s neighbors",
+        "The disciples",
+        "The man’s brothers"
+      ],
       "answerIndex": 0,
       "highlight": "they sent for his parents",
       "section": 1
@@ -83,13 +88,13 @@
     {
       "id": "jhn-049-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the parents know?",
       "choices": [
         "He was their son and was born blind",
-        "Who opened his eyes",
-        "Where Jesus was",
-        "Nothing at all"
+        "Who had opened his eyes",
+        "How he could see now",
+        "Where Jesus had gone"
       ],
       "answerIndex": 0,
       "highlight": "We know that he is our son, and that he was born blind",
@@ -98,13 +103,13 @@
     {
       "id": "jhn-049-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the parents not say more?",
       "choices": [
         "They were afraid of the leaders",
-        "They were asleep",
-        "They were proud",
-        "They were in a hurry"
+        "They did not know their son",
+        "They were angry with their son",
+        "They had not been asked"
       ],
       "answerIndex": 0,
       "highlight": "because they were afraid of the leaders",
@@ -113,9 +118,9 @@
     {
       "id": "jhn-049-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where would people who said Jesus was the Christ be put out of?",
-      "choices": ["The synagogue", "The river", "The boat", "The market"],
+      "choices": ["The synagogue", "The temple pool", "The city of Jerusalem", "Their own home"],
       "answerIndex": 0,
       "highlight": "put out of the synagogue",
       "section": 2
@@ -123,13 +128,13 @@
     {
       "id": "jhn-049-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What one thing did the man know?",
       "choices": [
         "He was blind, and now he sees",
-        "How to fish",
-        "Where the king lived",
-        "The name of the pool’s owner"
+        "Jesus is a sinner",
+        "Who his parents feared",
+        "Where Jesus was"
       ],
       "answerIndex": 0,
       "highlight": "I was blind, and now I see!",

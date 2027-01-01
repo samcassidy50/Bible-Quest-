@@ -56,9 +56,9 @@
     {
       "id": "jhn-081-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "In whose name should they ask the Father?",
-      "choices": ["Jesus’s", "Peter’s", "The king’s", "Their own"],
+      "choices": ["Jesus’s", "The disciples’", "Moses’s", "The Father’s"],
       "answerIndex": 0,
       "highlight": "whatever you ask Him for in My name",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-081-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who loves the disciples?",
-      "choices": ["The Father Himself", "The Romans", "The world", "No one"],
+      "choices": ["The Father Himself", "The world", "The ruler of this world", "The leaders"],
       "answerIndex": 0,
       "highlight": "the Father Himself loves you",
       "section": 1
@@ -76,9 +76,9 @@
     {
       "id": "jhn-081-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus going back to?",
-      "choices": ["The Father", "Cana", "The sea", "Egypt"],
+      "choices": ["The Father", "Galilee", "The temple", "The world"],
       "answerIndex": 0,
       "highlight": "going back to the Father",
       "section": 1
@@ -86,13 +86,13 @@
     {
       "id": "jhn-081-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What would happen to the disciples?",
       "choices": [
         "They would be scattered",
-        "They would be kings",
-        "They would build a boat",
-        "They would sleep"
+        "They would all be together",
+        "They would stay with Him",
+        "They would understand everything"
       ],
       "answerIndex": 0,
       "highlight": "when you will be scattered",
@@ -101,13 +101,13 @@
     {
       "id": "jhn-081-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why was Jesus not alone?",
       "choices": [
         "The Father was with Him",
-        "The crowd was with Him",
-        "Judas was with Him",
-        "The Romans were with Him"
+        "The disciples were with Him",
+        "The angels were with Him",
+        "Peter was with Him"
       ],
       "answerIndex": 0,
       "highlight": "I am not alone, because the Father is with Me",
@@ -116,13 +116,13 @@
     {
       "id": "jhn-081-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about the world?",
       "choices": [
         "I have beaten the world",
-        "I have lost the world",
-        "I have left the door open",
-        "I have sold it"
+        "I have left the world alone",
+        "I have judged the world",
+        "I have made the world"
       ],
       "answerIndex": 0,
       "highlight": "I have beaten the world",

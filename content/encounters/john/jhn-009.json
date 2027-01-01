@@ -52,7 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Where did Jesus go for the Passover?",
-      "choices": ["Jerusalem", "Egypt", "Cana", "Nazareth"],
+      "choices": ["Jerusalem", "Cana", "Capernaum", "Nazareth"],
       "answerIndex": 0,
       "highlight": "So Jesus went up to Jerusalem",
       "section": 1
@@ -60,9 +60,14 @@
     {
       "id": "jhn-009-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What were people selling in the temple?",
-      "choices": ["Cattle, sheep and doves", "Boats and nets", "Bread and fish", "Hats and shoes"],
+      "choices": [
+        "Cattle, sheep and doves",
+        "Bread, fish and wine",
+        "Jars, cups and lamps",
+        "Horses, camels and goats"
+      ],
       "answerIndex": 0,
       "highlight": "selling cattle, sheep and doves",
       "section": 1
@@ -74,9 +79,9 @@
       "prompt": "What does the Passover feast remember?",
       "choices": [
         "How God set His people free",
-        "How a king was born",
+        "How God made the world",
         "How the temple was built",
-        "How the rain came"
+        "How God gave the law"
       ],
       "answerIndex": 0,
       "highlight": "how God set His people free",
@@ -85,9 +90,14 @@
     {
       "id": "jhn-009-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do to the money traders’ tables?",
-      "choices": ["He tipped them over", "He bought them", "He painted them", "He sat on them"],
+      "choices": [
+        "He tipped them over",
+        "He sold them",
+        "He carried them outside",
+        "He gave them away"
+      ],
       "answerIndex": 0,
       "highlight": "tipped over their tables",
       "section": 2
@@ -95,9 +105,9 @@
     {
       "id": "jhn-009-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose house did Jesus say it was?",
-      "choices": ["His Father’s", "The king’s", "The traders’", "His brother’s"],
+      "choices": ["His Father’s", "The high priest’s", "King David’s", "The money traders’"],
       "answerIndex": 0,
       "highlight": "Do not make My Father’s house a market!",
       "section": 2
@@ -105,9 +115,9 @@
     {
       "id": "jhn-009-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say not to make His Father’s house?",
-      "choices": ["A market", "A garden", "A school", "A tower"],
+      "choices": ["A market", "A palace", "A school", "A place to sleep"],
       "answerIndex": 0,
       "highlight": "Do not make My Father’s house a market!",
       "section": 2

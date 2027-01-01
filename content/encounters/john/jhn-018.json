@@ -53,9 +53,9 @@
     {
       "id": "jhn-018-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the woman think Jesus was?",
-      "choices": ["A prophet", "A farmer", "A king of Egypt", "A soldier"],
+      "choices": ["A prophet", "A priest", "A king", "Only a traveler"],
       "answerIndex": 0,
       "highlight": "I can see that You are a prophet",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-018-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where had the woman’s fathers worshiped?",
-      "choices": ["On this mountain", "In a boat", "In Egypt", "In a cave"],
+      "choices": ["On this mountain", "In Jerusalem", "In the temple", "By the well"],
       "answerIndex": 0,
       "highlight": "Our fathers worshiped on this mountain",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-018-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus say God’s saving plan comes through?",
-      "choices": ["The Jewish people", "The Egyptians", "The fishermen", "The kings"],
+      "choices": ["The Jewish people", "The Samaritans", "The Romans", "The Egyptians"],
       "answerIndex": 0,
       "highlight": "God’s saving plan comes through the Jewish people",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-018-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How will true worshipers worship the Father?",
-      "choices": ["In spirit and truth", "With loud drums", "Only at night", "In a palace"],
+      "choices": [
+        "In spirit and truth",
+        "With gifts and songs",
+        "Only in Jerusalem",
+        "Only on this mountain"
+      ],
       "answerIndex": 0,
       "highlight": "worship the Father in spirit and truth",
       "section": 2
@@ -93,9 +98,9 @@
     {
       "id": "jhn-018-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did the woman know was coming?",
-      "choices": ["The Messiah", "Her brother", "A storm", "The king of Samaria"],
+      "choices": ["The Messiah", "King David", "Her husband", "The high priest"],
       "answerIndex": 0,
       "highlight": "I know that the Messiah is coming",
       "section": 2

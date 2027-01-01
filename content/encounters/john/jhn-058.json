@@ -73,9 +73,9 @@
     {
       "id": "jhn-058-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long had Lazarus been in the tomb?",
-      "choices": ["Four days", "One day", "A month", "Two hours"],
+      "choices": ["Four days", "Two days", "Three days", "Seven days"],
       "answerIndex": 0,
       "highlight": "in the tomb for four days",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-058-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who went out to meet Jesus?",
-      "choices": ["Martha", "Mary", "Thomas", "Nicodemus"],
+      "choices": ["Martha", "Mary", "Mary and Martha", "The whole village"],
       "answerIndex": 0,
       "highlight": "When Martha heard that Jesus was coming, she went out to meet Him",
       "section": 1
@@ -93,13 +93,13 @@
     {
       "id": "jhn-058-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Martha say would not have happened if Jesus had been there?",
       "choices": [
         "Her brother would not have died",
-        "The house would not be full",
-        "The rain would not fall",
-        "The road would not be long"
+        "Lazarus would not have been buried",
+        "Mary would not have stayed home",
+        "The people would not have come"
       ],
       "answerIndex": 0,
       "highlight": "my brother would not have died",
@@ -108,9 +108,9 @@
     {
       "id": "jhn-058-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say Martha’s brother would do?",
-      "choices": ["Rise again", "Move away", "Stay asleep", "Be forgotten"],
+      "choices": ["Rise again", "Sleep forever", "Be remembered", "Stay in the tomb"],
       "answerIndex": 0,
       "highlight": "Your brother will rise again.",
       "section": 2
@@ -118,9 +118,14 @@
     {
       "id": "jhn-058-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He is?",
-      "choices": ["The resurrection and the life", "The last day", "The tomb", "The road"],
+      "choices": [
+        "The resurrection and the life",
+        "The way to Bethany",
+        "The last day",
+        "The teacher of Martha"
+      ],
       "answerIndex": 0,
       "highlight": "I am the resurrection and the life",
       "section": 3
@@ -128,9 +133,14 @@
     {
       "id": "jhn-058-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Martha believe Jesus was?",
-      "choices": ["The Christ, the Son of God", "A doctor", "Only a teacher", "A traveler"],
+      "choices": [
+        "The Christ, the Son of God",
+        "The prophet Elijah",
+        "The high priest",
+        "The brother of Lazarus"
+      ],
       "answerIndex": 0,
       "highlight": "I believe that You are the Christ",
       "section": 3

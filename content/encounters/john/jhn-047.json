@@ -73,9 +73,14 @@
     {
       "id": "jhn-047-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long had the man been blind?",
-      "choices": ["Since he was born", "One day", "A week", "Since the feast"],
+      "choices": [
+        "Since he was born",
+        "For thirty-eight years",
+        "For twelve years",
+        "Since the Sabbath"
+      ],
       "answerIndex": 0,
       "highlight": "blind since he was born",
       "section": 1
@@ -83,13 +88,13 @@
     {
       "id": "jhn-047-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Was the man blind because he had sinned?",
       "choices": [
         "No, Jesus said it was not that",
-        "Yes, he was very bad",
-        "Yes, he told a lie",
-        "Yes, he stole bread"
+        "Yes, he had sinned",
+        "Yes, his parents had sinned",
+        "No, Jesus said nobody knew"
       ],
       "answerIndex": 0,
       "highlight": "It was not because this man or his parents sinned",
@@ -98,9 +103,14 @@
     {
       "id": "jhn-047-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did Jesus say He must do the works?",
-      "choices": ["While it is day", "At midnight", "In winter", "Never"],
+      "choices": [
+        "While it is day",
+        "While it is night",
+        "After the Sabbath",
+        "When the crowd comes"
+      ],
       "answerIndex": 0,
       "highlight": "while it is day",
       "section": 2
@@ -108,13 +118,13 @@
     {
       "id": "jhn-047-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He is?",
       "choices": [
         "The light of the world",
-        "The keeper of the pool",
-        "The king of the city",
-        "The oldest teacher"
+        "The pool of the city",
+        "The son of Siloam",
+        "The gate of the city"
       ],
       "answerIndex": 0,
       "highlight": "I am the light of the world",
@@ -125,7 +135,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus put on the man’s eyes?",
-      "choices": ["Mud", "Oil", "A cloth", "Honey"],
+      "choices": ["Mud", "Oil", "Water", "A cloth"],
       "answerIndex": 0,
       "highlight": "He put the mud on the blind man’s eyes",
       "section": 3
@@ -133,9 +143,14 @@
     {
       "id": "jhn-047-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus tell the man to wash?",
-      "choices": ["In the pool of Siloam", "In the Jordan", "In the sea", "In a jar"],
+      "choices": [
+        "In the pool of Siloam",
+        "In the pool of Bethesda",
+        "In the Jordan River",
+        "In the Sea of Galilee"
+      ],
       "answerIndex": 0,
       "highlight": "Go and wash in the pool of Siloam",
       "section": 3
@@ -143,9 +158,14 @@
     {
       "id": "jhn-047-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened after he washed?",
-      "choices": ["He could see", "He fell asleep", "He got lost", "He was cold"],
+      "choices": [
+        "He could see",
+        "He was still blind",
+        "He could see only light",
+        "He could not find the pool"
+      ],
       "answerIndex": 0,
       "highlight": "he came back able to see!",
       "section": 3

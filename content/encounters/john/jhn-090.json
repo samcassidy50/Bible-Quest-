@@ -53,9 +53,9 @@
     {
       "id": "jhn-090-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Pilate feel?",
-      "choices": ["Afraid", "Happy", "Sleepy", "Proud"],
+      "choices": ["Afraid", "Angry", "Glad", "Proud"],
       "answerIndex": 0,
       "highlight": "he was even more afraid",
       "section": 1
@@ -63,9 +63,14 @@
     {
       "id": "jhn-090-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do when Pilate asked where He came from?",
-      "choices": ["He did not answer", "He laughed", "He told a story", "He ran away"],
+      "choices": [
+        "He did not answer",
+        "He said He came from Galilee",
+        "He asked Pilate a question",
+        "He told him about heaven"
+      ],
       "answerIndex": 0,
       "highlight": "But Jesus did not answer him",
       "section": 1
@@ -73,9 +78,9 @@
     {
       "id": "jhn-090-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who had given Pilate his power?",
-      "choices": ["God", "The leaders", "Peter", "The crowd"],
+      "choices": ["God", "Caesar", "The chief priests", "The crowd"],
       "answerIndex": 0,
       "highlight": "if God had not given it to you",
       "section": 1
@@ -83,9 +88,14 @@
     {
       "id": "jhn-090-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Pilate try to do?",
-      "choices": ["Let Jesus go", "Go home", "Hide", "Call the disciples"],
+      "choices": [
+        "Let Jesus go",
+        "Send Jesus to Caesar",
+        "Hide Jesus in the palace",
+        "Send Jesus to Galilee"
+      ],
       "answerIndex": 0,
       "highlight": "Pilate tried to let Jesus go",
       "section": 2
@@ -93,9 +103,9 @@
     {
       "id": "jhn-090-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was the ruler of Rome?",
-      "choices": ["Caesar", "Pilate", "Caiaphas", "Barabbas"],
+      "choices": ["Caesar", "Pilate", "Gabbatha", "The high priest"],
       "answerIndex": 0,
       "highlight": "Caesar, the ruler of Rome",
       "section": 2
@@ -103,9 +113,14 @@
     {
       "id": "jhn-090-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Pilate say to the people?",
-      "choices": ["Look, here is your King!", "I am the king!", "Go to sleep!", "Bring me water!"],
+      "choices": [
+        "Look, here is your King!",
+        "Look, here is Caesar!",
+        "Look, He is not a king!",
+        "I am your king!"
+      ],
       "answerIndex": 0,
       "highlight": "Look, here is your King!",
       "section": 2

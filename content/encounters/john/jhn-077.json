@@ -56,13 +56,13 @@
     {
       "id": "jhn-077-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How has Jesus loved His friends?",
       "choices": [
         "Just as the Father has loved Him",
-        "A little",
-        "Only sometimes",
-        "From far away"
+        "As much as they loved Him",
+        "As Moses loved Israel",
+        "As a master loves his servant"
       ],
       "answerIndex": 0,
       "highlight": "I have loved you just as the Father has loved Me",
@@ -71,9 +71,9 @@
     {
       "id": "jhn-077-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus want their joy to be?",
-      "choices": ["Full", "Small", "Secret", "Gone"],
+      "choices": ["Full", "Quiet", "Secret", "Short"],
       "answerIndex": 0,
       "highlight": "your joy will be full",
       "section": 1
@@ -81,13 +81,13 @@
     {
       "id": "jhn-077-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is the greatest love?",
       "choices": [
         "To give up your life for your friends",
-        "To give a gift",
-        "To say kind words",
-        "To share bread"
+        "To obey your master",
+        "To choose your friends",
+        "To love the people who love you"
       ],
       "answerIndex": 0,
       "highlight": "to give up his life for his friends",
@@ -96,9 +96,9 @@
     {
       "id": "jhn-077-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does Jesus call His disciples now?",
-      "choices": ["Friends", "Servants", "Soldiers", "Strangers"],
+      "choices": ["Friends", "Servants", "Children", "Masters"],
       "answerIndex": 0,
       "highlight": "I have called you friends",
       "section": 2
@@ -106,9 +106,14 @@
     {
       "id": "jhn-077-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who chose whom?",
-      "choices": ["Jesus chose them", "They chose Jesus", "The king chose them", "No one chose"],
+      "choices": [
+        "Jesus chose them",
+        "They chose Jesus",
+        "They chose each other",
+        "Moses chose them"
+      ],
       "answerIndex": 0,
       "highlight": "You did not choose Me. I chose you.",
       "section": 2
@@ -116,9 +121,14 @@
     {
       "id": "jhn-077-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What kind of fruit are they to grow?",
-      "choices": ["Fruit that will last", "Fruit that spoils", "Fruit to sell", "Tiny fruit"],
+      "choices": [
+        "Fruit that will last",
+        "Fruit that is sweet",
+        "Fruit for the feast",
+        "Fruit to sell"
+      ],
       "answerIndex": 0,
       "highlight": "fruit that will last",
       "section": 2

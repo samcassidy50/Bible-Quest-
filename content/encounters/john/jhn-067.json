@@ -53,9 +53,9 @@
     {
       "id": "jhn-067-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "Who does whoever sees Jesus see?",
-      "choices": ["The One who sent Him", "A stranger", "An angel", "A king of Egypt"],
+      "difficulty": "medium",
+      "prompt": "If you see Jesus, who else do you see?",
+      "choices": ["The One who sent Him", "An angel", "Isaiah", "The ruler of this world"],
       "answerIndex": 0,
       "highlight": "Whoever sees Me sees the One who sent Me",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-067-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "What has Jesus come into the world as?",
-      "choices": ["A light", "A storm", "A soldier", "A shadow"],
+      "difficulty": "medium",
+      "prompt": "What did Jesus say He came into the world as?",
+      "choices": ["A light", "A judge", "A king", "A prophet"],
       "answerIndex": 0,
       "highlight": "I have come into the world as a light",
       "section": 1
@@ -73,13 +73,13 @@
     {
       "id": "jhn-067-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will happen to whoever believes in Jesus?",
       "choices": [
         "He will not stay in the dark",
-        "He will get lost",
-        "He will be cold",
-        "He will be alone"
+        "He will not be sad",
+        "He will not be judged by people",
+        "He will not be tired"
       ],
       "answerIndex": 0,
       "highlight": "will not stay in the dark",
@@ -88,13 +88,13 @@
     {
       "id": "jhn-067-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus come?",
       "choices": [
         "To save the world",
         "To judge the world",
         "To leave the world",
-        "To buy the world"
+        "To rule the world"
       ],
       "answerIndex": 0,
       "highlight": "but to save the world",
@@ -103,9 +103,9 @@
     {
       "id": "jhn-067-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who told Jesus what to say?",
-      "choices": ["The Father", "Peter", "The crowd", "Isaiah"],
+      "choices": ["The Father", "Isaiah", "Moses", "The disciples"],
       "answerIndex": 0,
       "highlight": "The Father who sent Me told Me what to say",
       "section": 2
@@ -113,9 +113,14 @@
     {
       "id": "jhn-067-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does the Father’s command give?",
-      "choices": ["Eternal life", "Money", "A headache", "A long road"],
+      "choices": [
+        "Eternal life",
+        "A long life on earth",
+        "Praise from people",
+        "A place in the temple"
+      ],
       "answerIndex": 0,
       "highlight": "what He commands gives eternal life",
       "section": 2

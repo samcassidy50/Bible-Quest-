@@ -73,9 +73,9 @@
     {
       "id": "jhn-068-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long did Jesus love His own people?",
-      "choices": ["To the end", "For a day", "Until supper", "For a year"],
+      "choices": ["To the end", "Until supper", "Until Passover", "Until Judas left"],
       "answerIndex": 0,
       "highlight": "He loved them to the end",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-068-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus going back to?",
-      "choices": ["God", "Galilee", "Egypt", "Bethany"],
+      "choices": ["God", "Galilee", "Bethany", "The temple"],
       "answerIndex": 0,
       "highlight": "was going back to God",
       "section": 1
@@ -95,7 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tie around His waist?",
-      "choices": ["A towel", "A rope", "A belt of gold", "A net"],
+      "choices": ["A towel", "A rope", "A belt", "His coat"],
       "answerIndex": 0,
       "highlight": "He picked up a towel and tied it around His waist",
       "section": 2
@@ -103,9 +103,14 @@
     {
       "id": "jhn-068-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus wash?",
-      "choices": ["The disciples’ feet", "The plates", "The table", "The floor"],
+      "choices": [
+        "The disciples’ feet",
+        "The disciples’ hands",
+        "The cups and plates",
+        "The disciples’ clothes"
+      ],
       "answerIndex": 0,
       "highlight": "He began to wash the disciples’ feet",
       "section": 2
@@ -113,13 +118,13 @@
     {
       "id": "jhn-068-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say at first?",
       "choices": [
         "You will never wash my feet!",
-        "Thank You, Lord",
-        "Wash Andrew first",
-        "I have washed already"
+        "Wash Judas first!",
+        "Let me wash Your feet!",
+        "My feet are clean!"
       ],
       "answerIndex": 0,
       "highlight": "You will never wash my feet!",
@@ -128,9 +133,14 @@
     {
       "id": "jhn-068-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter ask Jesus to wash after that?",
-      "choices": ["His hands and head too", "Nothing", "His coat", "His boat"],
+      "choices": [
+        "His hands and head too",
+        "Only his hands",
+        "Only his head",
+        "The other disciples"
+      ],
       "answerIndex": 0,
       "highlight": "wash not only my feet, but my hands and my head too!",
       "section": 3
@@ -138,9 +148,9 @@
     {
       "id": "jhn-068-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did Jesus say Peter would understand?",
-      "choices": ["Later", "Never", "Right now", "Yesterday"],
+      "choices": ["Later", "Right now", "Never", "When supper was over"],
       "answerIndex": 0,
       "highlight": "you will understand later",
       "section": 3

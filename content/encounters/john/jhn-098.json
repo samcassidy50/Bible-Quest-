@@ -79,9 +79,9 @@
     {
       "id": "jhn-098-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was not there when Jesus came?",
-      "choices": ["Thomas", "Peter", "Philip", "Andrew"],
+      "choices": ["Thomas", "Peter", "Nathanael", "John"],
       "answerIndex": 0,
       "highlight": "He was not with them when Jesus came",
       "section": 1
@@ -89,13 +89,13 @@
     {
       "id": "jhn-098-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the others tell Thomas?",
       "choices": [
         "We have seen the Lord!",
-        "You are late!",
-        "Supper is ready!",
-        "The door is locked!"
+        "We have seen an angel!",
+        "The tomb is empty!",
+        "The doors were locked!"
       ],
       "answerIndex": 0,
       "highlight": "We have seen the Lord!",
@@ -104,9 +104,14 @@
     {
       "id": "jhn-098-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell Thomas to do?",
-      "choices": ["Stop doubting and believe", "Go home", "Lock the door", "Sit down"],
+      "choices": [
+        "Stop doubting and believe",
+        "Lock the doors",
+        "Tell the others",
+        "Close your eyes"
+      ],
       "answerIndex": 0,
       "highlight": "Stop doubting and believe.",
       "section": 2
@@ -114,9 +119,14 @@
     {
       "id": "jhn-098-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Thomas say to Jesus?",
-      "choices": ["My Lord and my God!", "Who are You?", "I do not believe", "Where is Peter?"],
+      "choices": [
+        "My Lord and my God!",
+        "Show me a sign!",
+        "I still do not believe!",
+        "Where have You been?"
+      ],
       "answerIndex": 0,
       "highlight": "My Lord and my God!",
       "section": 2
@@ -124,13 +134,13 @@
     {
       "id": "jhn-098-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who does God bless?",
       "choices": [
         "Those who have not seen Jesus and still believe",
-        "Only Thomas",
+        "Only those who touched His hands",
         "Only those who saw Him",
-        "Only kings"
+        "Only the twelve"
       ],
       "answerIndex": 0,
       "highlight": "God blesses those who have not seen Me and still believe",
@@ -139,13 +149,13 @@
     {
       "id": "jhn-098-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why were these things written?",
       "choices": [
         "So that you will believe",
-        "To fill a book",
-        "To teach fishing",
-        "To make you laugh"
+        "So that Thomas would be sorry",
+        "So that the signs would stop",
+        "So that every sign would be written down"
       ],
       "answerIndex": 0,
       "highlight": "written so that you will believe",
@@ -154,9 +164,14 @@
     {
       "id": "jhn-098-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will you have when you believe?",
-      "choices": ["Life in Jesus’s name", "A new boat", "A crown", "A long beard"],
+      "choices": [
+        "Life in Jesus’s name",
+        "A long life on earth",
+        "Everything you ask to see",
+        "Power to do signs"
+      ],
       "answerIndex": 0,
       "highlight": "you will have life in His name",
       "section": 3

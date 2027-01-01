@@ -52,7 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was the crown made of?",
-      "choices": ["Thorns", "Gold", "Flowers", "Silver"],
+      "choices": ["Thorns", "Gold", "Leaves", "Silver"],
       "answerIndex": 0,
       "highlight": "twisted thorns into a crown",
       "section": 1
@@ -60,9 +60,9 @@
     {
       "id": "jhn-089-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What color was the robe?",
-      "choices": ["Purple", "Green", "White", "Blue"],
+      "choices": ["Purple", "White", "Red", "Blue"],
       "answerIndex": 0,
       "highlight": "dressed Him in a purple robe",
       "section": 1
@@ -70,9 +70,14 @@
     {
       "id": "jhn-089-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the soldiers do to Jesus?",
-      "choices": ["They made fun of Him", "They helped Him", "They fed Him", "They sang to Him"],
+      "choices": [
+        "They made fun of Him",
+        "They let Him go",
+        "They bowed and worshiped Him",
+        "They gave Him water"
+      ],
       "answerIndex": 0,
       "highlight": "They made fun of Him",
       "section": 1
@@ -80,13 +85,13 @@
     {
       "id": "jhn-089-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Pilate say he found?",
       "choices": [
         "Jesus had done nothing wrong",
-        "Jesus was a robber",
-        "Jesus was asleep",
-        "Jesus was lost"
+        "Jesus had broken the law",
+        "Jesus was a king",
+        "Jesus was a robber"
       ],
       "answerIndex": 0,
       "highlight": "I find that He has done nothing wrong",
@@ -95,9 +100,14 @@
     {
       "id": "jhn-089-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Pilate say when Jesus came out?",
-      "choices": ["Look, here is the man!", "Who is this?", "Go home!", "Be quiet!"],
+      "choices": [
+        "Look, here is the man!",
+        "Look, here is your friend!",
+        "Look, here is Barabbas!",
+        "Look, here is the robber!"
+      ],
       "answerIndex": 0,
       "highlight": "Look, here is the man!",
       "section": 2
@@ -109,9 +119,9 @@
       "prompt": "Why did the leaders say Jesus must die?",
       "choices": [
         "He said He is the Son of God",
-        "He stole bread",
-        "He broke a jar",
-        "He was late"
+        "He worked on the Sabbath",
+        "He was against the temple",
+        "He would not speak"
       ],
       "answerIndex": 0,
       "highlight": "because He said He is the Son of God",

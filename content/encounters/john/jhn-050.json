@@ -53,13 +53,13 @@
     {
       "id": "jhn-050-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the man ask the leaders?",
       "choices": [
         "Do you want to become His disciples too?",
-        "Are you blind?",
-        "Can I go home?",
-        "Where is my mat?"
+        "Do you believe in Moses?",
+        "Why did you call my parents?",
+        "Where did He go?"
       ],
       "answerIndex": 0,
       "highlight": "Do you want to become His disciples too?",
@@ -68,9 +68,9 @@
     {
       "id": "jhn-050-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose disciples did the leaders say they were?",
-      "choices": ["Moses’s", "Jesus’s", "John’s", "Abraham’s"],
+      "choices": ["Moses’s", "Abraham’s", "John’s", "The high priest’s"],
       "answerIndex": 0,
       "highlight": "We are disciples of Moses!",
       "section": 1
@@ -88,13 +88,13 @@
     {
       "id": "jhn-050-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who does God listen to?",
       "choices": [
         "Anyone who worships Him and does what He wants",
-        "Only the rich",
-        "Only the leaders",
-        "No one"
+        "Anyone who is a leader",
+        "Anyone who was born blind",
+        "Anyone who knows the law of Moses"
       ],
       "answerIndex": 0,
       "highlight": "He listens to anyone who worships Him and does what He wants",
@@ -103,13 +103,13 @@
     {
       "id": "jhn-050-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had no one ever heard of before?",
       "choices": [
         "Opening the eyes of a person born blind",
-        "Walking to Jerusalem",
-        "A feast in the temple",
-        "A pool with porches"
+        "Washing in the pool of Siloam",
+        "God speaking to Moses",
+        "A man begging in the street"
       ],
       "answerIndex": 0,
       "highlight": "opening the eyes of a person born blind",
@@ -118,13 +118,13 @@
     {
       "id": "jhn-050-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the leaders do to the man?",
       "choices": [
         "They threw him out",
-        "They thanked him",
-        "They gave him bread",
-        "They sang to him"
+        "They asked him to stay",
+        "They believed him",
+        "They sent him to his parents"
       ],
       "answerIndex": 0,
       "highlight": "they threw him out",

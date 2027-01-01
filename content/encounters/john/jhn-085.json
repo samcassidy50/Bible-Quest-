@@ -73,9 +73,9 @@
     {
       "id": "jhn-085-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus go with His disciples?",
-      "choices": ["To a garden", "To a boat", "To a palace", "To a market"],
+      "choices": ["To a garden", "To the temple", "To the Mount of Olives", "To a house"],
       "answerIndex": 0,
       "highlight": "There was a garden there, and they went into it",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-085-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people with Judas carry?",
-      "choices": ["Lanterns, torches and weapons", "Bread and fish", "Palm branches", "Baskets"],
+      "choices": [
+        "Lanterns, torches and weapons",
+        "Ropes, chains and nets",
+        "Stones and sticks",
+        "Palm branches and lamps"
+      ],
       "answerIndex": 0,
       "highlight": "They carried lanterns, torches and weapons",
       "section": 1
@@ -93,13 +98,13 @@
     {
       "id": "jhn-085-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened when Jesus said, “I am He”?",
       "choices": [
         "They stepped back and fell to the ground",
-        "They laughed",
-        "They ran home",
-        "They sang"
+        "They tied Him up",
+        "They ran away",
+        "They asked who He was"
       ],
       "answerIndex": 0,
       "highlight": "they stepped back and fell to the ground",
@@ -108,9 +113,9 @@
     {
       "id": "jhn-085-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus want them to do with His friends?",
-      "choices": ["Let them go", "Take them too", "Give them swords", "Count them"],
+      "choices": ["Let them go", "Ask them questions", "Take them instead", "Give them swords"],
       "answerIndex": 0,
       "highlight": "let these men go",
       "section": 2
@@ -120,7 +125,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who used a sword?",
-      "choices": ["Simon Peter", "Thomas", "Philip", "Jesus"],
+      "choices": ["Simon Peter", "Malchus", "Judas", "Thomas"],
       "answerIndex": 0,
       "highlight": "Simon Peter had a sword",
       "section": 3
@@ -128,9 +133,14 @@
     {
       "id": "jhn-085-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell Peter to do?",
-      "choices": ["Put his sword away", "Fight harder", "Run away", "Call for help"],
+      "choices": [
+        "Put his sword away",
+        "Give his sword to Malchus",
+        "Keep his sword ready",
+        "Run from the garden"
+      ],
       "answerIndex": 0,
       "highlight": "Put your sword away!",
       "section": 3
@@ -138,9 +148,9 @@
     {
       "id": "jhn-085-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who gave Jesus the cup of suffering?",
-      "choices": ["The Father", "Judas", "Peter", "The soldiers"],
+      "choices": ["The Father", "Judas", "The high priest", "The soldiers"],
       "answerIndex": 0,
       "highlight": "that the Father has given Me",
       "section": 3

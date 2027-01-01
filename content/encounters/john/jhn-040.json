@@ -76,9 +76,9 @@
     {
       "id": "jhn-040-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "From which village would the Christ come?",
-      "choices": ["Bethlehem", "Cana", "Babel", "Sodom"],
+      "choices": ["Bethlehem", "Nazareth", "Cana", "Jerusalem"],
       "answerIndex": 0,
       "highlight": "He will come from Bethlehem",
       "section": 1
@@ -86,9 +86,14 @@
     {
       "id": "jhn-040-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened to the people because of Jesus?",
-      "choices": ["They were divided", "They fell asleep", "They all agreed", "They went fishing"],
+      "choices": [
+        "They were divided",
+        "They all believed",
+        "They all went away",
+        "They were afraid of Him"
+      ],
       "answerIndex": 0,
       "highlight": "the people were divided because of Him",
       "section": 1
@@ -96,13 +101,13 @@
     {
       "id": "jhn-040-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the guards not bring Jesus?",
       "choices": [
         "No one ever spoke like Him",
         "They could not find Him",
-        "They were too tired",
-        "He ran away"
+        "The crowd stopped them",
+        "They were afraid of Nicodemus"
       ],
       "answerIndex": 0,
       "highlight": "No one ever spoke like this man!",
@@ -111,13 +116,13 @@
     {
       "id": "jhn-040-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Pharisees ask the guards?",
       "choices": [
         "Has He fooled you too?",
-        "Are you hungry?",
-        "Where is your hat?",
-        "Is it raining?"
+        "Are you from Galilee too?",
+        "Where did He go?",
+        "Who sent you?"
       ],
       "answerIndex": 0,
       "highlight": "Has He fooled you too?",
@@ -126,9 +131,9 @@
     {
       "id": "jhn-040-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who spoke up and asked the leaders to be fair?",
-      "choices": ["Nicodemus", "Andrew", "Pharaoh", "Philip"],
+      "choices": ["Nicodemus", "A temple guard", "The high priest", "Andrew"],
       "answerIndex": 0,
       "highlight": "Nicodemus was one of the Pharisees",
       "section": 3
@@ -136,9 +141,9 @@
     {
       "id": "jhn-040-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Nicodemus say they should do before judging a man?",
-      "choices": ["Listen to him", "Send him away", "Count his money", "Ask the king"],
+      "choices": ["Listen to him", "Arrest him", "Ask the crowd", "Send him to Galilee"],
       "answerIndex": 0,
       "highlight": "before we listen to him",
       "section": 3

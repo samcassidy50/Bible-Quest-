@@ -58,7 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who served the food?",
-      "choices": ["Martha", "Judas", "Peter", "Philip"],
+      "choices": ["Martha", "Mary", "Judas", "Lazarus"],
       "answerIndex": 0,
       "highlight": "Martha served the food",
       "section": 1
@@ -68,7 +68,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Mary pour on Jesus’s feet?",
-      "choices": ["Perfume", "Water", "Wine", "Milk"],
+      "choices": ["Perfume", "Water", "Oil", "Wine"],
       "answerIndex": 0,
       "highlight": "She poured it on Jesus’s feet",
       "section": 1
@@ -76,9 +76,14 @@
     {
       "id": "jhn-062-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What filled the whole house?",
-      "choices": ["The sweet smell", "Smoke", "Loud music", "People"],
+      "choices": [
+        "The sweet smell",
+        "The smell of supper",
+        "The sound of singing",
+        "A bright light"
+      ],
       "answerIndex": 0,
       "highlight": "filled with the sweet smell",
       "section": 1
@@ -86,9 +91,14 @@
     {
       "id": "jhn-062-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How much did Judas say the perfume could be sold for?",
-      "choices": ["Three hundred silver coins", "Two coins", "Ten sheep", "One loaf"],
+      "choices": [
+        "Three hundred silver coins",
+        "One hundred silver coins",
+        "Thirty silver coins",
+        "Five hundred silver coins"
+      ],
       "answerIndex": 0,
       "highlight": "sold for three hundred silver coins",
       "section": 2
@@ -96,13 +106,13 @@
     {
       "id": "jhn-062-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Did Judas say it because he cared about the poor?",
       "choices": [
         "No, he was a thief",
-        "Yes, very much",
-        "Yes, he was poor",
-        "Yes, Jesus told him to"
+        "Yes, he gave money to them",
+        "Yes, he had been poor",
+        "No, he wanted the perfume"
       ],
       "answerIndex": 0,
       "highlight": "He did not say this because he cared about the poor",
@@ -111,9 +121,9 @@
     {
       "id": "jhn-062-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about Mary?",
-      "choices": ["Leave her alone", "Send her out", "Ask her to pay", "Call her sister"],
+      "choices": ["Leave her alone", "Help her", "Thank her", "Ask her why"],
       "answerIndex": 0,
       "highlight": "Leave her alone.",
       "section": 2

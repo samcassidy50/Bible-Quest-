@@ -76,9 +76,14 @@
     {
       "id": "jhn-095-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Mary Magdalene see at the tomb?",
-      "choices": ["The stone had been taken away", "A fire", "A new gate", "A soldier"],
+      "choices": [
+        "The stone had been taken away",
+        "The guards were asleep",
+        "The stone was still there",
+        "Peter was inside"
+      ],
       "answerIndex": 0,
       "highlight": "the stone had been taken away",
       "section": 1
@@ -86,9 +91,14 @@
     {
       "id": "jhn-095-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did Mary go to the tomb?",
-      "choices": ["Early, while it was still dark", "At noon", "At supper", "The week after"],
+      "choices": [
+        "Early, while it was still dark",
+        "In the middle of the day",
+        "In the evening",
+        "Late at night, after the Sabbath meal"
+      ],
       "answerIndex": 0,
       "highlight": "Early on the first day of the week, while it was still dark",
       "section": 1
@@ -96,9 +106,9 @@
     {
       "id": "jhn-095-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who got to the tomb first?",
-      "choices": ["The other disciple", "Peter", "Thomas", "Philip"],
+      "choices": ["The other disciple", "Peter", "Mary Magdalene", "Thomas"],
       "answerIndex": 0,
       "highlight": "the other disciple ran faster than Peter",
       "section": 2
@@ -106,9 +116,9 @@
     {
       "id": "jhn-095-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter see in the tomb?",
-      "choices": ["Strips of linen", "A sword", "A lamp", "Bread"],
+      "choices": ["Strips of linen", "Two angels", "Jesus’s purple robe", "Nothing at all"],
       "answerIndex": 0,
       "highlight": "He saw the strips of linen lying there",
       "section": 2
@@ -116,9 +126,9 @@
     {
       "id": "jhn-095-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the other disciple do when he saw?",
-      "choices": ["He believed", "He laughed", "He slept", "He hid"],
+      "choices": ["He believed", "He cried", "He ran away", "He called for Mary"],
       "answerIndex": 0,
       "highlight": "He saw, and he believed",
       "section": 3
@@ -126,13 +136,13 @@
     {
       "id": "jhn-095-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they not understand yet?",
       "choices": [
         "That Jesus must rise from the dead",
-        "How to get home",
-        "Who Peter was",
-        "What linen was"
+        "Who had moved the linen",
+        "Where Mary had gone",
+        "Why the stone was so big"
       ],
       "answerIndex": 0,
       "highlight": "Jesus must rise from the dead",

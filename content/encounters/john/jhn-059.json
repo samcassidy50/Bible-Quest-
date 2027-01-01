@@ -56,13 +56,13 @@
     {
       "id": "jhn-059-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Martha tell Mary?",
       "choices": [
         "The Teacher is here",
-        "The food is ready",
-        "The tomb is open",
-        "The road is closed"
+        "Our brother is alive",
+        "The people are leaving",
+        "The Teacher has gone"
       ],
       "answerIndex": 0,
       "highlight": "The Teacher is here, and He is asking for you.",
@@ -71,9 +71,14 @@
     {
       "id": "jhn-059-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Mary do when she saw Jesus?",
-      "choices": ["She fell down at His feet", "She ran away", "She laughed", "She hid"],
+      "choices": [
+        "She fell down at His feet",
+        "She went to the tomb",
+        "She called Martha",
+        "She went back to the house"
+      ],
       "answerIndex": 0,
       "highlight": "she fell down at His feet",
       "section": 1
@@ -81,9 +86,9 @@
     {
       "id": "jhn-059-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Mary go to Jesus?",
-      "choices": ["Quickly", "Slowly", "Angrily", "The next day"],
+      "choices": ["Quickly", "Slowly", "The next day", "With Lazarus"],
       "answerIndex": 0,
       "highlight": "she got up quickly and went to Him",
       "section": 1
@@ -91,9 +96,9 @@
     {
       "id": "jhn-059-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do when He saw them crying?",
-      "choices": ["He wept", "He left", "He slept", "He laughed"],
+      "choices": ["He wept", "He told them to stop", "He went away to pray", "He said nothing"],
       "answerIndex": 0,
       "highlight": "Jesus wept.",
       "section": 2
@@ -101,13 +106,13 @@
     {
       "id": "jhn-059-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people say when they saw Jesus cry?",
       "choices": [
         "See how much He loved him!",
-        "See how tired He is!",
-        "Who is He?",
-        "Let us go home!"
+        "See how sad Mary is!",
+        "See how late He is!",
+        "See how tired He is!"
       ],
       "answerIndex": 0,
       "highlight": "See how much He loved him!",
@@ -116,9 +121,14 @@
     {
       "id": "jhn-059-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Jesus feel when He saw Mary crying?",
-      "choices": ["Deeply upset and troubled", "Bored", "Proud", "Sleepy"],
+      "choices": [
+        "Deeply upset and troubled",
+        "Calm and quiet",
+        "Glad to see her",
+        "Angry with Mary"
+      ],
       "answerIndex": 0,
       "highlight": "He was deeply upset and troubled",
       "section": 2

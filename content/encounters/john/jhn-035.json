@@ -50,9 +50,9 @@
     {
       "id": "jhn-035-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which feast was near?",
-      "choices": ["The Feast of Booths", "A wedding", "Passover", "A birthday"],
+      "choices": ["The Feast of Booths", "Passover", "The Feast of Dedication", "A wedding feast"],
       "answerIndex": 0,
       "highlight": "the Jewish Feast of Booths",
       "section": 1
@@ -60,9 +60,14 @@
     {
       "id": "jhn-035-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus’s brothers tell Him to do?",
-      "choices": ["Show Himself to the world", "Hide in a cave", "Bake bread", "Go fishing"],
+      "choices": [
+        "Show Himself to the world",
+        "Stay in Galilee",
+        "Hide from the leaders",
+        "Stop doing works"
+      ],
       "answerIndex": 0,
       "highlight": "show Yourself to the world!",
       "section": 1
@@ -80,9 +85,9 @@
     {
       "id": "jhn-035-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say had not come yet?",
-      "choices": ["His time", "The rain", "His mother", "The boat"],
+      "choices": ["His time", "The feast", "His disciples", "His brothers"],
       "answerIndex": 0,
       "highlight": "My time has not come yet",
       "section": 2
@@ -90,13 +95,13 @@
     {
       "id": "jhn-035-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the world hate Jesus?",
       "choices": [
         "He told it that the things it does are evil",
-        "He was loud",
-        "He was tall",
-        "He was late"
+        "He did not go to the feast",
+        "He did works in secret",
+        "He came from Galilee"
       ],
       "answerIndex": 0,
       "highlight": "because I tell it that the things it does are evil",
@@ -105,9 +110,9 @@
     {
       "id": "jhn-035-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus stay?",
-      "choices": ["In Galilee", "In Judea", "In Egypt", "In Samaria"],
+      "choices": ["In Galilee", "In Judea", "In Jerusalem", "In Samaria"],
       "answerIndex": 0,
       "highlight": "He stayed in Galilee",
       "section": 2

@@ -73,9 +73,9 @@
     {
       "id": "jhn-076-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who is the true vine?",
-      "choices": ["Jesus", "Peter", "The farmer", "Moses"],
+      "choices": ["Jesus", "The Father", "The disciples", "Abraham"],
       "answerIndex": 0,
       "highlight": "I am the true vine",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-076-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who is the farmer?",
-      "choices": ["The Father", "Andrew", "A king", "Judas"],
+      "choices": ["The Father", "Jesus", "The disciples", "Moses"],
       "answerIndex": 0,
       "highlight": "My Father is the farmer",
       "section": 1
@@ -93,13 +93,13 @@
     {
       "id": "jhn-076-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why does the farmer trim the good branches?",
       "choices": [
         "So that they grow even more fruit",
-        "To make a fire",
-        "To make them short",
-        "To punish them"
+        "So that they look better",
+        "So that the vine is smaller",
+        "So that they can be burned"
       ],
       "answerIndex": 0,
       "highlight": "so that it will grow even more",
@@ -108,9 +108,9 @@
     {
       "id": "jhn-076-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What are Jesus’s friends in this picture?",
-      "choices": ["The branches", "The grapes", "The soil", "The wall"],
+      "choices": ["The branches", "The farmers", "The fruit", "The vine"],
       "answerIndex": 0,
       "highlight": "I am the vine, and you are the branches",
       "section": 2
@@ -118,9 +118,9 @@
     {
       "id": "jhn-076-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What can they do without Jesus?",
-      "choices": ["Nothing", "Everything", "A little", "Half"],
+      "choices": ["Nothing", "Grow a little fruit", "Grow much fruit", "Grow new branches"],
       "answerIndex": 0,
       "highlight": "Without Me you can do nothing",
       "section": 2
@@ -128,9 +128,14 @@
     {
       "id": "jhn-076-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happens to a branch that does not stay joined?",
-      "choices": ["It dries up", "It grows tall", "It flies", "It turns blue"],
+      "choices": [
+        "It dries up",
+        "It grows by itself",
+        "It joins another vine",
+        "It becomes a new vine"
+      ],
       "answerIndex": 0,
       "highlight": "thrown away and dries up",
       "section": 3
@@ -138,13 +143,13 @@
     {
       "id": "jhn-076-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What brings glory to the Father?",
       "choices": [
         "That they grow much fruit",
-        "That they are rich",
-        "That they are loud",
-        "That they win"
+        "That they grow very tall",
+        "That they trim the branches",
+        "That they stay hidden"
       ],
       "answerIndex": 0,
       "highlight": "This brings glory to My Father: that you grow much fruit",

@@ -76,9 +76,9 @@
     {
       "id": "jhn-041-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was Jesus doing in the temple?",
-      "choices": ["Teaching the people", "Selling doves", "Sleeping", "Counting coins"],
+      "choices": ["Teaching the people", "Praying alone", "Looking for the Pharisees", "Resting"],
       "answerIndex": 0,
       "highlight": "He sat down and taught them",
       "section": 1
@@ -86,9 +86,9 @@
     {
       "id": "jhn-041-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did they make the woman stand?",
-      "choices": ["In the middle", "By the door", "On a chair", "Outside the city"],
+      "choices": ["In the middle", "By the gate", "Behind the crowd", "Outside the temple"],
       "answerIndex": 0,
       "highlight": "They made her stand in the middle",
       "section": 1
@@ -96,13 +96,13 @@
     {
       "id": "jhn-041-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do with His finger?",
       "choices": [
         "He wrote on the ground",
-        "He pointed at the sky",
-        "He drew a map",
-        "He counted the people"
+        "He pointed at the leaders",
+        "He picked up a stone",
+        "He drew a map"
       ],
       "answerIndex": 0,
       "highlight": "wrote on the ground with His finger",
@@ -111,13 +111,13 @@
     {
       "id": "jhn-041-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus say could throw the first stone?",
       "choices": [
         "Someone who has never sinned",
-        "The strongest man",
-        "The oldest man",
-        "The king"
+        "The oldest man there",
+        "A teacher of the law",
+        "The one who caught her"
       ],
       "answerIndex": 0,
       "highlight": "Whoever among you has never sinned",
@@ -126,13 +126,13 @@
     {
       "id": "jhn-041-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people do when they heard Jesus?",
       "choices": [
         "They went away one by one",
-        "They threw stones",
-        "They laughed",
-        "They sat down to eat"
+        "They asked Him another question",
+        "They threw the stones",
+        "They told Him to leave"
       ],
       "answerIndex": 0,
       "highlight": "They went away one by one",
@@ -151,9 +151,14 @@
     {
       "id": "jhn-041-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell the woman to do from then on?",
-      "choices": ["Not to sin anymore", "Never to come back", "To bring a gift", "To hide"],
+      "choices": [
+        "Not to sin anymore",
+        "To stay in the temple",
+        "To find her husband",
+        "To tell the leaders"
+      ],
       "answerIndex": 0,
       "highlight": "from now on, do not sin anymore",
       "section": 3

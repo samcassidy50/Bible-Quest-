@@ -56,9 +56,14 @@
     {
       "id": "jhn-083-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was Jesus praying for?",
-      "choices": ["The people the Father gave Him", "The Romans", "The kings", "The fish"],
+      "choices": [
+        "The people the Father gave Him",
+        "The whole world",
+        "The ruler of this world",
+        "The one who was lost"
+      ],
       "answerIndex": 0,
       "highlight": "for the people You gave Me",
       "section": 1
@@ -66,9 +71,14 @@
     {
       "id": "jhn-083-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask the Father to do?",
-      "choices": ["Keep them safe", "Make them rich", "Send them home", "Make them kings"],
+      "choices": [
+        "Keep them safe",
+        "Take them out of the world",
+        "Make the world love them",
+        "Give them power over the world"
+      ],
       "answerIndex": 0,
       "highlight": "keep them safe by the power of Your name",
       "section": 1
@@ -76,9 +86,9 @@
     {
       "id": "jhn-083-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus want them to be full of?",
-      "choices": ["His joy", "Bread", "Fear", "Water"],
+      "choices": ["His joy", "His sadness", "His power", "The world"],
       "answerIndex": 0,
       "highlight": "so that they may be full of My joy",
       "section": 1
@@ -86,9 +96,9 @@
     {
       "id": "jhn-083-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask His Father to keep them safe from?",
-      "choices": ["The evil one", "The rain", "The dark sea", "The donkey"],
+      "choices": ["The evil one", "The world’s love", "Each other", "The truth"],
       "answerIndex": 0,
       "highlight": "I ask You to keep them safe from the evil one",
       "section": 2
@@ -96,9 +106,9 @@
     {
       "id": "jhn-083-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is God’s word?",
-      "choices": ["Truth", "A secret", "A riddle", "A song"],
+      "choices": ["Truth", "A secret", "The world", "A name"],
       "answerIndex": 0,
       "highlight": "Your word is truth",
       "section": 2
@@ -106,9 +116,9 @@
     {
       "id": "jhn-083-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where has Jesus sent His friends?",
-      "choices": ["Into the world", "To the moon", "Back to bed", "To Pharaoh"],
+      "choices": ["Into the world", "Out of the world", "Back to the temple", "To the evil one"],
       "answerIndex": 0,
       "highlight": "I have sent them into the world",
       "section": 2

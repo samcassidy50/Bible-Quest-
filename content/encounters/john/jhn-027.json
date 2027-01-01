@@ -73,13 +73,13 @@
     {
       "id": "jhn-027-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the great crowd follow Jesus?",
       "choices": [
         "They saw the signs He did",
-        "They wanted a boat",
-        "They were lost",
-        "He owed them money"
+        "They wanted to hear Philip",
+        "They were going to the feast",
+        "The disciples called them"
       ],
       "answerIndex": 0,
       "highlight": "because they saw the signs He did",
@@ -88,9 +88,9 @@
     {
       "id": "jhn-027-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus sit with His disciples?",
-      "choices": ["On the mountain", "In a palace", "In a boat", "In the temple"],
+      "choices": ["On the mountain", "In a boat", "By the temple", "In Philip’s house"],
       "answerIndex": 0,
       "highlight": "Jesus went up the mountain and sat there",
       "section": 1
@@ -98,9 +98,9 @@
     {
       "id": "jhn-027-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus ask about buying bread?",
-      "choices": ["Philip", "The boy", "Peter", "Nicodemus"],
+      "choices": ["Philip", "Andrew", "Simon Peter", "The boy"],
       "answerIndex": 0,
       "highlight": "He said to Philip",
       "section": 2
@@ -120,7 +120,12 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the boy have?",
-      "choices": ["Five loaves and two fish", "Ten apples", "A pot of soup", "One big fish"],
+      "choices": [
+        "Five loaves and two fish",
+        "Two loaves and five fish",
+        "Seven loaves and two fish",
+        "Five loaves and ten fish"
+      ],
       "answerIndex": 0,
       "highlight": "a boy with five barley loaves and two fish",
       "section": 3
@@ -128,9 +133,9 @@
     {
       "id": "jhn-027-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who told Jesus about the boy?",
-      "choices": ["Andrew", "Moses", "The boy’s mother", "A soldier"],
+      "choices": ["Andrew", "Philip", "Simon Peter", "Thomas"],
       "answerIndex": 0,
       "highlight": "Andrew, Simon Peter’s brother",
       "section": 3

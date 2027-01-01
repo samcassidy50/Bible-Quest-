@@ -56,9 +56,9 @@
     {
       "id": "jhn-029-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where were the disciples going in the boat?",
-      "choices": ["Capernaum", "Jerusalem", "Egypt", "Cana"],
+      "choices": ["Capernaum", "Jerusalem", "Cana", "Tiberias"],
       "answerIndex": 0,
       "highlight": "started across the sea to Capernaum",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-029-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was the sea like?",
-      "choices": ["Rough, with a strong wind", "Flat and calm", "Frozen", "Warm and sunny"],
+      "choices": [
+        "Rough, with a strong wind",
+        "Calm, with no wind",
+        "Calm, with thick fog",
+        "Shallow, with many rocks"
+      ],
       "answerIndex": 0,
       "highlight": "A strong wind was blowing, and the waves grew rough",
       "section": 1
@@ -88,7 +93,12 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the disciples see Jesus doing?",
-      "choices": ["Walking on the sea", "Swimming", "Rowing a boat", "Sleeping"],
+      "choices": [
+        "Walking on the sea",
+        "Swimming to the boat",
+        "Standing on the shore",
+        "Coming in another boat"
+      ],
       "answerIndex": 0,
       "highlight": "they saw Jesus walking on the sea",
       "section": 2
@@ -96,9 +106,14 @@
     {
       "id": "jhn-029-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say to them?",
-      "choices": ["Do not be afraid", "Row faster", "Go back", "Who are you?"],
+      "choices": [
+        "Do not be afraid",
+        "Do not go home",
+        "Row to the shore",
+        "Why did you leave Me?"
+      ],
       "answerIndex": 0,
       "highlight": "It is I. Do not be afraid.",
       "section": 2
@@ -106,9 +121,14 @@
     {
       "id": "jhn-029-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened when Jesus was in the boat?",
-      "choices": ["It reached the land right away", "It sank", "It got lost", "It broke"],
+      "choices": [
+        "It reached the land right away",
+        "The wind grew stronger",
+        "It turned back",
+        "It filled with water"
+      ],
       "answerIndex": 0,
       "highlight": "Right away the boat reached the land",
       "section": 2

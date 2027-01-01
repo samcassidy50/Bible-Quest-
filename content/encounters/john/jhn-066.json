@@ -53,9 +53,9 @@
     {
       "id": "jhn-066-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus done in front of the people?",
-      "choices": ["Many signs", "A dance", "Nothing", "A race"],
+      "choices": ["Many signs", "Nothing at all", "Only one sign", "Signs in secret"],
       "answerIndex": 0,
       "highlight": "Jesus had done so many signs in front of them",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-066-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which prophet had said this would happen?",
-      "choices": ["Isaiah", "Jonah", "Moses", "Elijah"],
+      "choices": ["Isaiah", "Elijah", "Moses", "Jonah"],
       "answerIndex": 0,
       "highlight": "the prophet Isaiah had said",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-066-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose glory did Isaiah see?",
-      "choices": ["Jesus’s", "The king’s", "Moses’s", "His own"],
+      "choices": ["Jesus’s", "Moses’s", "King David’s", "An angel’s"],
       "answerIndex": 0,
       "highlight": "he saw Jesus’s glory",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-066-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What were the leaders who believed afraid of?",
-      "choices": ["Being put out of the synagogue", "The dark", "The sea", "A lion"],
+      "choices": [
+        "Being put out of the synagogue",
+        "Being hurt by the crowd",
+        "Losing their money",
+        "Being sent to Rome"
+      ],
       "answerIndex": 0,
       "highlight": "afraid of being put out of the synagogue",
       "section": 2
@@ -93,9 +98,9 @@
     {
       "id": "jhn-066-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they love more than praise from God?",
-      "choices": ["Praise from people", "Bread", "Their children", "Sleep"],
+      "choices": ["Praise from people", "The law of Moses", "The temple", "Their own families"],
       "answerIndex": 0,
       "highlight": "They loved praise from people more than praise from God",
       "section": 2

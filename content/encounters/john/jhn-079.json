@@ -53,13 +53,13 @@
     {
       "id": "jhn-079-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus tell His friends these things?",
       "choices": [
         "So that they would not give up their faith",
-        "To scare them",
-        "To make them laugh",
-        "To pass the time"
+        "So that they would stay in the synagogue",
+        "So that they would be sad",
+        "So that they would go with Him"
       ],
       "answerIndex": 0,
       "highlight": "so that you will not give up your faith",
@@ -68,9 +68,14 @@
     {
       "id": "jhn-079-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus want them to do when the time comes?",
-      "choices": ["Remember that He warned them", "Run away", "Forget", "Fight"],
+      "choices": [
+        "Remember that He warned them",
+        "Ask Him where He is going",
+        "Leave the synagogues",
+        "Forget what He said"
+      ],
       "answerIndex": 0,
       "highlight": "you will remember that I warned you",
       "section": 1
@@ -78,9 +83,9 @@
     {
       "id": "jhn-079-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What were the disciples’ hearts full of?",
-      "choices": ["Sadness", "Anger", "Laughter", "Pride"],
+      "choices": ["Sadness", "Anger", "Questions", "Joy"],
       "answerIndex": 0,
       "highlight": "your hearts are full of sadness",
       "section": 2
@@ -88,13 +93,13 @@
     {
       "id": "jhn-079-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why was it good that Jesus was going away?",
       "choices": [
         "He would send the Helper",
-        "They could rest",
-        "The feast would start",
-        "The rain would stop"
+        "The world would love them",
+        "They would not be sad",
+        "He would not come back"
       ],
       "answerIndex": 0,
       "highlight": "if I go, I will send Him to you",
@@ -103,13 +108,13 @@
     {
       "id": "jhn-079-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will the Helper show the world?",
       "choices": [
         "The truth about sin and what is right",
-        "How to fish",
-        "The way to Rome",
-        "A new song"
+        "The way to the synagogue",
+        "The works of Moses",
+        "When Jesus would come back"
       ],
       "answerIndex": 0,
       "highlight": "He will show the world the truth about sin",
@@ -118,9 +123,9 @@
     {
       "id": "jhn-079-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who has already been judged?",
-      "choices": ["The ruler of this world", "Thomas", "The Helper", "The disciples"],
+      "choices": ["The ruler of this world", "The Helper", "The disciples", "The Father"],
       "answerIndex": 0,
       "highlight": "the ruler of this world has already been judged",
       "section": 2

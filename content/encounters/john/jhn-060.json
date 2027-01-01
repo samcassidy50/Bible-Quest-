@@ -78,7 +78,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was in front of the tomb?",
-      "choices": ["A stone", "A tree", "A gate", "A lamp"],
+      "choices": ["A stone", "A gate", "A guard", "A wall"],
       "answerIndex": 0,
       "highlight": "a cave with a stone in front of it",
       "section": 1
@@ -86,9 +86,9 @@
     {
       "id": "jhn-060-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say Martha would see if she believed?",
-      "choices": ["God’s glory", "A big feast", "A new house", "A star"],
+      "choices": ["God’s glory", "An angel", "God’s temple", "The last day"],
       "answerIndex": 0,
       "highlight": "you would see God’s glory",
       "section": 1
@@ -96,9 +96,9 @@
     {
       "id": "jhn-060-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus thank the Father for?",
-      "choices": ["Listening to Him", "The bread", "The sun", "The stone"],
+      "choices": ["Listening to Him", "Sending Him", "Moving the stone", "Healing the sick"],
       "answerIndex": 0,
       "highlight": "Father, thank You for listening to Me",
       "section": 2
@@ -106,13 +106,13 @@
     {
       "id": "jhn-060-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus say this out loud?",
       "choices": [
         "So that the people would believe the Father sent Him",
-        "So that Lazarus would wait",
-        "To be polite",
-        "To test Martha"
+        "So that Lazarus would hear Him",
+        "So that Martha would stop crying",
+        "So that the leaders would come"
       ],
       "answerIndex": 0,
       "highlight": "so that they may believe You sent Me",
@@ -121,9 +121,14 @@
     {
       "id": "jhn-060-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus call out?",
-      "choices": ["Lazarus, come out!", "Goodbye, Lazarus!", "Roll the stone back!", "Run away!"],
+      "choices": [
+        "Lazarus, come out!",
+        "Lazarus, wake up!",
+        "Lazarus, stand up!",
+        "Lazarus, follow Me!"
+      ],
       "answerIndex": 0,
       "highlight": "Lazarus, come out!",
       "section": 3
@@ -131,9 +136,14 @@
     {
       "id": "jhn-060-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened then?",
-      "choices": ["The dead man came out", "Nothing", "It began to rain", "The people slept"],
+      "choices": [
+        "The dead man came out",
+        "Martha went into the tomb",
+        "The stone rolled back",
+        "A voice came from heaven"
+      ],
       "answerIndex": 0,
       "highlight": "The dead man came out",
       "section": 3
@@ -141,9 +151,9 @@
     {
       "id": "jhn-060-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was Lazarus wrapped in?",
-      "choices": ["Strips of cloth", "Leaves", "Gold", "A net"],
+      "choices": ["Strips of cloth", "A purple robe", "A warm coat", "A fishing net"],
       "answerIndex": 0,
       "highlight": "wrapped in strips of cloth",
       "section": 3

@@ -73,9 +73,9 @@
     {
       "id": "jhn-063-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who else did the crowd want to see?",
-      "choices": ["Lazarus", "Nicodemus", "The king", "Philip"],
+      "choices": ["Lazarus", "Martha", "Mary", "Judas"],
       "answerIndex": 0,
       "highlight": "they also wanted to see Lazarus",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-063-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What were many people doing because of Lazarus?",
-      "choices": ["Believing in Jesus", "Going to Egypt", "Buying perfume", "Building a tomb"],
+      "choices": [
+        "Believing in Jesus",
+        "Turning against Jesus",
+        "Going home",
+        "Joining the Pharisees"
+      ],
       "answerIndex": 0,
       "highlight": "believing in Jesus because of him",
       "section": 1
@@ -95,7 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the crowd carry to meet Jesus?",
-      "choices": ["Palm branches", "Swords", "Lamps", "Baskets"],
+      "choices": ["Palm branches", "Flowers", "Lamps", "Swords"],
       "answerIndex": 0,
       "highlight": "They took palm branches",
       "section": 2
@@ -105,7 +110,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus sit on?",
-      "choices": ["A young donkey", "A camel", "A white horse", "A cart"],
+      "choices": ["A young donkey", "A white horse", "A camel", "A throne"],
       "answerIndex": 0,
       "highlight": "Jesus found a young donkey and sat on it",
       "section": 2
@@ -113,9 +118,9 @@
     {
       "id": "jhn-063-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the crowd shout?",
-      "choices": ["Hosanna!", "Go away!", "Be quiet!", "Good night!"],
+      "choices": ["Hosanna!", "Peace be with you!", "Show us a sign!", "Glory to Caesar!"],
       "answerIndex": 0,
       "highlight": "They shouted, “Hosanna!",
       "section": 2
@@ -123,13 +128,13 @@
     {
       "id": "jhn-063-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Did the disciples understand this at first?",
       "choices": [
         "No, they understood later",
-        "Yes, right away",
-        "Yes, before anyone else",
-        "They never remembered"
+        "Yes, they understood at once",
+        "Yes, Jesus explained it first",
+        "No, they never understood"
       ],
       "answerIndex": 0,
       "highlight": "His disciples did not understand this at first",
@@ -138,9 +143,14 @@
     {
       "id": "jhn-063-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Pharisees say the whole world had done?",
-      "choices": ["Gone after Jesus", "Gone to sleep", "Gone home", "Gone to sea"],
+      "choices": [
+        "Gone after Jesus",
+        "Turned against Jesus",
+        "Come to the feast",
+        "Forgotten Lazarus"
+      ],
       "answerIndex": 0,
       "highlight": "the whole world has gone after Him!",
       "section": 3

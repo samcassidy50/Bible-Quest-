@@ -53,9 +53,9 @@
     {
       "id": "jhn-044-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will the truth do?",
-      "choices": ["Set you free", "Make you rich", "Make you tall", "Send you away"],
+      "choices": ["Set you free", "Make you wise", "Make you strong", "Make you leaders"],
       "answerIndex": 0,
       "highlight": "the truth will set you free",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-044-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What do Jesus’s true disciples hold on to?",
-      "choices": ["His word", "His coat", "A rope", "A coin"],
+      "choices": ["His word", "The law of Moses", "The temple", "Abraham’s promise"],
       "answerIndex": 0,
       "highlight": "If you keep holding on to My word",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-044-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose children did the people say they were?",
-      "choices": ["Abraham’s", "Noah’s", "Pharaoh’s", "Peter’s"],
+      "choices": ["Abraham’s", "Moses’s", "David’s", "Jacob’s"],
       "answerIndex": 0,
       "highlight": "We are Abraham’s children",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-044-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is everyone who sins?",
-      "choices": ["A slave to sin", "A king", "A teacher", "A son"],
+      "choices": [
+        "A slave to sin",
+        "A child of Abraham",
+        "A friend of sin",
+        "A guest in the house"
+      ],
       "answerIndex": 0,
       "highlight": "everyone who sins is a slave to sin",
       "section": 2
@@ -93,9 +98,9 @@
     {
       "id": "jhn-044-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who can make people truly free?",
-      "choices": ["The Son", "A soldier", "Pharaoh", "A judge"],
+      "choices": ["The Son", "Abraham", "Moses", "A kind master"],
       "answerIndex": 0,
       "highlight": "if the Son sets you free, you will be truly free",
       "section": 2
@@ -103,9 +108,9 @@
     {
       "id": "jhn-044-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who belongs in the house forever?",
-      "choices": ["A son", "A slave", "A guest", "A sheep"],
+      "choices": ["A son", "A slave", "A guest", "A disciple"],
       "answerIndex": 0,
       "highlight": "a son belongs there forever",
       "section": 2

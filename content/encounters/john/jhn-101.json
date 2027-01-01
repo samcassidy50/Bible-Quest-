@@ -53,9 +53,9 @@
     {
       "id": "jhn-101-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask Peter?",
-      "choices": ["Do you love Me?", "Are you hungry?", "Where is your net?", "Who are you?"],
+      "choices": ["Do you love Me?", "Are you sorry?", "Do you know Me?", "Will you go fishing?"],
       "answerIndex": 0,
       "highlight": "do you love Me?",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-101-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many times did Jesus ask Peter this?",
-      "choices": ["Three", "One", "Seven", "Ten"],
+      "choices": ["Three", "One", "Two", "Seven"],
       "answerIndex": 0,
       "highlight": "Jesus asked him a third time",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-101-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell Peter to feed?",
-      "choices": ["His sheep", "The fish", "The crowd", "The birds"],
+      "choices": ["His sheep", "The other disciples", "The crowd", "The poor"],
       "answerIndex": 0,
       "highlight": "Feed My sheep.",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-101-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say Jesus knows?",
-      "choices": ["Everything", "Nothing", "Only his name", "Only the sea"],
+      "choices": [
+        "Everything",
+        "The future of the sheep",
+        "Only what people say",
+        "What the others think"
+      ],
       "answerIndex": 0,
       "highlight": "Lord, You know everything",
       "section": 1
@@ -93,9 +98,9 @@
     {
       "id": "jhn-101-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What two words did Jesus say to Peter at the end?",
-      "choices": ["Follow Me", "Go home", "Be quiet", "Sit down"],
+      "choices": ["Follow Me", "Feed them", "Love Me", "Be brave"],
       "answerIndex": 0,
       "highlight": "Follow Me.",
       "section": 2
@@ -105,7 +110,12 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "Jesus was showing that Peter’s death would do what?",
-      "choices": ["Bring glory to God", "Make people laugh", "Bring rain", "End the feast"],
+      "choices": [
+        "Bring glory to God",
+        "Save the other disciples",
+        "Make the crowd believe",
+        "Bring peace to Rome"
+      ],
       "answerIndex": 0,
       "highlight": "bring glory to God",
       "section": 2
@@ -113,13 +123,13 @@
     {
       "id": "jhn-101-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter do for himself when he was young?",
       "choices": [
         "He dressed himself",
-        "He built a palace",
-        "He sailed to Rome",
-        "He taught kings"
+        "He fed the sheep",
+        "He followed Jesus",
+        "He stretched out his hands"
       ],
       "answerIndex": 0,
       "highlight": "when you were young, you dressed yourself",

@@ -73,9 +73,14 @@
     {
       "id": "jhn-065-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask the Father to do?",
-      "choices": ["Bring glory to His name", "Send rain", "Make Him rich", "Take Him home"],
+      "choices": [
+        "Bring glory to His name",
+        "Save Him from this time",
+        "Make the crowd quiet",
+        "Send an angel"
+      ],
       "answerIndex": 0,
       "highlight": "Father, bring glory to Your name!",
       "section": 1
@@ -83,9 +88,9 @@
     {
       "id": "jhn-065-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did some of the crowd think the voice was?",
-      "choices": ["Thunder", "A drum", "A lion", "The sea"],
+      "choices": ["Thunder", "A strong wind", "An earthquake", "The crowd"],
       "answerIndex": 0,
       "highlight": "said it was thunder",
       "section": 1
@@ -93,9 +98,14 @@
     {
       "id": "jhn-065-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will be thrown out?",
-      "choices": ["The ruler of this world", "The crowd", "The angel", "Philip"],
+      "choices": [
+        "The ruler of this world",
+        "The high priest",
+        "The king of the Greeks",
+        "The one who is lifted up"
+      ],
       "answerIndex": 0,
       "highlight": "the ruler of this world will be thrown out",
       "section": 2
@@ -103,9 +113,9 @@
     {
       "id": "jhn-065-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will Jesus bring to Himself when He is lifted up?",
-      "choices": ["All people", "Only kings", "Only the Greeks", "No one"],
+      "choices": ["All people", "Only His disciples", "Only good people", "Only the Jewish people"],
       "answerIndex": 0,
       "highlight": "I will bring all people to Myself",
       "section": 2
@@ -113,9 +123,14 @@
     {
       "id": "jhn-065-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When should people walk?",
-      "choices": ["While they have the light", "In the dark", "After winter", "Never"],
+      "choices": [
+        "While they have the light",
+        "When it gets dark",
+        "When the crowd leaves",
+        "When they know the way"
+      ],
       "answerIndex": 0,
       "highlight": "Walk while you have the light",
       "section": 3
@@ -123,9 +138,14 @@
     {
       "id": "jhn-065-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What may those who believe in the light become?",
-      "choices": ["Children of light", "Kings of the earth", "Angels", "Stars"],
+      "choices": [
+        "Children of light",
+        "Children of Abraham",
+        "Children of the crowd",
+        "Rulers of this world"
+      ],
       "answerIndex": 0,
       "highlight": "you may become children of light",
       "section": 3

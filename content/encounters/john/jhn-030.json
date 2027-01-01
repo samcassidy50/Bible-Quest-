@@ -50,9 +50,9 @@
     {
       "id": "jhn-030-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did the crowd go to look for Jesus?",
-      "choices": ["In boats", "On camels", "On foot", "In carts"],
+      "choices": ["In boats", "On foot", "On donkeys", "With the disciples"],
       "answerIndex": 0,
       "highlight": "they got into the boats",
       "section": 1
@@ -60,9 +60,9 @@
     {
       "id": "jhn-030-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did the crowd find Jesus?",
-      "choices": ["On the other side of the sea", "In the temple", "On the mountain", "In Egypt"],
+      "choices": ["On the other side of the sea", "On the mountain", "In a boat", "In Tiberias"],
       "answerIndex": 0,
       "highlight": "They found Him on the other side of the sea",
       "section": 1
@@ -70,13 +70,13 @@
     {
       "id": "jhn-030-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they ask Jesus?",
       "choices": [
         "When did You come here?",
-        "Where is the bread?",
-        "Who are You?",
-        "Can we go home?"
+        "How did You cross the sea?",
+        "Where is Your boat?",
+        "Will You be our king?"
       ],
       "answerIndex": 0,
       "highlight": "when did You come here?",
@@ -85,13 +85,13 @@
     {
       "id": "jhn-030-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus say the crowd was looking for Him?",
       "choices": [
         "They ate the bread and were full",
-        "They saw a star",
-        "They were lost",
-        "They missed the feast"
+        "They saw signs",
+        "They wanted to be healed",
+        "They wanted to thank Him"
       ],
       "answerIndex": 0,
       "highlight": "because you ate the bread and were full",
@@ -100,9 +100,9 @@
     {
       "id": "jhn-030-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What kind of food should they work for?",
-      "choices": ["Food that lasts", "Food that spoils", "Sweet food", "Hot food"],
+      "choices": ["Food that lasts", "Food that spoils", "Food from the sea", "Food for one day"],
       "answerIndex": 0,
       "highlight": "Work for the food that lasts",
       "section": 2
@@ -110,13 +110,13 @@
     {
       "id": "jhn-030-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is the work God wants?",
       "choices": [
         "Believe in the One He sent",
-        "Build a boat",
-        "Climb a mountain",
-        "Bake more bread"
+        "Give bread to the poor",
+        "Keep every feast",
+        "Follow Moses"
       ],
       "answerIndex": 0,
       "highlight": "believe in the One He sent",

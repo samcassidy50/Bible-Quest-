@@ -55,7 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say to Philip?",
-      "choices": ["Follow Me", "Go away", "Sit down", "Bring bread"],
+      "choices": ["Follow Me", "Come and see", "Go and tell Peter", "Do you believe?"],
       "answerIndex": 0,
       "highlight": "Follow Me.",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-007-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which town did Nathanael think nothing good could come from?",
-      "choices": ["Nazareth", "Jerusalem", "Bethsaida", "Egypt"],
+      "choices": ["Nazareth", "Bethsaida", "Jerusalem", "Cana"],
       "answerIndex": 0,
       "highlight": "Can anything good come from Nazareth?",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-007-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Philip answer Nathanael?",
-      "choices": ["Come and see", "Never mind", "You are right", "Ask Moses"],
+      "choices": ["Come and see", "You are right", "Ask Moses", "He is a king"],
       "answerIndex": 0,
       "highlight": "Philip said, “Come and see.”",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-007-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus see Nathanael before Philip called him?",
-      "choices": ["Under the fig tree", "In a boat", "On a roof", "By a well"],
+      "choices": ["Under the fig tree", "In the temple", "By the sea", "In Bethsaida"],
       "answerIndex": 0,
       "highlight": "I saw you under the fig tree",
       "section": 2
@@ -93,9 +93,9 @@
     {
       "id": "jhn-007-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Nathanael call Jesus?",
-      "choices": ["The Son of God", "A stranger", "The son of Moses", "A farmer"],
+      "choices": ["The Son of God", "The son of Moses", "The Lamb of God", "The prophet Elijah"],
       "answerIndex": 0,
       "highlight": "You are the Son of God!",
       "section": 2

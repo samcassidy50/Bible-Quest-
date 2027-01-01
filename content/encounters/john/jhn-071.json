@@ -53,9 +53,14 @@
     {
       "id": "jhn-071-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is the new commandment?",
-      "choices": ["Love each other", "Build a temple", "Eat together", "Be quiet"],
+      "choices": [
+        "Love each other",
+        "Follow the law of Moses",
+        "Keep the Passover",
+        "Wash before you eat"
+      ],
       "answerIndex": 0,
       "highlight": "I give you a new commandment: love each other",
       "section": 1
@@ -63,13 +68,13 @@
     {
       "id": "jhn-071-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How should they love each other?",
       "choices": [
         "Just as Jesus has loved them",
-        "Only on feast days",
-        "A little bit",
-        "When it is easy"
+        "As much as they love themselves",
+        "As much as they are loved back",
+        "As Peter loves them"
       ],
       "answerIndex": 0,
       "highlight": "just as I have loved you",
@@ -78,9 +83,14 @@
     {
       "id": "jhn-071-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How will everyone know they are Jesus’s disciples?",
-      "choices": ["If they love each other", "By their hats", "By their boats", "By their songs"],
+      "choices": [
+        "If they love each other",
+        "If they know the Scriptures",
+        "If they follow Peter",
+        "If they do many signs"
+      ],
       "answerIndex": 0,
       "highlight": "If you love each other, everyone will know",
       "section": 1
@@ -88,9 +98,9 @@
     {
       "id": "jhn-071-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say he would give up for Jesus?",
-      "choices": ["His life", "His boat", "His coat", "His supper"],
+      "choices": ["His life", "His boat", "His sword", "His home"],
       "answerIndex": 0,
       "highlight": "I will give up my life for You!",
       "section": 2
@@ -98,9 +108,9 @@
     {
       "id": "jhn-071-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many times would Peter say he did not know Jesus?",
-      "choices": ["Three", "One", "Seven", "Ten"],
+      "choices": ["Three", "Two", "Seven", "Twelve"],
       "answerIndex": 0,
       "highlight": "you will say three times that you do not know Me",
       "section": 2
@@ -108,9 +118,9 @@
     {
       "id": "jhn-071-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which animal did Jesus talk about?",
-      "choices": ["A rooster", "A donkey", "A dove", "A sheep"],
+      "choices": ["A rooster", "A lamb", "A donkey", "A dove"],
       "answerIndex": 0,
       "highlight": "before the rooster crows",
       "section": 2

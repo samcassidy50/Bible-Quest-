@@ -55,7 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the people do when they heard Jesus?",
-      "choices": ["They argued", "They danced", "They slept", "They sang"],
+      "choices": ["They argued", "They believed Him", "They went home", "They asked for bread"],
       "answerIndex": 0,
       "highlight": "began to argue with each other",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-033-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "What does Jesus promise to do on the last day?",
-      "choices": ["Raise him up", "Send him away", "Give him gold", "Ask him questions"],
+      "difficulty": "medium",
+      "prompt": "What will Jesus do on the last day for whoever eats and drinks?",
+      "choices": ["Raise him up", "Judge him guilty", "Give him manna", "Send him away"],
       "answerIndex": 0,
       "highlight": "I will raise him up on the last day",
       "section": 1
@@ -75,7 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "What did Jesus say His body is?",
-      "choices": ["True food", "A tall tree", "A cloud", "A stone"],
+      "choices": ["True food", "True drink", "True manna", "True light"],
       "answerIndex": 0,
       "highlight": "My body is true food",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-033-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who does Jesus live because of?",
-      "choices": ["The Father", "The crowd", "The disciples", "Moses"],
+      "choices": ["The Father", "The bread", "Moses", "The disciples"],
       "answerIndex": 0,
       "highlight": "I live because of the Father",
       "section": 2
@@ -95,7 +95,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long will whoever eats this bread live?",
-      "choices": ["Forever", "One day", "A hundred years", "Until winter"],
+      "choices": ["Forever", "Until he dies", "For a hundred years", "Until the last day"],
       "answerIndex": 0,
       "highlight": "Whoever eats this bread will live forever",
       "section": 2
@@ -103,9 +103,14 @@
     {
       "id": "jhn-033-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus teaching?",
-      "choices": ["In the synagogue in Capernaum", "On a boat", "In Egypt", "At a wedding"],
+      "choices": [
+        "In the synagogue in Capernaum",
+        "In the temple in Jerusalem",
+        "On a mountain in Galilee",
+        "In a house in Cana"
+      ],
       "answerIndex": 0,
       "highlight": "teaching in Capernaum, in the synagogue",
       "section": 2

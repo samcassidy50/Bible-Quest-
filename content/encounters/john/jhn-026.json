@@ -50,9 +50,9 @@
     {
       "id": "jhn-026-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus say the Scriptures are about?",
-      "choices": ["Him", "The leaders", "Pharaoh", "The stars"],
+      "choices": ["Jesus", "Moses", "The leaders", "John"],
       "answerIndex": 0,
       "highlight": "those Scriptures are about Me!",
       "section": 1
@@ -60,13 +60,13 @@
     {
       "id": "jhn-026-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the people study the Scriptures?",
       "choices": [
         "They thought they would give them eternal life",
-        "They were bored",
-        "They wanted gold",
-        "They wanted to sleep"
+        "They wanted praise",
+        "Moses told them to",
+        "They wanted to become priests"
       ],
       "answerIndex": 0,
       "highlight": "because you think they will give you eternal life",
@@ -75,13 +75,13 @@
     {
       "id": "jhn-026-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they not want to do?",
       "choices": [
         "Come to Jesus to have life",
-        "Eat their supper",
-        "Go to the temple",
-        "Read a book"
+        "Read the Scriptures",
+        "Listen to Moses",
+        "Praise each other"
       ],
       "answerIndex": 0,
       "highlight": "you do not want to come to Me to have life",
@@ -90,9 +90,9 @@
     {
       "id": "jhn-026-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "In whose name did Jesus come?",
-      "choices": ["His Father’s", "His own", "Moses’s", "The king’s"],
+      "choices": ["His Father’s", "His own", "Moses’s", "John’s"],
       "answerIndex": 0,
       "highlight": "I have come in My Father’s name",
       "section": 2
@@ -102,7 +102,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who wrote about Jesus?",
-      "choices": ["Moses", "Pharaoh", "Noah", "Nicodemus"],
+      "choices": ["Moses", "Abraham", "Philip", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "he wrote about Me",
       "section": 2
@@ -110,9 +110,9 @@
     {
       "id": "jhn-026-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose praise should they have looked for?",
-      "choices": ["God’s", "Each other’s", "The king’s", "Their neighbors’"],
+      "choices": ["God’s", "Moses’s", "Each other’s", "The leaders’"],
       "answerIndex": 0,
       "highlight": "the praise that comes from the only God",
       "section": 2

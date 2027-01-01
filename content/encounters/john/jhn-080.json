@@ -73,13 +73,13 @@
     {
       "id": "jhn-080-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will the Spirit of truth do?",
       "choices": [
         "Guide them into all the truth",
-        "Hide from them",
-        "Give them gold",
-        "Make them sleep"
+        "Speak on His own",
+        "Take them out of the world",
+        "Answer no questions"
       ],
       "answerIndex": 0,
       "highlight": "He will guide you into all the truth",
@@ -88,9 +88,9 @@
     {
       "id": "jhn-080-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who does the Spirit bring glory to?",
-      "choices": ["Jesus", "The disciples", "The king", "The world"],
+      "choices": ["Jesus", "Himself", "The disciples", "The world"],
       "answerIndex": 0,
       "highlight": "He will bring glory to Me",
       "section": 1
@@ -98,13 +98,13 @@
     {
       "id": "jhn-080-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the disciples not understand?",
       "choices": [
         "What Jesus meant by “a little while”",
-        "Why it was dark",
-        "Where the bread was",
-        "Who Peter was"
+        "Why Jesus was sad",
+        "Who the Spirit was",
+        "Where Peter had gone"
       ],
       "answerIndex": 0,
       "highlight": "What does He mean by ‘a little while’?",
@@ -113,13 +113,13 @@
     {
       "id": "jhn-080-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What would happen after a little while?",
       "choices": [
         "They would see Jesus again",
-        "They would get lost",
-        "It would snow",
-        "They would forget"
+        "They would never see Jesus again",
+        "The world would be sad",
+        "They would forget Jesus"
       ],
       "answerIndex": 0,
       "highlight": "after a little while, you will see Me again",
@@ -128,9 +128,9 @@
     {
       "id": "jhn-080-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will their sadness turn into?",
-      "choices": ["Joy", "Anger", "Stone", "Sleep"],
+      "choices": ["Joy", "Anger", "Fear", "Peace and quiet"],
       "answerIndex": 0,
       "highlight": "your sadness will turn into joy",
       "section": 3
@@ -138,9 +138,9 @@
     {
       "id": "jhn-080-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does a mother forget when her baby is born?",
-      "choices": ["The pain", "The baby", "Her name", "Her home"],
+      "choices": ["The pain", "The baby’s name", "The joy", "The time"],
       "answerIndex": 0,
       "highlight": "when the baby is born, she forgets the pain",
       "section": 3
@@ -148,9 +148,9 @@
     {
       "id": "jhn-080-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will take their joy away?",
-      "choices": ["No one", "The world", "The Romans", "A thief"],
+      "choices": ["No one", "The world", "Time", "The ruler of this world"],
       "answerIndex": 0,
       "highlight": "no one will take your joy away from you",
       "section": 3

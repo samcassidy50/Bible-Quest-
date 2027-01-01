@@ -53,9 +53,9 @@
     {
       "id": "jhn-045-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did the people say their father was?",
-      "choices": ["Abraham", "Moses", "David", "Noah"],
+      "choices": ["Abraham", "Moses", "Jacob", "David"],
       "answerIndex": 0,
       "highlight": "Our father is Abraham.",
       "section": 1
@@ -63,9 +63,14 @@
     {
       "id": "jhn-045-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus told them?",
-      "choices": ["The truth He heard from God", "A secret code", "A funny story", "His dream"],
+      "choices": [
+        "The truth He heard from God",
+        "A dream from heaven",
+        "What Abraham wrote",
+        "What the crowd wanted to hear"
+      ],
       "answerIndex": 0,
       "highlight": "told you the truth I heard from God",
       "section": 1
@@ -73,9 +78,9 @@
     {
       "id": "jhn-045-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What would they do if God were their Father?",
-      "choices": ["Love Jesus", "Run away", "Build a tower", "Sell sheep"],
+      "choices": ["Love Jesus", "Follow Abraham", "Keep the Sabbath", "Listen to Moses"],
       "answerIndex": 0,
       "highlight": "If God were your Father, you would love Me",
       "section": 1
@@ -85,7 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who is the father of lies?",
-      "choices": ["The devil", "Abraham", "Jacob", "Nicodemus"],
+      "choices": ["The devil", "Abraham", "A bad king", "The high priest"],
       "answerIndex": 0,
       "highlight": "he is a liar and the father of lies",
       "section": 2
@@ -103,9 +108,14 @@
     {
       "id": "jhn-045-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does whoever belongs to God do?",
-      "choices": ["Listens to what God says", "Shouts loudly", "Hides", "Makes money"],
+      "choices": [
+        "Listens to what God says",
+        "Does what the crowd says",
+        "Waits for a sign",
+        "Tells others what to do"
+      ],
       "answerIndex": 0,
       "highlight": "Whoever belongs to God listens to what God says",
       "section": 2

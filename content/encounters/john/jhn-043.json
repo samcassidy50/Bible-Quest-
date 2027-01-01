@@ -53,9 +53,9 @@
     {
       "id": "jhn-043-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus say He is from?",
-      "choices": ["Above", "Below", "Egypt", "The sea"],
+      "choices": ["Above", "Below", "This world", "Galilee"],
       "answerIndex": 0,
       "highlight": "I am from above",
       "section": 1
@@ -63,9 +63,14 @@
     {
       "id": "jhn-043-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the leaders ask Jesus?",
-      "choices": ["Who are You?", "How old are You?", "Where is Your coat?", "What is for supper?"],
+      "choices": [
+        "Who are You?",
+        "Where is Your Father?",
+        "When are You leaving?",
+        "What sign will You do?"
+      ],
       "answerIndex": 0,
       "highlight": "They asked Him, “Who are You?”",
       "section": 1
@@ -83,9 +88,9 @@
     {
       "id": "jhn-043-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who taught Jesus what to say?",
-      "choices": ["His Father", "The leaders", "John", "Nicodemus"],
+      "choices": ["His Father", "Moses", "The prophets", "The teachers of the law"],
       "answerIndex": 0,
       "highlight": "I say only what My Father taught Me",
       "section": 2
@@ -93,13 +98,13 @@
     {
       "id": "jhn-043-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does Jesus always do?",
       "choices": [
         "What pleases the Father",
-        "What the crowd likes",
-        "What is easy",
-        "What He is paid for"
+        "What pleases the crowd",
+        "What pleases the leaders",
+        "What He likes"
       ],
       "answerIndex": 0,
       "highlight": "I always do what pleases Him",
@@ -108,9 +113,14 @@
     {
       "id": "jhn-043-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did many people do while Jesus was speaking?",
-      "choices": ["They believed in Him", "They went home", "They fell asleep", "They laughed"],
+      "choices": [
+        "They believed in Him",
+        "They asked for a sign",
+        "They picked up stones",
+        "They went away"
+      ],
       "answerIndex": 0,
       "highlight": "many people believed in Him",
       "section": 2

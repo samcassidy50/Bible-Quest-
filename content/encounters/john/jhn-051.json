@@ -56,9 +56,14 @@
     {
       "id": "jhn-051-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do when He heard the man was thrown out?",
-      "choices": ["He found him", "He went home", "He was angry with him", "He forgot him"],
+      "choices": [
+        "He found him",
+        "He sent the disciples to him",
+        "He spoke to his parents",
+        "He waited by the pool"
+      ],
       "answerIndex": 0,
       "highlight": "He found him and said",
       "section": 1
@@ -66,9 +71,14 @@
     {
       "id": "jhn-051-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the man say?",
-      "choices": ["Lord, I believe!", "I do not know You", "Go away", "I am hungry"],
+      "choices": [
+        "Lord, I believe!",
+        "Lord, help me!",
+        "Lord, where are You?",
+        "Lord, I am afraid!"
+      ],
       "answerIndex": 0,
       "highlight": "Lord, I believe!",
       "section": 1
@@ -76,9 +86,14 @@
     {
       "id": "jhn-051-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the man do then?",
-      "choices": ["He worshiped Jesus", "He ran away", "He sat and begged", "He went to sleep"],
+      "choices": [
+        "He worshiped Jesus",
+        "He went to tell his parents",
+        "He washed in the pool again",
+        "He asked for a sign"
+      ],
       "answerIndex": 0,
       "highlight": "And he worshiped Him",
       "section": 1
@@ -86,13 +101,13 @@
     {
       "id": "jhn-051-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus come into this world?",
       "choices": [
         "To judge, so that people who cannot see will see",
-        "To build a temple",
-        "To be rich",
-        "To rest"
+        "To make everyone blind",
+        "To judge only the Pharisees",
+        "To show people the temple"
       ],
       "answerIndex": 0,
       "highlight": "I came so that people who cannot see will see",
@@ -101,14 +116,9 @@
     {
       "id": "jhn-051-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Pharisees ask?",
-      "choices": [
-        "Are we blind too?",
-        "Where is the pool?",
-        "Who made the mud?",
-        "Is it the Sabbath?"
-      ],
+      "choices": ["Are we blind too?", "Who is He?", "Are You a prophet?", "How can he see?"],
       "answerIndex": 0,
       "highlight": "Are we blind too?",
       "section": 2
@@ -118,7 +128,12 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "Why were they still guilty?",
-      "choices": ["They said, “We can see”", "They were blind", "They were poor", "They were late"],
+      "choices": [
+        "They said, “We can see”",
+        "They said, “We are blind”",
+        "They asked Jesus a question",
+        "They did not know the law"
+      ],
       "answerIndex": 0,
       "highlight": "So you are still guilty",
       "section": 2

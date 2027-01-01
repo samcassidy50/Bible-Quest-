@@ -56,9 +56,9 @@
     {
       "id": "jhn-102-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter ask about the other disciple?",
-      "choices": ["What about him?", "Is he hungry?", "Is he a king?", "Can he swim?"],
+      "choices": ["What about him?", "Who is he?", "Does he love You?", "Will he betray You?"],
       "answerIndex": 0,
       "highlight": "Lord, what about him?",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-102-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell Peter to do?",
-      "choices": ["Follow Him", "Go back", "Ask the others", "Stay on the beach"],
+      "choices": [
+        "Follow Him",
+        "Wait for the other disciple",
+        "Stay until He comes",
+        "Feed the other disciple"
+      ],
       "answerIndex": 0,
       "highlight": "You follow Me.",
       "section": 1
@@ -86,9 +91,9 @@
     {
       "id": "jhn-102-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who wrote these things down?",
-      "choices": ["The disciple who tells about them", "Pilate", "A soldier", "Nicodemus"],
+      "choices": ["The disciple who tells about them", "Simon Peter", "Nicodemus", "Thomas"],
       "answerIndex": 0,
       "highlight": "the disciple who tells about these things and wrote them down",
       "section": 2
@@ -96,13 +101,13 @@
     {
       "id": "jhn-102-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What would the whole world not have room for?",
       "choices": [
         "The books about all Jesus did",
-        "All the fish",
-        "All the boats",
-        "All the sheep"
+        "All the people who believe",
+        "All the disciples",
+        "All the fish they caught"
       ],
       "answerIndex": 0,
       "highlight": "the whole world would not have room for the books",

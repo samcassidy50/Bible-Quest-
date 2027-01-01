@@ -70,9 +70,14 @@
     {
       "id": "jhn-053-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does the good shepherd do for the sheep?",
-      "choices": ["He gives up his life", "He sells them", "He runs away", "He hides"],
+      "choices": [
+        "He gives up his life",
+        "He counts them every night",
+        "He hides them from the wolf",
+        "He buys new sheep"
+      ],
       "answerIndex": 0,
       "highlight": "The good shepherd gives up his life for the sheep",
       "section": 1
@@ -80,9 +85,14 @@
     {
       "id": "jhn-053-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does the paid man do when the wolf comes?",
-      "choices": ["He runs away", "He fights it", "He sings", "He feeds it"],
+      "choices": [
+        "He runs away",
+        "He fights the wolf",
+        "He calls the shepherd",
+        "He hides the sheep"
+      ],
       "answerIndex": 0,
       "highlight": "he leaves the sheep and runs away",
       "section": 1
@@ -90,9 +100,9 @@
     {
       "id": "jhn-053-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who knows Jesus?",
-      "choices": ["His own sheep", "The wolf", "The thief", "No one"],
+      "choices": ["His own sheep", "The paid man", "The wolf", "All the shepherds"],
       "answerIndex": 0,
       "highlight": "I know My own sheep, and they know Me",
       "section": 2
@@ -100,9 +110,14 @@
     {
       "id": "jhn-053-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many flocks and shepherds will there be?",
-      "choices": ["One flock and one shepherd", "Two flocks", "Ten shepherds", "None"],
+      "choices": [
+        "One flock and one shepherd",
+        "Two flocks and one shepherd",
+        "One flock and two shepherds",
+        "Many flocks and many shepherds"
+      ],
       "answerIndex": 0,
       "highlight": "There will be one flock and one shepherd",
       "section": 2
@@ -110,9 +125,14 @@
     {
       "id": "jhn-053-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Does anyone take Jesus’s life from Him?",
-      "choices": ["No, He gives it up Himself", "Yes, the wolf", "Yes, a thief", "Yes, a stranger"],
+      "choices": [
+        "No, He gives it up Himself",
+        "Yes, the wolf takes it",
+        "Yes, the paid man takes it",
+        "Yes, the thief takes it"
+      ],
       "answerIndex": 0,
       "highlight": "No one takes it from Me. I give it up Myself",
       "section": 3
@@ -120,9 +140,14 @@
     {
       "id": "jhn-053-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does Jesus have the power to do after He gives up His life?",
-      "choices": ["Take it back again", "Forget it", "Sell it", "Hide it"],
+      "choices": [
+        "Take it back again",
+        "Give it to the sheep",
+        "Keep it a secret",
+        "Share it with the wolf"
+      ],
       "answerIndex": 0,
       "highlight": "I have the power to take it back again",
       "section": 3

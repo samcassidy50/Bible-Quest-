@@ -53,7 +53,7 @@
     {
       "id": "jhn-025-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does Jesus try to do?",
       "choices": [
         "What His Father wants",
@@ -68,9 +68,9 @@
     {
       "id": "jhn-025-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did John tell the people who were sent to him?",
-      "choices": ["The truth", "A joke", "A secret", "A lie"],
+      "choices": ["The truth", "That he was Elijah", "That he was the Messiah", "Nothing at all"],
       "answerIndex": 0,
       "highlight": "he told you the truth",
       "section": 1
@@ -78,13 +78,13 @@
     {
       "id": "jhn-025-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus tell them about John?",
       "choices": [
         "So that they may be saved",
-        "So that they would leave",
-        "To win a game",
-        "To scare them"
+        "So that they would follow John",
+        "So that John would be praised",
+        "So that they would be quiet"
       ],
       "answerIndex": 0,
       "highlight": "so that you may be saved",
@@ -93,9 +93,9 @@
     {
       "id": "jhn-025-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say John was like?",
-      "choices": ["A lamp", "A mountain", "A fish", "A river"],
+      "choices": ["A lamp", "A voice", "A door", "A shepherd"],
       "answerIndex": 0,
       "highlight": "John was a lamp that burned and shone",
       "section": 2
@@ -103,13 +103,13 @@
     {
       "id": "jhn-025-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What do Jesus’s works show?",
       "choices": [
         "That the Father sent Him",
-        "That He is tired",
-        "That He is rich",
-        "That John is king"
+        "That He is stronger than John",
+        "That He is John’s disciple",
+        "That the Sabbath is over"
       ],
       "answerIndex": 0,
       "highlight": "they show that the Father sent Me",
@@ -122,9 +122,9 @@
       "prompt": "Why does God’s word not live in these people?",
       "choices": [
         "They do not believe the One He sent",
-        "They cannot read",
-        "They are too young",
-        "They live far away"
+        "They only listen to John",
+        "They do not know the law",
+        "They are not priests"
       ],
       "answerIndex": 0,
       "highlight": "because you do not believe the One He sent",

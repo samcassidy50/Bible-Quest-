@@ -76,9 +76,9 @@
     {
       "id": "jhn-034-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did many disciples say about the teaching?",
-      "choices": ["It was hard", "It was funny", "It was too short", "It was sung"],
+      "choices": ["It was hard", "It was easy", "It was false", "It was short"],
       "answerIndex": 0,
       "highlight": "This is a hard teaching!",
       "section": 1
@@ -86,9 +86,9 @@
     {
       "id": "jhn-034-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who gives life?",
-      "choices": ["The Spirit", "The sea", "The bread seller", "The wind"],
+      "choices": ["The Spirit", "The body", "The bread", "Moses"],
       "answerIndex": 0,
       "highlight": "The Spirit gives life",
       "section": 1
@@ -96,9 +96,14 @@
     {
       "id": "jhn-034-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did many disciples do after this?",
-      "choices": ["They turned back", "They built a boat", "They ate bread", "They sang"],
+      "choices": [
+        "They turned back",
+        "They asked more questions",
+        "They went to find bread",
+        "They said they were sorry"
+      ],
       "answerIndex": 0,
       "highlight": "many of His disciples turned back",
       "section": 2
@@ -106,13 +111,13 @@
     {
       "id": "jhn-034-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask the twelve?",
       "choices": [
         "Do you want to go away too?",
-        "Are you hungry?",
-        "Where is the boat?",
-        "Who is king?"
+        "Do you understand Me?",
+        "Do you believe Moses?",
+        "Which of you will leave?"
       ],
       "answerIndex": 0,
       "highlight": "Do you want to go away too?",
@@ -121,9 +126,14 @@
     {
       "id": "jhn-034-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say Jesus has?",
-      "choices": ["The words of eternal life", "A lot of gold", "The best boat", "A big army"],
+      "choices": [
+        "The words of eternal life",
+        "The law of Moses",
+        "The bread of kings",
+        "Power over the sea"
+      ],
       "answerIndex": 0,
       "highlight": "You have the words of eternal life",
       "section": 3
@@ -133,7 +143,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How many had Jesus chosen?",
-      "choices": ["Twelve", "Two", "Seven", "Forty"],
+      "choices": ["Twelve", "Three", "Seven", "Seventy"],
       "answerIndex": 0,
       "highlight": "all twelve of you",
       "section": 3

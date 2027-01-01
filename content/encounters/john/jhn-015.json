@@ -56,13 +56,13 @@
     {
       "id": "jhn-015-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who is greater than all?",
       "choices": [
         "The One who comes from above",
-        "The strongest soldier",
-        "The oldest man",
-        "The richest king"
+        "The one who is from the earth",
+        "The one who baptizes",
+        "The one who knows the law"
       ],
       "answerIndex": 0,
       "highlight": "The One who comes from above is greater than all",
@@ -71,9 +71,14 @@
     {
       "id": "jhn-015-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does He tell people?",
-      "choices": ["What He has seen and heard", "Funny stories", "Only riddles", "Nothing at all"],
+      "choices": [
+        "What He has seen and heard",
+        "What John told Him",
+        "What people want to hear",
+        "What the prophets wrote"
+      ],
       "answerIndex": 0,
       "highlight": "He tells what He has seen and heard",
       "section": 1
@@ -91,9 +96,9 @@
     {
       "id": "jhn-015-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose words does the One God sent speak?",
-      "choices": ["God’s words", "The king’s words", "John’s words", "No words"],
+      "choices": ["God’s words", "John’s words", "Moses’s words", "The people’s words"],
       "answerIndex": 0,
       "highlight": "the One God sent speaks God’s words",
       "section": 2
@@ -101,9 +106,9 @@
     {
       "id": "jhn-015-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What has the Father put in the Son’s hands?",
-      "choices": ["Everything", "One sheep", "A sword", "A letter"],
+      "choices": ["Everything", "The law", "The temple", "Half of the world"],
       "answerIndex": 0,
       "highlight": "has put everything in His hands",
       "section": 2
@@ -111,9 +116,14 @@
     {
       "id": "jhn-015-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does whoever believes in the Son have?",
-      "choices": ["Eternal life", "A long nap", "A silver cup", "A big army"],
+      "choices": [
+        "Eternal life",
+        "A long life on earth",
+        "A place in the temple",
+        "Power over the earth"
+      ],
       "answerIndex": 0,
       "highlight": "Whoever believes in the Son has eternal life",
       "section": 2

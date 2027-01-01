@@ -72,7 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What ran out at the wedding?",
-      "choices": ["The wine", "The bread", "The music", "The chairs"],
+      "choices": ["The wine", "The bread", "The water", "The oil"],
       "answerIndex": 0,
       "highlight": "The wine ran out",
       "section": 1
@@ -80,9 +80,14 @@
     {
       "id": "jhn-008-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus’s mother tell the servants?",
-      "choices": ["Do whatever He tells you", "Go home", "Hide the jars", "Buy more wine"],
+      "choices": [
+        "Do whatever He tells you",
+        "Ask the bridegroom",
+        "Go and buy wine",
+        "Tell the guests to leave"
+      ],
       "answerIndex": 0,
       "highlight": "Do whatever He tells you.",
       "section": 1
@@ -90,9 +95,9 @@
     {
       "id": "jhn-008-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many stone jars stood there?",
-      "choices": ["Six", "Two", "Ten", "One"],
+      "choices": ["Six", "Two", "Three", "Twelve"],
       "answerIndex": 0,
       "highlight": "Six stone water jars stood there",
       "section": 2
@@ -102,7 +107,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tell the servants to put in the jars?",
-      "choices": ["Water", "Sand", "Grain", "Oil"],
+      "choices": ["Water", "Oil", "New wine", "Grapes"],
       "answerIndex": 0,
       "highlight": "Fill the jars with water.",
       "section": 2
@@ -112,7 +117,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the water become?",
-      "choices": ["Wine", "Milk", "Ice", "Honey"],
+      "choices": ["Wine", "Oil", "Milk", "Vinegar"],
       "answerIndex": 0,
       "highlight": "the water, which had become wine",
       "section": 3
@@ -120,9 +125,9 @@
     {
       "id": "jhn-008-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the man say the bridegroom had saved until now?",
-      "choices": ["The good wine", "The best chair", "The cake", "The song"],
+      "choices": ["The good wine", "The cheaper wine", "The best food", "The biggest jar"],
       "answerIndex": 0,
       "highlight": "you have saved the good wine until now!",
       "section": 3

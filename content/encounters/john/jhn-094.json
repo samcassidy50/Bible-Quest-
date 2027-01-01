@@ -56,9 +56,9 @@
     {
       "id": "jhn-094-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who asked Pilate for Jesus’s body?",
-      "choices": ["Joseph of Arimathea", "Peter", "Thomas", "Annas"],
+      "choices": ["Joseph of Arimathea", "Nicodemus", "Simon Peter", "The disciple He loved"],
       "answerIndex": 0,
       "highlight": "Joseph of Arimathea asked Pilate",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-094-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Nicodemus bring?",
-      "choices": ["Sweet spices", "Bread", "Lamps", "A sword"],
+      "choices": ["Sweet spices", "Strips of linen", "A jar of sour wine", "Silver coins"],
       "answerIndex": 0,
       "highlight": "sweet spices called myrrh and aloes",
       "section": 1
@@ -76,13 +76,13 @@
     {
       "id": "jhn-094-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why had Joseph kept it secret that he was a disciple?",
       "choices": [
         "He was afraid of the leaders",
-        "He forgot",
-        "He was shy of Peter",
-        "He was a guard"
+        "Jesus told him to",
+        "Pilate was his friend",
+        "He did not really believe"
       ],
       "answerIndex": 0,
       "highlight": "because he was afraid of the Jewish leaders",
@@ -91,9 +91,9 @@
     {
       "id": "jhn-094-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they wrap Jesus’s body in?",
-      "choices": ["Linen cloth", "Leaves", "A net", "A purple robe"],
+      "choices": ["Linen cloth", "A purple robe", "His own long shirt", "A cloak of wool"],
       "answerIndex": 0,
       "highlight": "in strips of linen cloth",
       "section": 2
@@ -101,9 +101,9 @@
     {
       "id": "jhn-094-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was the new tomb?",
-      "choices": ["In a garden", "On a ship", "In the temple", "In the palace"],
+      "choices": ["In a garden", "Inside the temple", "Near Pilate’s palace", "Across the Jordan"],
       "answerIndex": 0,
       "highlight": "In the garden was a new tomb",
       "section": 2

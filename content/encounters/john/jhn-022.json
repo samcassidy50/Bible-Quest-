@@ -73,9 +73,9 @@
     {
       "id": "jhn-022-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was by the Sheep Gate?",
-      "choices": ["A pool", "A palace", "A mountain", "A market"],
+      "choices": ["A pool", "A market", "A garden", "A well"],
       "answerIndex": 0,
       "highlight": "by the Sheep Gate, there is a pool",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-022-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What were the sick people waiting for?",
-      "choices": ["The water to move", "The sun to set", "A boat", "Some bread"],
+      "choices": ["The water to move", "Jesus to come", "The priests to help", "The gate to open"],
       "answerIndex": 0,
       "highlight": "They were waiting for the water to move",
       "section": 1
@@ -93,9 +93,9 @@
     {
       "id": "jhn-022-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long had the man been sick?",
-      "choices": ["Thirty-eight years", "Three days", "One year", "Ten weeks"],
+      "choices": ["Thirty-eight years", "Five years", "Twelve years", "Forty years"],
       "answerIndex": 0,
       "highlight": "sick for thirty-eight years",
       "section": 2
@@ -103,13 +103,13 @@
     {
       "id": "jhn-022-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask him?",
       "choices": [
         "Do you want to be well?",
-        "What is your name?",
-        "Where is your boat?",
-        "Can you sing?"
+        "Do you believe in Me?",
+        "Who will help you?",
+        "Why are you here?"
       ],
       "answerIndex": 0,
       "highlight": "Do you want to be well?",
@@ -120,7 +120,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus tell the man to pick up?",
-      "choices": ["His mat", "A stone", "His net", "A basket"],
+      "choices": ["His mat", "His coat", "His stick", "His bread"],
       "answerIndex": 0,
       "highlight": "Pick up your mat and walk",
       "section": 3
@@ -128,9 +128,14 @@
     {
       "id": "jhn-022-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened right away?",
-      "choices": ["The man was well", "It rained", "He fell asleep", "The pool dried up"],
+      "choices": [
+        "The man was well",
+        "An angel came",
+        "The water moved",
+        "Someone helped him into the pool"
+      ],
       "answerIndex": 0,
       "highlight": "Right away the man was well",
       "section": 3

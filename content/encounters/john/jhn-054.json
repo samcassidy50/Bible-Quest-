@@ -58,7 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What time of year was it?",
-      "choices": ["Winter", "Summer", "Harvest time", "Spring"],
+      "choices": ["Winter", "Spring", "Summer", "Harvest time"],
       "answerIndex": 0,
       "highlight": "It was winter",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-054-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus walking?",
-      "choices": ["In the temple", "By the sea", "In a field", "On a ship"],
+      "choices": [
+        "In the temple",
+        "By the city gate",
+        "On the Mount of Olives",
+        "Near the sheep pen"
+      ],
       "answerIndex": 0,
       "highlight": "Jesus was walking in the temple",
       "section": 1
@@ -76,9 +81,14 @@
     {
       "id": "jhn-054-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the leaders want Jesus to tell them plainly?",
-      "choices": ["If He was the Christ", "His age", "The way to Egypt", "Who the thief was"],
+      "choices": [
+        "If He was the Christ",
+        "If He had a demon",
+        "How He healed the blind",
+        "Where His sheep were"
+      ],
       "answerIndex": 0,
       "highlight": "If You are the Christ, God’s promised King, tell us plainly",
       "section": 1
@@ -86,13 +96,13 @@
     {
       "id": "jhn-054-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What do Jesus’s sheep do?",
       "choices": [
         "They hear His voice and follow Him",
-        "They run away from Him",
-        "They sleep all day",
-        "They bite"
+        "They know everything",
+        "They believe the leaders",
+        "They hide from strangers"
       ],
       "answerIndex": 0,
       "highlight": "My sheep hear My voice. I know them, and they follow Me",
@@ -101,9 +111,9 @@
     {
       "id": "jhn-054-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Can anyone snatch the sheep out of Jesus’s hand?",
-      "choices": ["No, no one can", "Yes, a wolf", "Yes, a thief", "Yes, a king"],
+      "choices": ["No, no one can", "Yes, the leaders can", "Yes, a thief can", "Only at night"],
       "answerIndex": 0,
       "highlight": "no one will snatch them out of My hand",
       "section": 2
@@ -111,9 +121,14 @@
     {
       "id": "jhn-054-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about Himself and the Father?",
-      "choices": ["They are one", "They are far apart", "They are strangers", "They are tired"],
+      "choices": [
+        "They are one",
+        "They are friends",
+        "They are both shepherds",
+        "They are far apart"
+      ],
       "answerIndex": 0,
       "highlight": "I and the Father are one.",
       "section": 2

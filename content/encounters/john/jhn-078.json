@@ -76,9 +76,9 @@
     {
       "id": "jhn-078-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did the world hate first?",
-      "choices": ["Jesus", "Peter", "The farmer", "Moses"],
+      "choices": ["Jesus", "The disciples", "Moses", "The Helper"],
       "answerIndex": 0,
       "highlight": "remember that it hated Me first",
       "section": 1
@@ -86,13 +86,13 @@
     {
       "id": "jhn-078-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why do the disciples not belong to the world?",
       "choices": [
         "Jesus chose them out of it",
-        "They are lost",
-        "They are too old",
-        "They live on a boat"
+        "They hate the world",
+        "They have left Jerusalem",
+        "They are greater than their master"
       ],
       "answerIndex": 0,
       "highlight": "I chose you out of the world",
@@ -101,13 +101,13 @@
     {
       "id": "jhn-078-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did they hate Jesus?",
       "choices": [
         "For no reason",
-        "Because He was late",
-        "Because He was loud",
-        "Because He was poor"
+        "He hated them first",
+        "He broke their law",
+        "He came from the Father"
       ],
       "answerIndex": 0,
       "highlight": "They hated Me for no reason.",
@@ -116,9 +116,14 @@
     {
       "id": "jhn-078-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus done among them?",
-      "choices": ["Works that no one else ever did", "Nothing", "Small jokes", "A dance"],
+      "choices": [
+        "Works that no one else ever did",
+        "Works that Moses had done",
+        "Works that nobody saw",
+        "Works that they asked for"
+      ],
       "answerIndex": 0,
       "highlight": "I did works among them that no one else ever did",
       "section": 2
@@ -126,9 +131,9 @@
     {
       "id": "jhn-078-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will tell people about Jesus?",
-      "choices": ["The Helper", "The wind", "The Romans", "A drum"],
+      "choices": ["The Helper", "The world", "The ruler of this world", "The people who hate Him"],
       "answerIndex": 0,
       "highlight": "He will tell people about Me",
       "section": 3
@@ -136,13 +141,13 @@
     {
       "id": "jhn-078-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why can the disciples tell people about Jesus?",
       "choices": [
         "They have been with Him from the beginning",
-        "They can read",
-        "They are rich",
-        "They have a boat"
+        "They are greater than Him",
+        "They know the whole law",
+        "The world loves them"
       ],
       "answerIndex": 0,
       "highlight": "you have been with Me from the beginning",

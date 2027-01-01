@@ -53,9 +53,9 @@
     {
       "id": "jhn-010-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the leaders ask Jesus for?",
-      "choices": ["A sign", "A song", "Some money", "A meal"],
+      "choices": ["A sign", "A gift", "A promise", "A new temple"],
       "answerIndex": 0,
       "highlight": "What sign, what miracle, will You show us",
       "section": 1
@@ -65,7 +65,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "In how many days did Jesus say He would raise it up?",
-      "choices": ["Three", "Seven", "Forty", "One"],
+      "choices": ["Three", "Seven", "Forty", "Forty-six"],
       "answerIndex": 0,
       "highlight": "in three days I will raise it up",
       "section": 1
@@ -73,9 +73,9 @@
     {
       "id": "jhn-010-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long did the temple take to build?",
-      "choices": ["Forty-six years", "Three days", "One year", "Ten years"],
+      "choices": ["Forty-six years", "Three days", "Three years", "Forty years"],
       "answerIndex": 0,
       "highlight": "It took forty-six years to build this temple!",
       "section": 1
@@ -83,9 +83,14 @@
     {
       "id": "jhn-010-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What temple was Jesus really talking about?",
-      "choices": ["His own body", "A house in Cana", "The king’s palace", "A tent"],
+      "choices": [
+        "His own body",
+        "A temple in heaven",
+        "King Solomon’s temple",
+        "A temple in Cana"
+      ],
       "answerIndex": 0,
       "highlight": "was His own body",
       "section": 2
@@ -93,13 +98,13 @@
     {
       "id": "jhn-010-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did the disciples remember what He had said?",
       "choices": [
         "After He was raised from the dead",
-        "That same night",
-        "At the wedding",
-        "Before He was born"
+        "At the Passover feast",
+        "At the wedding in Cana",
+        "When the leaders got angry"
       ],
       "answerIndex": 0,
       "highlight": "after He was raised from the dead",

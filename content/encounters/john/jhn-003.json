@@ -53,9 +53,9 @@
     {
       "id": "jhn-003-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Word become?",
-      "choices": ["A person", "A star", "A mountain", "A book"],
+      "choices": ["A person", "An angel", "A light", "A voice"],
       "answerIndex": 0,
       "highlight": "The Word became a person",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-003-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is the Son full of?",
-      "choices": ["Grace and truth", "Gold and silver", "Wind and rain", "Food and drink"],
+      "choices": ["Grace and truth", "Anger and judgment", "Rules and laws", "Silver and gold"],
       "answerIndex": 0,
       "highlight": "full of grace and truth",
       "section": 1
@@ -77,9 +77,9 @@
       "prompt": "Why did John say the One coming after him was greater?",
       "choices": [
         "He was there before John",
-        "He was taller",
-        "He was richer",
-        "He could run faster"
+        "He was older than Moses",
+        "He had more followers",
+        "He was a king"
       ],
       "answerIndex": 0,
       "highlight": "because He was there before me",
@@ -92,9 +92,9 @@
       "prompt": "Who gave the law to the people, long ago?",
       "choices": [
         "It was given through Moses",
-        "It was given through Noah",
-        "It was given through Adam",
-        "It was given through Joseph"
+        "It was given through John",
+        "It was given through Abraham",
+        "It was given through David"
       ],
       "answerIndex": 0,
       "highlight": "The law was given through Moses",
@@ -103,9 +103,9 @@
     {
       "id": "jhn-003-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What came through Jesus Christ?",
-      "choices": ["Grace and truth", "A big storm", "A new boat", "A sword"],
+      "choices": ["Grace and truth", "The law", "The prophets", "Fear and trouble"],
       "answerIndex": 0,
       "highlight": "Grace and truth came through Jesus Christ",
       "section": 2
@@ -113,9 +113,9 @@
     {
       "id": "jhn-003-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who has shown us what God is like?",
-      "choices": ["The only Son", "A great king", "The stars", "No one"],
+      "choices": ["The only Son", "Moses", "John", "The prophets"],
       "answerIndex": 0,
       "highlight": "has shown us what God is like",
       "section": 2

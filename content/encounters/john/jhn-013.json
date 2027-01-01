@@ -53,13 +53,13 @@
     {
       "id": "jhn-013-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did God give His only Son?",
       "choices": [
         "Because He loved the world so much",
-        "Because He was angry",
-        "Because He was bored",
-        "Because a king asked"
+        "Because the world was good",
+        "Because people asked Him to",
+        "Because the world obeyed Him"
       ],
       "answerIndex": 0,
       "highlight": "For God loved the world so much",
@@ -68,23 +68,28 @@
     {
       "id": "jhn-013-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "What will everyone who believes in Him have?",
-      "choices": ["Eternal life", "A gold crown", "A fast horse", "A new name"],
+      "difficulty": "medium",
+      "prompt": "Who is not judged guilty?",
+      "choices": [
+        "Whoever believes in Him",
+        "Whoever hides his sins",
+        "Whoever knows the law",
+        "Whoever is strong"
+      ],
       "answerIndex": 0,
-      "highlight": "will have eternal life",
+      "highlight": "Whoever believes in Him is not judged guilty",
       "section": 1
     },
     {
       "id": "jhn-013-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did God send His Son into the world?",
       "choices": [
         "So that the world would be saved",
         "To judge it guilty",
-        "To build a palace",
-        "To count the people"
+        "To teach it the law",
+        "To build a temple"
       ],
       "answerIndex": 0,
       "highlight": "so that the world would be saved through Him",
@@ -95,7 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What has come into the world?",
-      "choices": ["The light", "A flood", "A giant", "A long night"],
+      "choices": ["The light", "An angel", "A new law", "A new star"],
       "answerIndex": 0,
       "highlight": "The light has come into the world",
       "section": 2
@@ -103,9 +108,9 @@
     {
       "id": "jhn-013-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did people love more than the light?",
-      "choices": ["The darkness", "The sea", "Their sheep", "The stars"],
+      "choices": ["The darkness", "The truth", "The Son", "The law"],
       "answerIndex": 0,
       "highlight": "people loved the darkness more than the light",
       "section": 2
@@ -113,9 +118,14 @@
     {
       "id": "jhn-013-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who comes to the light?",
-      "choices": ["Whoever lives by the truth", "Only kings", "Only children", "No one"],
+      "choices": [
+        "Whoever lives by the truth",
+        "Whoever does evil",
+        "Whoever is afraid",
+        "Whoever likes the dark"
+      ],
       "answerIndex": 0,
       "highlight": "whoever lives by the truth comes to the light",
       "section": 2

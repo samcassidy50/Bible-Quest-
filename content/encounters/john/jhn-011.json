@@ -50,9 +50,9 @@
     {
       "id": "jhn-011-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did Nicodemus come to Jesus?",
-      "choices": ["At night", "At noon", "At breakfast", "On his birthday"],
+      "choices": ["At night", "Early in the morning", "At noon", "On the Sabbath"],
       "answerIndex": 0,
       "highlight": "He came to Jesus at night",
       "section": 1
@@ -60,13 +60,13 @@
     {
       "id": "jhn-011-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What must happen for someone to see God’s kingdom?",
       "choices": [
         "He must be born again",
-        "He must climb a hill",
-        "He must be rich",
-        "He must be tall"
+        "He must see a sign",
+        "He must be a teacher",
+        "He must keep the Passover"
       ],
       "answerIndex": 0,
       "highlight": "unless he is born again",
@@ -76,18 +76,23 @@
       "id": "jhn-011-q3",
       "type": "true_false",
       "difficulty": "easy",
-      "prompt": "Nicodemus thought nobody had sent Jesus.",
+      "prompt": "Nicodemus said that Jesus had come from God.",
       "choices": ["True", "False"],
-      "answerIndex": 1,
-      "highlight": "we know that You have come from God",
+      "answerIndex": 0,
+      "highlight": "a teacher who has come from God",
       "section": 1
     },
     {
       "id": "jhn-011-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What must a person be born of to enter God’s kingdom?",
-      "choices": ["Water and the Spirit", "Gold and silver", "Fire and wind", "Sand and stone"],
+      "choices": [
+        "Water and the Spirit",
+        "Fire and the Spirit",
+        "Water and light",
+        "Earth and heaven"
+      ],
       "answerIndex": 0,
       "highlight": "born of water and the Spirit",
       "section": 2
@@ -95,9 +100,9 @@
     {
       "id": "jhn-011-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "What did Jesus talk about that blows where it wants to?",
-      "choices": ["The wind", "A horn", "A feather", "The smoke"],
+      "difficulty": "medium",
+      "prompt": "What did Jesus use to explain being born of the Spirit?",
+      "choices": ["The wind", "The rain", "A lamp", "A seed"],
       "answerIndex": 0,
       "highlight": "The wind blows where it wants to",
       "section": 2
@@ -106,10 +111,15 @@
       "id": "jhn-011-q6",
       "type": "multiple_choice",
       "difficulty": "medium",
-      "prompt": "What do you hear, but not know where it comes from?",
-      "choices": ["The wind", "A drum", "A sheep", "A river"],
+      "prompt": "What did Jesus tell Nicodemus not to be surprised about?",
+      "choices": [
+        "That they must all be born again",
+        "That the wind is strong",
+        "That he was old",
+        "That he came at night"
+      ],
       "answerIndex": 0,
-      "highlight": "You hear its sound, but you do not know where it comes from",
+      "highlight": "You must all be born again",
       "section": 2
     }
   ]

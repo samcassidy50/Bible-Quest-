@@ -53,13 +53,13 @@
     {
       "id": "jhn-084-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who else did Jesus pray for?",
       "choices": [
         "Everyone who will believe in Him",
-        "Only the priests",
-        "Only Peter",
-        "The animals"
+        "The people who do not believe",
+        "The angels in heaven",
+        "Only the twelve"
       ],
       "answerIndex": 0,
       "highlight": "for the people who will believe in Me",
@@ -68,9 +68,9 @@
     {
       "id": "jhn-084-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask that they may all be?",
-      "choices": ["One", "Rich", "First", "Loud"],
+      "choices": ["One", "Great", "Strong", "Wise"],
       "answerIndex": 0,
       "highlight": "I pray that they may all be one",
       "section": 1
@@ -78,9 +78,14 @@
     {
       "id": "jhn-084-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How much did the Father love them?",
-      "choices": ["Just as He loved Jesus", "Not much", "Only a little", "He forgot them"],
+      "choices": [
+        "Just as He loved Jesus",
+        "A little less than He loved Jesus",
+        "As much as the world loved them",
+        "As much as they loved Him"
+      ],
       "answerIndex": 0,
       "highlight": "You loved them just as You loved Me",
       "section": 1
@@ -88,9 +93,9 @@
     {
       "id": "jhn-084-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where does Jesus want His people to be?",
-      "choices": ["With Him", "Far away", "In a cave", "On a mountain"],
+      "choices": ["With Him", "In the world", "In the temple", "Ahead of Him"],
       "answerIndex": 0,
       "highlight": "to be with Me where I am",
       "section": 2
@@ -98,9 +103,14 @@
     {
       "id": "jhn-084-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "prompt": "Jesus said to the Father, “You loved Me before...” what?",
-      "choices": ["The world was made", "The wedding", "The rain came", "The feast"],
+      "choices": [
+        "The world was made",
+        "The disciples came",
+        "Moses gave the law",
+        "The world knew You"
+      ],
       "answerIndex": 0,
       "highlight": "You loved Me before the world was made",
       "section": 2
@@ -108,9 +118,14 @@
     {
       "id": "jhn-084-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will be in Jesus’s people?",
-      "choices": ["The Father’s love", "Fear", "Doubt", "Sand"],
+      "choices": [
+        "The Father’s love",
+        "The world’s glory",
+        "The Father’s anger",
+        "The world’s love"
+      ],
       "answerIndex": 0,
       "highlight": "the love You have for Me will be in them",
       "section": 2

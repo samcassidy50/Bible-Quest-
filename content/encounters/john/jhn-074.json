@@ -56,9 +56,14 @@
     {
       "id": "jhn-074-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will the Father give them?",
-      "choices": ["Another Helper", "A new king", "A guard", "A donkey"],
+      "choices": [
+        "Another Helper",
+        "Another teacher of the law",
+        "Another commandment",
+        "Another sign"
+      ],
       "answerIndex": 0,
       "highlight": "He will give you another Helper",
       "section": 1
@@ -66,9 +71,14 @@
     {
       "id": "jhn-074-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long will the Helper be with them?",
-      "choices": ["Forever", "One day", "A week", "Until winter"],
+      "choices": [
+        "Forever",
+        "Until Jesus comes back",
+        "Until the world sees Him",
+        "For a little while"
+      ],
       "answerIndex": 0,
       "highlight": "who will be with you forever",
       "section": 1
@@ -86,13 +96,13 @@
     {
       "id": "jhn-074-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why will the disciples live?",
       "choices": [
         "Because Jesus lives",
-        "Because they are strong",
-        "Because they are rich",
-        "Because they are young"
+        "Because the world loves them",
+        "Because they know Judas",
+        "Because they are careful"
       ],
       "answerIndex": 0,
       "highlight": "Because I live, you will live too",
@@ -101,9 +111,14 @@
     {
       "id": "jhn-074-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will anyone who loves Jesus do?",
-      "choices": ["Obey His word", "Forget His word", "Hide His word", "Sell His word"],
+      "choices": [
+        "Obey His word",
+        "Ask Him for signs",
+        "Tell the world about Judas",
+        "Leave the world"
+      ],
       "answerIndex": 0,
       "highlight": "If anyone loves Me, he will obey My word",
       "section": 2
@@ -111,9 +126,14 @@
     {
       "id": "jhn-074-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will Jesus and the Father do with the person who loves Him?",
-      "choices": ["Make Their home with him", "Send him away", "Test him", "Forget him"],
+      "choices": [
+        "Make Their home with him",
+        "Take him out of the world",
+        "Send him far away",
+        "Give him a new name"
+      ],
       "answerIndex": 0,
       "highlight": "We will come and make Our home with him",
       "section": 2

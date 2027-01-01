@@ -56,9 +56,9 @@
     {
       "id": "jhn-036-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Jesus go to the feast?",
-      "choices": ["In secret", "With a parade", "In a boat", "On a camel"],
+      "choices": ["In secret", "With His brothers", "With a great crowd", "On the last day"],
       "answerIndex": 0,
       "highlight": "not go openly, but in secret",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-036-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did some people say about Jesus?",
-      "choices": ["He is a good man", "He is a king of Egypt", "He is a farmer", "He is asleep"],
+      "choices": [
+        "He is a good man",
+        "He is a good king",
+        "He is a great soldier",
+        "He is a leader of the Pharisees"
+      ],
       "answerIndex": 0,
       "highlight": "He is a good man.",
       "section": 1
@@ -76,13 +81,13 @@
     {
       "id": "jhn-036-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did no one speak about Him out loud?",
       "choices": [
         "They were afraid of the leaders",
-        "They had sore throats",
-        "They did not know Him",
-        "It was night"
+        "They did not know His name",
+        "They were not allowed in the temple",
+        "They had not seen Him yet"
       ],
       "answerIndex": 0,
       "highlight": "because they were afraid of the leaders",
@@ -91,9 +96,9 @@
     {
       "id": "jhn-036-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus teach?",
-      "choices": ["In the temple", "On a roof", "In a field", "By a well"],
+      "choices": ["In the temple", "In a school", "On a mountain", "By the city gate"],
       "answerIndex": 0,
       "highlight": "went up into the temple and taught",
       "section": 2
@@ -101,9 +106,9 @@
     {
       "id": "jhn-036-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where does Jesus’s teaching come from?",
-      "choices": ["The One who sent Him", "A big school", "His brothers", "An old book"],
+      "choices": ["The One who sent Him", "The schools", "Moses", "The leaders"],
       "answerIndex": 0,
       "highlight": "It comes from the One who sent Me",
       "section": 2
@@ -111,9 +116,9 @@
     {
       "id": "jhn-036-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does a person who speaks for himself want?",
-      "choices": ["Praise for himself", "Bread", "A nap", "A friend"],
+      "choices": ["Praise for himself", "The truth", "Praise for God", "Help from others"],
       "answerIndex": 0,
       "highlight": "wants praise for himself",
       "section": 2

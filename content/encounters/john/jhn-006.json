@@ -57,9 +57,9 @@
       "prompt": "What did the two disciples do when they heard John?",
       "choices": [
         "They followed Jesus",
-        "They went to sleep",
-        "They ran away",
-        "They went fishing"
+        "They stayed with John",
+        "They went home",
+        "They asked for a sign"
       ],
       "answerIndex": 0,
       "highlight": "they followed Jesus",
@@ -68,14 +68,9 @@
     {
       "id": "jhn-006-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus ask them?",
-      "choices": [
-        "What are you looking for?",
-        "Where is your boat?",
-        "Who made you?",
-        "Why are you late?"
-      ],
+      "choices": ["What are you looking for?", "Who sent you?", "Who are you?", "Where is John?"],
       "answerIndex": 0,
       "highlight": "What are you looking for?",
       "section": 1
@@ -83,9 +78,9 @@
     {
       "id": "jhn-006-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say when they asked where He was staying?",
-      "choices": ["Come and see", "Go home", "Ask John", "Wait here"],
+      "choices": ["Come and see", "Go back to John", "Wait until morning", "Ask Andrew"],
       "answerIndex": 0,
       "highlight": "Come and see.",
       "section": 1
@@ -95,7 +90,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did Andrew go and find first?",
-      "choices": ["His brother Simon", "The king", "His mother", "A priest"],
+      "choices": ["His brother Simon", "Philip", "Nathanael", "His father"],
       "answerIndex": 0,
       "highlight": "First Andrew found his brother Simon",
       "section": 2
@@ -103,13 +98,13 @@
     {
       "id": "jhn-006-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Andrew tell Simon?",
       "choices": [
         "We have found the Messiah!",
-        "We have lost our nets!",
-        "Supper is ready!",
-        "The river is deep!"
+        "We have found a prophet!",
+        "We have found Elijah!",
+        "John wants to see you!"
       ],
       "answerIndex": 0,
       "highlight": "We have found the Messiah!",
@@ -120,7 +115,7 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "What does the name Cephas mean?",
-      "choices": ["Peter", "John", "Teacher", "Fisherman"],
+      "choices": ["Peter", "Teacher", "Messiah", "Lamb of God"],
       "answerIndex": 0,
       "highlight": "That name means Peter",
       "section": 2

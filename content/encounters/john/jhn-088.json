@@ -76,9 +76,9 @@
     {
       "id": "jhn-088-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was Pilate?",
-      "choices": ["The governor", "The high priest", "A fisherman", "A disciple"],
+      "choices": ["The governor", "The high priest", "The ruler of Rome", "A Jewish leader"],
       "answerIndex": 0,
       "highlight": "Pilate, the governor",
       "section": 1
@@ -86,9 +86,14 @@
     {
       "id": "jhn-088-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did they take Jesus to the palace?",
-      "choices": ["Early in the morning", "At noon", "At midnight", "After supper"],
+      "choices": [
+        "Early in the morning",
+        "Late at night",
+        "In the middle of the day",
+        "In the evening"
+      ],
       "answerIndex": 0,
       "highlight": "It was early in the morning",
       "section": 1
@@ -96,13 +101,13 @@
     {
       "id": "jhn-088-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about His kingdom?",
       "choices": [
         "It is not part of this world",
-        "It is very small",
-        "It is in Rome",
-        "It is in Egypt"
+        "It is in Jerusalem",
+        "It will fight Rome",
+        "It belongs to Pilate"
       ],
       "answerIndex": 0,
       "highlight": "My kingdom is not part of this world",
@@ -111,9 +116,9 @@
     {
       "id": "jhn-088-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus come into the world?",
-      "choices": ["To tell the truth", "To fight Rome", "To build a palace", "To be rich"],
+      "choices": ["To tell the truth", "To judge Pilate", "To free Barabbas", "To rule over Rome"],
       "answerIndex": 0,
       "highlight": "to tell the truth",
       "section": 2
@@ -121,13 +126,13 @@
     {
       "id": "jhn-088-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Pilate say about Jesus?",
       "choices": [
         "He has done nothing wrong",
-        "He is a robber",
-        "He is a soldier",
-        "He must go home"
+        "He is a criminal",
+        "He must be a soldier",
+        "He broke the law of Rome"
       ],
       "answerIndex": 0,
       "highlight": "He has done nothing wrong",
@@ -136,9 +141,9 @@
     {
       "id": "jhn-088-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did the crowd ask Pilate to let go?",
-      "choices": ["Barabbas", "Jesus", "Peter", "Annas"],
+      "choices": ["Barabbas", "Jesus", "Peter", "Caiaphas"],
       "answerIndex": 0,
       "highlight": "Give us Barabbas!",
       "section": 3
@@ -146,9 +151,9 @@
     {
       "id": "jhn-088-q7",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was Barabbas?",
-      "choices": ["A robber", "A king", "A priest", "A shepherd"],
+      "choices": ["A robber", "A soldier", "A priest", "A disciple"],
       "answerIndex": 0,
       "highlight": "Barabbas was a robber",
       "section": 3

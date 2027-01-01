@@ -50,9 +50,9 @@
     {
       "id": "jhn-057-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He was going to do?",
-      "choices": ["Wake Lazarus up", "Buy bread", "Rest", "Go fishing"],
+      "choices": ["Wake Lazarus up", "Send a doctor", "Wait for a message", "Go back to Galilee"],
       "answerIndex": 0,
       "highlight": "I am going there to wake him up",
       "section": 1
@@ -60,9 +60,9 @@
     {
       "id": "jhn-057-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the disciples think Lazarus was doing?",
-      "choices": ["Only sleeping", "Traveling", "Cooking", "Hiding"],
+      "choices": ["Only sleeping", "Getting worse", "Looking for Jesus", "Going to Jerusalem"],
       "answerIndex": 0,
       "highlight": "they thought He meant that he was only sleeping",
       "section": 1
@@ -70,9 +70,9 @@
     {
       "id": "jhn-057-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus call Lazarus?",
-      "choices": ["Our friend", "Our king", "A stranger", "A servant"],
+      "choices": ["Our friend", "Our brother", "Our teacher", "My disciple"],
       "answerIndex": 0,
       "highlight": "Our friend Lazarus",
       "section": 1
@@ -80,9 +80,9 @@
     {
       "id": "jhn-057-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell them plainly?",
-      "choices": ["Lazarus is dead", "Lazarus is well", "Lazarus is lost", "Lazarus is coming"],
+      "choices": ["Lazarus is dead", "Lazarus is asleep", "Lazarus is better", "Lazarus is coming"],
       "answerIndex": 0,
       "highlight": "Lazarus is dead.",
       "section": 2
@@ -90,9 +90,9 @@
     {
       "id": "jhn-057-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus want the disciples to do?",
-      "choices": ["Believe", "Go home", "Hide", "Cry"],
+      "choices": ["Believe", "Stay behind", "Pray for Lazarus", "Go to sleep"],
       "answerIndex": 0,
       "highlight": "so that you may believe",
       "section": 2
@@ -100,9 +100,9 @@
     {
       "id": "jhn-057-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who said, “Let us go too”?",
-      "choices": ["Thomas", "Judas", "Andrew", "Nicodemus"],
+      "choices": ["Thomas", "Peter", "Andrew", "Philip"],
       "answerIndex": 0,
       "highlight": "Thomas, who was called Didymus",
       "section": 2

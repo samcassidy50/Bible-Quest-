@@ -58,7 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who was sick?",
-      "choices": ["The man’s son", "The king", "Philip", "The man’s mother"],
+      "choices": ["The man’s son", "The man himself", "The man’s servant", "The man’s wife"],
       "answerIndex": 0,
       "highlight": "His son was sick in Capernaum",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-021-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the man beg Jesus to do?",
-      "choices": ["Heal his son", "Make more wine", "Give him gold", "Tell a story"],
+      "choices": ["Heal his son", "Teach his son", "Show him a sign", "Come to a wedding"],
       "answerIndex": 0,
       "highlight": "begged Him to come down and heal his son",
       "section": 1
@@ -76,9 +76,9 @@
     {
       "id": "jhn-021-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus made in Cana before?",
-      "choices": ["Water into wine", "Stones into bread", "A boat", "A tower"],
+      "choices": ["Water into wine", "Oil into wine", "Stones into bread", "Water into oil"],
       "answerIndex": 0,
       "highlight": "He had made the water into wine",
       "section": 1
@@ -86,9 +86,14 @@
     {
       "id": "jhn-021-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell the man?",
-      "choices": ["Your son lives", "Come back tomorrow", "Call a doctor", "Wait here"],
+      "choices": [
+        "Your son lives",
+        "I will come with you",
+        "Bring your son to Me",
+        "Your son will be well tomorrow"
+      ],
       "answerIndex": 0,
       "highlight": "Go home. Your son lives.",
       "section": 2
@@ -96,13 +101,13 @@
     {
       "id": "jhn-021-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "When did the fever leave the boy?",
       "choices": [
         "At the hour when Jesus said, “Your son lives”",
-        "A week later",
-        "Before the man left home",
-        "In the winter"
+        "When his father came home",
+        "The next morning",
+        "When the servants prayed"
       ],
       "answerIndex": 0,
       "highlight": "this was the very hour when Jesus had said",
@@ -111,13 +116,13 @@
     {
       "id": "jhn-021-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who believed?",
       "choices": [
         "The father and everyone in his house",
-        "Only the boy",
+        "Only the father",
         "Only the servants",
-        "No one"
+        "Only the son"
       ],
       "answerIndex": 0,
       "highlight": "everyone in his house believed too",

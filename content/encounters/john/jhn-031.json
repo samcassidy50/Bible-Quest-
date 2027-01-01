@@ -75,7 +75,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the people’s fathers eat in the wilderness?",
-      "choices": ["Manna", "Fish", "Grapes", "Honey cake"],
+      "choices": ["Manna", "Fish", "Barley bread", "Fruit"],
       "answerIndex": 0,
       "highlight": "Our fathers ate the manna",
       "section": 1
@@ -83,9 +83,9 @@
     {
       "id": "jhn-031-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who gives the true bread from heaven?",
-      "choices": ["The Father", "Moses", "Andrew", "The baker"],
+      "choices": ["The Father", "Moses", "The disciples", "The fathers"],
       "answerIndex": 0,
       "highlight": "My Father gives you the true bread from heaven",
       "section": 1
@@ -95,7 +95,12 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did Jesus say He is?",
-      "choices": ["The bread of life", "The king of Egypt", "The strong wind", "The tall tower"],
+      "choices": [
+        "The bread of life",
+        "The bread of Moses",
+        "The king of bread",
+        "The bread of the temple"
+      ],
       "answerIndex": 0,
       "highlight": "I am the bread of life",
       "section": 2
@@ -103,9 +108,9 @@
     {
       "id": "jhn-031-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will Jesus never do to anyone who comes to Him?",
-      "choices": ["Send them away", "Feed them", "Teach them", "Love them"],
+      "choices": ["Send them away", "Feed them", "Teach them", "Raise them up"],
       "answerIndex": 0,
       "highlight": "I will never send away anyone who comes to Me",
       "section": 2
@@ -113,9 +118,14 @@
     {
       "id": "jhn-031-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did Jesus come down from heaven?",
-      "choices": ["To do what God wants", "To do what He wants", "To rest", "To find bread"],
+      "choices": [
+        "To do what God wants",
+        "To do what the crowd wants",
+        "To do what Moses did",
+        "To bring more manna"
+      ],
       "answerIndex": 0,
       "highlight": "I came down from heaven to do what He wants",
       "section": 3
@@ -123,9 +133,9 @@
     {
       "id": "jhn-031-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will Jesus do on the last day?",
-      "choices": ["Raise them up", "Go fishing", "Bake bread", "Count the baskets"],
+      "choices": ["Raise them up", "Send them away", "Give them manna", "Hide them"],
       "answerIndex": 0,
       "highlight": "I will raise him up on the last day",
       "section": 3

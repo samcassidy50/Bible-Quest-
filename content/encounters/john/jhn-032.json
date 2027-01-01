@@ -56,13 +56,13 @@
     {
       "id": "jhn-032-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the people grumble?",
       "choices": [
         "Jesus said He came down from heaven",
-        "The bread was old",
-        "The boat was slow",
-        "It was raining"
+        "Jesus would not give them bread",
+        "Jesus talked about Moses",
+        "Jesus went away"
       ],
       "answerIndex": 0,
       "highlight": "I am the bread that came down from heaven",
@@ -71,9 +71,9 @@
     {
       "id": "jhn-032-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Whose son did they say Jesus was?",
-      "choices": ["Joseph’s", "Andrew’s", "Moses’s", "Pharaoh’s"],
+      "choices": ["Joseph’s", "David’s", "Jacob’s", "Simon’s"],
       "answerIndex": 0,
       "highlight": "Jesus, the son of Joseph",
       "section": 1
@@ -81,9 +81,9 @@
     {
       "id": "jhn-032-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who has seen the Father?",
-      "choices": ["The One who is from God", "Every prophet", "The whole crowd", "Philip"],
+      "choices": ["The One who is from God", "Moses", "All the prophets", "Their fathers"],
       "answerIndex": 0,
       "highlight": "except the One who is from God",
       "section": 1
@@ -91,9 +91,9 @@
     {
       "id": "jhn-032-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What does whoever believes in Jesus have?",
-      "choices": ["Eternal life", "A full basket", "A boat", "A new house"],
+      "choices": ["Eternal life", "Bread every day", "A place in the temple", "Power over others"],
       "answerIndex": 0,
       "highlight": "whoever believes in Me has eternal life",
       "section": 2
@@ -101,9 +101,9 @@
     {
       "id": "jhn-032-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus call Himself?",
-      "choices": ["The living bread", "The old manna", "The good fish", "The sweet honey"],
+      "choices": ["The living bread", "The bread of Moses", "The new manna", "The bread of kings"],
       "answerIndex": 0,
       "highlight": "I am the living bread",
       "section": 2
@@ -111,13 +111,13 @@
     {
       "id": "jhn-032-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will happen to whoever eats this bread?",
       "choices": [
         "He will live forever",
-        "He will be hungry",
-        "He will fall asleep",
-        "He will be a king"
+        "He will never be sick",
+        "He will become rich",
+        "He will see Moses"
       ],
       "answerIndex": 0,
       "highlight": "Whoever eats this bread will live forever",

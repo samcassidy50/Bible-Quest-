@@ -53,9 +53,9 @@
     {
       "id": "jhn-039-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was sent to arrest Jesus?",
-      "choices": ["Temple guards", "His brothers", "Fishermen", "Shepherds"],
+      "choices": ["Temple guards", "Roman soldiers", "His disciples", "The chief priests"],
       "answerIndex": 0,
       "highlight": "sent temple guards to arrest Him",
       "section": 1
@@ -63,9 +63,14 @@
     {
       "id": "jhn-039-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus say He would go?",
-      "choices": ["To the One who sent Him", "To Egypt", "To the Greeks", "To His brothers"],
+      "choices": [
+        "To the One who sent Him",
+        "To the Greeks",
+        "To Galilee",
+        "To the Mount of Olives"
+      ],
       "answerIndex": 0,
       "highlight": "I will go to the One who sent Me",
       "section": 1
@@ -83,9 +88,14 @@
     {
       "id": "jhn-039-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus call to come and drink?",
-      "choices": ["Anyone who is thirsty", "Only the priests", "Only children", "The sheep"],
+      "choices": [
+        "Anyone who is thirsty",
+        "Only His disciples",
+        "Only the leaders",
+        "Only the Greeks"
+      ],
       "answerIndex": 0,
       "highlight": "Is anyone thirsty? Come to Me and drink!",
       "section": 2
@@ -93,9 +103,9 @@
     {
       "id": "jhn-039-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will flow from inside whoever believes in Jesus?",
-      "choices": ["Rivers of living water", "Honey", "Sand", "Gold coins"],
+      "choices": ["Rivers of living water", "Words of wisdom", "Songs of praise", "A bright light"],
       "answerIndex": 0,
       "highlight": "rivers of living water will flow",
       "section": 2
@@ -103,9 +113,9 @@
     {
       "id": "jhn-039-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was Jesus talking about?",
-      "choices": ["The Spirit", "Moses", "The guards", "The king"],
+      "choices": ["The Spirit", "The water", "The Greeks", "The Scriptures"],
       "answerIndex": 0,
       "highlight": "He was talking about the Spirit",
       "section": 2

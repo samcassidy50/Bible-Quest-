@@ -79,9 +79,14 @@
     {
       "id": "jhn-061-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did many people do when they saw what Jesus did?",
-      "choices": ["They believed in Him", "They went to sleep", "They fought", "They forgot"],
+      "choices": [
+        "They believed in Him",
+        "They went to the Romans",
+        "They planned to arrest Him",
+        "They asked for another sign"
+      ],
       "answerIndex": 0,
       "highlight": "they believed in Him",
       "section": 1
@@ -89,9 +94,9 @@
     {
       "id": "jhn-061-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who were the leaders afraid would come?",
-      "choices": ["The Romans", "The Egyptians", "The Greeks", "The shepherds"],
+      "choices": ["The Romans", "The Greeks", "The Samaritans", "The Egyptians"],
       "answerIndex": 0,
       "highlight": "the Romans will come and take away our temple",
       "section": 1
@@ -99,9 +104,9 @@
     {
       "id": "jhn-061-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who was Caiaphas?",
-      "choices": ["The high priest", "A fisherman", "A Roman", "A shepherd"],
+      "choices": ["The high priest", "The governor", "A temple guard", "A disciple"],
       "answerIndex": 0,
       "highlight": "Caiaphas, the high priest that year",
       "section": 2
@@ -109,9 +114,14 @@
     {
       "id": "jhn-061-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What would Jesus do for God’s scattered children?",
-      "choices": ["Bring them together", "Send them away", "Sell them", "Forget them"],
+      "choices": [
+        "Bring them together",
+        "Teach them the law",
+        "Send them to Rome",
+        "Make them leaders"
+      ],
       "answerIndex": 0,
       "highlight": "bring together God’s scattered children",
       "section": 2
@@ -119,9 +129,9 @@
     {
       "id": "jhn-061-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus go with His disciples?",
-      "choices": ["To Ephraim", "To Egypt", "To Rome", "To Cana"],
+      "choices": ["To Ephraim", "To Jerusalem", "To Bethany", "To Galilee"],
       "answerIndex": 0,
       "highlight": "He went to a town called Ephraim",
       "section": 3
@@ -129,9 +139,9 @@
     {
       "id": "jhn-061-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which feast was near?",
-      "choices": ["Passover", "A wedding", "Booths", "Harvest"],
+      "choices": ["Passover", "The Feast of Booths", "The Feast of Dedication", "A wedding feast"],
       "answerIndex": 0,
       "highlight": "the Jewish feast of Passover",
       "section": 3

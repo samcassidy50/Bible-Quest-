@@ -56,9 +56,9 @@
     {
       "id": "jhn-072-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say not to let their hearts be?",
-      "choices": ["Troubled", "Happy", "Full", "Warm"],
+      "choices": ["Troubled", "Hopeful", "Joined together", "Opened"],
       "answerIndex": 0,
       "highlight": "Do not let your hearts be troubled",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-072-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is in the Father’s house?",
-      "choices": ["Many homes", "One small chair", "Locked doors", "Nothing"],
+      "choices": ["Many homes", "One great throne", "Twelve chairs", "A garden"],
       "answerIndex": 0,
       "highlight": "There are many homes in My Father’s house",
       "section": 1
@@ -76,9 +76,14 @@
     {
       "id": "jhn-072-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He was going to do?",
-      "choices": ["Get a place ready", "Buy a house", "Cross the sea", "Go to sleep"],
+      "choices": [
+        "Get a place ready",
+        "Find new disciples",
+        "Bring the Father to them",
+        "Build a temple"
+      ],
       "answerIndex": 0,
       "highlight": "I am going there to get a place ready for you",
       "section": 1
@@ -86,9 +91,9 @@
     {
       "id": "jhn-072-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who said they did not know the way?",
-      "choices": ["Thomas", "Peter", "Judas", "Andrew"],
+      "choices": ["Thomas", "Peter", "Philip", "Judas"],
       "answerIndex": 0,
       "highlight": "Thomas said to Him",
       "section": 2
@@ -96,13 +101,13 @@
     {
       "id": "jhn-072-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He is?",
       "choices": [
         "The way, the truth and the life",
-        "The road to Rome",
-        "The strongest king",
-        "The first man"
+        "The way, the door and the house",
+        "The truth, the law and the prophets",
+        "The life, the hope and the promise"
       ],
       "answerIndex": 0,
       "highlight": "I am the way, the truth and the life",
@@ -111,9 +116,14 @@
     {
       "id": "jhn-072-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How does anyone come to the Father?",
-      "choices": ["Through Jesus", "By being rich", "By being clever", "By boat"],
+      "choices": [
+        "Through Jesus",
+        "By keeping the law",
+        "By knowing Thomas",
+        "By going to the temple"
+      ],
       "answerIndex": 0,
       "highlight": "No one comes to the Father except through Me",
       "section": 2

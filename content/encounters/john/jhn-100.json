@@ -73,9 +73,14 @@
     {
       "id": "jhn-100-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter do when he heard that it was the Lord?",
-      "choices": ["He jumped into the sea", "He hid", "He went to sleep", "He rowed away"],
+      "choices": [
+        "He jumped into the sea",
+        "He pulled in the net",
+        "He stayed in the boat",
+        "He asked who it was"
+      ],
       "answerIndex": 0,
       "highlight": "jumped into the sea",
       "section": 1
@@ -83,9 +88,9 @@
     {
       "id": "jhn-100-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the other disciples pull as they came in the boat?",
-      "choices": ["The net full of fish", "A rock", "Another boat", "A tree"],
+      "choices": ["The net full of fish", "Simon Peter", "An empty net", "A second boat"],
       "answerIndex": 0,
       "highlight": "pulling the net full of fish",
       "section": 1
@@ -95,7 +100,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What was cooking on the fire?",
-      "choices": ["Fish", "Soup", "Eggs", "Lamb"],
+      "choices": ["Fish", "Bread", "Lamb", "Nothing yet"],
       "answerIndex": 0,
       "highlight": "Fish was cooking on it",
       "section": 2
@@ -103,9 +108,9 @@
     {
       "id": "jhn-100-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "prompt": "How many big fish were in the net?",
-      "choices": ["One hundred fifty-three", "Twelve", "Five", "Forty"],
+      "choices": ["One hundred fifty-three", "One hundred", "Two hundred", "Fifty-three"],
       "answerIndex": 0,
       "highlight": "one hundred fifty-three of them",
       "section": 2
@@ -113,9 +118,14 @@
     {
       "id": "jhn-100-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus invite them to do?",
-      "choices": ["Come and eat breakfast", "Fish again", "Go home", "Wash the boat"],
+      "choices": [
+        "Come and eat breakfast",
+        "Go fishing again",
+        "Count the fish",
+        "Sit in the boat"
+      ],
       "answerIndex": 0,
       "highlight": "Come and eat breakfast!",
       "section": 3
@@ -123,9 +133,9 @@
     {
       "id": "jhn-100-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus give them?",
-      "choices": ["Bread and fish", "Grapes and wine", "Gold", "New nets"],
+      "choices": ["Bread and fish", "Bread and wine", "Fish and wine", "Only bread"],
       "answerIndex": 0,
       "highlight": "took the bread and gave it to them, and the fish too",
       "section": 3

@@ -56,13 +56,13 @@
     {
       "id": "jhn-075-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will the Holy Spirit do?",
       "choices": [
         "Teach them everything and remind them",
-        "Make them rich",
-        "Build them a house",
-        "Give them bread"
+        "Take them to the Father",
+        "Make them rulers",
+        "Show them the Father’s house"
       ],
       "answerIndex": 0,
       "highlight": "He will teach you everything",
@@ -71,9 +71,9 @@
     {
       "id": "jhn-075-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus leave with His friends?",
-      "choices": ["Peace", "Money", "A sword", "A map"],
+      "choices": ["Peace", "A sign", "A new law", "His coat"],
       "answerIndex": 0,
       "highlight": "I leave you peace. I give you My own peace.",
       "section": 1
@@ -81,9 +81,9 @@
     {
       "id": "jhn-075-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell them not to be?",
-      "choices": ["Afraid", "Kind", "Quiet", "Early"],
+      "choices": ["Afraid", "Glad", "Asleep", "Alone"],
       "answerIndex": 0,
       "highlight": "do not be afraid",
       "section": 1
@@ -91,9 +91,9 @@
     {
       "id": "jhn-075-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He would do after going away?",
-      "choices": ["Come back", "Forget them", "Stay away", "Send a letter"],
+      "choices": ["Come back", "Stay with the Father", "Send Peter back", "Be gone forever"],
       "answerIndex": 0,
       "highlight": "I am going away, and I will come back to you.",
       "section": 2
@@ -101,9 +101,9 @@
     {
       "id": "jhn-075-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How much power does the ruler of this world have over Jesus?",
-      "choices": ["None", "A little", "A lot", "Half"],
+      "choices": ["None", "A little", "As much as the Father", "More than the Father"],
       "answerIndex": 0,
       "highlight": "He has no power over Me",
       "section": 2
@@ -111,9 +111,14 @@
     {
       "id": "jhn-075-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What must the world know about Jesus?",
-      "choices": ["He loves the Father", "He is tired", "He is rich", "He is hiding"],
+      "choices": [
+        "He loves the Father",
+        "He is the ruler of this world",
+        "He is greater than the Father",
+        "He is afraid"
+      ],
       "answerIndex": 0,
       "highlight": "the world must know that I love the Father",
       "section": 2

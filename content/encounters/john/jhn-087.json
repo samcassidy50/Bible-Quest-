@@ -50,9 +50,9 @@
     {
       "id": "jhn-087-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Jesus say He had spoken?",
-      "choices": ["Openly", "In secret", "In riddles", "Quietly at night"],
+      "choices": ["Openly", "In secret", "Only to His disciples", "Only to the leaders"],
       "answerIndex": 0,
       "highlight": "I spoke openly to the world",
       "section": 1
@@ -60,9 +60,9 @@
     {
       "id": "jhn-087-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus say they should ask?",
-      "choices": ["The people who heard Him", "The rooster", "The king", "Nobody"],
+      "choices": ["The people who heard Him", "His disciples", "The guards", "Annas"],
       "answerIndex": 0,
       "highlight": "Ask the people who heard Me",
       "section": 1
@@ -70,9 +70,9 @@
     {
       "id": "jhn-087-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus sent next?",
-      "choices": ["To Caiaphas", "To the sea", "To Cana", "To Bethany"],
+      "choices": ["To Caiaphas", "To Pilate", "To the temple", "To the garden"],
       "answerIndex": 0,
       "highlight": "to Caiaphas the high priest",
       "section": 1
@@ -80,13 +80,13 @@
     {
       "id": "jhn-087-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they ask Peter?",
       "choices": [
         "If he was one of Jesus’s disciples",
-        "If he was cold",
-        "If he had bread",
-        "If he was a guard"
+        "If he knew the high priest",
+        "If he had a sword",
+        "If he was from Galilee"
       ],
       "answerIndex": 0,
       "highlight": "Are you not one of His disciples too?",
@@ -95,9 +95,14 @@
     {
       "id": "jhn-087-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did a servant think he had seen Peter?",
-      "choices": ["In the garden", "In a boat", "At a wedding", "By a well"],
+      "choices": [
+        "In the garden",
+        "In the temple",
+        "In the synagogue",
+        "At the high priest’s table"
+      ],
       "answerIndex": 0,
       "highlight": "Did I not see you with Him in the garden?",
       "section": 2
@@ -105,9 +110,14 @@
     {
       "id": "jhn-087-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened right after Peter said it was not true?",
-      "choices": ["The rooster crowed", "The fire went out", "It rained", "The door shut"],
+      "choices": [
+        "The rooster crowed",
+        "The guards arrested him",
+        "Jesus called his name",
+        "He ran to the garden"
+      ],
       "answerIndex": 0,
       "highlight": "Right then the rooster crowed",
       "section": 2

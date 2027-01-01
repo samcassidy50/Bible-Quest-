@@ -56,9 +56,14 @@
     {
       "id": "jhn-097-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why were the doors locked?",
-      "choices": ["The disciples were afraid", "It was raining", "It was cold", "They were asleep"],
+      "choices": [
+        "The disciples were afraid",
+        "It was late at night",
+        "Jesus told them to lock them",
+        "They were waiting for Thomas"
+      ],
       "answerIndex": 0,
       "highlight": "because they were afraid of the Jewish leaders",
       "section": 1
@@ -66,9 +71,14 @@
     {
       "id": "jhn-097-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say to them?",
-      "choices": ["Peace be with you!", "Where is Mary?", "Open the door!", "Go to sleep!"],
+      "choices": [
+        "Peace be with you!",
+        "Why are you afraid?",
+        "Why did you run away?",
+        "Where is Peter?"
+      ],
       "answerIndex": 0,
       "highlight": "Peace be with you!",
       "section": 1
@@ -76,9 +86,14 @@
     {
       "id": "jhn-097-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus show them?",
-      "choices": ["His hands and His side", "A map", "A sword", "His sandals"],
+      "choices": [
+        "His hands and His side",
+        "His crown and His robe",
+        "The stone from the tomb",
+        "The strips of linen"
+      ],
       "answerIndex": 0,
       "highlight": "He showed them His hands and His side",
       "section": 1
@@ -86,9 +101,14 @@
     {
       "id": "jhn-097-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "What did Jesus say He was doing, as the Father had sent Him?",
-      "choices": ["Sending them", "Leaving them", "Testing them", "Hiding them"],
+      "difficulty": "medium",
+      "prompt": "The Father sent Jesus. What did Jesus do with the disciples?",
+      "choices": [
+        "He sent them too",
+        "He sent them home",
+        "He told them to wait",
+        "He locked the doors"
+      ],
       "answerIndex": 0,
       "highlight": "I am sending you",
       "section": 2
@@ -96,9 +116,14 @@
     {
       "id": "jhn-097-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell them to receive?",
-      "choices": ["The Holy Spirit", "Gold", "New coats", "Bread"],
+      "choices": [
+        "The Holy Spirit",
+        "The keys to the doors",
+        "A new commandment",
+        "Bread and wine"
+      ],
       "answerIndex": 0,
       "highlight": "Receive the Holy Spirit!",
       "section": 2
@@ -106,9 +131,9 @@
     {
       "id": "jhn-097-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did the disciples feel when they saw the Lord?",
-      "choices": ["Full of joy", "Angry", "Bored", "Hungry"],
+      "choices": ["Full of joy", "Afraid of Him", "Too sad to speak", "Angry with Peter"],
       "answerIndex": 0,
       "highlight": "The disciples were full of joy",
       "section": 2

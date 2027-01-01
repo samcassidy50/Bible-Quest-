@@ -53,9 +53,9 @@
     {
       "id": "jhn-082-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus look when He prayed?",
-      "choices": ["Up to heaven", "At the floor", "At the sea", "At the table"],
+      "choices": ["Up to heaven", "Down at the ground", "At His disciples", "Toward the temple"],
       "answerIndex": 0,
       "highlight": "He looked up to heaven",
       "section": 1
@@ -63,13 +63,13 @@
     {
       "id": "jhn-082-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What is eternal life?",
       "choices": [
         "To know the only true God and Jesus Christ",
-        "To sleep a long time",
-        "To be rich",
-        "To be tall"
+        "To know everything",
+        "To live a long time on earth",
+        "To do great works"
       ],
       "answerIndex": 0,
       "highlight": "This is eternal life: to know You, the only true God",
@@ -78,9 +78,14 @@
     {
       "id": "jhn-082-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do with the work the Father gave Him?",
-      "choices": ["He finished it", "He forgot it", "He lost it", "He gave it to Peter"],
+      "choices": [
+        "He finished it",
+        "He gave it to the disciples",
+        "He had just begun it",
+        "He asked for more time"
+      ],
       "answerIndex": 0,
       "highlight": "I finished the work You gave Me to do",
       "section": 1
@@ -88,9 +93,9 @@
     {
       "id": "jhn-082-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus’s people kept?",
-      "choices": ["God’s word", "Their money", "A secret map", "The bread"],
+      "choices": ["God’s word", "God’s temple", "God’s secret", "The law of the world"],
       "answerIndex": 0,
       "highlight": "They have kept Your word",
       "section": 2
@@ -98,9 +103,14 @@
     {
       "id": "jhn-082-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus give them?",
-      "choices": ["The words the Father gave Him", "New shoes", "A boat", "Gold rings"],
+      "choices": [
+        "The words the Father gave Him",
+        "The power to judge the world",
+        "The name of Moses",
+        "The answers to all their questions"
+      ],
       "answerIndex": 0,
       "highlight": "I gave them the words You gave Me",
       "section": 2
@@ -108,13 +118,13 @@
     {
       "id": "jhn-082-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What do they believe?",
       "choices": [
         "That the Father sent Jesus",
-        "That it will rain",
-        "That Peter is king",
-        "That the feast is over"
+        "That Jesus is a prophet like Moses",
+        "That the world will love them",
+        "That they will never be sad"
       ],
       "answerIndex": 0,
       "highlight": "they believe that You sent Me",

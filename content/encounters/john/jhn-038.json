@@ -53,13 +53,13 @@
     {
       "id": "jhn-038-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people wonder?",
       "choices": [
         "If Jesus really was the Christ",
-        "If it would rain",
-        "If the feast was over",
-        "If Jesus was hungry"
+        "If Jesus was Moses",
+        "If Jesus had gone to school",
+        "If Jesus was a leader"
       ],
       "answerIndex": 0,
       "highlight": "He really is the Christ",
@@ -68,9 +68,14 @@
     {
       "id": "jhn-038-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people think they knew about Jesus?",
-      "choices": ["Where He came from", "What He ate", "How old He was", "His favorite song"],
+      "choices": [
+        "Where He came from",
+        "Who sent Him",
+        "When He would leave",
+        "What He would do next"
+      ],
       "answerIndex": 0,
       "highlight": "we know where this man comes from",
       "section": 1
@@ -78,9 +83,9 @@
     {
       "id": "jhn-038-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus say sent Him?",
-      "choices": ["The One who is true", "The leaders", "The crowd", "His brothers"],
+      "choices": ["The One who is true", "The chief priests", "The people of Jerusalem", "Moses"],
       "answerIndex": 0,
       "highlight": "The One who sent Me is true",
       "section": 2
@@ -88,9 +93,14 @@
     {
       "id": "jhn-038-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did no one lay a hand on Jesus?",
-      "choices": ["His time had not come yet", "He was too fast", "It was dark", "He had guards"],
+      "choices": [
+        "His time had not come yet",
+        "The leaders stopped them",
+        "The crowd hid Him",
+        "He had left the temple"
+      ],
       "answerIndex": 0,
       "highlight": "because His time had not come yet",
       "section": 2
@@ -98,13 +108,13 @@
     {
       "id": "jhn-038-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did many people in the crowd do?",
       "choices": [
         "They believed in Him",
-        "They went to sleep",
-        "They threw bread",
-        "They got lost"
+        "They went home",
+        "They asked for a sign",
+        "They tried to arrest Him"
       ],
       "answerIndex": 0,
       "highlight": "Many people in the crowd believed in Him",

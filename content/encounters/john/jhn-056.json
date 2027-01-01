@@ -72,7 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who was sick?",
-      "choices": ["Lazarus", "Martha", "Peter", "Philip"],
+      "choices": ["Lazarus", "Martha", "Mary", "Thomas"],
       "answerIndex": 0,
       "highlight": "A man named Lazarus was sick",
       "section": 1
@@ -80,9 +80,9 @@
     {
       "id": "jhn-056-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who were the sisters of Lazarus?",
-      "choices": ["Mary and Martha", "Ruth and Naomi", "Leah and Rachel", "Anna and Eve"],
+      "choices": ["Mary and Martha", "Mary and Anna", "Martha and Ruth", "Mary and Elizabeth"],
       "answerIndex": 0,
       "highlight": "Mary and her sister Martha",
       "section": 1
@@ -90,13 +90,13 @@
     {
       "id": "jhn-056-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How did Jesus feel about Martha, Mary and Lazarus?",
       "choices": [
         "He loved them",
         "He did not know them",
-        "He was cross with them",
-        "He forgot them"
+        "He was sorry for them",
+        "He was angry with them"
       ],
       "answerIndex": 0,
       "highlight": "Jesus loved Martha, her sister and Lazarus",
@@ -105,9 +105,9 @@
     {
       "id": "jhn-056-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How long did Jesus stay where He was?",
-      "choices": ["Two more days", "One hour", "A year", "Forty days"],
+      "choices": ["Two more days", "One more day", "Four more days", "Seven more days"],
       "answerIndex": 0,
       "highlight": "He stayed where He was for two more days",
       "section": 2
@@ -115,13 +115,13 @@
     {
       "id": "jhn-056-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why were the disciples worried about Judea?",
       "choices": [
         "The leaders there had tried to stone Jesus",
-        "It was too hot",
-        "There was no food",
-        "It was far away"
+        "The road was dark",
+        "Lazarus was angry",
+        "The feast was over"
       ],
       "answerIndex": 0,
       "highlight": "the Jewish leaders there were just trying to stone You",
@@ -130,13 +130,13 @@
     {
       "id": "jhn-056-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who trips?",
       "choices": [
         "A person who walks at night",
         "A person who walks in the day",
-        "A person who sings",
-        "A person who runs"
+        "A person who walks alone",
+        "A person who walks too fast"
       ],
       "answerIndex": 0,
       "highlight": "a person who walks at night trips",

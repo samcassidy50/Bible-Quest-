@@ -72,7 +72,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the woman leave behind?",
-      "choices": ["Her water jar", "Her shoes", "Her donkey", "Her bread"],
+      "choices": ["Her water jar", "Her coat", "Her bread", "Her money"],
       "answerIndex": 0,
       "highlight": "The woman left her water jar",
       "section": 1
@@ -80,9 +80,14 @@
     {
       "id": "jhn-019-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did she tell the people in the town?",
-      "choices": ["Come and see a man", "Run away", "Bring more jars", "Lock the gates"],
+      "choices": [
+        "Come and see a man",
+        "Stay away from the well",
+        "Bring Him some food",
+        "Ask the disciples"
+      ],
       "answerIndex": 0,
       "highlight": "Come and see a man who told me everything I ever did!",
       "section": 1
@@ -90,9 +95,9 @@
     {
       "id": "jhn-019-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the disciples want Jesus to do?",
-      "choices": ["Eat something", "Go to sleep", "Leave the town", "Draw water"],
+      "choices": ["Eat something", "Leave Samaria", "Call the woman back", "Rest by the well"],
       "answerIndex": 0,
       "highlight": "eat something",
       "section": 2
@@ -100,9 +105,14 @@
     {
       "id": "jhn-019-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say His food is?",
-      "choices": ["Doing what God wants", "Bread and fish", "Grapes", "Honey"],
+      "choices": [
+        "Doing what God wants",
+        "Living water",
+        "Bread from the town",
+        "Fruit from the fields"
+      ],
       "answerIndex": 0,
       "highlight": "My food is to do what He wants",
       "section": 2
@@ -110,13 +120,13 @@
     {
       "id": "jhn-019-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about the fields?",
       "choices": [
         "They are ready to harvest now",
-        "They are empty",
-        "They are on fire",
-        "They are too wet"
+        "They will be ready in four months",
+        "They need more rain",
+        "They belong to Jacob"
       ],
       "answerIndex": 0,
       "highlight": "They are ready to harvest now",
@@ -125,13 +135,13 @@
     {
       "id": "jhn-019-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who can be glad together?",
       "choices": [
         "The one who plants and the one who gathers",
-        "The sheep and the goats",
-        "The king and the queen",
-        "No one"
+        "The rich and the poor",
+        "The disciples and the Pharisees",
+        "The woman and her husband"
       ],
       "answerIndex": 0,
       "highlight": "the one who plants and the one who gathers can be glad together",

@@ -56,9 +56,9 @@
     {
       "id": "jhn-092-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who stood near Jesus’s cross?",
-      "choices": ["His mother", "Pilate", "Nicodemus", "Caiaphas"],
+      "choices": ["His mother", "Pilate", "Simon Peter", "The high priest"],
       "answerIndex": 0,
       "highlight": "Jesus’s mother stood near His cross",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-092-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who took Jesus’s mother into his home?",
-      "choices": ["The disciple He loved", "Pilate", "A soldier", "A priest"],
+      "choices": ["The disciple He loved", "Mary Magdalene", "Simon Peter", "Her sister"],
       "answerIndex": 0,
       "highlight": "the disciple took her into his own home",
       "section": 1
@@ -76,9 +76,14 @@
     {
       "id": "jhn-092-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say to the disciple?",
-      "choices": ["Here is your mother", "Go fishing", "Run away", "Be brave"],
+      "choices": [
+        "Here is your mother",
+        "Stay with the soldiers",
+        "Go back to Galilee",
+        "Do not be afraid"
+      ],
       "answerIndex": 0,
       "highlight": "Here is your mother.",
       "section": 1
@@ -86,9 +91,9 @@
     {
       "id": "jhn-092-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say He was?",
-      "choices": ["Thirsty", "Hungry", "Cold", "Lost"],
+      "choices": ["Thirsty", "Tired", "Cold", "Afraid"],
       "answerIndex": 0,
       "highlight": "I am thirsty.",
       "section": 2
@@ -96,9 +101,9 @@
     {
       "id": "jhn-092-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say after He tasted the sour wine?",
-      "choices": ["It is finished!", "Come with Me!", "Who are you?", "Where is Peter?"],
+      "choices": ["It is finished!", "I am thirsty", "Here is your mother", "I will come back"],
       "answerIndex": 0,
       "highlight": "It is finished!",
       "section": 2
@@ -106,9 +111,14 @@
     {
       "id": "jhn-092-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do then?",
-      "choices": ["He gave up His spirit", "He slept", "He went home", "He sang"],
+      "choices": [
+        "He gave up His spirit",
+        "He called for the disciples",
+        "He came down from the cross",
+        "He asked for water"
+      ],
       "answerIndex": 0,
       "highlight": "gave up His spirit",
       "section": 2

@@ -52,7 +52,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who sent John?",
-      "choices": ["God", "A king", "His brother", "Moses"],
+      "choices": ["God", "The priests", "A king", "Moses"],
       "answerIndex": 0,
       "highlight": "God sent a man whose name was John",
       "section": 1
@@ -60,9 +60,14 @@
     {
       "id": "jhn-002-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did John come to do?",
-      "choices": ["Tell people about the light", "Build a city", "Be a king", "Catch fish"],
+      "choices": [
+        "Tell people about the light",
+        "Be the true light",
+        "Build a temple",
+        "Write down the law"
+      ],
       "answerIndex": 0,
       "highlight": "He came to tell people about the light",
       "section": 1
@@ -80,9 +85,9 @@
     {
       "id": "jhn-002-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was made through the true light?",
-      "choices": ["The world", "Only one town", "A boat", "A crown"],
+      "choices": ["The world", "Only Israel", "Only the light", "Only the stars"],
       "answerIndex": 0,
       "highlight": "the world was made through Him",
       "section": 2
@@ -90,9 +95,9 @@
     {
       "id": "jhn-002-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What do those who welcome Him become?",
-      "choices": ["God’s children", "Kings of the earth", "Angels", "Giants"],
+      "choices": ["God’s children", "Priests in the temple", "Angels", "Prophets like John"],
       "answerIndex": 0,
       "highlight": "the right to become God’s children",
       "section": 2
@@ -102,7 +107,12 @@
       "type": "multiple_choice",
       "difficulty": "medium",
       "prompt": "How do people become God’s children?",
-      "choices": ["They are born of God", "They pay for it", "They grow tall", "They win a race"],
+      "choices": [
+        "They are born of God",
+        "They are born that way",
+        "Their parents choose it",
+        "They earn it"
+      ],
       "answerIndex": 0,
       "highlight": "They were born of God",
       "section": 2

@@ -55,7 +55,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How long did Jesus stay with the Samaritans?",
-      "choices": ["Two days", "One hour", "A year", "Forty days"],
+      "choices": ["Two days", "One day", "Three days", "Seven days"],
       "answerIndex": 0,
       "highlight": "He stayed there two days",
       "section": 1
@@ -63,13 +63,13 @@
     {
       "id": "jhn-020-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did many more people believe?",
       "choices": [
         "Because of what Jesus said",
-        "Because of a storm",
-        "Because of gold",
-        "Because of a dream"
+        "Because He did a miracle",
+        "Because the disciples told them",
+        "Because they saw an angel"
       ],
       "answerIndex": 0,
       "highlight": "Many more people believed because of what He said",
@@ -78,9 +78,14 @@
     {
       "id": "jhn-020-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people call Jesus?",
-      "choices": ["The Savior of the world", "The king of Egypt", "The good farmer", "A stranger"],
+      "choices": [
+        "The Savior of the world",
+        "The King of Samaria",
+        "A teacher from Jerusalem",
+        "The son of Jacob"
+      ],
       "answerIndex": 0,
       "highlight": "the Savior of the world",
       "section": 1
@@ -88,9 +93,9 @@
     {
       "id": "jhn-020-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus go next?",
-      "choices": ["Galilee", "Egypt", "Babel", "Rome"],
+      "choices": ["Galilee", "Judea", "Jerusalem", "Egypt"],
       "answerIndex": 0,
       "highlight": "He left there and went to Galilee",
       "section": 2
@@ -98,9 +103,9 @@
     {
       "id": "jhn-020-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where is a prophet not honored?",
-      "choices": ["In his own land", "On the sea", "In the temple", "In Samaria"],
+      "choices": ["In his own land", "In Jerusalem", "In Samaria", "In any other land"],
       "answerIndex": 0,
       "highlight": "a prophet is not honored in his own land",
       "section": 2

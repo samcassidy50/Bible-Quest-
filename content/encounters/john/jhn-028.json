@@ -56,9 +56,9 @@
     {
       "id": "jhn-028-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "About how many men were there?",
-      "choices": ["Five thousand", "Fifty", "Twelve", "Two hundred"],
+      "choices": ["Five thousand", "Two hundred", "Five hundred", "Twelve thousand"],
       "answerIndex": 0,
       "highlight": "about five thousand men",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-028-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus do before He handed out the bread?",
-      "choices": ["He gave thanks", "He counted it", "He hid it", "He sold it"],
+      "choices": [
+        "He gave thanks",
+        "He counted the people",
+        "He sent the boy home",
+        "He tasted it"
+      ],
       "answerIndex": 0,
       "highlight": "Jesus took the loaves and gave thanks",
       "section": 1
@@ -76,9 +81,9 @@
     {
       "id": "jhn-028-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How much did everyone have?",
-      "choices": ["As much as they wanted", "One crumb", "Nothing", "Half a fish"],
+      "choices": ["As much as they wanted", "Only a little", "One loaf each", "Half a loaf each"],
       "answerIndex": 0,
       "highlight": "Everyone had as much as they wanted",
       "section": 1
@@ -88,7 +93,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "How many baskets were filled with leftovers?",
-      "choices": ["Twelve", "Two", "Five", "A hundred"],
+      "choices": ["Twelve", "Two", "Five", "Seven"],
       "answerIndex": 0,
       "highlight": "They filled twelve baskets",
       "section": 2
@@ -96,9 +101,9 @@
     {
       "id": "jhn-028-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people want to make Jesus?",
-      "choices": ["King", "A cook", "A fisherman", "A soldier"],
+      "choices": ["King", "High priest", "A judge", "A soldier"],
       "answerIndex": 0,
       "highlight": "make Him king by force",
       "section": 2
@@ -106,9 +111,14 @@
     {
       "id": "jhn-028-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus go?",
-      "choices": ["To the mountain by Himself", "To the palace", "To the market", "To Egypt"],
+      "choices": [
+        "To the mountain by Himself",
+        "Back to the boat",
+        "To Jerusalem with the crowd",
+        "To Philip’s home"
+      ],
       "answerIndex": 0,
       "highlight": "He went away to the mountain again by Himself",
       "section": 2

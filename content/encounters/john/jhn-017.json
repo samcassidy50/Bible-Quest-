@@ -53,9 +53,9 @@
     {
       "id": "jhn-017-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the woman say about the well?",
-      "choices": ["It is deep", "It is dry", "It is new", "It is tiny"],
+      "choices": ["It is deep", "It is nearly dry", "It is new", "It is closed"],
       "answerIndex": 0,
       "highlight": "the well is deep",
       "section": 1
@@ -63,13 +63,13 @@
     {
       "id": "jhn-017-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happens to everyone who drinks water from the well?",
       "choices": [
         "They will be thirsty again",
-        "They fall asleep",
-        "They grow tall",
-        "They turn blue"
+        "They will never be thirsty again",
+        "They will live forever",
+        "They will become strong"
       ],
       "answerIndex": 0,
       "highlight": "Everyone who drinks this water will be thirsty again",
@@ -78,9 +78,9 @@
     {
       "id": "jhn-017-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What will the water Jesus gives become?",
-      "choices": ["A spring inside him", "A big river", "Rain", "A block of ice"],
+      "choices": ["A spring inside him", "A great river", "A strong wall", "A heavy rain"],
       "answerIndex": 0,
       "highlight": "a spring of water inside him",
       "section": 1
@@ -88,9 +88,9 @@
     {
       "id": "jhn-017-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Jesus tell the woman to call?",
-      "choices": ["Her husband", "Her sister", "The disciples", "A soldier"],
+      "choices": ["Her husband", "Her brother", "Her father", "Her children"],
       "answerIndex": 0,
       "highlight": "Go and call your husband",
       "section": 2

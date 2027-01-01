@@ -53,9 +53,9 @@
     {
       "id": "jhn-086-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did they take Jesus to first?",
-      "choices": ["Annas", "Pilate", "Nicodemus", "Pharaoh"],
+      "choices": ["Annas", "Caiaphas", "Pilate", "Malchus"],
       "answerIndex": 0,
       "highlight": "First they took Him to Annas",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-086-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was Caiaphas that year?",
-      "choices": ["The high priest", "The king", "A soldier", "A doorkeeper"],
+      "choices": ["The high priest", "The governor", "The captain", "The father of Annas"],
       "answerIndex": 0,
       "highlight": "Caiaphas, the high priest that year",
       "section": 1
@@ -73,9 +73,14 @@
     {
       "id": "jhn-086-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who followed Jesus?",
-      "choices": ["Peter and another disciple", "The whole crowd", "No one", "Mary and Martha"],
+      "choices": [
+        "Peter and another disciple",
+        "All the disciples",
+        "Only Peter",
+        "Judas and Malchus"
+      ],
       "answerIndex": 0,
       "highlight": "Simon Peter and another disciple followed Jesus",
       "section": 2
@@ -83,9 +88,9 @@
     {
       "id": "jhn-086-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say when the girl asked if he was a disciple?",
-      "choices": ["I am not", "Yes, I am", "Go away", "Ask John"],
+      "choices": ["I am not", "I do not know", "Yes, I am", "I was before"],
       "answerIndex": 0,
       "highlight": "He said, “I am not.”",
       "section": 2
@@ -93,9 +98,9 @@
     {
       "id": "jhn-086-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why had they made a fire?",
-      "choices": ["It was cold", "It was dark", "To cook fish", "To send a signal"],
+      "choices": ["It was cold", "It was dark", "They were cooking", "They were waiting for Peter"],
       "answerIndex": 0,
       "highlight": "It was cold, so the servants and guards had made a fire",
       "section": 2
@@ -103,9 +108,9 @@
     {
       "id": "jhn-086-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Peter stand at first?",
-      "choices": ["Outside at the door", "On the roof", "By the river", "In the garden"],
+      "choices": ["Outside at the door", "In the courtyard", "Next to Jesus", "In the garden"],
       "answerIndex": 0,
       "highlight": "Peter stood outside at the door",
       "section": 2

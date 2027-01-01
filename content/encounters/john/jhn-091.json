@@ -76,9 +76,9 @@
     {
       "id": "jhn-091-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus carry?",
-      "choices": ["His own cross", "A lamp", "A basket", "A sword"],
+      "choices": ["His own cross", "A sign", "A crown", "His clothes"],
       "answerIndex": 0,
       "highlight": "carrying His own cross",
       "section": 1
@@ -86,9 +86,9 @@
     {
       "id": "jhn-091-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many other men were crucified with Jesus?",
-      "choices": ["Two", "Ten", "None", "Twelve"],
+      "choices": ["Two", "One", "Three", "Four"],
       "answerIndex": 0,
       "highlight": "They crucified two other men with Him",
       "section": 1
@@ -96,9 +96,14 @@
     {
       "id": "jhn-091-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the sign say Jesus was?",
-      "choices": ["The King of the Jews", "A robber", "A teacher", "A soldier"],
+      "choices": [
+        "The King of the Jews",
+        "The King of Rome",
+        "The Son of God",
+        "A prophet of Nazareth"
+      ],
       "answerIndex": 0,
       "highlight": "THE KING OF THE JEWS",
       "section": 2
@@ -106,9 +111,9 @@
     {
       "id": "jhn-091-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "In how many languages was the sign written?",
-      "choices": ["Three", "One", "Two", "Ten"],
+      "choices": ["Three", "One", "Two", "Four"],
       "answerIndex": 0,
       "highlight": "written in Hebrew, Latin and Greek",
       "section": 2
@@ -116,9 +121,9 @@
     {
       "id": "jhn-091-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the soldiers decide not to tear?",
-      "choices": ["His long shirt", "The sign", "A net", "A tent"],
+      "choices": ["His long shirt", "His purple robe", "The sign", "His head cloth"],
       "answerIndex": 0,
       "highlight": "Let us not tear it",
       "section": 3
@@ -126,9 +131,14 @@
     {
       "id": "jhn-091-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What came true when the soldiers shared out His clothes?",
-      "choices": ["The words of Scripture", "A dream", "A joke", "Pilate’s plan"],
+      "choices": [
+        "The words of Scripture",
+        "What Pilate promised",
+        "What the soldiers hoped",
+        "What the crowd wanted"
+      ],
       "answerIndex": 0,
       "highlight": "the words of Scripture came true",
       "section": 3

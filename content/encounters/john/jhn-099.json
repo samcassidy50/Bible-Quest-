@@ -56,9 +56,9 @@
     {
       "id": "jhn-099-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Peter say he was going to do?",
-      "choices": ["Go fishing", "Go to sleep", "Go to Rome", "Build a boat"],
+      "choices": ["Go fishing", "Look for Jesus", "Go back to Jerusalem", "Mend his net"],
       "answerIndex": 0,
       "highlight": "I am going fishing.",
       "section": 1
@@ -66,9 +66,9 @@
     {
       "id": "jhn-099-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did they catch that night?",
-      "choices": ["Nothing", "A hundred fish", "One big fish", "A crab"],
+      "choices": ["Nothing", "A few small fish", "One big fish", "So many they could not count"],
       "answerIndex": 0,
       "highlight": "that night they caught nothing",
       "section": 1
@@ -76,9 +76,9 @@
     {
       "id": "jhn-099-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Which disciple came from Cana?",
-      "choices": ["Nathanael", "Thomas", "Peter", "Andrew"],
+      "choices": ["Nathanael", "Simon Peter", "Thomas", "One of the sons of Zebedee"],
       "answerIndex": 0,
       "highlight": "Nathanael from Cana in Galilee",
       "section": 1
@@ -86,9 +86,9 @@
     {
       "id": "jhn-099-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where was Jesus standing?",
-      "choices": ["On the beach", "In the boat", "On a hill", "In the water"],
+      "choices": ["On the beach", "In the boat", "On the water", "Behind the boat"],
       "answerIndex": 0,
       "highlight": "Jesus stood on the beach",
       "section": 2
@@ -96,7 +96,7 @@
     {
       "id": "jhn-099-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "On which side did Jesus tell them to throw the net?",
       "choices": ["The right side", "The left side", "The front", "Both sides"],
       "answerIndex": 0,
@@ -106,9 +106,14 @@
     {
       "id": "jhn-099-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happened when they threw the net?",
-      "choices": ["There were too many fish to pull in", "It tore", "It sank", "It was empty"],
+      "choices": [
+        "There were too many fish to pull in",
+        "They caught nothing again",
+        "The net tore",
+        "They caught one fish"
+      ],
       "answerIndex": 0,
       "highlight": "they could not pull the net in!",
       "section": 2

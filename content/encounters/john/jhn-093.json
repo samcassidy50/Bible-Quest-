@@ -53,9 +53,14 @@
     {
       "id": "jhn-093-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What was the next day?",
-      "choices": ["A special Sabbath", "A wedding", "Market day", "A birthday"],
+      "choices": [
+        "A special Sabbath",
+        "The first day of the week",
+        "The last day of the feast",
+        "The day of a wedding"
+      ],
       "answerIndex": 0,
       "highlight": "the next day was a special Sabbath",
       "section": 1
@@ -63,9 +68,14 @@
     {
       "id": "jhn-093-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did the soldiers not break Jesus’s legs?",
-      "choices": ["He was already dead", "They were tired", "It was dark", "Pilate stopped them"],
+      "choices": [
+        "He was already dead",
+        "Pilate told them not to",
+        "The leaders stopped them",
+        "It was the Sabbath"
+      ],
       "answerIndex": 0,
       "highlight": "they saw that He was already dead",
       "section": 1
@@ -73,9 +83,9 @@
     {
       "id": "jhn-093-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What came out of Jesus’s side?",
-      "choices": ["Blood and water", "Light", "Oil", "Sand"],
+      "choices": ["Blood and water", "Only blood", "Only water", "Sour wine"],
       "answerIndex": 0,
       "highlight": "right away blood and water came out",
       "section": 1
@@ -83,9 +93,14 @@
     {
       "id": "jhn-093-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why does the man tell what he saw?",
-      "choices": ["So that you may believe", "To be famous", "To earn money", "To scare people"],
+      "choices": [
+        "So that you may believe",
+        "So that Pilate would be sorry",
+        "So that people would remember him",
+        "So that the soldiers would be punished"
+      ],
       "answerIndex": 0,
       "highlight": "so that you may believe too",
       "section": 2
@@ -93,13 +108,13 @@
     {
       "id": "jhn-093-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Scriptures say about His bones?",
       "choices": [
         "Not one will be broken",
-        "They are white",
-        "They are strong",
-        "They will be lost"
+        "They will all be broken",
+        "They will be buried",
+        "They will be counted"
       ],
       "answerIndex": 0,
       "highlight": "Not one of His bones will be broken.",

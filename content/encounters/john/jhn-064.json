@@ -53,9 +53,9 @@
     {
       "id": "jhn-064-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the Greek people want?",
-      "choices": ["To see Jesus", "To buy wheat", "To go home", "To find a boat"],
+      "choices": ["To see Jesus", "To see Lazarus", "To see a sign", "To meet the high priest"],
       "answerIndex": 0,
       "highlight": "Sir, we want to see Jesus.",
       "section": 1
@@ -63,9 +63,9 @@
     {
       "id": "jhn-064-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did Philip tell first?",
-      "choices": ["Andrew", "Peter", "Judas", "Martha"],
+      "choices": ["Andrew", "Jesus", "Peter", "The Greek people"],
       "answerIndex": 0,
       "highlight": "Philip went and told Andrew",
       "section": 1
@@ -73,13 +73,13 @@
     {
       "id": "jhn-064-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What happens to a grain that falls into the ground and dies?",
       "choices": [
         "It grows many more grains",
-        "It turns to gold",
-        "It stays one grain",
-        "It floats away"
+        "It stays just one grain",
+        "It is lost forever",
+        "It turns into a stone"
       ],
       "answerIndex": 0,
       "highlight": "if it dies, it grows many more grains",
@@ -88,9 +88,9 @@
     {
       "id": "jhn-064-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What must whoever serves Jesus do?",
-      "choices": ["Follow Him", "Pay Him", "Hide", "Climb a hill"],
+      "choices": ["Follow Him", "Love his own life", "Go to the Greeks", "Stay in the temple"],
       "answerIndex": 0,
       "highlight": "Whoever serves Me must follow Me",
       "section": 2
@@ -98,9 +98,9 @@
     {
       "id": "jhn-064-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who will honor whoever serves Jesus?",
-      "choices": ["His Father", "The Greeks", "The Romans", "The crowd"],
+      "choices": ["His Father", "The Greek people", "The angels", "The other servants"],
       "answerIndex": 0,
       "highlight": "My Father will honor whoever serves Me",
       "section": 2

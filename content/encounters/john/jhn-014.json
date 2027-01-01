@@ -70,13 +70,13 @@
     {
       "id": "jhn-014-q1",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Why did John baptize at Enon?",
       "choices": [
         "There was plenty of water",
-        "It had a palace",
-        "It was his birthday",
-        "It was by the sea"
+        "It was near the temple",
+        "Jesus told him to",
+        "It was near the prison"
       ],
       "answerIndex": 0,
       "highlight": "because there was plenty of water there",
@@ -87,7 +87,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who did John’s disciples say everyone was going to?",
-      "choices": ["Jesus", "Moses", "The king", "Andrew"],
+      "choices": ["Jesus", "The Pharisees", "Moses", "Nicodemus"],
       "answerIndex": 0,
       "highlight": "everyone is going to Him!",
       "section": 1
@@ -95,9 +95,9 @@
     {
       "id": "jhn-014-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where does John say all that we have comes from?",
-      "choices": ["Heaven", "The market", "The river", "The king"],
+      "choices": ["Heaven", "Our parents", "The prophets", "The temple"],
       "answerIndex": 0,
       "highlight": "what is given to him from heaven",
       "section": 2
@@ -105,9 +105,9 @@
     {
       "id": "jhn-014-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "John said he was sent where?",
-      "choices": ["Ahead of the Messiah", "Back to school", "Across the sea", "Into a palace"],
+      "difficulty": "medium",
+      "prompt": "Who did John say he was sent ahead of?",
+      "choices": ["The Messiah", "Moses", "Elijah", "The Pharisees"],
       "answerIndex": 0,
       "highlight": "I was sent ahead of Him",
       "section": 2
@@ -115,9 +115,9 @@
     {
       "id": "jhn-014-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How does the bridegroom’s friend feel when he hears his voice?",
-      "choices": ["Full of joy", "Very cross", "Sleepy", "Afraid"],
+      "choices": ["Full of joy", "Jealous", "Sad", "Afraid"],
       "answerIndex": 0,
       "highlight": "he is full of joy when he hears the bridegroom’s voice",
       "section": 3
@@ -125,9 +125,9 @@
     {
       "id": "jhn-014-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who did John say must become greater?",
-      "choices": ["Jesus", "John", "The Pharisees", "The disciples"],
+      "choices": ["Jesus", "John himself", "The bride", "The disciples"],
       "answerIndex": 0,
       "highlight": "He must become greater",
       "section": 3

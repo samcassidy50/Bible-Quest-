@@ -58,7 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "Who gave the people the law?",
-      "choices": ["Moses", "Pharaoh", "Philip", "Noah"],
+      "choices": ["Moses", "Abraham", "David", "Elijah"],
       "answerIndex": 0,
       "highlight": "Moses gave you the law",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-037-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus say about the law and the people?",
-      "choices": ["None of them obeyed it", "They wrote it", "It was lost", "It was new"],
+      "choices": [
+        "None of them obeyed it",
+        "All of them obeyed it",
+        "Only the leaders obeyed it",
+        "None of them had heard it"
+      ],
       "answerIndex": 0,
       "highlight": "none of you obeys it",
       "section": 1
@@ -76,9 +81,9 @@
     {
       "id": "jhn-037-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How many works did Jesus say He did?",
-      "choices": ["One", "Ten", "A hundred", "None"],
+      "choices": ["One", "Two", "Seven", "Twelve"],
       "answerIndex": 0,
       "highlight": "I did one work",
       "section": 1
@@ -86,9 +91,9 @@
     {
       "id": "jhn-037-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus done on the Sabbath?",
-      "choices": ["Made a man well", "Built a house", "Gone fishing", "Sold doves"],
+      "choices": ["Made a man well", "Taught in the temple", "Gone to a feast", "Broken a stone"],
       "answerIndex": 0,
       "highlight": "making a man completely well on the Sabbath",
       "section": 2
@@ -96,9 +101,14 @@
     {
       "id": "jhn-037-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
-      "prompt": "How should people not judge?",
-      "choices": ["By the way things look", "By what is right", "With care", "With love"],
+      "difficulty": "medium",
+      "prompt": "Jesus said not to judge by what?",
+      "choices": [
+        "By the way things look",
+        "By what is right",
+        "By the law of Moses",
+        "By what God says"
+      ],
       "answerIndex": 0,
       "highlight": "Do not judge by the way things look",
       "section": 2
@@ -106,9 +116,14 @@
     {
       "id": "jhn-037-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "How should people judge?",
-      "choices": ["By what is right", "By how loud someone is", "By clothes", "By money"],
+      "choices": [
+        "By what is right",
+        "By the way things look",
+        "By what the crowd says",
+        "By who is angry"
+      ],
       "answerIndex": 0,
       "highlight": "Judge by what is right",
       "section": 2

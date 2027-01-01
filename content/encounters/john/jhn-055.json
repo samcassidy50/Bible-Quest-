@@ -58,7 +58,7 @@
       "type": "multiple_choice",
       "difficulty": "easy",
       "prompt": "What did the leaders pick up?",
-      "choices": ["Stones", "Coins", "Bread", "Lamps"],
+      "choices": ["Stones", "Swords", "Ropes", "Sticks"],
       "answerIndex": 0,
       "highlight": "The Jewish leaders picked up stones again",
       "section": 1
@@ -66,9 +66,14 @@
     {
       "id": "jhn-055-q2",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What had Jesus shown them?",
-      "choices": ["Many good works", "A map", "A sword", "A boat"],
+      "choices": [
+        "Many good works",
+        "The stone tablets",
+        "The way to Galilee",
+        "What the Scriptures look like"
+      ],
       "answerIndex": 0,
       "highlight": "I have shown you many good works from My Father",
       "section": 1
@@ -76,9 +81,9 @@
     {
       "id": "jhn-055-q3",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Who sent Jesus into the world?",
-      "choices": ["The Father", "John", "The leaders", "Moses"],
+      "choices": ["The Father", "John", "Moses", "The prophets"],
       "answerIndex": 0,
       "highlight": "The Father chose Me as His own and sent Me into the world",
       "section": 1
@@ -86,9 +91,9 @@
     {
       "id": "jhn-055-q4",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did Jesus tell them to believe, even if they did not believe Him?",
-      "choices": ["The works", "The stones", "The rumors", "The guards"],
+      "choices": ["The works", "The prophets", "Their leaders", "What John wrote"],
       "answerIndex": 0,
       "highlight": "believe the works, even if you do not believe Me",
       "section": 2
@@ -96,9 +101,9 @@
     {
       "id": "jhn-055-q5",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "Where did Jesus go?",
-      "choices": ["Across the Jordan", "To Egypt", "To Rome", "To Babel"],
+      "choices": ["Across the Jordan", "Into the temple", "Up the Mount of Olives", "To Galilee"],
       "answerIndex": 0,
       "highlight": "He went back across the Jordan",
       "section": 2
@@ -106,13 +111,13 @@
     {
       "id": "jhn-055-q6",
       "type": "multiple_choice",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "prompt": "What did the people say about John’s words?",
       "choices": [
         "Everything he said was true",
-        "They were lies",
-        "They were too long",
-        "They were lost"
+        "Nobody understood it",
+        "John did many signs",
+        "Only some of it was true"
       ],
       "answerIndex": 0,
       "highlight": "everything John said about this man is true",
