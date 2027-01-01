@@ -2,8 +2,14 @@
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
-import { HIDDEN_BOOKS, leftOutBooks } from './src/core/content/hiddenBooks';
-import { isLeftOut, lineClipBooks } from './src/core/content/leftOutFiles';
+import { HIDDEN_BOOKS, leftOutBooks, type LeftOutBooks } from './src/core/content/hiddenBooks';
+import {
+  CLIP_INDEXES,
+  isFileLeftOut,
+  keptClips,
+  lineClipBooks,
+  strayFiles,
+} from './src/core/content/leftOutFiles';
 
 /**
  * The hidden books to include (VITE_INCLUDE_BOOKS, book codes separated by commas). A build leaves
@@ -27,32 +33,44 @@ const filesIn = (dir: string) =>
 
 const readJson = (file: string) => JSON.parse(readFileSync(resolve(__dirname, file), 'utf8'));
 
-/** The files this build leaves out with its hidden books (src/core/content/leftOutFiles.ts). */
-function leftOutFiles(include: string): Set<string> {
-  const leftOut = leftOutBooks(include);
+/** The books that read each question and answer clip aloud, from every encounter file. */
+function clipBooks() {
   const passages = filesIn('content/encounters').map((file) => {
     const { passage, questions } = readJson(file);
     return { book: passage.split(' ')[0], questions };
   });
-  const clipBooks = lineClipBooks(readJson('src/assets/narration/lines.json'), passages);
-  return new Set(
-    [...filesIn('content'), ...filesIn('src/assets')].filter((file) =>
-      isLeftOut(file, leftOut, clipBooks),
-    ),
-  );
+  return lineClipBooks(readJson('src/assets/narration/lines.json'), passages);
 }
 
 /**
  * Builds only: keeps the files of the hidden books left out from being gathered, by excluding them
- * from every import.meta.glob before Vite expands it. Stops the build if one gets in another way.
+ * from every import.meta.glob before Vite expands it, and their text out of the recording indexes
+ * (src/core/content/leftOutFiles.ts). Stops the build if a file gets in another way, or if one is
+ * named like a hidden book's but no rule covers it.
  */
-function leaveOutHiddenBooks(include: string): Plugin {
-  const files = leftOutFiles(include);
+function leaveOutHiddenBooks(leftOut: LeftOutBooks): Plugin {
+  const books = clipBooks();
+  const all = [...filesIn('content'), ...filesIn('src/assets')];
+  const files = new Set(all.filter((file) => isFileLeftOut(file, leftOut, books)));
+  const strays = strayFiles(all, leftOut, books);
   const excluded = [...files].map((file) => `'!/${file}'`).join(', ');
   return {
     name: 'leave-out-hidden-books',
     enforce: 'pre',
+    buildStart() {
+      if (strays.length > 0)
+        this.error(
+          `${strays.length} files are named like a hidden book's but would be kept, such as ` +
+            `${strays[0]}: add their kind to src/core/content/leftOutFiles.ts`,
+        );
+    },
     transform(code, id) {
+      const index = fromRoot(id);
+      if (index in CLIP_INDEXES)
+        return {
+          code: JSON.stringify(keptClips(index, JSON.parse(code), leftOut, books)),
+          map: null,
+        };
       if (files.size === 0 || id.includes('node_modules') || !code.includes('import.meta.glob'))
         return;
       // On one line, so that line numbers in errors stay right.
@@ -153,7 +171,7 @@ export default defineConfig(({ command }) => ({
   // Relative base so the build works inside Capacitor's native WebView.
   base: './',
   plugins: [
-    command === 'build' && leaveOutHiddenBooks(includeBooks(command)),
+    command === 'build' && leaveOutHiddenBooks(leftOutBooks(includeBooks(command))),
     reviewEdits(),
     guideArt(),
   ],

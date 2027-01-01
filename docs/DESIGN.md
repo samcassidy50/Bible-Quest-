@@ -292,7 +292,7 @@ src/
   assets/                  # sprites, backdrops, narration clips, music
 content/
   encounters/genesis/gen-001.json …   # passage references, sections, foes, orbs, questions
-  trials/creation-cave.json
+  trials/cave-creation.json
   source/retelling/                   # the kid-friendly retelling, one verse per line
 tests/
   unit/                    # Vitest

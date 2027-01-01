@@ -5,7 +5,7 @@ import { buildEncounter, canonicalOrder, validateCollection } from '../core/cont
 import type { LeftOutBooks } from '../core/content/hiddenBooks';
 import { buildPlan, orderPlans, type Plan } from '../core/content/plan';
 import type { Encounter } from '../core/content/types';
-import { alwaysBefore, nextOnMap, trialNode, worldMap } from '../core/map/worldMap';
+import { alwaysBefore, bookOfPlace, nextOnMap } from '../core/map/worldMap';
 import { recipeErrors, runeSources, type RuneSource } from '../core/progress/runes';
 
 /**
@@ -94,12 +94,7 @@ export function loadContent(leftOut: LeftOutBooks): Content {
   if (errors.length > 0) throw new Error(`Content errors:\n${errors.join('\n')}`);
   const ENCOUNTERS = canonicalOrder(built, BOOK_ORDER);
 
-  // A cave belongs to the book of the map it stands on.
-  const caveBook = (id = '') => {
-    const cave = trialNode(id);
-    return cave && worldMap(cave.map).book;
-  };
-  const TRIALS = kept(trialFiles, (raw) => caveBook(raw.id)).map(([path, raw]) =>
+  const TRIALS = kept(trialFiles, (raw) => bookOfPlace(raw.id ?? '')).map(([path, raw]) =>
     buildTrial(raw, ENCOUNTERS, path),
   );
   const trialErrors = validateTrials(TRIALS);

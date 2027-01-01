@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS, TRIALS } from '../../src/content';
 import lines from '../../src/assets/narration/lines.json';
+import verses from '../../src/assets/narration/manifest.json';
 import {
   findLineClip,
   spokenFeedback,
@@ -10,7 +11,12 @@ import {
 } from '../../src/core/audio/narrationClips';
 import { planRun } from '../../src/core/caveRun/caveRun';
 import { NO_BOOKS, leftOutBooks } from '../../src/core/content/hiddenBooks';
-import { isLeftOut, lineClipBooks } from '../../src/core/content/leftOutFiles';
+import {
+  isFileLeftOut,
+  keptClips,
+  lineClipBooks,
+  strayFiles,
+} from '../../src/core/content/leftOutFiles';
 import { createRng } from '../../src/core/rng';
 
 /** Every file of the project that a build could gather, as paths from its root. */
@@ -23,7 +29,7 @@ const CLIP_BOOKS = lineClipBooks(lines, ENCOUNTERS);
 
 /** What an ordinary build leaves out. */
 const ORDINARY = leftOutBooks(undefined);
-const leftOut = FILES.filter((f) => isLeftOut(f, ORDINARY, CLIP_BOOKS));
+const leftOut = FILES.filter((f) => isFileLeftOut(f, ORDINARY, CLIP_BOOKS));
 const kept = new Set(FILES.filter((f) => !leftOut.includes(f)));
 
 const matching = (pattern: RegExp) => FILES.filter((f) => pattern.test(f));
@@ -59,7 +65,7 @@ describe('files an ordinary build leaves out', () => {
     expect(kept.has(at('Who was with God in the beginning?'))).toBe(false); // John only
     expect(kept.has(at('What did God make in the beginning?'))).toBe(true); // Genesis only
     expect(kept.has(at('True'))).toBe(true); // both books
-    expect(isLeftOut('src/assets/narration/lines/000000000000.mp3', ORDINARY, CLIP_BOOKS)).toBe(
+    expect(isFileLeftOut('src/assets/narration/lines/000000000000.mp3', ORDINARY, CLIP_BOOKS)).toBe(
       false, // nobody knows whose it is
     );
   });
@@ -105,19 +111,81 @@ describe('files an ordinary build leaves out', () => {
       'src/assets/cards/jhn-001.webp',
       'src/assets/cards/moving/jhn-102.webp',
     ]) {
-      expect(isLeftOut(file, ORDINARY, CLIP_BOOKS), file).toBe(true);
-      expect(isLeftOut(file.replace('jhn', 'gen'), ORDINARY, CLIP_BOOKS), file).toBe(false);
+      expect(isFileLeftOut(file, ORDINARY, CLIP_BOOKS), file).toBe(true);
+      expect(isFileLeftOut(file.replace('jhn', 'gen'), ORDINARY, CLIP_BOOKS), file).toBe(false);
     }
   });
 
   it('keeps everything else: all monster art and all Genesis and shared files', () => {
     expect(matching(/^src\/assets\/(foes|sfx\/foes)\//).length).toBeGreaterThan(0);
     const own =
-      /^content\/(encounters\/john\/|plans\/JHN|source\/retelling\/JHN)|^src\/assets\/(narration\/(JHN-|lines\/)|map\/john-)/;
+      /^content\/(encounters\/john\/|plans\/JHN|source\/(retelling|web)\/JHN)|^src\/assets\/(narration\/(JHN-|lines\/)|map\/john-)/;
     expect(leftOut.filter((f) => !own.test(f))).toEqual([]);
   });
 
   it('leaves nothing out of a build that includes John', () => {
-    expect(FILES.filter((f) => isLeftOut(f, NO_BOOKS, CLIP_BOOKS))).toEqual([]);
+    expect(FILES.filter((f) => isFileLeftOut(f, NO_BOOKS, CLIP_BOOKS))).toEqual([]);
+  });
+});
+
+describe("files named like a hidden book's that no rule covers", () => {
+  const strays = (files: readonly string[]) => strayFiles(files, ORDINARY, CLIP_BOOKS);
+
+  it('there are none in the project', () => {
+    expect(strays(FILES)).toEqual([]);
+  });
+
+  it("finds a new kind of file by the book's code, a passage's id or a map's id", () => {
+    const fresh = [
+      'content/notes/JHN.json',
+      'src/assets/narration/slow/JHN-1-1.mp3',
+      'src/assets/posters/jhn-001.webp',
+      'src/assets/posters/big_jhn-001.webp',
+      'src/assets/music/john-2.mp3',
+      'src/assets/map/john-1-night.webp',
+    ];
+    expect(strays([...fresh, 'src/assets/cards/jhn-001.webp'])).toEqual(fresh);
+    expect(strays(fresh.map((f) => f.replace(/jhn|john-\d/i, 'gen')))).toEqual([]);
+    expect(strayFiles(fresh, NO_BOOKS, CLIP_BOOKS)).toEqual([]);
+  });
+
+  it('a Cave Run file is named by its id, which says whose it is', () => {
+    expect(matching(/^content\/trials\//)).toEqual(
+      TRIALS.map((t) => `content/trials/${t.id}.json`),
+    );
+  });
+});
+
+describe('the recording indexes of an ordinary build', () => {
+  const VERSES = 'src/assets/narration/manifest.json';
+  const LINES = 'src/assets/narration/lines.json';
+  const keptVerses = keptClips(VERSES, verses, ORDINARY, CLIP_BOOKS);
+  const keptLines = keptClips(LINES, lines, ORDINARY, CLIP_BOOKS);
+  const spoken = (book: string) =>
+    ENCOUNTERS.filter((e) => e.book === book).flatMap((e) =>
+      e.questions.flatMap((q) => [spokenPrompt(q), ...q.choices, spokenFeedback(q)]),
+    );
+
+  it("have none of John's verses, and no line that John alone uses", () => {
+    expect(Object.keys(verses).filter((k) => k.startsWith('JHN '))).toHaveLength(879);
+    expect(Object.keys(keptVerses).filter((k) => k.startsWith('JHN '))).toEqual([]);
+    const genesis = new Set(spoken('GEN'));
+    const johnOnly = spoken('JHN').filter((text) => !genesis.has(text));
+    expect(johnOnly.length).toBeGreaterThan(1000);
+    expect(johnOnly.filter((text) => text in keptLines)).toEqual([]);
+  });
+
+  it('keep every other entry as it is: Genesis, the angel, shared and unknown ones', () => {
+    const others = Object.entries(verses).filter(([k]) => !k.startsWith('JHN '));
+    expect(Object.entries(keptVerses)).toEqual(others);
+    expect(others.some(([k]) => k.startsWith('ANGEL '))).toBe(true);
+    for (const text of spoken('GEN')) expect(text in keptLines, text).toBe(text in lines);
+    const unknown = { 'Who knows?': { file: '000000000000.mp3', ms: 1 } };
+    expect(keptClips(LINES, unknown, ORDINARY, CLIP_BOOKS)).toEqual(unknown);
+  });
+
+  it('are whole in a build that includes John', () => {
+    expect(keptClips(VERSES, verses, NO_BOOKS, CLIP_BOOKS)).toEqual(verses);
+    expect(keptClips(LINES, lines, NO_BOOKS, CLIP_BOOKS)).toEqual(lines);
   });
 });

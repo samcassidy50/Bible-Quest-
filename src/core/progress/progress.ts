@@ -219,9 +219,9 @@ export function loadSave(raw: string | null | undefined): SaveData {
  * The wins on the passages of this build. The save may hold others, of a hidden book this build
  * leaves out (core/content/hiddenBooks.ts): they stay there but count for nothing meanwhile.
  */
-export function wonPassages<P extends { id: string }>(
+export function wonPassages(
   save: SaveData,
-  passages: readonly P[],
+  passages: readonly { id: string }[],
 ): SaveData['completed'][string][] {
   return passages.flatMap((p) => save.completed[p.id] ?? []);
 }
