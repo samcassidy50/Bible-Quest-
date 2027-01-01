@@ -36,3 +36,6 @@ dist-share/
 # them. Their prompts and notes are tracked.
 art/foe-wip/**/*.png
 art/foe-wip/**/*.gif
+
+# The online review page, built by scripts/content/build_online_review.ts
+dist-review/

@@ -51,6 +51,13 @@ Its monsters and moving cards may come after.
 A private Claude page with the text, the audio and a note for each line, shared by you with the second
 reviewer. First test a small version: can they open it and save notes, and does the audio fit?
 
+The small version is made (1 January 2027): https://claude.ai/artifact/EE4hf8AQsfNMDVRyF4QFst, with `jhn-028`,
+`jhn-060` and `jhn-092`. Build it with `npx vite-node scripts/content/build_online_review.ts <id…>` and update
+that page from `dist-review/`. Each passage is one JSON and one MP3 of about half a megabyte, so all of John is
+about 54 MB in 205 files. Notes are in the page's database (collection `notes`, with the same keys as
+`content/review/edits.json`); nothing brings them into that file yet. Still to find out: whether the second
+reviewer can open it and save a note. Someone outside your Claude organization has to be invited as an Editor.
+
 ## Documents to change in step 1
 
 - `docs/DESIGN.md`: "work fully offline", the Genesis passages "not built yet", and Phase 7 (Genesis 12-50, then

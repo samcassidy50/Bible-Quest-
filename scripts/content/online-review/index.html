@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bible Quest review</title>
+    <meta
+      name="claude:search"
+      content="A reading and listening checklist for Bible Quest, a children's Bible game. Reviewers pick a passage, read each verse, question and answer, play its recording, and leave a note on any line. Notes save by themselves and show who wrote them. Also: content review, proofreading page, script approval."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #15121f);
+        --ink: light-dark(#211a33, #efeaf8);
+        --soft: light-dark(#625a78, #b3abc8);
+        --line: light-dark(#dcd6ea, #3a3350);
+        --top: light-dark(#4b2e83, #2e1c55);
+        --lit: light-dark(#f1ecfb, #231c36);
+        --act: light-dark(#5a35a3, #c9b2ff);
+        --right: light-dark(#0f6b3f, #7fdcaa);
+        --bad: light-dark(#a3212b, #ff9aa0);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.5 'Atkinson Hyperlegible',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      header,
+      nav,
+      main {
+        padding-inline: max(16px, calc((100vw - 860px) / 2));
+      }
+      header {
+        background: var(--top);
+        color: #fff;
+        padding-block: 22px 18px;
+      }
+      h1,
+      h2 {
+        font-family: Almendra, Georgia, serif;
+        line-height: 1.1;
+        margin: 0;
+      }
+      h1 {
+        font-size: 36px;
+      }
+      header p {
+        margin: 6px 0 0;
+        max-width: 62ch;
+      }
+      #who {
+        font-weight: 700;
+      }
+      nav {
+        background: var(--top);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 18px;
+      }
+      nav a {
+        color: #fff;
+        border: 2px solid #ffffff70;
+        border-radius: 10px;
+        padding: 8px 14px;
+        text-decoration: none;
+        min-height: 44px;
+      }
+      nav a[aria-current] {
+        background: #fff;
+        color: #3a2270;
+        border-color: #fff;
+      }
+      nav small {
+        display: block;
+        font-size: 14px;
+      }
+      main {
+        padding-block: 26px 80px;
+      }
+      h2 {
+        font-size: 30px;
+      }
+      h3 {
+        font-size: 19px;
+        margin: 34px 0 6px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 4px 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .row > div {
+        align-self: center;
+      }
+      .question {
+        margin-top: 18px;
+        background: var(--lit);
+        border-radius: 14px;
+        padding: 4px 14px 10px;
+      }
+      .question .row:first-child {
+        border-top: 0;
+        font-weight: 700;
+      }
+      .question .tools,
+      .question .others {
+        font-weight: 400;
+      }
+      .ref,
+      .tag {
+        color: var(--soft);
+        font-size: 15px;
+        margin-right: 8px;
+        font-weight: 400;
+      }
+      .right .tag {
+        color: var(--right);
+        font-weight: 700;
+      }
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 10px;
+        min-height: 44px;
+      }
+      .play {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 2px solid var(--act);
+        background: none;
+        color: var(--act);
+        display: grid;
+        place-items: center;
+      }
+      .play svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+      .play[aria-pressed='true'] {
+        background: var(--act);
+        color: var(--bg);
+      }
+      .play:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .all {
+        border: 0;
+        background: var(--act);
+        color: var(--bg);
+        padding: 0 18px;
+        font-weight: 700;
+        margin: 6px 0 12px;
+      }
+      .add {
+        border: 0;
+        background: none;
+        color: var(--act);
+        padding: 0;
+        text-decoration: underline;
+        font-size: 16px;
+      }
+      .tools {
+        grid-column: 2;
+      }
+      .state {
+        color: var(--soft);
+        font-size: 15px;
+        margin-left: 10px;
+      }
+      .state.bad {
+        color: var(--bad);
+        font-weight: 700;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 76px;
+        font-size: 16px;
+        background: var(--bg);
+        border: 2px solid var(--act);
+        border-radius: 10px;
+        padding: 10px;
+        margin-top: 4px;
+        resize: vertical;
+      }
+      .others p {
+        margin: 6px 0 0;
+        padding: 8px 12px;
+        background: var(--line);
+        border-radius: 10px;
+        font-size: 16px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .done {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 36px;
+        padding: 18px;
+        background: var(--top);
+        color: #fff;
+        border-radius: 14px;
+        font-weight: 700;
+      }
+      .done input {
+        width: 28px;
+        height: 28px;
+        flex: none;
+        accent-color: #fff;
+      }
+      #also {
+        color: var(--soft);
+        margin-top: 10px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--act);
+        outline-offset: 2px;
+      }
+      nav a:focus-visible,
+      .done :focus-visible {
+        outline-color: #fff;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Bible Quest review</h1>
+      <p>
+        Read each line, tap play to hear it, and add a note if anything is wrong, unclear or could
+        hurt a child. Every line is an AI draft.
+      </p>
+      <p id="who" role="status">Getting your notes…</p>
+    </header>
+    <nav id="list" aria-label="Passages"></nav>
+    <main id="page"><p>Loading the passage…</p></main>
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+        const el = (tag, cls, text) => {
+          const n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text) n.textContent = text;
+          return n;
+        };
+        const PLAY =
+            '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>',
+          STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg>';
+        const store = {
+          get(k) {
+            try {
+              return localStorage.getItem(k);
+            } catch {
+              return null;
+            }
+          },
+          set(k, v) {
+            try {
+              v ? localStorage.setItem(k, v) : localStorage.removeItem(k);
+            } catch {}
+          },
+        };
+        let passages = [],
+          now = null,
+          db = null,
+          user = null,
+          me = null,
+          ready = false,
+          canWrite = true,
+          stopNotes = null,
+          notes = [],
+          done = [],
+          turn = 0;
+        const lines = new Map(),
+          names = {};
+        const safe = (s) => s.replace(/[^A-Za-z0-9-]/g, '-');
+        const mine = (key) => `notes/${safe(me)}_${safe(key)}`;
+
+        // Sound: one passage's clips are one file, cut by bytes.
+        const audio = new Audio();
+        let sound = null,
+          queue = [],
+          pressed = null,
+          url = null;
+        const stop = () => {
+          audio.pause();
+          queue = [];
+          if (pressed) {
+            pressed.setAttribute('aria-pressed', 'false');
+            if (pressed.classList.contains('play')) pressed.innerHTML = PLAY;
+            else pressed.textContent = pressed.dataset.name;
+            pressed = null;
+          }
+        };
+        const next = () => {
+          const c = queue.shift();
+          if (!c) return stop();
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(
+            new Blob([sound.slice(c[0], c[0] + c[1])], { type: 'audio/mpeg' }),
+          );
+          audio.src = url;
+          audio.play().catch((e) => {
+            if (e.name !== 'AbortError') stop();
+          });
+        };
+        audio.addEventListener('ended', next);
+        const play = (clips, b) => {
+          const same = pressed === b;
+          stop();
+          if (same || !sound) return;
+          pressed = b;
+          b.setAttribute('aria-pressed', 'true');
+          if (b.classList.contains('play')) b.innerHTML = STOP;
+          else b.textContent = 'Stop';
+          queue = clips.filter(Boolean);
+          next();
+        };
+        const playButton = (clip, text) => {
+          const b = el('button', 'play sound');
+          b.type = 'button';
+          b.innerHTML = PLAY;
+          b.setAttribute('aria-label', (clip ? 'Play: ' : 'No recording: ') + text);
+          b.setAttribute('aria-pressed', 'false');
+          b.dataset.has = clip ? '1' : '';
+          b.disabled = true;
+          b.onclick = () => play([clip], b);
+          return b;
+        };
+
+        // One line of text with its note.
+        const row = (item, tag, cls) => {
+          const r = el('div', 'row ' + (cls || '')),
+            body = el('div'),
+            tools = el('div', 'tools'),
+            others = el('div', 'others tools');
+          if (tag) body.append(el('span', tag.cls, tag.text));
+          body.append(item.text);
+          const add = el('button', 'add', 'Add a note'),
+            state = el('span', 'state'),
+            box = el('textarea');
+          add.type = 'button';
+          box.hidden = true;
+          box.id = 'note-' + safe(item.key);
+          box.setAttribute('aria-label', 'Your note on: ' + item.text);
+          box.maxLength = 2000;
+          state.setAttribute('role', 'status');
+          tools.append(add, state, box);
+          r.append(playButton(item.clip, item.text), body, tools, others);
+          const draftKey = 'bq-draft ' + item.key;
+          const L = {
+            item,
+            passage: now.id,
+            box,
+            others,
+            add,
+            state,
+            saved: '',
+            timer: 0,
+            busy: false,
+            say(t, bad) {
+              state.textContent = t;
+              state.classList.toggle('bad', !!bad);
+            },
+            show() {
+              const open = !box.hidden || !!box.value;
+              box.hidden = !open;
+              add.hidden = open;
+            },
+            dirty() {
+              return box.value.trim() !== L.saved;
+            },
+            async save() {
+              clearTimeout(L.timer);
+              if (L.busy || !L.dirty()) return;
+              if (!db || !me || !ready) {
+                L.say('Not saved yet. Kept on this device.', true);
+                return;
+              }
+              L.busy = true;
+              const text = box.value.trim();
+              L.say('Saving…');
+              try {
+                const d = db.doc(mine(item.key));
+                if (text)
+                  await d.set({
+                    by: me,
+                    key: item.key,
+                    passage: L.passage,
+                    text,
+                    original: item.text,
+                    at: new Date().toISOString(),
+                  });
+                else await d.delete();
+                L.saved = text;
+                canWrite = true;
+                if (!L.dirty()) {
+                  store.set(draftKey, '');
+                  L.say(text ? 'Saved' : 'Note removed');
+                }
+              } catch (e) {
+                L.say(
+                  'Could not save. The page’s owner may need to invite you as an Editor. Your note is kept on this device.',
+                  true,
+                );
+                L.busy = false;
+                return;
+              }
+              L.busy = false;
+              if (L.dirty()) L.save();
+            },
+          };
+          const draft = store.get(draftKey);
+          if (draft) {
+            box.value = draft;
+            L.say('Not saved yet. Kept on this device.', true);
+          }
+          add.onclick = () => {
+            box.hidden = false;
+            add.hidden = true;
+            box.focus();
+          };
+          box.oninput = () => {
+            store.set(draftKey, box.value);
+            L.say('');
+            clearTimeout(L.timer);
+            L.timer = setTimeout(L.save, 900);
+          };
+          box.onblur = () => {
+            if (!box.value.trim()) {
+              box.hidden = true;
+              add.hidden = false;
+            }
+            L.save();
+          };
+          L.show();
+          lines.set(item.key, L);
+          return r;
+        };
+
+        const learn = async (ids) => {
+          const want = [...new Set(ids)];
+          if (!user || !want.length) return;
+          try {
+            const ps = await user.profiles(want);
+            for (const i of want) names[i] = ps[i]?.name || 'Another reviewer';
+          } catch {}
+        };
+        const paintNotes = async () => {
+          await learn(notes.map((n) => n.by).filter((i) => i !== me));
+          for (const [key, L] of lines) {
+            const own = notes.find((n) => n.key === key && n.by === me),
+              text = own?.text || '';
+            if (!L.busy && document.activeElement !== L.box && !L.dirty()) {
+              L.saved = text;
+              L.box.value = text;
+              L.show();
+            } else if (!L.busy) L.saved = text;
+            L.others.replaceChildren(
+              ...notes
+                .filter((n) => n.key === key && n.by !== me)
+                .map((n) => {
+                  const p = el('p');
+                  p.append(el('b', '', (names[n.by] || 'Another reviewer') + ': '), String(n.text));
+                  return p;
+                }),
+            );
+            if (ready && me && !L.busy && L.dirty() && document.activeElement !== L.box) L.save();
+          }
+        };
+        const paintDone = async () => {
+          await learn(done.map((d) => d.by).filter((i) => i !== me));
+          for (const a of $('list').children) {
+            const n = done.filter((d) => d.passage === a.dataset.id).length;
+            a.querySelector('small').textContent = a.dataset.ref + (n ? ` · read by ${n}` : '');
+          }
+          const box = $('finished');
+          if (!box) return;
+          if (!box.dataset.busy)
+            box.checked = done.some((d) => d.passage === now.id && d.by === me);
+          box.disabled = !me || !ready;
+          const also = done
+            .filter((d) => d.passage === now.id && d.by !== me)
+            .map((d) => names[d.by] || 'Another reviewer');
+          $('also').textContent = also.length ? 'Also read by ' + also.join(', ') + '.' : '';
+        };
+        const watchNotes = () => {
+          stopNotes?.();
+          stopNotes = null;
+          notes = [];
+          if (!db || !now) return;
+          const id = now.id;
+          stopNotes = db
+            .collection('notes')
+            .where('passage', '==', id)
+            .onSnapshot(
+              (s) => {
+                if (now.id !== id) return;
+                notes = s.docs.map((d) => d.data());
+                if (!s.metadata?.fromCache) ready = true;
+                paintNotes();
+                paintDone();
+              },
+              () => {
+                $('who').textContent =
+                  'Your notes could not be loaded. Close the page and open it again.';
+              },
+            );
+        };
+
+        const open = async () => {
+          const p = passages.find((x) => x.id === location.hash.slice(1)) || passages[0],
+            mark = ++turn;
+          for (const L of lines.values()) L.save();
+          stop();
+          stopNotes?.();
+          stopNotes = null;
+          now = p;
+          sound = null;
+          lines.clear();
+          for (const a of $('list').children)
+            a.dataset.id === p.id
+              ? a.setAttribute('aria-current', 'page')
+              : a.removeAttribute('aria-current');
+          const page = $('page');
+          page.replaceChildren(el('p', '', 'Loading the passage…'));
+          try {
+            const data = await (await fetch(p.id + '.json')).json();
+            if (mark !== turn) return;
+            const out = [
+              el('h2', '', p.title),
+              el('p', 'ref', 'John ' + p.reference.replace(/^John\s*/, '')),
+            ];
+            data.sections.forEach((s, i) => {
+              const b = el('button', 'all sound', 'Play all its verses');
+              b.type = 'button';
+              b.dataset.name = b.textContent;
+              b.dataset.has = '1';
+              b.disabled = true;
+              b.onclick = () =>
+                play(
+                  s.verses.map((v) => v.clip),
+                  b,
+                );
+              out.push(
+                el('h3', '', `Part ${i + 1}: ${s.reference}`),
+                b,
+                ...s.verses.map((v) => row(v, { cls: 'ref', text: v.ref })),
+              );
+              out.push(el('h3', '', `Questions on part ${i + 1}`));
+              for (const q of s.questions) {
+                const c = el('section', 'question');
+                c.append(
+                  row(q),
+                  ...q.choices.map((a) =>
+                    row(
+                      a,
+                      { cls: 'tag', text: a.right ? 'Right answer' : 'Wrong answer' },
+                      a.right ? 'right' : '',
+                    ),
+                  ),
+                );
+                out.push(c);
+              }
+            });
+            const label = el('label', 'done'),
+              box = el('input');
+            box.type = 'checkbox';
+            box.id = 'finished';
+            box.disabled = true;
+            box.onchange = async () => {
+              const on = box.checked,
+                d = db.doc(`done/${safe(me)}_${p.id}`);
+              box.dataset.busy = '1';
+              $('also').textContent = 'Saving…';
+              try {
+                if (on) await d.set({ by: me, passage: p.id, at: new Date().toISOString() });
+                else await d.delete();
+                delete box.dataset.busy;
+                done = done.filter((x) => !(x.by === me && x.passage === p.id));
+                if (on) done.push({ by: me, passage: p.id });
+                paintDone();
+              } catch {
+                delete box.dataset.busy;
+                box.checked = !on;
+                $('also').textContent =
+                  'Could not save. The page’s owner may need to invite you as an Editor.';
+              }
+            };
+            label.append(box, 'I have read and listened to this whole passage');
+            const also = el('p');
+            also.id = 'also';
+            out.push(label, also);
+            page.replaceChildren(...out);
+            paintDone();
+            watchNotes();
+            const res = await fetch(p.id + '.mp3');
+            if (!res.ok) throw 0;
+            const bytes = await res.arrayBuffer();
+            if (mark !== turn) return;
+            sound = bytes;
+            for (const b of page.querySelectorAll('.sound')) b.disabled = !b.dataset.has;
+          } catch {
+            if (mark === turn)
+              page.prepend(
+                el(
+                  'p',
+                  'state bad',
+                  lines.size
+                    ? 'The sound could not be loaded. You can still read and leave notes.'
+                    : 'This passage could not be loaded. Close the page and open it again.',
+                ),
+              );
+          }
+        };
+
+        const connect = async () => {
+          const late = setTimeout(() => {
+            if (!ready)
+              $('who').textContent = 'You can read and listen now. Notes are still connecting.';
+          }, 10000);
+          const use = window.claude?.use;
+          [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+          me = user ? await user.id() : null;
+          if (!db || !me) {
+            clearTimeout(late);
+            db = null;
+            $('who').textContent =
+              'You can read and listen. To leave notes, open this page signed in to Claude.';
+            return;
+          }
+          const can = await user.can('data.write');
+          $('who').textContent =
+            can === false
+              ? 'You can read and listen, but not save notes yet. Ask the page’s owner to invite you as an Editor.'
+              : 'Your notes save by themselves.';
+          watchNotes();
+          db.collection('done').onSnapshot(
+            (s) => {
+              clearTimeout(late);
+              done = s.docs.map((d) => d.data());
+              paintDone();
+            },
+            () => {},
+          );
+        };
+
+        const start = async () => {
+          try {
+            passages = await (await fetch('passages.json')).json();
+          } catch {
+            $('page').replaceChildren(
+              el('p', '', 'The passages could not be loaded. Close the page and open it again.'),
+            );
+            return;
+          }
+          $('list').replaceChildren(
+            ...passages.map((p) => {
+              const a = el('a', '', p.title);
+              a.href = '#' + p.id;
+              a.dataset.id = p.id;
+              a.dataset.ref = p.reference;
+              a.append(el('small', '', p.reference));
+              return a;
+            }),
+          );
+          addEventListener('hashchange', open);
+          open();
+          connect();
+        };
+        start();
+      }
+    </script>
+  </body>
+</html>
