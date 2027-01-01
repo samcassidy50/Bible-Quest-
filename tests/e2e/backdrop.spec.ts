@@ -57,6 +57,8 @@ test('each passage shows its own smooth picture', async ({ page }) => {
     expect((await state(page)).backdropPicture).toBe(id);
     await page.keyboard.press('ArrowRight');
   }
+  // Leaving while the last page's picture still loads makes WebKit report the cancelled downloads.
+  await waitFor(page, `s.backdropPicture === '${ENCOUNTERS[4]!.id}'`);
   for (const scene of ['scripture', 'battle']) {
     await page.goto(`/?scene=${scene}&encounter=gen-118&seed=1&freeze=1`);
     await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === 'gen-118'`);
