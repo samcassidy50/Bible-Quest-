@@ -12,8 +12,9 @@ writer, as the content rules require. Everything here is an AI draft for a human
 **Built so far (2026-11-27):** on the Genesis 1–11 map, encounters 1–11 (the Beginnings arc), then a
 choice of three paths: 19–27 (Noah), 31 (Babel) and 52–54 (a short side path: Sodom's destruction).
 On the second map, Joseph in Egypt: 118–120, 124–161 and 166–168 (`docs/joseph-map-plan.md`). Each
-encounter's id is its number here (`gen-019`). The others are left out for now, as picked in the
-Genesis Passage Picker.
+encounter's id is its number here (`gen-019`). The others are left out, as picked in the
+Genesis Passage Picker: Genesis stays at these 68 passages (decided 2027-01-01,
+`docs/big-projects-plan.md`), and the rest of this plan is kept as a record.
 
 **Flags** (nothing is skipped unless you say so):
 

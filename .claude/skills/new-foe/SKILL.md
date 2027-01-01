@@ -14,7 +14,7 @@ Every new foe goes one route:
 The guide is pixel art and never goes into the game: `src/assets/foes/` holds smooth sheets only.
 
 The user approves the **proposal** (concept + painted preview) before any redrawing, then looks at the
-**finished foe** in the gallery. Never skip the first stop.
+**finished foe** moving in the gallery, about three at a time. Never skip the first stop.
 
 ## 1. Propose and paint
 
@@ -40,7 +40,8 @@ The user approves the **proposal** (concept + painted preview) before any redraw
 
 ## 2. Redraw it smooth
 
-Follow the `/smooth-foe` skill from its step 1. It ends with the sheet in `src/assets/foes/`.
+Follow the `/smooth-foe` skill from its step 1. Do step 3 below before its last step, where the user
+approves the finished foe: that is the only approval after the proposal.
 
 ## 3. Register and test
 
@@ -54,8 +55,8 @@ Follow the `/smooth-foe` skill from its step 1. It ends with the sheet in `src/a
    idle → attack → hurt → death and look at the screenshots yourself.
 4. Add its recipe to `art/README.md`, marked **AI-drafted, needs human review**.
 5. `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e`.
-6. Tell the user the art is an **AI draft**. When they approve it, set its `status` in
-   `PAINTED_FOES` to `'approved'`.
+6. Show the user the finished foe as `/smooth-foe` step 5 says. When they approve it, set its `status`
+   in `PAINTED_FOES` to `'approved'`.
 
 ## Art for a whole encounter
 
