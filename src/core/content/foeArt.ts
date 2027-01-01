@@ -23,9 +23,9 @@ export const PAINTED_FOES: Readonly<Record<string, FoeArt>> = {
   wave: { status: 'approved' },
   deluge: { status: 'approved' },
   whirlwind: { status: 'approved' },
-  'grain-scarab': { status: 'draft' }, // its new charge and death wait for review
+  'grain-scarab': { status: 'approved' },
   grabsack: { status: 'approved' },
-  'rock-rhino': { status: 'draft' }, // the same
+  'rock-rhino': { status: 'approved' },
   'famine-cow': { status: 'approved', voice: 'beast' },
 };
 
