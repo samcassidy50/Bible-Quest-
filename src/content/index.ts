@@ -5,7 +5,7 @@ import { buildEncounter, canonicalOrder, validateCollection } from '../core/cont
 import type { LeftOutBooks } from '../core/content/hiddenBooks';
 import { buildPlan, orderPlans, type Plan } from '../core/content/plan';
 import type { Encounter } from '../core/content/types';
-import { alwaysBefore, bookOfPlace, nextOnMap } from '../core/map/worldMap';
+import { alwaysBefore, bookOfPlace, nextOnMap, type BuildFacts } from '../core/map/worldMap';
 import { recipeErrors, runeSources, type RuneSource } from '../core/progress/runes';
 
 /**
@@ -48,8 +48,8 @@ export interface Content {
    * ENCOUNTERS) to the blessing rules in core/progress/runes.ts.
    */
   RUNE_SOURCES: readonly RuneSource[];
-  /** True when the passage for a map location is written (others show as "coming soon"). */
-  isBuilt(id: string): boolean;
+  /** What the map rules need to know of this build (core/map/worldMap.ts). */
+  BUILD: BuildFacts;
   /** The passage, or the first one when there is no such passage in this build. */
   getEncounter(id: string | undefined): Encounter;
   /**
@@ -112,7 +112,7 @@ export function loadContent(leftOut: LeftOutBooks): Content {
     ENCOUNTERS,
     TRIALS,
     RUNE_SOURCES,
-    isBuilt: (id) => !!find(id),
+    BUILD: { leftOut, isBuilt: (id) => !!find(id) },
     getEncounter: (id) => find(id) ?? (ENCOUNTERS[0] as Encounter),
     nextEncounter: (id) => find(nextOnMap(id)) ?? null,
     getTrial: (id) => TRIALS.find((t) => t.id === id) ?? (TRIALS[0] as Trial),
@@ -126,7 +126,7 @@ export const {
   ENCOUNTERS,
   TRIALS,
   RUNE_SOURCES,
-  isBuilt,
+  BUILD,
   getEncounter,
   nextEncounter,
   getTrial,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ENCOUNTERS, isBuilt, TRIALS } from '../../src/content';
+import { BUILD, ENCOUNTERS, TRIALS } from '../../src/content';
+import { NO_BOOKS } from '../../src/core/content/hiddenBooks';
 import {
   childrenOf,
   choosingPath,
@@ -23,6 +24,7 @@ import {
   TRIAL_NODES,
   unlockedMaps,
   worldMap,
+  type BuildFacts,
   WORLD_H,
   WORLD_MAPS,
 } from '../../src/core/map/worldMap';
@@ -33,17 +35,20 @@ import {
   recordVictory,
 } from '../../src/core/progress/progress';
 
+/** A build with every book, and every passage written. */
+const ALL: BuildFacts = { leftOut: NO_BOOKS, isBuilt: () => true };
+
 const won = (...ids: string[]) => ids.reduce((s, id) => recordVictory(s, id, 1, 1).save, newSave());
 
 const BEGINNINGS = Array.from({ length: 11 }, (_, i) => `gen-${String(i + 1).padStart(3, '0')}`);
 const open = (s: ReturnType<typeof newSave>, unlockAll = false) =>
-  nodeStates(s, unlockAll)
+  nodeStates(s, ALL, unlockAll)
     .filter((n) => n.state === 'open')
     .map((n) => n.id);
 
 describe('map layout', () => {
   it('has one location per encounter, in reading order, inside its map', () => {
-    expect(MAP_NODES.filter((n) => isBuilt(n.id)).map((n) => n.id)).toEqual(
+    expect(MAP_NODES.filter((n) => BUILD.isBuilt(n.id)).map((n) => n.id)).toEqual(
       ENCOUNTERS.map((e) => e.id),
     );
     expect(new Set(MAP_NODES.map((n) => n.id)).size).toBe(MAP_NODES.length);
@@ -104,45 +109,45 @@ describe('Joseph in Egypt map', () => {
 
   it('opens at the end of the Noah path, not at the end of Beginnings', () => {
     expect(worldMap('egypt').opensAfter).toBe('gen-027');
-    expect(mapUnlocked(won(...BEGINNINGS), 'egypt')).toBe(false);
-    expect(mapUnlocked(won(...BEGINNINGS, 'gen-031', 'gen-052'), 'egypt')).toBe(false);
-    expect(mapUnlocked(won(...BEGINNINGS, ...NOAH), 'egypt')).toBe(true);
-    expect(mapUnlocked(newSave(), 'egypt', true)).toBe(true);
-    expect(mapUnlocked(newSave(), 'genesis')).toBe(true);
-    expect(unlockedMaps(won(...BEGINNINGS))).toEqual(['genesis']);
-    expect(unlockedMaps(won(...BEGINNINGS, ...NOAH))).toEqual(['genesis', 'egypt']);
+    expect(mapUnlocked(won(...BEGINNINGS), 'egypt', ALL)).toBe(false);
+    expect(mapUnlocked(won(...BEGINNINGS, 'gen-031', 'gen-052'), 'egypt', ALL)).toBe(false);
+    expect(mapUnlocked(won(...BEGINNINGS, ...NOAH), 'egypt', ALL)).toBe(true);
+    expect(mapUnlocked(newSave(), 'egypt', ALL, true)).toBe(true);
+    expect(mapUnlocked(newSave(), 'genesis', ALL)).toBe(true);
+    expect(unlockedMaps(won(...BEGINNINGS), ALL)).toEqual(['genesis']);
+    expect(unlockedMaps(won(...BEGINNINGS, ...NOAH), ALL)).toEqual(['genesis', 'egypt']);
   });
 
   it('shows its first location as coming soon until its passage is written', () => {
-    const state = (s: ReturnType<typeof newSave>, built?: (id: string) => boolean) =>
-      Object.fromEntries(nodeStates(s, false, built).map((n) => [n.id, n.state]));
+    const state = (s: ReturnType<typeof newSave>, built = ALL.isBuilt) =>
+      Object.fromEntries(nodeStates(s, { ...ALL, isBuilt: built }).map((n) => [n.id, n.state]));
     expect(state(won(...BEGINNINGS))['gen-118']).toBe('hidden');
     const done = won(...BEGINNINGS, ...NOAH);
     expect(state(done, none)['gen-118']).toBe('soon');
     expect(state(done, none)['gen-119']).toBe('hidden');
     expect(state(done)['gen-118']).toBe('open');
-    expect(newlyRevealed(markSeenOnMap(done, [...BEGINNINGS, ...NOAH]), false, none)).toEqual(
-      expect.arrayContaining(['gen-118']),
-    );
-    expect(focusNode(done, false, 'egypt', none).id).toBe('gen-118');
+    expect(
+      newlyRevealed(markSeenOnMap(done, [...BEGINNINGS, ...NOAH]), { ...ALL, isBuilt: none }),
+    ).toEqual(expect.arrayContaining(['gen-118']));
+    expect(focusNode(done, { ...ALL, isBuilt: none }, false, 'egypt').id).toBe('gen-118');
   });
 
   it('the map shown first is the latest one with something to play', () => {
     const done = won(...BEGINNINGS, ...NOAH);
-    expect(startMap(newSave())).toBe('genesis');
-    expect(startMap(done, false, none)).toBe('genesis');
-    expect(startMap(done)).toBe('egypt');
-    expect(startMap(newSave(), true, none)).toBe('genesis');
+    expect(startMap(newSave(), ALL)).toBe('genesis');
+    expect(startMap(done, { ...ALL, isBuilt: none })).toBe('genesis');
+    expect(startMap(done, ALL)).toBe('egypt');
+    expect(startMap(newSave(), { ...ALL, isBuilt: none }, true)).toBe('genesis');
     // ?unlockAll opens every map but doesn't move where the player starts.
-    expect(startMap(newSave(), true)).toBe('genesis');
-    expect(startMap(done, true)).toBe('egypt');
+    expect(startMap(newSave(), ALL, true)).toBe('genesis');
+    expect(startMap(done, ALL, true)).toBe('egypt');
   });
 
   it('puts a signpost to Egypt on the Genesis map once Egypt is open', () => {
-    expect(signpostsOn(won(...BEGINNINGS), 'genesis')).toEqual([]);
+    expect(signpostsOn(won(...BEGINNINGS), 'genesis', ALL)).toEqual([]);
     const done = won(...BEGINNINGS, ...NOAH);
-    expect(signpostsOn(done, 'genesis').map((m) => m.id)).toEqual(['egypt']);
-    expect(signpostsOn(done, 'egypt')).toEqual([]);
+    expect(signpostsOn(done, 'genesis', ALL).map((m) => m.id)).toEqual(['egypt']);
+    expect(signpostsOn(done, 'egypt', ALL)).toEqual([]);
     const post = worldMap('egypt').signpost!;
     expect(post.x).toBeLessThan(worldMap('genesis').width - 100);
     // Clear of the Genesis locations' medallions and name plates.
@@ -162,19 +167,19 @@ describe('Joseph in Egypt map', () => {
       expect(m.regions.length).toBeGreaterThan(0);
       expect(nodesOn(m.id).length).toBeGreaterThan(0);
     }
-    expect(choosingPath(won(...BEGINNINGS), false, 'egypt')).toBe(false);
+    expect(choosingPath(won(...BEGINNINGS), ALL, false, 'egypt')).toBe(false);
   });
 });
 
 describe('reveal rules', () => {
   it('a new player sees only the first location', () => {
-    const states = nodeStates(newSave());
+    const states = nodeStates(newSave(), ALL);
     expect(states.filter((s) => s.state !== 'hidden').map((s) => s.id)).toEqual(['gen-001']);
     expect(states[0]!.state).toBe('open');
   });
 
   it('each win reveals the next location', () => {
-    const states = nodeStates(won('gen-001', 'gen-002'));
+    const states = nodeStates(won('gen-001', 'gen-002'), ALL);
     expect(states.slice(0, 4).map((s) => s.state)).toEqual(['done', 'done', 'open', 'hidden']);
   });
 
@@ -188,26 +193,26 @@ describe('reveal rules', () => {
   });
 
   it('shows the choice of paths until one is started', () => {
-    expect(choosingPath(won(...BEGINNINGS.slice(0, 10)))).toBe(false);
-    expect(choosingPath(won(...BEGINNINGS))).toBe(true);
-    expect(choosingPath(won(...BEGINNINGS, 'gen-031'))).toBe(false);
-    expect(choosingPath(won(...BEGINNINGS, 'gen-019'))).toBe(false);
+    expect(choosingPath(won(...BEGINNINGS.slice(0, 10)), ALL)).toBe(false);
+    expect(choosingPath(won(...BEGINNINGS), ALL)).toBe(true);
+    expect(choosingPath(won(...BEGINNINGS, 'gen-031'), ALL)).toBe(false);
+    expect(choosingPath(won(...BEGINNINGS, 'gen-019'), ALL)).toBe(false);
   });
 
   it('unlockAll opens everything', () => {
-    expect(nodeStates(newSave(), true).every((s) => s.state !== 'hidden')).toBe(true);
+    expect(nodeStates(newSave(), ALL, true).every((s) => s.state !== 'hidden')).toBe(true);
   });
 
   it('newly revealed = visible but not yet seen', () => {
     let s = newSave();
-    expect(newlyRevealed(s)).toEqual(['gen-001']);
+    expect(newlyRevealed(s, ALL)).toEqual(['gen-001']);
     s = markSeenOnMap(s, ['gen-001']);
-    expect(newlyRevealed(s)).toEqual([]);
+    expect(newlyRevealed(s, ALL)).toEqual([]);
     s = recordVictory(s, 'gen-001', 1, 1).save;
-    expect(newlyRevealed(s)).toEqual(['gen-002']);
+    expect(newlyRevealed(s, ALL)).toEqual(['gen-002']);
     expect(markSeenOnMap(s, ['gen-001'])).toBe(s);
     s = markSeenOnMap(won(...BEGINNINGS), BEGINNINGS);
-    expect(newlyRevealed(s)).toEqual(['gen-019', 'gen-031', 'gen-052']);
+    expect(newlyRevealed(s, ALL)).toEqual(['gen-019', 'gen-031', 'gen-052']);
   });
 
   it('draws in one new location or every path of a fork, but not bigger jumps', () => {
@@ -221,14 +226,14 @@ describe('reveal rules', () => {
   });
 
   it('puts the hero at the furthest open location, or at the fork while choosing', () => {
-    expect(focusNode(newSave()).id).toBe('gen-001');
-    expect(focusNode(won('gen-001', 'gen-002')).id).toBe('gen-003');
-    expect(focusNode(won(...BEGINNINGS)).id).toBe('gen-011');
-    expect(focusNode(won(...BEGINNINGS, 'gen-019', 'gen-020')).id).toBe('gen-021');
+    expect(focusNode(newSave(), ALL).id).toBe('gen-001');
+    expect(focusNode(won('gen-001', 'gen-002'), ALL).id).toBe('gen-003');
+    expect(focusNode(won(...BEGINNINGS), ALL).id).toBe('gen-011');
+    expect(focusNode(won(...BEGINNINGS, 'gen-019', 'gen-020'), ALL).id).toBe('gen-021');
     // Babel done, Noah and Sodom both unstarted: the hero waits at the fork.
-    expect(focusNode(won(...BEGINNINGS, 'gen-031')).id).toBe('gen-011');
-    expect(focusNode(won(...BEGINNINGS, 'gen-052')).id).toBe('gen-053');
-    expect(focusNode(newSave(), true).id).toBe('gen-027');
+    expect(focusNode(won(...BEGINNINGS, 'gen-031'), ALL).id).toBe('gen-011');
+    expect(focusNode(won(...BEGINNINGS, 'gen-052'), ALL).id).toBe('gen-053');
+    expect(focusNode(newSave(), ALL, true).id).toBe('gen-027');
   });
 });
 
@@ -305,13 +310,13 @@ describe('side caves (Cave Run trials)', () => {
     expect(childrenOf('gen-008').map((n) => n.id)).toEqual(['gen-009']);
     const s = won(...BEGINNINGS.slice(0, 8));
     expect(open(s)).toEqual(['gen-009']);
-    expect(choosingPath(s)).toBe(false);
-    expect(focusNode(s).id).toBe('gen-009');
+    expect(choosingPath(s, ALL)).toBe(false);
+    expect(focusNode(s, ALL).id).toBe('gen-009');
   });
 
   it('is hidden until gen-008 is won, then open, then done once won; a loss changes nothing', () => {
     const state = (s: ReturnType<typeof newSave>, all = false) =>
-      trialStates(s, all).find((t) => t.id === cave.id)!.state;
+      trialStates(s, ALL, all).find((t) => t.id === cave.id)!.state;
     expect(state(newSave())).toBe('hidden');
     expect(state(newSave(), true)).toBe('open');
     const s = won(...BEGINNINGS.slice(0, 8));
@@ -328,7 +333,7 @@ describe('the Gospel of John: three maps', () => {
     expect(nodesOn('john-1').map((n) => n.id)).toEqual(ids(1, 34));
     expect(nodesOn('john-2').map((n) => n.id)).toEqual(ids(35, 67));
     expect(nodesOn('john-3').map((n) => n.id)).toEqual(ids(68, 102));
-    expect(ids(1, 102).filter((id) => !isBuilt(id))).toEqual([]);
+    expect(ids(1, 102).filter((id) => !BUILD.isBuilt(id))).toEqual([]);
   });
 
   it('opens each map by winning the end of the one before, the first after Joseph', () => {
@@ -337,14 +342,14 @@ describe('the Gospel of John: three maps', () => {
       ['john-2', 'jhn-034'],
       ['john-3', 'jhn-067'],
     ] as const) {
-      expect(mapUnlocked(newSave(), map), map).toBe(false);
-      expect(mapUnlocked(won(last), map), map).toBe(true);
+      expect(mapUnlocked(newSave(), map, ALL), map).toBe(false);
+      expect(mapUnlocked(won(last), map, ALL), map).toBe(true);
     }
   });
 
   it('starts each map with only its first passage open', () => {
     const s = won('gen-168');
-    const states = nodeStates(s).filter((n) => n.id.startsWith('jhn-'));
+    const states = nodeStates(s, ALL).filter((n) => n.id.startsWith('jhn-'));
     expect(states.filter((n) => n.state === 'open').map((n) => n.id)).toEqual(['jhn-001']);
   });
 });

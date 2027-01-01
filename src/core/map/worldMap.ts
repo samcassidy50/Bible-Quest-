@@ -1,4 +1,4 @@
-import { NO_BOOKS, type LeftOutBooks } from '../content/hiddenBooks';
+import type { LeftOutBooks } from '../content/hiddenBooks';
 import type { SaveData } from '../progress/progress';
 import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads';
 
@@ -13,11 +13,10 @@ import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads'
  * earlier one is won (`opensAfter`): Joseph in Egypt opens at the end of the Noah path, and the
  * three maps of the Gospel of John (docs/john-plan.md) follow Joseph one after another.
  *
- * A map may list locations whose passages aren't written yet. Pass `built` to the reveal rules:
- * such a location shows as "coming soon" when it would otherwise be open.
- *
- * A hidden book's maps are listed here too. Pass the books this build leaves out (`leftOut`) to the
- * reveal rules: their maps and places are then absent, not even "coming soon".
+ * A map may list locations whose passages aren't written yet: such a location shows as "coming
+ * soon" when it would otherwise be open. A hidden book's maps are listed here too: in a build that
+ * leaves the book out, its maps and places are absent, not even "coming soon". The reveal rules must
+ * be given both facts about the build (BuildFacts).
  */
 export const WORLD_H = 720;
 
@@ -492,16 +491,24 @@ export function alwaysBefore(id: string): string[] | null {
   return out;
 }
 
+/** What the reveal rules need to know of this build; src/content/index.ts has the real one. */
+export interface BuildFacts {
+  /** The books it leaves out (core/content/hiddenBooks.ts). */
+  leftOut: LeftOutBooks;
+  /** Whether a location's passage is written. */
+  isBuilt(id: string): boolean;
+}
+
 /**
  * hidden until the passage it forks off is won (or `unlockAll`); open after that; done once the
  * cave has been won. A lost run changes nothing: the cave stays open to try again.
  */
 export function trialStates(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
-  leftOut = NO_BOOKS,
 ): { id: string; state: Exclude<NodeState, 'soon'> }[] {
-  return TRIAL_NODES.filter((n) => !isLeftOut(n.map, leftOut)).map((n) => {
+  return TRIAL_NODES.filter((n) => !isMapLeftOut(n.map, build)).map((n) => {
     if ((save.trials[n.id]?.wins ?? 0) > 0) return { id: n.id, state: 'done' as const };
     if (unlockAll || n.after in save.completed) return { id: n.id, state: 'open' as const };
     return { id: n.id, state: 'hidden' as const };
@@ -509,7 +516,7 @@ export function trialStates(
 }
 
 /** True when a map belongs to a book this build leaves out. */
-function isLeftOut(map: MapId, leftOut: LeftOutBooks): boolean {
+function isMapLeftOut(map: MapId, { leftOut }: BuildFacts): boolean {
   return leftOut.has(worldMap(map).book);
 }
 
@@ -520,17 +527,17 @@ function isLeftOut(map: MapId, leftOut: LeftOutBooks): boolean {
 export function mapUnlocked(
   save: SaveData,
   map: MapId,
+  build: BuildFacts,
   unlockAll = false,
-  leftOut = NO_BOOKS,
 ): boolean {
-  if (isLeftOut(map, leftOut)) return false;
+  if (isMapLeftOut(map, build)) return false;
   const opens = worldMap(map).opensAfter;
   return unlockAll || !opens || opens in save.completed;
 }
 
 /** The maps the player can visit, in order. */
-export function unlockedMaps(save: SaveData, unlockAll = false, leftOut = NO_BOOKS): MapId[] {
-  return MAP_IDS.filter((m) => mapUnlocked(save, m, unlockAll, leftOut));
+export function unlockedMaps(save: SaveData, build: BuildFacts, unlockAll = false): MapId[] {
+  return MAP_IDS.filter((m) => mapUnlocked(save, m, build, unlockAll));
 }
 
 /**
@@ -540,33 +547,23 @@ export function unlockedMaps(save: SaveData, unlockAll = false, leftOut = NO_BOO
  */
 export type NodeState = 'done' | 'open' | 'soon' | 'hidden';
 
-/** Whether a location's passage exists (content decides; everything counts as built by default). */
-export type IsBuilt = (id: string) => boolean;
-const ALL_BUILT: IsBuilt = () => true;
-
 /** The state of every location, except those of books left out. */
 export function nodeStates(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
-  built: IsBuilt = ALL_BUILT,
-  leftOut = NO_BOOKS,
 ): { id: string; state: NodeState }[] {
-  return MAP_NODES.filter((n) => !isLeftOut(n.map, leftOut)).map((n) => {
+  return MAP_NODES.filter((n) => !isMapLeftOut(n.map, build)).map((n) => {
     if (n.id in save.completed) return { id: n.id, state: 'done' as const };
-    const reachable = n.after ? n.after in save.completed : mapUnlocked(save, n.map);
+    const reachable = n.after ? n.after in save.completed : mapUnlocked(save, n.map, build);
     if (!unlockAll && !reachable) return { id: n.id, state: 'hidden' as const };
-    return { id: n.id, state: built(n.id) ? ('open' as const) : ('soon' as const) };
+    return { id: n.id, state: build.isBuilt(n.id) ? ('open' as const) : ('soon' as const) };
   });
 }
 
 /** Visible locations the player hasn't seen appear yet (they get the reveal animation). */
-export function newlyRevealed(
-  save: SaveData,
-  unlockAll = false,
-  built?: IsBuilt,
-  leftOut = NO_BOOKS,
-): string[] {
-  return nodeStates(save, unlockAll, built, leftOut)
+export function newlyRevealed(save: SaveData, build: BuildFacts, unlockAll = false): string[] {
+  return nodeStates(save, build, unlockAll)
     .filter((n) => n.state !== 'hidden' && !save.seenOnMap.includes(n.id))
     .map((n) => n.id);
 }
@@ -587,11 +584,11 @@ export function revealsToAnimate(fresh: readonly string[]): string[] {
  */
 export function focusNode(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
   map: MapId = 'genesis',
-  built?: IsBuilt,
 ): MapNode {
-  const states = new Map(nodeStates(save, unlockAll, built).map((s) => [s.id, s.state]));
+  const states = new Map(nodeStates(save, build, unlockAll).map((s) => [s.id, s.state]));
   const here = nodesOn(map);
   const open = here.filter((n) => states.get(n.id) === 'open');
   const visible = here.filter((n) => states.get(n.id) !== 'hidden');
@@ -606,8 +603,13 @@ export function focusNode(
 }
 
 /** True while the player stands at a fork on this map with no path started yet. */
-export function choosingPath(save: SaveData, unlockAll = false, map: MapId = 'genesis'): boolean {
-  const fork = focusNode(save, unlockAll, map);
+export function choosingPath(
+  save: SaveData,
+  build: BuildFacts,
+  unlockAll = false,
+  map: MapId = 'genesis',
+): boolean {
+  const fork = focusNode(save, build, unlockAll, map);
   const kids = childrenOf(fork.id);
   return (
     fork.id in save.completed && kids.length > 1 && kids.every((k) => !(k.id in save.completed))
@@ -619,14 +621,9 @@ export function choosingPath(save: SaveData, unlockAll = false, map: MapId = 'ge
  * opened (by winning, not by `unlockAll`) that has a playable location, so a map whose passages
  * are all still coming soon doesn't take over, and debug unlocking doesn't move the start.
  */
-export function startMap(
-  save: SaveData,
-  unlockAll = false,
-  built?: IsBuilt,
-  leftOut = NO_BOOKS,
-): MapId {
-  const states = new Map(nodeStates(save, unlockAll, built, leftOut).map((s) => [s.id, s.state]));
-  const playable = unlockedMaps(save, false, leftOut).filter((m) =>
+export function startMap(save: SaveData, build: BuildFacts, unlockAll = false): MapId {
+  const states = new Map(nodeStates(save, build, unlockAll).map((s) => [s.id, s.state]));
+  const playable = unlockedMaps(save, build).filter((m) =>
     nodesOn(m).some((n) => states.get(n.id) === 'open' || states.get(n.id) === 'done'),
   );
   return playable[playable.length - 1] ?? 'genesis';
@@ -636,15 +633,15 @@ export function startMap(
 export function signpostsOn(
   save: SaveData,
   map: MapId,
+  build: BuildFacts,
   unlockAll = false,
-  leftOut = NO_BOOKS,
 ): WorldMap[] {
   return WORLD_MAPS.filter(
     (m) =>
       m.opensAfter &&
       m.signpost &&
       mapNode(m.opensAfter)?.map === map &&
-      mapUnlocked(save, m.id, unlockAll, leftOut),
+      mapUnlocked(save, m.id, build, unlockAll),
   );
 }
 
