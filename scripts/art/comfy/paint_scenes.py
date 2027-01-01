@@ -73,7 +73,7 @@ COLUMNS = ('Replace everything behind the front row of columns or pillars by one
            'pillars themselves, the beams on top of them, the throne, furniture, jars, hanging banners, lamps, fires and '
            'the whole floor stay exactly the same, in exactly the same place. Clean sharp edges against the magenta. No '
            'gradient, no glow.')
-INDOORS = {'palace', 'prison'}
+INDOORS = {'palace', 'prison', 'upper-room'}
 KEEP = ' Keep everything else exactly the same, including the painting style.'
 
 

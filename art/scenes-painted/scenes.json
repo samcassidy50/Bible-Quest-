@@ -276,5 +276,408 @@
   },
   "gen-168": {
     "text": "The land of Goshen after rain in clear warm morning light: green fields full of flowers, the small stone and thatch house with an open door, palm trees, a shining canal, white clouds with broad golden sunbeams. Lush green grass with flowers in front. Peaceful and hopeful."
+  },
+  "jhn-001": {
+    "text": "Before anything was made: a deep, still, endless darkness of black and midnight blue, and in the middle of it one wide, soft, misty white-gold glow with no edge and no disc, like light through fog, which the darkness does not cover. Nothing else exists yet: no land, no hills, no sea, no stars. In front, a smooth, flat, dark level floor of shadow, faintly touched with gold.",
+    "plainSky": 70,
+    "weather": "The sky holds nothing at all except darkness and one soft misty glow: no round shape, no disc, no clouds. ",
+    "note": "Before creation: the front is only a smooth dark floor to stand on, not land or water."
+  },
+  "jhn-002": {
+    "text": "The last of the night just before sunrise: deep blue darkness and a few fading stars on the left, and on the right a clear band of pale gold light growing behind dark violet hills. A tiny village far away lies in shadow with its doors shut and its windows dark. Dark brown earth with small stones and dewy grass in front.",
+    "plainSky": 70,
+    "weather": "The sun has not risen yet: a smooth, clear sky, dark on the left and glowing softly at the horizon on the right. No sun, no moon, no clouds. "
+  },
+  "jhn-003": {
+    "text": "A glorious sunrise: a great golden sun standing just above soft violet and rose hills, the whole sky warm with gold and peach and the night quite gone. A tiny village of small stone houses nestles among the hills far away, its doors open and its windows glowing. Warm golden-brown earth with fresh grass and small white flowers in front."
+  },
+  "jhn-004": {
+    "text": "The wilderness by the river Jordan at hot midday: bare tan hills under a strong blue sky, the narrow blue-green river far behind among tall reeds and willow trees, and a rough, straight, stony track leading away through the dry hills. Dry, flat, sandy earth with thin tufts of grass and a few thorny weeds in front."
+  },
+  "jhn-005": {
+    "text": "The river Jordan on a fresh, calm morning: silvery water shining softly far behind between green reeds and leafy willows, thin white mist low over the banks, pale gold hills, and a clean light blue sky with one wide bright opening between soft white clouds. Level green grass with dew and small white flowers in front."
+  },
+  "jhn-006": {
+    "text": "The river Jordan late in the afternoon: a low warm sun, long soft shadows from the willow trees, the quiet river shining like honey far behind the reeds, and a small simple stone house with an open door and a path to it among the trees. Trodden grass and a pale, level dirt path in front."
+  },
+  "jhn-007": {
+    "text": "A big old fig tree with broad green leaves and ripe figs, standing on the grassy shore of the Sea of Galilee on a bright spring morning, cool shade under its branches. Behind it the blue lake, a little fishing town of stone houses on the far shore, and white clouds parting around clear blue sky. Level green grass with small yellow flowers in front."
+  },
+  "jhn-008": {
+    "text": "The village of Cana dressed for a wedding in the golden early evening: small pale stone houses joined by garlands of leaves and bright flowers, little oil lamps glowing in the doorways, a long table with cups and bowls, and six very large stone water jars in a row by a wall. Warm, swept, level earth with a few flower petals in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-009": {
+    "text": "The great outer court of Herod's temple on a busy spring morning, turned into a market: wooden tables with little heaps of silver coins, wicker dove cages and low animal pens with straw, all small along the foot of a long pale colonnade. The white and gold temple rises behind under a clear blue sky. Wide, level, pale stone paving with a few dropped coins in front."
+  },
+  "jhn-010": {
+    "text": "The same temple court in the quiet heat of the afternoon, the market cleared away: a long pale colonnade with one end still being built, with wooden scaffolding, ropes and neat stacks of huge cut white stones, and the finished white and gold temple shining high behind it. Warm blue sky. Level pale paving with a little stone dust in front."
+  },
+  "jhn-011": {
+    "text": "Jerusalem late at night under a round silver moon: a street of low stone houses in deep blue shadow climbing to the dark city gate, one small window glowing with warm lamplight, and palm trees bending in a soft night wind with a few leaves blowing. Smooth, level, moonlit blue-grey paving stones in front. Quiet and secret, but not scary.",
+    "guideSky": "gethsemane",
+    "weather": "It is night: a dark blue sky with a soft round moon, small stars and one or two thin clouds. No sun. "
+  },
+  "jhn-012": {
+    "text": "Jerusalem in the deepest hour of the night, the moon gone down: a huge sky crowded with bright stars over sleeping flat-roofed houses and the tall dark city gate, and one clay oil lamp burning on a low table on a flat rooftop, warm gold in all the blue. Level dark blue paving stones with a faint golden shine in front.",
+    "guideSky": "gethsemane",
+    "plainSky": 70,
+    "weather": "It is night: a clear dark blue sky with many small stars. No sun, no moon, no clouds. "
+  },
+  "jhn-013": {
+    "text": "Day breaking over a wide hill country: on the left deep blue night and dark hollows still full of shadow, and on the right a big, soft, golden sun lifting over rose-coloured hills. One pale winding path far away climbs out of the shadow into the light, past olive trees and open wild flowers. Level brown earth turning to sunlit green grass in front."
+  },
+  "jhn-014": {
+    "text": "Enon, a green place of many springs on a bright early summer morning: clear pools and little streams shining far behind among thick reeds, date palms and pink oleander bushes, soft green hills and a cheerful blue sky with a few small white clouds. Fresh, level green grass with pink and yellow flowers in front."
+  },
+  "jhn-015": {
+    "text": "The river Jordan country after sunset beneath an enormous clear sky, deep violet at the top and soft apricot at the horizon, with one bright evening star high above everything. Low dark hills, small black willows and the thin river far behind holding the last pink light. Level, dusky, blue-green grass and bare earth in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sun has already set: a smooth, clear evening sky, darker at the top and glowing softly at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-016": {
+    "text": "Jacob's old stone well at noon in Samaria: a low round wall of worn stones under a simple wooden frame, a high hot sun in a clear blue sky, short shadows, olive trees, and a dusty road leading to the small white town of Sychar far away on a hillside. Dry, level, pale earth with yellow grass in front."
+  },
+  "jhn-017": {
+    "text": "Jacob's well in the still heat just after noon: a clay water jar and a long coiled rope resting on its worn stone rim, the deep dark mouth of the well, one leafy olive tree giving cool green shade, and a few small ferns growing between its damp stones. Hazy pale sky with soft white clouds. Level golden-brown earth with dry grass in front."
+  },
+  "jhn-018": {
+    "text": "Jacob's well at the foot of a great mountain in the early afternoon: the broad, rounded, green and grey mountain rises high behind the little stone well, with slow cloud shadows on its slopes and old grey stones on its top, and a wide, gentle blue sky. A clay water jar stands by the well. Level dry grass with small blue flowers in front."
+  },
+  "jhn-019": {
+    "text": "Wide fields of ripe grain, pale gold and almost white, rippling in a light breeze all the way to the hills in the clear light of the afternoon. Jacob's stone well stands among them with a clay water jar left behind beside it, and a path runs through the grain to a small white town far away. Level golden stubble and brown earth in front."
+  },
+  "jhn-020": {
+    "text": "The countryside of Sychar on a happy, glowing evening: the sun low in a pink and gold sky, the small white town on its hill with its gate wide open and many warm lamps in its windows, a well-trodden path from the town to Jacob's stone well, and golden fields between. Level, soft brown earth with warm golden grass in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-021": {
+    "text": "The village of Cana on a plain working day, just after noon: quiet pale stone houses with no garlands, lines or decorations, an open blue door, six old stone water jars by a wall, and a long white road winding down between green hills toward a far glimpse of the blue lake. Clear, hopeful blue sky. Level, dusty, sunlit earth in front."
+  },
+  "jhn-022": {
+    "text": "The pool of Bethesda by the Sheep Gate in Jerusalem on a clear morning: small and far back, a still blue-green pool with stone edges, and around it five covered porches with pale columns and tiled roofs, empty straw sleeping mats lying in their shade. The tall stone city gate stands behind. Wide, level, sandy-gold paving stones in front."
+  },
+  "jhn-023": {
+    "text": "A quiet corner of the temple courts at noon on the day of rest: a long pale colonnade with cool blue shade between its columns, a rolled-up straw sleeping mat leaning against one column, the white and gold temple behind under a cloudless, deep blue sky. No stalls and no tools. Clean, level, very bright stone paving in front."
+  },
+  "jhn-024": {
+    "text": "The temple courts in the mild light of the middle of the afternoon: a long colonnade of warm cream stone with gold trim, one tall pair of golden doors standing open in the temple behind it, green vine leaves carved along the top of the wall, and big, soft white clouds sailing high in a blue sky. Level, warm cream paving stones in front."
+  },
+  "jhn-025": {
+    "text": "The temple courts at sunset: pale columns turned rose and amber, long violet shadows, the gold trim of the temple burning with the last light, and a single bronze lamp on a tall stand, its small flame shining clear in the shade of the colonnade. Orange and lilac sky. Level paving stones in soft rose light in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-026": {
+    "text": "The temple courts in blue twilight, just before night: a long colonnade with a row of small oil lamps glowing between the columns, and under them a low wooden reading table with many closed, rolled-up scrolls and a tall clay scroll jar. The temple is a soft pale shape behind, with a violet-blue sky. Level blue-grey paving with faint lamplight in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sun has already set: a smooth, clear evening sky, darker at the top and glowing softly at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-027": {
+    "text": "A high green hillside above the Sea of Galilee on a spring afternoon: thick new grass everywhere, red and purple wild flowers, the blue lake below with little sails far away, soft green mountains beyond, and by a rock one small woven basket with five round barley loaves and two little fish. Bright sky. Level, lush, short grass in front."
+  },
+  "jhn-028": {
+    "text": "The same green hillside above the Sea of Galilee in the golden light of early evening: twelve big woven baskets full of broken pieces of bread, standing in a row at the edge of the grass, the calm lake shining gold below, and one high, lonely mountain in soft purple shadow behind. Level grass, pressed flat and sprinkled with a few crumbs, in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-029": {
+    "text": "The Sea of Galilee on a wild, windy night: big dark blue waves with white foam, torn clouds racing past a pale moon, black hills on the far shore, and one small wooden fishing boat with its sail down and its oars out, riding high on a wave far away. In front, flat, level, dark wet shore stones washed smooth.",
+    "weather": "It is night: a dark, stormy blue sky with wind-torn clouds and a pale, soft moon. No sun, no lightning, no rain. ",
+    "note": "The guide's ground is water; the text asks for wet shore stones so that fighters have land to stand on, as in gen-023."
+  },
+  "jhn-030": {
+    "text": "The shore of the Sea of Galilee early the next morning, washed clean after the storm: smooth, pale blue water under a fresh peach and blue sky, thin mist, several small wooden boats pulled up in a row with their sails folded, and the grey stone houses of Capernaum farther along the shore. Level damp grass and smooth sand in front."
+  },
+  "jhn-031": {
+    "text": "The green shore at Capernaum on a clear, sunny late morning: a flat stone with a white cloth and a few round golden loaves of bread on it, beside a shady tree, sparkling deep blue water behind with two far-off sails, and fishing nets drying on a wooden rack. Level, bright green grass with daisies in front."
+  },
+  "jhn-032": {
+    "text": "The lakeside at Capernaum at midday under a high, thin veil of cloud: soft, shadowless, pearly light, a silver-grey lake without a ripple, pale hills, and a strip of ripe golden barley by the shore with a round stone mill and a clay flour jar beside it. Level, muted green grass with bare patches of earth in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by soft, even, pale grey clouds. No sun, no blue sky, no rain. "
+  },
+  "jhn-033": {
+    "text": "Capernaum in the warm afternoon: a small, plain synagogue of dark grey stone with a few simple columns and an open wooden door, standing by the lake among low stone houses and palm trees, the deep blue water behind it and tall white clouds piled up over the far hills. Level, trodden earth and short grass in front."
+  },
+  "jhn-034": {
+    "text": "The shore of the Sea of Galilee after sunset: a long empty road winding away over darkening hills, many footprints in its dust, the lake smooth and violet under a soft orange and purple sky, and one small boat resting on the shore with a warm lantern burning at its bow. Level, dusky blue-green grass and soft earth in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sun has already set: a smooth, clear evening sky, darker at the top and glowing softly at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-035": {
+    "text": "The Sea of Galilee on a dry, golden day in early autumn: yellow-brown hills, a low, soft sun in a hazy sky, deep blue water, vines with reddening leaves, and by a stone wall a walking stick, a packed travel bag and a tied bundle of leafy palm branches ready for the feast. Level, dry, straw-coloured grass with fallen leaves in front."
+  },
+  "jhn-036": {
+    "text": "The temple courts on a mild autumn morning in the middle of the Feast of Booths: little shelters roofed with green palm and willow branches standing along the foot of the long pale colonnade, hung with yellow citrons and red pomegranates, the white and gold temple behind, and a soft blue sky. Level pale paving with a few green leaves in front."
+  },
+  "jhn-037": {
+    "text": "The temple courts at hard, bright noon during the autumn feast: dazzling white columns with sharp, dark shade between them, two flat stone tablets without any marks standing in an alcove, a bronze pair of weighing scales on a small table, and dry palm branches tied to the columns. A hot, deep blue sky. Level, sun-bleached paving in front."
+  },
+  "jhn-038": {
+    "text": "The temple courts on a restless, windy autumn afternoon: heavy blue-grey clouds filling the sky, leafy shelters by the colonnade with their palm branches blowing, loose leaves whirling, the gold trim of the temple dull against the grey, and a dark, open gateway in the wall. Level, cool grey paving with scattered willow leaves in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by heavy, soft, blue-grey clouds. No sun, no rain, no lightning. "
+  },
+  "jhn-039": {
+    "text": "The temple courts on the last and greatest day of the feast, fresh after a night of rain: clean shining columns, a large golden water pitcher on a stone stand beside a wide basin brimming with clear water, leafy green shelters sparkling with drops, and a brilliant washed blue sky with small white clouds. Level, damp, softly shining paving in front."
+  },
+  "jhn-040": {
+    "text": "Jerusalem at nightfall at the end of the autumn feast: little shelters of drying palm branches on the flat roofs and in the street, warm lamps lit in some windows while other houses are dark, the street dividing in two before the tall city gate, and a deep orange and indigo sky. Level, dusky brown paving with fallen leaves in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sun has already set: a smooth, clear evening sky, darker at the top and glowing softly at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-041": {
+    "text": "The temple courts very early in the morning, empty and hushed: pale columns in cool lilac shade, the first pink light touching only the golden roof edge of the temple, the dark ridge of the Mount of Olives with its small trees low in the distance, and a few rough stones lying dropped by the wall. Level, dusty, pale rose paving in front.",
+    "guideSky": "garden-tomb",
+    "plainSky": 70,
+    "weather": "The sun has not risen yet: a smooth, clear dawn sky, glowing softly at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-042": {
+    "text": "The temple treasury court just after sunrise: a row of wooden offering chests with trumpet-shaped bronze tops along the foot of the colonnade, hanging oil lamps still shining in the deep blue shade behind the columns, and a round, warm sun low beside the temple in a yellow and pale blue sky. Level, golden-lit paving stones in front.",
+    "guideSky": "garden-tomb"
+  },
+  "jhn-043": {
+    "text": "A high part of the temple courts at midday: a broad, low flight of pale steps at the foot of the scenery, leading up from a shaded lower porch to a bright upper colonnade, and the white and gold temple high above it, reaching into an immense, clear, light blue sky with one thin feather of cloud. Level, cool, pale grey paving in front."
+  },
+  "jhn-044": {
+    "text": "The temple courts in the early afternoon by a great gateway standing wide open: beyond it a sunny view of green hills, olive trees and a free, winding road, and beside it an old, opened iron shackle and a short broken chain lying by the wall. Pale columns, fresh blue sky with light clouds. Level, sunny, cream paving in front."
+  },
+  "jhn-045": {
+    "text": "A stern, shadowy side of the temple courts late in the afternoon: thick, heavy columns of grey-gold stone, tall bronze doors shut tight, deep violet shade in the porch, and low, slate-coloured clouds over the temple with a thin strip of dull yellow light at the horizon. Level, cold, blue-grey paving stones in front.",
+    "plainSky": 70,
+    "weather": "The sky is covered by low, soft, slate-grey clouds, with a thin strip of dull yellow light along the horizon. No sun, no rain, no lightning. "
+  },
+  "jhn-046": {
+    "text": "The temple courts as night falls: the colonnade dark blue against a deep violet sky with the first countless stars above and a thread of gold at the horizon, heaps of rough builders' stones by the wall, a few burning torches, and a small side gate standing open to the quiet street. Level, dark blue paving with a little torchlight in front.",
+    "guideSky": "gethsemane",
+    "plainSky": 70,
+    "weather": "Night is falling: a clear, deep violet sky with many small stars and a thread of gold at the horizon. No sun, no moon, no clouds. "
+  },
+  "jhn-047": {
+    "text": "The pool of Siloam in Jerusalem on a bright morning: small and far back, a clear turquoise pool with broad stone steps going down into it, pale walls and palm trees around it, stone houses climbing the hill to the city gate, and a sparkling clean blue sky. Level, sandy-gold paving with a little patch of damp brown earth in front."
+  },
+  "jhn-048": {
+    "text": "An ordinary neighbourhood street in Jerusalem in the sunny early afternoon: close, friendly stone houses with coloured cloths drying on the roofs, open doors, pots of herbs, and by one doorstep a worn old mat, a wooden begging bowl and a walking stick, left behind. The city gate stands at the end. Level, warm, honey-coloured paving in front."
+  },
+  "jhn-049": {
+    "text": "Jerusalem on a grey, uneasy late afternoon: a street of stone houses with shutters closed and doors half shut, one small old house with a single dim lamp, still palm trees, and the city gate pale in the flat light. All the colours are soft and dull, except one little pot of bright blue flowers by a door. Level, grey-brown paving in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by soft, even, pale grey clouds. No sun, no blue sky, no rain. "
+  },
+  "jhn-050": {
+    "text": "Outside a closed porch of the temple courts on a cold, gloomy evening: tall wooden doors bolted shut between pale columns turned blue-grey, one torch burning on the wall, a worn walking stick lying at the foot of the steps, and dark clouds hanging low over the temple roof. Wide, empty, level paving stones, cold and blue, in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by heavy, soft, blue-grey clouds. No sun, no rain, no lightning. "
+  },
+  "jhn-051": {
+    "text": "Jerusalem in clear, glowing evening light after the clouds have gone: the stone houses and the city gate shining gold and rose, every window bright, fresh green palms, a doorway with flowering vines, and a low, warm sun in a wide sky of gold, pink and soft violet. Level, golden paving stones with long gentle shadows in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-052": {
+    "text": "Green pasture early on a fresh bright morning: a low round sheep pen of piled grey stones with its one wooden gate standing wide open, white sheep small and far away wandering out over the sunny hills, olive trees, dew on the grass, a clear pale blue sky. Short fresh green grass with tiny white flowers in front.",
+    "guideSky": "jordan"
+  },
+  "jhn-053": {
+    "text": "The sheep pen at sunset: white sheep lying safe and close together behind the low stone wall, the wooden gate shut, a shepherd's tall crooked staff leaning against it, and far off a dark line of wild thorny woods under the violet hills. A warm rose and peach sky. Soft green grass in long evening shade in front."
+  },
+  "jhn-054": {
+    "text": "Solomon's Porch at the temple on a cold winter day: a long row of tall pale stone columns with deep blue-grey shade behind them, the white temple with its gold trim rising above, a few dry brown leaves blown against the columns, a pale grey sky. Cool, damp, pale stone paving in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by soft, even grey cloud with a pale, gentle brightness behind it: no round sun. "
+  },
+  "jhn-055": {
+    "text": "The temple courts in a hard, cold winter sunset: the long row of pale columns turned rose and orange on one side and dark violet on the other, the gold trim of the temple burning bright, a small heap of rough loose stones lying at the foot of one column. Uneasy and empty. Pale paving with long shadows in front.",
+    "guideSky": "sheepfold"
+  },
+  "jhn-056": {
+    "text": "The quiet far side of the river Jordan in full clear daylight: the blue river shining between tall green reeds and leafy willow trees, a few smooth stepping stones at its edge, dry golden hills far behind under a wide bright sky. Everything sharp and sunny, with small short shadows. Green grass with patches of sandy earth in front."
+  },
+  "jhn-057": {
+    "text": "The river Jordan at sunrise, a day to set out: thin white mist over the still water and the reeds, dark willow trees, and beyond the river a pale empty road winding up into steep, bare violet hills towards Judea. A peach and lilac sky. Dewy grass and bare sandy earth in front.",
+    "guideSky": "garden-tomb"
+  },
+  "jhn-058": {
+    "text": "The village of Bethany on a bright, still afternoon: small flat-roofed stone houses among olive trees, one house with its door open, and at the side the great pale rock with its cave tomb shut tight by a heavy round stone. Fresh spring flowers grow by the rock. Blue sky. Grass and a pale dirt road in front."
+  },
+  "jhn-059": {
+    "text": "The village of Bethany under a soft grey sky, hushed and sad: stone houses with their shutters closed, olive trees with drooping silver leaves, the great rock with its cave tomb shut by a heavy round stone in blue-grey shade, small wilted flowers laid beside it. Muted green grass and damp earth in front.",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by soft, even grey cloud with a pale, gentle brightness behind it: no round sun. "
+  },
+  "jhn-060": {
+    "text": "The tomb at Bethany just opened: the heavy round stone is rolled away to one side of the great pale rock, and the cave's dark doorway stands wide open with sunlight warm on its edge. Olive trees with bright leaves, stone houses far off, clear golden afternoon light after a grey day. Grass with a fresh track of bare earth in front."
+  },
+  "jhn-061": {
+    "text": "Jerusalem at night, full of whispers: crowded dark stone houses, the two square towers of the city gate black against a deep blue sky, every window dark except one high window glowing orange where a meeting goes on late. Cold blue shadows in the narrow lanes. A wide, empty street of worn stone in front.",
+    "guideSky": "gethsemane",
+    "plainSky": 70,
+    "weather": "The sky is a deep clear night blue with small soft stars: no sun, no moon. "
+  },
+  "jhn-062": {
+    "text": "Bethany at supper time, just after sunset: one stone house with its door wide open and warm golden lamplight inside, a small white perfume jar standing on a bench by the door, olive trees against a rose and violet sky, and far off the old rock tomb open and empty, its round stone rolled aside. Dusky grass and earth in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sky is one smooth, clear sweep of evening colour with a few thin clouds: no round sun, no moon. "
+  },
+  "jhn-063": {
+    "text": "Jerusalem on a joyful, sparkling spring morning: the great city gate standing wide open between its two square towers, tall green date palms, bright cloths hung over the walls of the flat-roofed houses, a blue sky with small white clouds. Golden stone road in front with a few green palm branches and leaves lying flat along it."
+  },
+  "jhn-064": {
+    "text": "Jerusalem in warm honey-coloured afternoon light, seen from a little field outside the walls: low stone houses and the city gate behind a narrow strip of tall ripe golden wheat, a woven basket of grain by a low wall. Calm and hopeful. Soft brown soil in front with a few scattered grains and small green shoots.",
+    "guideSky": "vineyard"
+  },
+  "jhn-065": {
+    "text": "Jerusalem late in the day under towering clouds: high in the middle the clouds open around a wide, soft, white-gold glow with no edge, while purple shadow already creeps up the stone houses and the towers of the city gate. Palm trees stand still. Worn golden street stones in front, half in light and half in shade.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "Great soft heaped clouds of cream, gold and violet fill the sky and part around one wide gentle glow: no round sun, no rays, no lightning. "
+  },
+  "jhn-066": {
+    "text": "The temple courts at nightfall, empty and cold: a long row of pale columns fading into deep blue shadow, tall doors shut behind them, the gold trim of the temple dull and dark, one small oil lamp left burning low at the foot of a column. A dark blue sky with the first stars. Blue-grey paving in front.",
+    "guideSky": "gethsemane",
+    "plainSky": 70,
+    "weather": "The sky is a deep clear night blue with small soft stars: no sun, no moon. "
+  },
+  "jhn-067": {
+    "text": "The temple courts at sunrise: fresh golden morning light spreads along the whole row of tall pale columns and chases the blue night out from between them, the temple's gold trim shining, its tall doors standing open. A clear apricot and lilac sky. Warm pale paving in front, clean and bright.",
+    "guideSky": "garden-tomb"
+  },
+  "jhn-068": {
+    "text": "An upstairs room as evening begins: the two arched windows still show a deep blue dusk with a last thread of rose, and the wall lamps are newly lit and bright. A low table is set for supper with bread and a cup, and beside it stand a wide clay basin of water, a tall jug and a long white towel. A clean, warm red-brown brick floor in front."
+  },
+  "jhn-069": {
+    "text": "An upstairs room at nightfall, neat and friendly: three steady golden wall lamps, dark blue windows with the first two or three stars, the clay basin and jug now set aside by the wall with a damp white towel folded over the rim, bright cushions drawn close round the low table with its bread. A warm red-brown brick floor in front."
+  },
+  "jhn-070": {
+    "text": "An upstairs room turned uneasy: a plain wooden door in the back wall stands wide open on a black, starry night, and the lamp flames beside it lean and flicker. On the low table a shallow bowl of sauce with one torn piece of bread beside it, one red cushion pushed out of the row. A red-brown brick floor in front with long shadows."
+  },
+  "jhn-071": {
+    "text": "An upstairs room gone quiet: the wooden door is shut again, one place at the low table is empty with its cushion left crooked, and the other cushions are gathered closer together. The lamps burn calm and amber, a round loaf lies broken in pieces to share, the windows are black-blue and full of stars. A warm red-brown brick floor in front."
+  },
+  "jhn-072": {
+    "text": "An upstairs room in gentle lamplight, its two arched windows wide and clear: through them a hillside of many small homes, each with a tiny golden window, climbs under a sky of bright stars. A walking staff and a pair of sandals rest by the wall, the low table holds bread and a cup. A smooth red-brown brick floor in front."
+  },
+  "jhn-073": {
+    "text": "An upstairs room lit from the middle: one large clay lamp on a tall stand beside the low table glows so warm and golden that the small wall lamps look pale, and the whole brick wall shines softly amber. A clay cup and a dish of olives on the white cloth, deep blue starry windows. A red-brown brick floor with a soft amber shine in front."
+  },
+  "jhn-074": {
+    "text": "An upstairs room with a fresh night breeze coming in: thin white curtains lift softly at the two arched windows, clear stars behind them, and the lamp flames stand tall and bright. Blue and green cushions lie round the low table, a pitcher of water and a little olive branch stand on it. A clean red-brown brick floor in front."
+  },
+  "jhn-075": {
+    "text": "An upstairs room as supper ends, deeply peaceful: lamps burned down to half, soft blue starlight on the walls, the low table cleared to a few crumbs and an empty cup, cushions pushed back as if everyone has just stood up, and the wooden door in the back wall standing open onto a quiet lamplit stair. A plain red-brown brick floor in front."
+  },
+  "jhn-076": {
+    "text": "A vineyard at night under a big full moon: long tidy rows of strong old vines, their leaves edged with silver, heavy with bunches of dark purple grapes, a stone watchtower small on the hill, and a little pile of dry cut branches at the end of one row. Calm and clear. Dark soft earth and short grass in front.",
+    "guideSky": "gethsemane",
+    "weather": "The sky is a clear deep blue night with small soft stars and one full silver moon: no sun. "
+  },
+  "jhn-077": {
+    "text": "A vineyard on a warm, friendly moonlit night: two rows of vines grow together overhead into a leafy arch hung with full grapes, a small clay lamp glows golden on a flat stone beneath it, and baskets of picked grapes stand close side by side. Soft moonlit hills behind. Mossy grass with warm lamplight on it in front.",
+    "guideSky": "gethsemane",
+    "weather": "The sky is a clear deep blue night with small soft stars and one full silver moon: no sun. "
+  },
+  "jhn-078": {
+    "text": "The edge of a vineyard on a windy, darker night: torn clouds slide across the sky, vines bend and lose a few leaves, a hedge of sharp thorn bushes presses against the low stone wall, yet the vines hold fast to their posts and one small light burns in the far watchtower. Bare dark earth with blown leaves in front.",
+    "guideSky": "gethsemane",
+    "plainSky": 70,
+    "weather": "Long ragged dark blue clouds cover most of the night sky, with a dim silver brightness behind them: no sun, no lightning. "
+  },
+  "jhn-079": {
+    "text": "An upstairs room late at night: one of the wall lamps has gone out with its corner in deep blue shadow, the other two burn low and orange. The arched windows are dark with hardly a star, grey cloaks lie folded on a bench, the low table is bare but for one clay cup. Hushed and heavy. A dim red-brown brick floor in front."
+  },
+  "jhn-080": {
+    "text": "An upstairs room, half in sadness and half in joy: the left side lies in cool blue shadow with a burned-out lamp, the right side glows rosy gold from a lamp freshly filled and burning high. One very bright star shines in the window on the right, and a clay jar of small white spring flowers stands on the table. A red-brown brick floor in front, cool on the left and warm on the right."
+  },
+  "jhn-081": {
+    "text": "An upstairs room in the deep of night, brave and steady: cushions scattered far apart across the back of the room, the side lamps out, and one strong, tall flame in the middle standing quite still and lighting the bricks around it deep gold. Dark clouds in one window, clear stars in the other. A strong, plain red-brown brick floor in front."
+  },
+  "jhn-082": {
+    "text": "An upstairs room near midnight, still and solemn: the full moon stands large and white in one tall arched window, the other is crowded with stars, and soft silver-blue light lies over the wall, stronger than the last tiny lamp flames. The low table is pushed back with its white cloth folded. A cool, moonlit red-brown brick floor in front."
+  },
+  "jhn-083": {
+    "text": "An upstairs room safe and close in the late night: wooden shutters are drawn over the two arched windows with only thin blue lines of night between the boards, the heavy door is shut, and a row of little clay lamps along a low shelf keeps the whole wall softly golden. Warm wool blankets lie on the cushions. A snug red-brown brick floor in front."
+  },
+  "jhn-084": {
+    "text": "An upstairs room at the very end of the night's supper: many little clay lamps stand close together on the low table, and their flames make one wide golden glow. The cushions are stacked neatly, the bench and pegs are empty of cloaks, the door is half open, and the full moon is sinking past the edge of one window. A swept red-brown brick floor in front."
+  },
+  "jhn-085": {
+    "text": "An old olive garden under the full moon: thick twisted trunks and silver leaves, black shadows between them, and far behind, a winding line of small orange torches and lanterns shining through the trees from the foot of the sleeping city. Cold blue light, a held breath. Dark grass with flat stones and fallen olive leaves in front.",
+    "weather": "The sky is a clear deep blue night with small soft stars and one full silver moon: no sun. "
+  },
+  "jhn-086": {
+    "text": "The stone courtyard of a great house in the cold middle of the night: dark arches round it, a heavy wooden door standing ajar, iron baskets of red glowing coals with small low flames that warm only the nearest stones. Frosty stars in a black-blue sky. Grey paving in front with a little red firelight.",
+    "weather": "The sky is a deep clear night blue with small soft stars: no sun, no moon. "
+  },
+  "jhn-087": {
+    "text": "The stone courtyard of a great house in the last hour before daybreak: the coals have sunk to dull red under grey ash, the arches are dim and empty, and a small rooster stands dark on top of the far wall against the first thin line of pale gold. The night is fading from violet to blue. Cold grey paving with faint light in front.",
+    "guideSky": "light",
+    "plainSky": 70,
+    "weather": "The sky is a smooth sweep from night blue to the first faint glow of morning, with a few small stars: no round sun, no moon. "
+  },
+  "jhn-088": {
+    "text": "The front court of the Roman governor's palace early in the morning: a long row of tall smooth pale arches, touched with pink sunrise, a broad shut door with bronze studs under the middle arch, iron fire baskets cold and full of ash. A clear rose and gold sky. Smooth, pale grey paving in front.",
+    "guideSky": "garden-tomb"
+  },
+  "jhn-089": {
+    "text": "The governor's palace court on a bleak grey morning: tall stone arches with hard dark shadows, a folded purple robe lying on a plain stone bench, a few cut thorn twigs on the ground beside it, cold empty fire baskets. A flat, colourless sky. Sad and still. Bare grey paving in front.",
+    "guideSky": "jerusalem",
+    "plainSky": 70,
+    "weather": "The whole sky is covered by soft, even grey cloud with a pale, gentle brightness behind it: no round sun. "
+  },
+  "jhn-090": {
+    "text": "The great Stone Pavement before the governor's palace near midday: an empty carved stone judge's seat on three broad steps in front of the long row of arches, a basket of cold ashes at each side, harsh white light and very short shadows, a pale hot sky. Large, smooth, flat cream and grey paving slabs in front.",
+    "guideSky": "jerusalem"
+  },
+  "jhn-091": {
+    "text": "A bare round hill outside the city, seen from very far away, with three tiny empty wooden crosses on top under heavy gathering clouds. The low stone wall and gate of the city show small at one side, and a stony path leads from it towards the hill. Brown and violet light. Dry, stony earth with thin grass in front.",
+    "weather": "The whole sky is covered by heavy, soft, dark clouds: no sun, no moon, no lightning. "
+  },
+  "jhn-092": {
+    "text": "A bare round hill seen from very far away, with its three tiny empty crosses in the darkest hour: deep purple-black clouds hang low over everything, with one thin, pale, quiet gleam along the horizon behind the hill. A clay jar stands by a small bush of hyssop among the near rocks. Silent and sorrowful. Dark bare earth in front.",
+    "weather": "The whole sky is covered by heavy, soft, dark clouds: no sun, no moon, no lightning. "
+  },
+  "jhn-093": {
+    "text": "A bare round hill seen from very far away towards evening, its three tiny empty crosses small against a long low band of soft gold where the dark clouds have begun to lift. The first lamps are lit for the Sabbath in the little houses of the city far to one side. Quiet and tired. Brown earth in front with small pale wildflowers.",
+    "weather": "Heavy soft grey-violet clouds cover the upper sky and lift low down from a clear band of pale gold evening light: no round sun, no moon, no lightning. "
+  },
+  "jhn-094": {
+    "text": "A quiet garden as the sun has just set: a new tomb cut in a great pale rock, its doorway completely covered by a big round stone rolled shut, with no opening to be seen. Tall dark cypresses, olive trees, flowers closed for the night, a clay jar of spices left by the path. A dim rose and violet sky. Shadowy green grass in front.",
+    "guideSky": "sheepfold",
+    "plainSky": 70,
+    "weather": "The sky is one smooth, clear sweep of evening colour with a few thin clouds: no round sun, no moon. ",
+    "note": "The guide shows the tomb open; before John 20 it must be closed. If the doorway stays open, use --edit."
+  },
+  "jhn-095": {
+    "text": "The garden while it is still nearly dark: the big round stone is rolled away from the pale rock, and the tomb's doorway stands open, with white strips of linen just showing on a stone shelf inside. Blue shadows, black cypress trees, a few last stars, the first faint gold low in the sky. Dewy blue-green grass with closed flowers in front.",
+    "guideSky": "light",
+    "plainSky": 70,
+    "weather": "The sky is a smooth sweep from night blue to the first faint glow of morning, with a few small stars: no round sun, no moon. "
+  },
+  "jhn-096": {
+    "text": "The garden in a glorious sunrise: the tomb wide open in its pale rock with the round stone rolled aside and a soft, clean white glow inside, tall cypresses and olive trees edged with gold, red, yellow and white flowers all opening, a peach and lilac sky. Bright green grass full of flowers and dew in front."
+  },
+  "jhn-097": {
+    "text": "An upstairs room at evening: the wooden door in the back wall is shut and barred with a thick beam, and the two arched windows show a violet-blue sky with the evening star. Every wall lamp burns clear and bright, so that the whole room is filled with glad golden light. A simple table with bread. A glowing warm red-brown brick floor in front."
+  },
+  "jhn-098": {
+    "text": "An upstairs room in fresh daylight: the two arched windows are full of clear blue sky and the brick wall is bright and sandy, the lamps are unlit, the thick door is still barred. A rolled-up scroll tied with a cord lies closed on the low table beside a clay cup. A clean, sunlit red-brown brick floor in front."
+  },
+  "jhn-099": {
+    "text": "The Sea of Galilee as night turns to morning: still, dark blue water with a shining path of gold and rose, a wooden fishing boat not far from land with a wide net over its right side, low dark hills, a few last stars on the left and the new sun rising. Smooth, cool, pale sand with small pebbles in front.",
+    "guideSky": "light"
+  },
+  "jhn-100": {
+    "text": "Breakfast time on the shore of Galilee: a small fire of glowing coals at the edge of the beach with fish cooking on it and flat loaves beside it, the wooden boat drawn close in, a bulging net full of silver fish lying at the water's edge. Pink and gold early morning over calm water. Smooth golden sand in front.",
+    "guideSky": "garden-tomb"
+  },
+  "jhn-101": {
+    "text": "The green shore of Galilee on a clear, gentle morning: lambs and white sheep grazing small and far away along the grassy slope beside the bright blue lake, the fishing boat resting empty with its net hung up to dry, a thin grey ring of burned-out coals on the bank. Soft blue sky. Short green grass with little yellow flowers in front."
+  },
+  "jhn-102": {
+    "text": "The wide shore of Galilee under a great open sky: a pale footpath runs along beside the sparkling lake and away over hill after hill into the blue distance, two small sails far out, the old fishing boat left behind on the bank. Full, bright and hopeful. Sunlit grass and a broad stretch of sandy path in front.",
+    "guideSky": "jordan"
   }
 }
