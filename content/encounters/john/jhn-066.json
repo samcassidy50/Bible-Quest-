@@ -1,0 +1,114 @@
+{
+  "id": "jhn-066",
+  "title": "Afraid to Say So",
+  "passage": "JHN 12:37-43",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "37-41",
+      "foe": {
+        "id": "stone-cold-heart",
+        "name": "Stone-Cold Heart",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "signs"
+        },
+        {
+          "word": "Isaiah"
+        },
+        {
+          "word": "hearts"
+        }
+      ]
+    },
+    {
+      "verses": "42-43",
+      "foe": {
+        "id": "scared-to-say",
+        "name": "Scared-to-Say",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#3a2f4a",
+        "size": 1.4,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "leaders"
+        },
+        {
+          "word": "praise"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-066-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus done in front of the people?",
+      "choices": ["Many signs", "A dance", "Nothing", "A race"],
+      "answerIndex": 0,
+      "highlight": "Jesus had done so many signs in front of them",
+      "section": 1
+    },
+    {
+      "id": "jhn-066-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which prophet had said this would happen?",
+      "choices": ["Isaiah", "Jonah", "Moses", "Elijah"],
+      "answerIndex": 0,
+      "highlight": "the prophet Isaiah had said",
+      "section": 1
+    },
+    {
+      "id": "jhn-066-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose glory did Isaiah see?",
+      "choices": ["Jesus’s", "The king’s", "Moses’s", "His own"],
+      "answerIndex": 0,
+      "highlight": "he saw Jesus’s glory",
+      "section": 1
+    },
+    {
+      "id": "jhn-066-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What were the leaders who believed afraid of?",
+      "choices": ["Being put out of the synagogue", "The dark", "The sea", "A lion"],
+      "answerIndex": 0,
+      "highlight": "afraid of being put out of the synagogue",
+      "section": 2
+    },
+    {
+      "id": "jhn-066-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they love more than praise from God?",
+      "choices": ["Praise from people", "Bread", "Their children", "Sleep"],
+      "answerIndex": 0,
+      "highlight": "They loved praise from people more than praise from God",
+      "section": 2
+    },
+    {
+      "id": "jhn-066-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "None of the leaders believed in Jesus.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "even many of the leaders",
+      "section": 2
+    }
+  ]
+}

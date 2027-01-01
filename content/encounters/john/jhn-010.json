@@ -1,0 +1,119 @@
+{
+  "id": "jhn-010",
+  "title": "Three Days",
+  "passage": "JHN 2:18-25",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "18-20",
+      "foe": {
+        "id": "prove-it-prickle",
+        "name": "Prove-It Prickle",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "temple"
+        },
+        {
+          "word": "three days"
+        }
+      ]
+    },
+    {
+      "verses": "21-25",
+      "foe": {
+        "id": "mixed-up-muddle",
+        "name": "Mixed-Up Muddle",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c0a080",
+        "size": 1.4,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "body"
+        },
+        {
+          "word": "Scriptures"
+        },
+        {
+          "word": "hearts"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-010-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders ask Jesus for?",
+      "choices": ["A sign", "A song", "Some money", "A meal"],
+      "answerIndex": 0,
+      "highlight": "What sign, what miracle, will You show us",
+      "section": 1
+    },
+    {
+      "id": "jhn-010-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "In how many days did Jesus say He would raise it up?",
+      "choices": ["Three", "Seven", "Forty", "One"],
+      "answerIndex": 0,
+      "highlight": "in three days I will raise it up",
+      "section": 1
+    },
+    {
+      "id": "jhn-010-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long did the temple take to build?",
+      "choices": ["Forty-six years", "Three days", "One year", "Ten years"],
+      "answerIndex": 0,
+      "highlight": "It took forty-six years to build this temple!",
+      "section": 1
+    },
+    {
+      "id": "jhn-010-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What temple was Jesus really talking about?",
+      "choices": ["His own body", "A house in Cana", "The king’s palace", "A tent"],
+      "answerIndex": 0,
+      "highlight": "was His own body",
+      "section": 2
+    },
+    {
+      "id": "jhn-010-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did the disciples remember what He had said?",
+      "choices": [
+        "After He was raised from the dead",
+        "That same night",
+        "At the wedding",
+        "Before He was born"
+      ],
+      "answerIndex": 0,
+      "highlight": "after He was raised from the dead",
+      "section": 2
+    },
+    {
+      "id": "jhn-010-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus knew what was in people’s hearts.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "He knew what was in their hearts",
+      "section": 2
+    }
+  ]
+}

@@ -20,7 +20,7 @@ The game teaches Scripture through repetition and recall, wrapped in a combat lo
 - Get players reading and _remembering_ Scripture: questions always come from the verse just read.
 - **Mobile-first:** the primary product is an iOS and Android app, played in landscape and one-handed where possible. Web is a dev/test target, not the main product.
 - Keep battles short (60–120 s) so they fit short phone sessions.
-- Work fully offline: all Scripture, questions, art, and narration are bundled in the app.
+- Play offline: all of Genesis (Scripture, questions, art, and narration) is bundled in the app. On Android each later book is a book download, fetched once over Wi-Fi and then played offline; on iPhone John is built in (decided 2027-01-01, `docs/adr/0001-john-is-a-book-download-on-android.md`).
 - **Mostly written by AI:** code, tests, question drafts, and narration audio are produced by AI agents (Claude Code), with a human reviewing and approving. See §11.
 - Walk through the Bible in canonical order, starting at Genesis 1:1.
 - **Audience (decided 2026-12-18):** children aged 8–12, often playing with their family. Reading level, timer default and store policy follow from this (§7 Phase 6). Nothing gory, and nothing that mocks Scripture.
@@ -168,7 +168,7 @@ One Shield block stops a whole hit and anything that comes with it. A card expla
 - **Story Cards (2026-12-26; replaced the Verse Journal):** each passage gives one collectable card on its first win, an arched window of its story (since 2026-12-29 each is a storybook painting, repainted from a stained-glass scene and approved by the user). The collection (scene key `cards`, "Story Cards" on the map) is the wall of a candlelit stone hall (a smooth painting since 2026-12-30, chosen by the user) hung with windows grouped by story, with a count of those earned. A window stays dark, with "???" on its plaque, until its passage is won, and lights up the first time the player sees it after that; until then the map's Story Cards button pulses. Three stars give it a gold frame. Tapping a lit window opens it large beside the full passage, which scrolls, so every won passage can be reread outside of battle; arrows under the window go on to the won passage before or after it.
   - Cards are read from `completed`, so passages won before cards existed have theirs already. Only `cardsSeen` (windows seen lit) is saved. Rules: `core/progress/storyCards.ts`.
   - **Moving cards (2026-12-29):** a card can come to life for one second (24 frames, then a short fade back to the still picture), made from its painting by local Wan 2.2 image-to-video (`scripts/art/comfy/animate_cards.py`). On the wall it plays when a mouse passes over a lit window, and when one is tapped, just before the card opens; a second tap opens it at once. All 68 cards have one (drafts until a human approves them); a card without one opens straight away. Only the movements of the page on show are kept in memory.
-  - Windows are painted by `scripts/art/paint_story_cards.py`, one scene file per passage, with the `/story-card` skill. A passage without a scene shows a plain patterned window. God is shown only as light. Every window is a draft until a human approves it; the user chose and approved the windows of all 68 built passages on 2026-12-26.
+  - Windows are painted by `scripts/art/paint_story_cards.py`, one scene file per passage, with the `/story-card` skill. A passage without a scene shows a plain patterned window. God is shown only as light, and Jesus is never drawn: no hands, shadow, back or outline. Objects, light, and other people's faces and poses show that He is there. Every window is a draft until a human approves it; the user chose and approved the windows of all 68 built passages on 2026-12-26.
 - **Passage map (2026-11-12):** passage select is an original parchment map of the Genesis 1–11 lands (The Deep, Eden, Ararat, Shinar), drawn in code. Only won and playable locations show; winning reveals the next one once (trail draws itself, the hero walks it). Drag to pan; tap a location for its card and Begin.
 - **Map art (2026-12-18; smooth since 2027-01-01):** each map is in the style of an old parchment map, laid out by `scripts/art/paint_map.py` and drawn smooth by `scripts/art/paint_map_smooth.py` into `src/assets/map/` (aged paper with stains, folds and burnt edges; faded colour washes for forest, desert and fields; trees, peaks and buildings outlined in brown ink; water a pale wash with an ink coastline, hatching along the shore and small ink waves). The painter reads the stop positions from `worldMap.ts` and keeps its features off them. Stops are plain medallions with no glyph (art for them is still to be decided); Cave Run entrances are a painted cave mouth that glows until won; trails and region names are dark ink drawn by the game.
 - **Second map, Joseph in Egypt (2026-11-27):** opens once the Noah path is won (`gen-027`); a "To Egypt" signpost stands past the rainbow and a button switches maps. One trail of 44 passages (`gen-118`–`gen-168`) winding in two bands from Canaan to Goshen. Plan: `docs/joseph-map-plan.md`.
@@ -274,7 +274,7 @@ src/
     scripture/             # reading: parallax run, verse ticker, orbs, narration
     battle/                # BattleScene, QuestionCard, ActionBar, ResultPanel, ReviveScene,
                            #   BlessingStone/BlessingCard, ArmorPage, FoeSprite …
-    map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt)
+    map/MapScene.ts        # passage maps (Genesis 1–11, Joseph in Egypt, John 1–3)
     caveRun/               # Cave Run trials
     intro/IntroScene.ts    # guardian angel intro
     menus/                 # hero select, hero name, character, equipment, forge, story cards, settings
@@ -292,7 +292,7 @@ src/
   assets/                  # sprites, backdrops, narration clips, music
 content/
   encounters/genesis/gen-001.json …   # passage references, sections, foes, orbs, questions
-  trials/creation-cave.json
+  trials/cave-creation.json
   source/retelling/                   # the kid-friendly retelling, one verse per line
 tests/
   unit/                    # Vitest
@@ -375,7 +375,7 @@ INTRO → HERO_CHOOSE ─(attack | special)─▶ HERO_QUESTION ─(answer: powe
 
 ## 4. Content Plan: Starting in Genesis
 
-Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). Built so far (68 passages, all retellings and questions still AI drafts for review):
+Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:** the plan in `docs/genesis-encounters.md` breaks all of Genesis into 169 passages of about 9 verses, read in order (encounter ids are its numbers, e.g. `gen-019`, so skipped passages can be added later without renaming). Built so far (68 Genesis passages and all 102 of John, 2026-12-25; all retellings and questions still AI drafts for review):
 
 | Map / path                     | Encounters                            | Passages                                  |
 | ------------------------------ | ------------------------------------- | ----------------------------------------- |
@@ -385,10 +385,15 @@ Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:**
 | ↳ Sodom (side path)            | gen-052–gen-054                       | Gen 19:1-29                               |
 | ↳ The Cave of Creation (trial) | after gen-008                         | questions from gen-001–gen-008 (§2.7)     |
 | Genesis 37–50 · Joseph         | gen-118–120, gen-124–161, gen-166–168 | Gen 37, 39:1–48:22, 50:1-21 (44 passages) |
+| John 1–6 · Signs               | jhn-001–jhn-034                       | John 1:1–6:71 (34 passages)               |
+| John 7–12 · The Light          | jhn-035–jhn-067                       | John 7:1–12:50 (33 passages)              |
+| John 13–21 · The Hour          | jhn-068–jhn-102                       | John 13:1–21:25 (35 passages)             |
 
-Not built yet (left out for now, as chosen in the plan): Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
+**John is a hidden book (2027-01-01):** it is in the project but left out of store releases until it is finished and reviewed (`docs/big-projects-plan.md`). Test builds include it. How a build includes it is in `CLAUDE.md`.
 
-Later arcs: Abraham (12–25), Isaac and Jacob (25–36), and then Exodus.
+**Genesis stays at these 68 passages (decided 2027-01-01).** Left out: Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
+
+The next book is John; Exodus is not planned.
 
 ---
 
@@ -399,7 +404,7 @@ Later arcs: Abraham (12–25), Isaac and Jacob (25–36), and then Exodus.
 - **Thumb zones:** answer buttons sit in the lower half of the screen within thumb reach. Nothing important is placed in the top corners.
 - **Interruptions:** the game auto-pauses on app background or phone call and resumes on the same question.
 - **Audio:** audio unlocks on the first tap (iOS requirement) and respects the device's silent switch for music while still letting narration play when enabled.
-- **Performance budget:** 60 fps on an iPhone 11 and Pixel 6a; 30 fps minimum on a low-end Android device (about 3 GB of RAM). Cold start under 3 s. App size under 150 MB.
+- **Performance budget:** 60 fps on an iPhone 11 and Pixel 6a; 30 fps minimum on a low-end Android device (about 3 GB of RAM). Cold start under 3 s. The Android app stays under 150 MB, without book downloads; the iPhone app, with John built in, is about 230 MB (estimate).
 - **HUD (gold style, 2026-12-16):** a glossy progress bar for the passage's fights with sword badges (top), ✕ Leave (top right), health and energy bars (bottom left), and the **action bar** (bottom right, thumb zone): Attack, the Shield straight above it, the Sword, and the Ultimate with the Faith gauge running into its bottom. Specials show only once earned. Floating damage numbers.
 - **Question card:** large tap targets (at least 48 px), and readable font (at least 24 px at 720p). The card shows only the question and its answers. The passage reference is not on screen while reading or fighting (it is on the map card and in Full text).
 - **Read questions aloud** (setting, on by default): the device voice reads each question (tap it to hear it again) and each answer the player taps; the tapped answer is highlighted and a separate **Confirm** button locks it in. With the setting off, tapping an answer answers at once. Prompts are always whole questions (no fill-in-the-blank), so they read well aloud.
@@ -469,7 +474,7 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
   - **Status (2026-12-17):** first built (2026-11-11) as a cutout rig drawn in code; now original **sprite sheets** (pixel art at first, smooth since 2026-12-23) for a boy and a girl hero (`src/scenes/hero/HeroSprite.ts`; strips drafted in ChatGPT, kept in `art/hero-raw/` and `art/hero-girl-raw/`, cut by `scripts/art/process_hero.py`). Clips are frame sequences in `core/anim/heroClips.ts`: idle, run, jab, slash, powered slash, hurt, die, victory, block, cast; the girl shares every clip, some still drawn from borrowed frames until her strips are done. Wrong-answer attacks are a short unlit sword jab; a right answer lights the sword (a painted glow sheet) and slashes. Hits land on each clip's `impact` event. Viewer at `?scene=rig`.
 - Foe sprites for the arc, plus backgrounds per setting (void, garden, wilderness, flood, Babel).
   - **Backgrounds status (2026-12-29):** every passage has its own smooth painted picture (`src/assets/scenes/`), repainted by local Qwen-Image-Edit (`scripts/art/comfy/paint_scenes.py`) from one of 24 environments: the deep, first light, the shore, the wilds, the garden, the grove, the wilderness, the fields, the shipyard, the flood (storm and clearing), Babel, Sodom, the plain, brimstone, and nine for Joseph in Egypt (Canaan, Dothan, the caravan, Potiphar's estate, the prison, the Nile, the palace, the granary, Goshen). The environments began as pixel art (2026-11-13), which is now only the guide for the paintings (`art/backdrop-guides/`, `scripts/art/paint_backdrops.py`). Living effects drawn in code play on top (mist, butterflies, gulls, fireflies, dust, rain and lightning, sparkles). Viewer at `?scene=backdrops`.
-  - **Foe sprites status (2026-12-24):** every foe has animated sprite art (one row each for idle, attack, hurt, death), redrawn smooth by local Qwen-Image-Edit from its older pixel sheet, so each kept its character and poses. Fifteen also have a charging and heavy-attack sheet (2026-12-28). The pixel sheets are kept only as guides (`art/foe-guides/`); sources and credits are in `art/README.md`. The grabsack (greed) is the first of the planned new foes (`docs/new-foes-plan.md`). Gallery at `?scene=foes`.
+  - **Foe sprites status (2026-12-24):** every foe has animated sprite art (one row each for idle, attack, hurt, death), redrawn smooth by local Qwen-Image-Edit from its older pixel sheet, so each kept its character and poses. Fifteen also have a charging and heavy-attack sheet (2026-12-28). The pixel sheets are kept only as guides (`art/foe-guides/`); sources and credits are in `art/README.md`. The grabsack (greed) is the first of the planned new foes (`docs/new-foes-plan.md`). Every foe dies the same way (chosen by the user 2027-01-01): it winces, then bursts into bits of what it is made of, which drift up and away. The wisps and the squall were drawn so; `scripts/art/burst_death.py` builds it for the rest. Gallery at `?scene=foes`.
   - **New foe pipeline (2026-12-22):** Claude proposes a foe (concept from the passage and a preview painted in code) and the user approves it. Every frame is painted by `scripts/art/paint_foes.py` as the guide (real per-frame animation: squash and stretch, windup and impact, a defeat without gore), then redrawn smooth by local Qwen-Image-Edit and built into the game's sheet, animating single drawn parts in code where frames would drift. Sheets are registered by hand (`FOE_SPRITES`, `FoeSprite.ts`), and AI drafts are listed in `PAINTED_FOES` (`src/core/content/foeArt.ts`) so the gallery tags them DRAFT until approved. Skills: `/new-foe`, then `/smooth-foe`. Earlier routes, a body-plan rig and an SDXL pixel-art restyle, are retired.
 - VFX: powered-attack glow and particles, hit sparks.
 - A unique animation and effect for each special attack and the Faith Ultimate; orb glow, collect, and fly-to-slot effects.
@@ -487,6 +492,7 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### Phase 6: Store release (≈2 weeks)
 
+- **The first store release is Genesis only (decided 2027-01-01),** Android first. John follows as an update.
 - Fastlane lanes for TestFlight and Play internal testing, run from CI (set up earlier for testers, finalized here).
 - Store listings, screenshots (captured automatically by Playwright/Fastlane), privacy policy, and privacy labels.
 - **Android first (decided 2026-12-18):** testers already get Android builds through Firebase App Distribution; iOS follows once there is an Apple Developer account.
@@ -495,7 +501,8 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### Phase 7 and later: More content
 
-- Genesis 12–50, then Exodus onward. Each new arc goes through §6 only, with no engine changes.
+- **The Gospel of John** is next (decided 2027-01-01). It is switched on when every verse, question and answer has been reviewed by two people, every passage has its background and story card, and the book download works on Android. Order of work: `docs/big-projects-plan.md`.
+- Genesis stays at its 68 passages, and Exodus is not planned. Another new book would also start as a hidden book, and its content goes through §6.
 
 ---
 

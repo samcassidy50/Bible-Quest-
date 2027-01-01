@@ -49,6 +49,22 @@ No graphic detail beyond what the verse says, and no softening that changes what
 Whether a hard passage is read at all is decided in the plan (flags `grown-up`, `hard`), by a
 person, never in the retelling.
 
+## The Gospel of John (draft rules)
+
+- **Jesus's words stay his.** Keep the "I am" sayings, "Truly, truly" ("I tell you the truth") and
+  the picture language (bread, light, gate, shepherd, vine) as pictures. Never explain the picture
+  inside the verse: that is what the questions are for.
+- **Capitals:** He, Him, His, Me, My and so on take a capital for God, for Jesus and for the Holy
+  Spirit, as GEN.txt does for God. People in the story who doubt Jesus still speak of "this man".
+- **"The Jews":** write "the Jewish leaders" where the passage means the leaders in Jerusalem, "the
+  Jewish people" where it means the people or their customs, and "the crowd" or "the people" where
+  the verse is about a crowd. Never let a line blame all Jewish people.
+- **People told plainly:** the woman at the well, the woman in chapter 8, Judas, Peter and Pilate
+  are told as the verse tells them, with no blame added.
+- **The cross:** what happened, in plain words, with nothing graphic beyond the verse.
+- **Speeches across passages:** a passage that starts or ends inside a speech opens or closes the
+  quote marks itself, because each passage is played on its own.
+
 ## Word swaps
 
 Hard word (WEB) → plain word. Add a row when a review edit shows a better swap; keep it sorted.
@@ -76,7 +92,19 @@ Hard word (WEB) → plain word. Add a row when a review edit shows a better swap
 Words the story needs, kept and explained the first time each passage uses them (again in every
 passage that uses them, once within it).
 
-| Word     | First-use explanation      |
-| -------- | -------------------------- |
-| cherubim | angels called cherubim     |
-| famine   | famine, when food runs out |
+| Word            | First-use explanation                                          |
+| --------------- | -------------------------------------------------------------- |
+| cherubim        | angels called cherubim                                         |
+| famine          | famine, when food runs out                                     |
+| baptize         | baptize, wash with water as a sign of a new start              |
+| Christ, Messiah | the Messiah, God's promised King                               |
+| Counselor       | the Helper (the Holy Spirit)                                   |
+| crucify         | crucify, kill on a cross                                       |
+| Passover        | Passover, the feast that remembers how God set His people free |
+| Pharisees       | Pharisees, strict teachers of God's law                        |
+| Rabbi           | "Rabbi" (which means Teacher)                                  |
+| Sabbath         | the Sabbath, God's day of rest                                 |
+| sign            | sign, a miracle that shows who Jesus is                        |
+| Son of Man      | kept as it is, never explained in the verse                    |
+| synagogue       | synagogue, where Jewish people meet to pray                    |
+| temple          | temple, God's house (only where the passage needs it)          |

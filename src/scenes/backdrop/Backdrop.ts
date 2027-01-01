@@ -43,6 +43,21 @@ const SKIES: Record<string, [number, number, number]> = {
   palace: [0x0e1a3a, 0xac865a, 0xe2c290],
   granary: [0x5a7ab0, 0xbab8b4, 0xf8d07a],
   goshen: [0x3a5a96, 0x9c9ca4, 0xf8d080],
+  jordan: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  cana: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  temple: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  well: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  galilee: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  'lake-storm': [0x080a1c, 0x1d2648, 0x485874],
+  jerusalem: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  sheepfold: [0x46508e, 0xbc9ca4, 0xfce0a0],
+  bethany: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  'upper-room': [0x241810, 0x4e3726, 0x9a7654],
+  vineyard: [0x3f7cc4, 0x8cbadc, 0xf2e6be],
+  gethsemane: [0x080a1c, 0x1d2648, 0x485874],
+  courtyard: [0x080a1c, 0x1d2648, 0x485874],
+  golgotha: [0x17131f, 0x4e3a42, 0xc49a70],
+  'garden-tomb': [0x3a4a8a, 0xd0a4a8, 0xfff2c8],
   cave: [0x06050b, 0x151226, 0x2e2547],
 };
 
@@ -503,7 +518,17 @@ export class Backdrop {
         break;
       case 'canaan':
       case 'goshen':
-        // Birds over the hill country, or over Goshen's fields at evening.
+      case 'jordan':
+      case 'cana':
+      case 'temple':
+      case 'well':
+      case 'galilee':
+      case 'jerusalem':
+      case 'sheepfold':
+      case 'bethany':
+      case 'vineyard':
+      case 'garden-tomb':
+        // Birds over the hill country, over Goshen's fields at evening, or over John's land.
         this.birds(add, loop, rng, 0x3a4e72, 4);
         break;
       case 'dothan':
@@ -581,9 +606,32 @@ export class Backdrop {
           });
         }
         break;
+      case 'lake-storm':
+        // Spray torn off the waves by the wind.
+        for (let i = 0; i < 22; i++) {
+          const d = add(
+            this.scene.add.circle(
+              rng.next() * W,
+              gy - rng.next() * 90,
+              1.5 + rng.next() * 1.5,
+              0xa8c4d0,
+              0.6,
+            ),
+          );
+          loop(d, {
+            x: d.x - 260,
+            y: d.y - 30,
+            alpha: 0,
+            duration: 1300 + rng.next() * 1200,
+            delay: rng.next() * 1800,
+          });
+        }
+        break;
       case 'prison':
       case 'palace':
-        // Dust motes drifting in the light (the prison) or in the braziers' glow (the palace).
+      case 'upper-room':
+      case 'courtyard':
+        // Dust motes drifting in the light (the prison), or specks in the glow of a fire or lamps.
         for (let i = 0; i < 18; i++) {
           const m = add(
             this.scene.add.circle(

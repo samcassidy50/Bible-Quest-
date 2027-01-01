@@ -1,0 +1,142 @@
+{
+  "id": "jhn-095",
+  "title": "The Empty Tomb",
+  "passage": "JHN 20:1-10",
+  "setting": "garden-tomb",
+  "sections": [
+    {
+      "verses": "1-2",
+      "foe": {
+        "id": "hope-thief",
+        "name": "Hope Thief",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Mary Magdalene"
+        },
+        {
+          "word": "stone"
+        },
+        {
+          "word": "ran"
+        }
+      ]
+    },
+    {
+      "verses": "3-7",
+      "foe": {
+        "id": "out-of-breath",
+        "name": "Out-of-Breath",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#a8c0c8",
+        "size": 0.9500000000000001,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "faster"
+        },
+        {
+          "word": "linen"
+        },
+        {
+          "word": "cloth"
+        }
+      ]
+    },
+    {
+      "verses": "8-10",
+      "foe": {
+        "id": "empty-means-over",
+        "name": "Empty-Means-Over",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "believed"
+        },
+        {
+          "word": "rise"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-095-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Mary Magdalene see at the tomb?",
+      "choices": ["The stone had been taken away", "A fire", "A new gate", "A soldier"],
+      "answerIndex": 0,
+      "highlight": "the stone had been taken away",
+      "section": 1
+    },
+    {
+      "id": "jhn-095-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did Mary go to the tomb?",
+      "choices": ["Early, while it was still dark", "At noon", "At supper", "The week after"],
+      "answerIndex": 0,
+      "highlight": "Early on the first day of the week, while it was still dark",
+      "section": 1
+    },
+    {
+      "id": "jhn-095-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who got to the tomb first?",
+      "choices": ["The other disciple", "Peter", "Thomas", "Philip"],
+      "answerIndex": 0,
+      "highlight": "the other disciple ran faster than Peter",
+      "section": 2
+    },
+    {
+      "id": "jhn-095-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter see in the tomb?",
+      "choices": ["Strips of linen", "A sword", "A lamp", "Bread"],
+      "answerIndex": 0,
+      "highlight": "He saw the strips of linen lying there",
+      "section": 2
+    },
+    {
+      "id": "jhn-095-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the other disciple do when he saw?",
+      "choices": ["He believed", "He laughed", "He slept", "He hid"],
+      "answerIndex": 0,
+      "highlight": "He saw, and he believed",
+      "section": 3
+    },
+    {
+      "id": "jhn-095-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they not understand yet?",
+      "choices": [
+        "That Jesus must rise from the dead",
+        "How to get home",
+        "Who Peter was",
+        "What linen was"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus must rise from the dead",
+      "section": 3
+    }
+  ]
+}

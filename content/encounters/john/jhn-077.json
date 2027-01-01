@@ -1,0 +1,127 @@
+{
+  "id": "jhn-077",
+  "title": "Love One Another",
+  "passage": "JHN 15:9-17",
+  "setting": "vineyard",
+  "sections": [
+    {
+      "verses": "9-13",
+      "foe": {
+        "id": "joy-drainer",
+        "name": "Joy-Drainer",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a9a6a",
+        "size": 0.9,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "love"
+        },
+        {
+          "word": "joy"
+        },
+        {
+          "word": "friends"
+        }
+      ]
+    },
+    {
+      "verses": "14-17",
+      "foe": {
+        "id": "not-picked-pout",
+        "name": "Not-Picked Pout",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a8ac8",
+        "size": 1.4,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "servants"
+        },
+        {
+          "word": "chose"
+        },
+        {
+          "word": "fruit"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-077-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How has Jesus loved His friends?",
+      "choices": [
+        "Just as the Father has loved Him",
+        "A little",
+        "Only sometimes",
+        "From far away"
+      ],
+      "answerIndex": 0,
+      "highlight": "I have loved you just as the Father has loved Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-077-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus want their joy to be?",
+      "choices": ["Full", "Small", "Secret", "Gone"],
+      "answerIndex": 0,
+      "highlight": "your joy will be full",
+      "section": 1
+    },
+    {
+      "id": "jhn-077-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is the greatest love?",
+      "choices": [
+        "To give up your life for your friends",
+        "To give a gift",
+        "To say kind words",
+        "To share bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "to give up his life for his friends",
+      "section": 1
+    },
+    {
+      "id": "jhn-077-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus call His disciples now?",
+      "choices": ["Friends", "Servants", "Soldiers", "Strangers"],
+      "answerIndex": 0,
+      "highlight": "I have called you friends",
+      "section": 2
+    },
+    {
+      "id": "jhn-077-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who chose whom?",
+      "choices": ["Jesus chose them", "They chose Jesus", "The king chose them", "No one chose"],
+      "answerIndex": 0,
+      "highlight": "You did not choose Me. I chose you.",
+      "section": 2
+    },
+    {
+      "id": "jhn-077-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What kind of fruit are they to grow?",
+      "choices": ["Fruit that will last", "Fruit that spoils", "Fruit to sell", "Tiny fruit"],
+      "answerIndex": 0,
+      "highlight": "fruit that will last",
+      "section": 2
+    }
+  ]
+}

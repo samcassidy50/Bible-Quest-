@@ -1,0 +1,117 @@
+{
+  "id": "jhn-099",
+  "title": "Nets Full of Fish",
+  "passage": "JHN 21:1-6",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "empty-net-night",
+        "name": "Empty-Net Night",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a9a6a",
+        "size": 0.9,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "Tiberias"
+        },
+        {
+          "word": "fishing"
+        },
+        {
+          "word": "nothing"
+        }
+      ]
+    },
+    {
+      "verses": "4-6",
+      "foe": {
+        "id": "why-bother-wave",
+        "name": "Why-Bother Wave",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#3a5a8a",
+        "size": 1.4,
+        "sprite": "wave"
+      },
+      "orbs": [
+        {
+          "word": "beach"
+        },
+        {
+          "word": "right side"
+        },
+        {
+          "word": "net"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-099-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter say he was going to do?",
+      "choices": ["Go fishing", "Go to sleep", "Go to Rome", "Build a boat"],
+      "answerIndex": 0,
+      "highlight": "I am going fishing.",
+      "section": 1
+    },
+    {
+      "id": "jhn-099-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they catch that night?",
+      "choices": ["Nothing", "A hundred fish", "One big fish", "A crab"],
+      "answerIndex": 0,
+      "highlight": "that night they caught nothing",
+      "section": 1
+    },
+    {
+      "id": "jhn-099-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which disciple came from Cana?",
+      "choices": ["Nathanael", "Thomas", "Peter", "Andrew"],
+      "answerIndex": 0,
+      "highlight": "Nathanael from Cana in Galilee",
+      "section": 1
+    },
+    {
+      "id": "jhn-099-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus standing?",
+      "choices": ["On the beach", "In the boat", "On a hill", "In the water"],
+      "answerIndex": 0,
+      "highlight": "Jesus stood on the beach",
+      "section": 2
+    },
+    {
+      "id": "jhn-099-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "On which side did Jesus tell them to throw the net?",
+      "choices": ["The right side", "The left side", "The front", "Both sides"],
+      "answerIndex": 0,
+      "highlight": "Throw the net on the right side of the boat",
+      "section": 2
+    },
+    {
+      "id": "jhn-099-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened when they threw the net?",
+      "choices": ["There were too many fish to pull in", "It tore", "It sank", "It was empty"],
+      "answerIndex": 0,
+      "highlight": "they could not pull the net in!",
+      "section": 2
+    }
+  ]
+}

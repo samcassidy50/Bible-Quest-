@@ -1,0 +1,141 @@
+{
+  "id": "jhn-008",
+  "title": "Water into Wine",
+  "passage": "JHN 2:1-12",
+  "setting": "cana",
+  "sections": [
+    {
+      "verses": "1-5",
+      "foe": {
+        "id": "run-out-worry",
+        "name": "Run-Out Worry",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#8a9a6a",
+        "size": 0.9,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "wedding"
+        },
+        {
+          "word": "wine"
+        }
+      ]
+    },
+    {
+      "verses": "6-8",
+      "foe": {
+        "id": "dry-stone-grump",
+        "name": "Dry Stone Grump",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "jars"
+        },
+        {
+          "word": "water"
+        }
+      ]
+    },
+    {
+      "verses": "9-12",
+      "foe": {
+        "id": "leftover-slime",
+        "name": "Leftover Slime",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "good wine"
+        },
+        {
+          "word": "glory"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-008-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What ran out at the wedding?",
+      "choices": ["The wine", "The bread", "The music", "The chairs"],
+      "answerIndex": 0,
+      "highlight": "The wine ran out",
+      "section": 1
+    },
+    {
+      "id": "jhn-008-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus’s mother tell the servants?",
+      "choices": ["Do whatever He tells you", "Go home", "Hide the jars", "Buy more wine"],
+      "answerIndex": 0,
+      "highlight": "Do whatever He tells you.",
+      "section": 1
+    },
+    {
+      "id": "jhn-008-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many stone jars stood there?",
+      "choices": ["Six", "Two", "Ten", "One"],
+      "answerIndex": 0,
+      "highlight": "Six stone water jars stood there",
+      "section": 2
+    },
+    {
+      "id": "jhn-008-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell the servants to put in the jars?",
+      "choices": ["Water", "Sand", "Grain", "Oil"],
+      "answerIndex": 0,
+      "highlight": "Fill the jars with water.",
+      "section": 2
+    },
+    {
+      "id": "jhn-008-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the water become?",
+      "choices": ["Wine", "Milk", "Ice", "Honey"],
+      "answerIndex": 0,
+      "highlight": "the water, which had become wine",
+      "section": 3
+    },
+    {
+      "id": "jhn-008-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man say the bridegroom had saved until now?",
+      "choices": ["The good wine", "The best chair", "The cake", "The song"],
+      "answerIndex": 0,
+      "highlight": "you have saved the good wine until now!",
+      "section": 3
+    },
+    {
+      "id": "jhn-008-q7",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "This was the first of the signs Jesus did.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "This was the first of the signs Jesus did",
+      "section": 3
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { buttonBox, panelBox } from '../ui/pixelUi';
 
 /** Parchment tint for the name plates. */
 const PLATE = 0xfff0c8;
-import { ENCOUNTERS, getTrial, isBuilt, RUNE_SOURCES } from '../../content';
+import { BUILD, ENCOUNTERS, getTrial, RUNE_SOURCES } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import { unlockAllOn } from '../quickTest';
 import {
@@ -94,7 +94,7 @@ interface Marker {
  *
  * There is one map per part of the story (core/map/worldMap.ts). A later map opens when a
  * location on an earlier one is won: a signpost appears there, and a button at the top left
- * switches between the maps the player has opened. The shown map is kept in the registry
+ * switches between the maps the player has opened (a list once there are three). The shown map is kept in the registry
  * (`mapId`), so coming back from a passage returns to its map.
  */
 export class MapScene extends Phaser.Scene {
@@ -117,6 +117,11 @@ export class MapScene extends Phaser.Scene {
   private beginBtn?: Button;
   private hud: Phaser.GameObjects.GameObject[] = [];
   private menu = new Map<string, Button>();
+  /** The open list of maps, with its tap targets for tests. */
+  private mapList?: {
+    panel: Phaser.GameObjects.Container;
+    targets: Record<string, { x: number; y: number }>;
+  };
   private revealing = false;
   private drag = { down: false, moved: false, x: 0, scroll: 0 };
 
@@ -131,7 +136,7 @@ export class MapScene extends Phaser.Scene {
     const unlockAll = this.unlockAll();
     const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
     this.mapId =
-      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
+      want && mapUnlocked(save, want, BUILD, unlockAll) ? want : startMap(save, BUILD, unlockAll);
     this.registry.set('mapId', this.mapId);
     this.world = worldMap(this.mapId);
     loadMapArt(this, this.mapId);
@@ -149,6 +154,7 @@ export class MapScene extends Phaser.Scene {
     this.hud = [];
     this.card = undefined;
     this.cardId = null;
+    this.mapList = undefined;
     this.revealing = false;
     this.signposts = new Map();
 
@@ -161,10 +167,10 @@ export class MapScene extends Phaser.Scene {
     const mapH = Math.max(WORLD_H, H);
     this.cameras.main.setBounds(0, 0, this.world.width, mapH);
 
-    const states = new Map(nodeStates(save, unlockAll, isBuilt).map((s) => [s.id, s.state]));
+    const states = new Map(nodeStates(save, BUILD, unlockAll).map((s) => [s.id, s.state]));
     // Animate a single reveal or the paths of one fork; big jumps (like ?unlockAll) just appear.
     const here = new Set(nodes.map((n) => n.id));
-    const fresh = newlyRevealed(save, unlockAll, isBuilt).filter((id) => here.has(id));
+    const fresh = newlyRevealed(save, BUILD, unlockAll).filter((id) => here.has(id));
     const animate = revealsToAnimate(fresh);
     if (animate.length === 0 && fresh.length > 0) progress.update((s) => markSeenOnMap(s, fresh));
 
@@ -188,10 +194,10 @@ export class MapScene extends Phaser.Scene {
     this.drawCaves(unlockAll);
 
     // Hero stands at the furthest location (or, before a reveal, at the one before it).
-    const focus = focusNode(save, unlockAll, this.mapId, isBuilt);
+    const focus = focusNode(save, BUILD, unlockAll, this.mapId);
     const firstNew = animate.length > 0 ? mapNode(animate[0]!) : undefined;
     // A signpost to a map the player hasn't visited yet: the hero waits beside it.
-    const newPost = signpostsOn(save, this.mapId, unlockAll).find(
+    const newPost = signpostsOn(save, this.mapId, BUILD, unlockAll).find(
       (m) => !save.seenOnMap.includes(nodesOn(m.id)[0]!.id),
     );
     const start =
@@ -206,7 +212,7 @@ export class MapScene extends Phaser.Scene {
 
     this.choiceSign = this.makeChoiceSign();
     this.choiceSign?.setAlpha(animate.length > 1 ? 0 : 1);
-    for (const m of signpostsOn(save, this.mapId, unlockAll)) this.makeSignpost(m);
+    for (const m of signpostsOn(save, this.mapId, BUILD, unlockAll)) this.makeSignpost(m);
     this.buildHud(W, H);
     this.setupDrag();
 
@@ -252,8 +258,8 @@ export class MapScene extends Phaser.Scene {
   /** A signpost at the fork while the player has not started either path yet. */
   private makeChoiceSign(): Phaser.GameObjects.Container | undefined {
     const unlockAll = this.unlockAll();
-    if (!choosingPath(progress.save, unlockAll, this.mapId)) return undefined;
-    const fork = focusNode(progress.save, unlockAll, this.mapId);
+    if (!choosingPath(progress.save, BUILD, unlockAll, this.mapId)) return undefined;
+    const fork = focusNode(progress.save, BUILD, unlockAll, this.mapId);
     const names = childrenOf(fork.id)
       .map((k) => this.world.paths.find((p) => p.ids[0] === k.id)?.name)
       .filter((n): n is string => !!n);
@@ -310,6 +316,51 @@ export class MapScene extends Phaser.Scene {
     if (!progress.save.seenOnMap.includes(first.id) && !this.debug.freeze)
       this.tweens.add({ targets: c, y: p.y - 10, duration: 600, yoyo: true, repeat: -1 });
     this.signposts.set(to.id, c);
+  }
+
+  /** The list of open maps under the map button (three or more are open); a second tap closes it. */
+  private toggleMapList(maps: readonly MapId[]): void {
+    if (this.mapList) {
+      this.closeMapList();
+      return;
+    }
+    this.closeCard();
+    const rows = maps.filter((m) => m !== this.mapId);
+    const [w, rowH] = [280, 66];
+    const h = rows.length * rowH + 24;
+    const x = this.insets.left + 24 + w / 2;
+    const y = this.insets.top + 80 + h / 2;
+    const buttons = rows.map(
+      (id, i) =>
+        new Button(this, 0, -h / 2 + 12 + rowH * (i + 0.5), {
+          width: w - 30,
+          height: 54,
+          radius: 27,
+          label: worldMap(id).short,
+          fontSize: 19,
+          fontFamily: FONT_HEADING,
+          fill: 0x6b4a22,
+          onTap: () => this.switchTo(id),
+        }),
+    );
+    // The list takes its own taps, so none reach the locations under it.
+    const bg = panelBox(this, 0, 0, w, h).setInteractive();
+    const panel = this.add.container(x, y, [bg, ...buttons]).setDepth(60);
+    pinToScreen(panel);
+    this.mapList = {
+      panel,
+      targets: Object.fromEntries(
+        rows.map((id, i) => [`map:${id}`, { x, y: Math.round(y + buttons[i]!.y) }]),
+      ),
+    };
+    this.sync();
+  }
+
+  private closeMapList(): void {
+    if (!this.mapList) return;
+    this.mapList.panel.destroy();
+    this.mapList = undefined;
+    this.sync();
   }
 
   private switchTo(id: MapId): void {
@@ -420,7 +471,7 @@ export class MapScene extends Phaser.Scene {
     );
     const stars = fixed(
       this.add
-        .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save)}`, {
+        .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save, ENCOUNTERS)}`, {
           fontFamily: FONT_READ,
           fontSize: '30px',
           fontStyle: 'bold',
@@ -446,20 +497,24 @@ export class MapScene extends Phaser.Scene {
         .setOrigin(1, 0.5),
     );
 
-    // With more than one map open, a button at the top left goes to the next one.
-    const maps = unlockedMaps(progress.save, this.unlockAll());
+    // With two maps open, a button at the top left goes to the other one; with more, it opens a list.
+    const maps = unlockedMaps(progress.save, BUILD, this.unlockAll());
     if (maps.length > 1) {
-      const next = maps[(maps.indexOf(this.mapId) + 1) % maps.length]!;
+      const other = maps.length === 2 ? maps.find((m) => m !== this.mapId)! : undefined;
       const b = fixed(
         new Button(this, ins.left + 24 + 110, ins.top + 41, {
           width: 220,
           height: 56,
           radius: 28,
-          label: `🗺️ ${worldMap(next).short}`,
+          label: `🗺️ ${other ? worldMap(other).short : 'Maps'}`,
           fontSize: 19,
           fontFamily: FONT_HEADING,
           fill: 0x6b4a22,
-          onTap: () => !this.revealing && this.switchTo(next),
+          onTap: () => {
+            if (this.revealing) return;
+            if (other) this.switchTo(other);
+            else this.toggleMapList(maps);
+          },
         }),
       );
       this.menu.set('mapSwitch', b);
@@ -512,7 +567,10 @@ export class MapScene extends Phaser.Scene {
       'pointerup',
       (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
         // Tapping empty map closes the card.
-        if (!this.drag.moved && over.length === 0) this.closeCard();
+        if (!this.drag.moved && over.length === 0) {
+          this.closeCard();
+          this.closeMapList();
+        }
         this.time.delayedCall(0, () => (this.drag.down = false));
       },
     );
@@ -582,7 +640,9 @@ export class MapScene extends Phaser.Scene {
 
   /** Each open cave on this map: a short dotted spur off its passage, and a cave mouth. */
   private drawCaves(unlockAll: boolean): void {
-    const states = new Map(trialStates(progress.save, unlockAll).map((t) => [t.id, t.state]));
+    const states = new Map(
+      trialStates(progress.save, BUILD, unlockAll).map((t) => [t.id, t.state]),
+    );
     for (const node of TRIAL_NODES) {
       const state = states.get(node.id);
       if (node.map !== this.mapId || !state || state === 'hidden') continue;
@@ -678,6 +738,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private closeCard(): void {
+    this.closeMapList();
     this.card?.destroy();
     this.card = undefined;
     this.cardId = null;
@@ -779,13 +840,14 @@ export class MapScene extends Phaser.Scene {
       const x = Math.round(c.x - cam.scrollX);
       if (x > 30 && x < width - 30) targets[`signpost:${id}`] = { x, y: Math.round(c.y + 10) };
     }
+    Object.assign(targets, this.mapList?.targets);
     if (this.card && this.beginBtn) {
       targets['begin'] = {
         x: Math.round(this.card.x + this.beginBtn.x),
         y: Math.round(this.card.y + this.beginBtn.y),
       };
     }
-    const states = nodeStates(progress.save, this.unlockAll(), isBuilt);
+    const states = nodeStates(progress.save, BUILD, this.unlockAll());
     updateTestState({
       mapId: this.mapId,
       gameWidth: width,
@@ -806,7 +868,7 @@ export class MapScene extends Phaser.Scene {
       mapChoosing: !!this.choiceSign,
       mapEquipmentGlow: this.equipmentGlow,
       mapCardsGlow: this.cardsGlow,
-      mapTrials: trialStates(progress.save, this.unlockAll()),
+      mapTrials: trialStates(progress.save, BUILD, this.unlockAll()),
     });
   }
 }

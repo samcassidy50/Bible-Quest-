@@ -1,0 +1,140 @@
+{
+  "id": "jhn-061",
+  "title": "The Plot",
+  "passage": "JHN 11:45-57",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "45-48",
+      "foe": {
+        "id": "losing-our-place",
+        "name": "Losing-Our-Place",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "believed"
+        },
+        {
+          "word": "meeting"
+        },
+        {
+          "word": "Romans"
+        }
+      ]
+    },
+    {
+      "verses": "49-53",
+      "foe": {
+        "id": "midnight-plot",
+        "name": "Midnight Plot",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#3a2f4a",
+        "size": 0.9500000000000001,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "Caiaphas"
+        },
+        {
+          "word": "nation"
+        },
+        {
+          "word": "scattered children"
+        }
+      ]
+    },
+    {
+      "verses": "54-57",
+      "foe": {
+        "id": "watching-eyes",
+        "name": "Watching Eyes",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "Ephraim"
+        },
+        {
+          "word": "Passover"
+        },
+        {
+          "word": "temple"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-061-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did many people do when they saw what Jesus did?",
+      "choices": ["They believed in Him", "They went to sleep", "They fought", "They forgot"],
+      "answerIndex": 0,
+      "highlight": "they believed in Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-061-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who were the leaders afraid would come?",
+      "choices": ["The Romans", "The Egyptians", "The Greeks", "The shepherds"],
+      "answerIndex": 0,
+      "highlight": "the Romans will come and take away our temple",
+      "section": 1
+    },
+    {
+      "id": "jhn-061-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was Caiaphas?",
+      "choices": ["The high priest", "A fisherman", "A Roman", "A shepherd"],
+      "answerIndex": 0,
+      "highlight": "Caiaphas, the high priest that year",
+      "section": 2
+    },
+    {
+      "id": "jhn-061-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What would Jesus do for God’s scattered children?",
+      "choices": ["Bring them together", "Send them away", "Sell them", "Forget them"],
+      "answerIndex": 0,
+      "highlight": "bring together God’s scattered children",
+      "section": 2
+    },
+    {
+      "id": "jhn-061-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go with His disciples?",
+      "choices": ["To Ephraim", "To Egypt", "To Rome", "To Cana"],
+      "answerIndex": 0,
+      "highlight": "He went to a town called Ephraim",
+      "section": 3
+    },
+    {
+      "id": "jhn-061-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which feast was near?",
+      "choices": ["Passover", "A wedding", "Booths", "Harvest"],
+      "answerIndex": 0,
+      "highlight": "the Jewish feast of Passover",
+      "section": 3
+    }
+  ]
+}

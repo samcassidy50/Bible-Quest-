@@ -308,7 +308,8 @@ until a human approves them.
 
 They are repainted from the pixel environments in `art/backdrop-guides/`, which
 `python scripts/art/paint_backdrops.py` paints (`--preview` writes to `art/backdrop-previews/`) and the
-game does not load. The Backgrounds section of `CLAUDE.md` lists them.
+game does not load. The Backgrounds section of `CLAUDE.md` lists them. No people are painted in
+them, and never Jesus.
 
 ## Foe voice clips (CC0)
 

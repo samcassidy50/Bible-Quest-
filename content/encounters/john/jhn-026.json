@@ -1,0 +1,121 @@
+{
+  "id": "jhn-026",
+  "title": "The Scriptures Speak",
+  "passage": "JHN 5:39-47",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "39-42",
+      "foe": {
+        "id": "missed-it-moth",
+        "name": "Missed-It Moth",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8a4a",
+        "size": 0.9,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Scriptures"
+        },
+        {
+          "word": "love"
+        }
+      ]
+    },
+    {
+      "verses": "43-47",
+      "foe": {
+        "id": "clap-for-me",
+        "name": "Clap-for-Me",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#8a6a3a",
+        "size": 1.4,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "praise"
+        },
+        {
+          "word": "Moses"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-026-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus say the Scriptures are about?",
+      "choices": ["Him", "The leaders", "Pharaoh", "The stars"],
+      "answerIndex": 0,
+      "highlight": "those Scriptures are about Me!",
+      "section": 1
+    },
+    {
+      "id": "jhn-026-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the people study the Scriptures?",
+      "choices": [
+        "They thought they would give them eternal life",
+        "They were bored",
+        "They wanted gold",
+        "They wanted to sleep"
+      ],
+      "answerIndex": 0,
+      "highlight": "because you think they will give you eternal life",
+      "section": 1
+    },
+    {
+      "id": "jhn-026-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they not want to do?",
+      "choices": [
+        "Come to Jesus to have life",
+        "Eat their supper",
+        "Go to the temple",
+        "Read a book"
+      ],
+      "answerIndex": 0,
+      "highlight": "you do not want to come to Me to have life",
+      "section": 1
+    },
+    {
+      "id": "jhn-026-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "In whose name did Jesus come?",
+      "choices": ["His Father’s", "His own", "Moses’s", "The king’s"],
+      "answerIndex": 0,
+      "highlight": "I have come in My Father’s name",
+      "section": 2
+    },
+    {
+      "id": "jhn-026-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who wrote about Jesus?",
+      "choices": ["Moses", "Pharaoh", "Noah", "Nicodemus"],
+      "answerIndex": 0,
+      "highlight": "he wrote about Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-026-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose praise should they have looked for?",
+      "choices": ["God’s", "Each other’s", "The king’s", "Their neighbors’"],
+      "answerIndex": 0,
+      "highlight": "the praise that comes from the only God",
+      "section": 2
+    }
+  ]
+}

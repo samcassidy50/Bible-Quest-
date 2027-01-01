@@ -297,6 +297,20 @@ def tent(b, x, y):
     b.poly([(x, y - 5.4), (x - 1.6, y), (x + 1.7, y)], fade(pm.hexc('#241810')))
 
 
+def garden_tomb(b, x, y):
+    """A rock with a dark doorway, its round stone rolled aside (John 20)."""
+    b.shadow(x + 2, y + 0.4, 21, 3.2)
+    for dx, dy, rx, ry in ((-9, -7, 10, 8), (6, -9, 12, 10), (0, -5, 17, 6.5)):
+        b.poly(blob(x + dx, y + dy, rx, ry, 0.06), fade(pm.ROCK[2]), LINE)
+    for dx, dy, rx, ry in ((-9, -7, 10, 8), (6, -9, 12, 10), (0, -5, 17, 6.5)):
+        b.poly(blob(x + dx, y + dy, rx - 0.3, ry - 0.3, 0.06), fade(pm.ROCK[3]))
+    b.poly(blob(x - 9, y - 10, 6, 3.4, 0.07), fade(pm.ROCK[4]))
+    b.poly(blob(x + 5, y - 13.5, 7.5, 3.8, 0.07), fade(pm.ROCK[4]))
+    b.poly([(x - 3.6, y), (x - 3.6, y - 6), (x - 2, y - 8.4), (x + 2, y - 8.4), (x + 3.6, y - 6), (x + 3.6, y)], fade(pm.hexc('#1a120e')), 0.3)
+    b.poly(blob(x + 9, y - 4.2, 4.8, 4.8, 0.02), fade(pm.ROCK[5]), LINE)
+    b.poly(blob(x + 9, y - 4.2, 3, 3, 0.02), fade(pm.ROCK[4]))
+
+
 def prison(b, x, y):
     c = pm.STONE
     b.shadow(x + 4, y, 16, 2.6)
@@ -374,7 +388,7 @@ def compass(b, x, y):
 
 
 SPRITES = (tree, olive, palm, bush, thorn, mountain, hill, dune, boulder, obelisk, hut, reed, field, tower, pyramid, granary,
-           tent, prison, house, ark, ember_patch, compass)
+           tent, garden_tomb, prison, house, ark, ember_patch, compass)
 
 
 # ── The land and water ────────────────────────────────────────────────────────

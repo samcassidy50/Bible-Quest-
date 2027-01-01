@@ -1,0 +1,142 @@
+{
+  "id": "jhn-034",
+  "title": "Words of Eternal Life",
+  "passage": "JHN 6:60-71",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "60-65",
+      "foe": {
+        "id": "too-hard-huff",
+        "name": "Too-Hard Huff",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "hard teaching"
+        },
+        {
+          "word": "Spirit"
+        },
+        {
+          "word": "words"
+        }
+      ]
+    },
+    {
+      "verses": "66-67",
+      "foe": {
+        "id": "give-up-gust",
+        "name": "Give-Up Gust",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c0a080",
+        "size": 0.9500000000000001,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "turned back"
+        },
+        {
+          "word": "twelve"
+        }
+      ]
+    },
+    {
+      "verses": "68-71",
+      "foe": {
+        "id": "turn-back-hiss",
+        "name": "Turn-Back Hiss",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#3a2f4a",
+        "size": 1.4,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "Peter"
+        },
+        {
+          "word": "eternal life"
+        },
+        {
+          "word": "Christ"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-034-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did many disciples say about the teaching?",
+      "choices": ["It was hard", "It was funny", "It was too short", "It was sung"],
+      "answerIndex": 0,
+      "highlight": "This is a hard teaching!",
+      "section": 1
+    },
+    {
+      "id": "jhn-034-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who gives life?",
+      "choices": ["The Spirit", "The sea", "The bread seller", "The wind"],
+      "answerIndex": 0,
+      "highlight": "The Spirit gives life",
+      "section": 1
+    },
+    {
+      "id": "jhn-034-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did many disciples do after this?",
+      "choices": ["They turned back", "They built a boat", "They ate bread", "They sang"],
+      "answerIndex": 0,
+      "highlight": "many of His disciples turned back",
+      "section": 2
+    },
+    {
+      "id": "jhn-034-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus ask the twelve?",
+      "choices": [
+        "Do you want to go away too?",
+        "Are you hungry?",
+        "Where is the boat?",
+        "Who is king?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Do you want to go away too?",
+      "section": 2
+    },
+    {
+      "id": "jhn-034-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter say Jesus has?",
+      "choices": ["The words of eternal life", "A lot of gold", "The best boat", "A big army"],
+      "answerIndex": 0,
+      "highlight": "You have the words of eternal life",
+      "section": 3
+    },
+    {
+      "id": "jhn-034-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many had Jesus chosen?",
+      "choices": ["Twelve", "Two", "Seven", "Forty"],
+      "answerIndex": 0,
+      "highlight": "all twelve of you",
+      "section": 3
+    }
+  ]
+}

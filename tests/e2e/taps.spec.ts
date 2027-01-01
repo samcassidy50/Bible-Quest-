@@ -59,6 +59,25 @@ test('a tap on an open map card never opens the location under it', async ({ pag
   expect((await state(page)).mapCard).toBe('gen-007');
 });
 
+test('a tap on the frame of the map list never opens the location under it', async ({ page }) => {
+  await seedSave(page, wonUpTo('gen-168', upTo('jhn-001'))); // three maps open, so there is a list
+  await page.goto('/?scene=map&fast=1');
+  await waitFor(page, "s.mapId === 'john-1' && !s.mapRevealing && !!s.targets['stage:jhn-001']");
+  await tap(page, 'mapSwitch');
+  await waitFor(page, "!!s.targets['map:egypt']");
+  // Just below the last button, where the frame covers the first location.
+  const s = await state(page);
+  const box = (await page.locator('#game canvas').boundingBox())!;
+  await page.touchscreen.tap(
+    box.x + (s.targets['stage:jhn-001']!.x * box.width) / s.gameWidth,
+    box.y + ((s.targets['map:egypt']!.y + 36) * box.height) / s.gameHeight,
+  );
+  await page.waitForTimeout(500);
+  const after = await state(page);
+  expect(after.mapCard).toBeNull();
+  expect(after.targets['map:egypt']).toBeTruthy(); // the list is still open
+});
+
 test('winning Beginnings draws all three paths on the map', async ({ page }) => {
   await logStates(page);
   await seedSave(page, wonUpTo('gen-011', upTo('gen-011')));

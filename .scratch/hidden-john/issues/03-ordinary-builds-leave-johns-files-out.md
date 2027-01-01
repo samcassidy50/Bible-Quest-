@@ -6,12 +6,19 @@
 
 **Blocked by:** 02 (Ordinary builds play as Genesis only)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] An ordinary build has none of John's encounters, plan, verse text, verse recordings or maps, and would leave out his backgrounds and story cards once they exist
-- [ ] A question or answer recording is left out only when a hidden book uses it and nothing else does; one whose owner can't be found is kept
-- [ ] All monster art is kept: every monster John uses today is also in Genesis
-- [ ] Unit tests run the function over the project's real asset list: every recording that Genesis and its Cave Run need is kept, every John verse recording and map is left out, a recording used by both books is kept, and an unknown one is kept
-- [ ] A build that includes John still has all of his files
-- [ ] A Genesis passage has been played in an ordinary build, with its verses, questions and answers read by the recorded voice
-- [ ] Lint, typecheck, content validation and unit tests pass
+- [x] An ordinary build has none of John's encounters, plan, verse text, verse recordings or maps, and would leave out his backgrounds and story cards once they exist
+- [x] A question or answer recording is left out only when a hidden book uses it and nothing else does; one whose owner can't be found is kept
+- [x] All monster art is kept: every monster John uses today is also in Genesis
+- [x] Unit tests run the function over the project's real asset list: every recording that Genesis and its Cave Run need is kept, every John verse recording and map is left out, a recording used by both books is kept, and an unknown one is kept
+- [x] A build that includes John still has all of his files
+- [x] A Genesis passage has been played in an ordinary build, with its verses, questions and answers read by the recorded voice
+- [x] Lint, typecheck, content validation and unit tests pass
+
+## Comments
+
+- 2027-01-01: merged into `john`. Web build output: 118.8 MB (113.3 MiB) without John, 182.1 MB with him.
+- The narration index still held the full text of John's verses, questions and answers. Ticket 05 asks for none of it in an ordinary build, so it is removed with the fixes from the code review.
+- Not run here: the browser tests, native builds and anything on Windows.
+- After the code review: an ordinary build's JavaScript holds none of John's 879 verses, and the web build output is 118.5 MB without John, 182.1 MB with him. Only the John maps' names and places remain, as fixed data.

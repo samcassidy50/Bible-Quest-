@@ -1,6 +1,13 @@
 import Phaser from 'phaser';
 import type { FoeSpriteId } from '../../core/content/schema';
 import type { Tint } from '../fx/heavyFx';
+import {
+  EXTRA_FRAMES,
+  EXTRA_MOVES,
+  GUARD_FRAMES,
+  TRICK_IMPACT,
+  type ExtraMove,
+} from '../../core/anim/foeMoves';
 import slimeBlueUrl from '../../assets/foes/slime-blue-smooth.png';
 import slimeLavaUrl from '../../assets/foes/slime-lava-smooth.png';
 import thornPlantUrl from '../../assets/foes/thorn-plant-smooth.png';
@@ -47,7 +54,7 @@ export type FoeAnim = 'idle' | 'attack' | 'hurt' | 'death';
 const ROWS: FoeAnim[] = ['idle', 'attack', 'hurt', 'death'];
 
 /**
- * How a foe crosses the field. No sheet has a run row, so moving replays the idle frames
+ * How a foe without a `move` of its own (ExtraSheet) crosses the field: it replays the idle frames
  * quickly with a bounce (`hop`: slimes, beasts, the plant) or a gentle bob (`glide`: spirits,
  * winds, waves and serpents that float or slither).
  */
@@ -58,7 +65,7 @@ export type FoeGait = 'hop' | 'glide';
  * art/foe-raw/ (see art/README.md). One row per state, facing left; keep cells, columns and frame
  * counts in sync with the scripts that build them.
  */
-interface Sheet {
+export interface Sheet {
   url: string;
   /** Square cell size in native pixels. */
   cell: number;
@@ -107,6 +114,17 @@ interface Sheet {
    * trembles in a golden light and strikes with its ordinary attack.
    */
   heavy?: HeavySheet;
+  /** Moves of its own: a walk, a guard, a second attack. */
+  extra?: ExtraSheet;
+}
+
+/**
+ * A third sheet, in the main one's cells and 8 columns: a row per move in the order of EXTRA_MOVES,
+ * empty for one the foe does not have (left out of `moves`).
+ */
+interface ExtraSheet {
+  url: string;
+  moves: readonly ExtraMove[];
 }
 
 /**
@@ -134,14 +152,14 @@ interface HeavySheet {
  */
 export type HeavyStyle = 'bolt' | 'gale' | 'blast' | 'ram' | 'leap' | 'crash';
 
-const GOLD: Tint = { glow: '255,226,150', line: 0xffdc78 };
-const EMBER: Tint = { glow: '255,150,60', line: 0xff9a3c };
-const VIOLET: Tint = { glow: '190,110,255', line: 0xa050ff };
+export const GOLD: Tint = { glow: '255,226,150', line: 0xffdc78 };
+export const EMBER: Tint = { glow: '255,150,60', line: 0xff9a3c };
+export const VIOLET: Tint = { glow: '190,110,255', line: 0xa050ff };
 const AQUA: Tint = { glow: '110,225,255', line: 0x6fd8ff };
-const WIND: Tint = { glow: '200,240,255', line: 0xa9dcf5 };
+export const WIND: Tint = { glow: '200,240,255', line: 0xa9dcf5 };
 
 /** Heavy sheets built by scripts/art/comfy/build_heavy.py, whose cells have room added all round. */
-function heavy(
+export function heavy(
   url: string,
   base: Pick<Sheet, 'cell' | 'feet'>,
   style: HeavyStyle,
@@ -178,11 +196,17 @@ const GATHER_MS = 900;
 /** How long a charged foe flinches when it is struck. */
 const FLINCH_MS = 640;
 
+const ALL_FRAMES = Array.from({ length: EXTRA_FRAMES }, (_, i) => i);
+/** How long each frame of its own walk, its guard and its second attack shows, in ms. */
+const WALK_FRAME_MS = 75;
+const GUARD_FRAME_MS = 60;
+const TRICK_FRAME_MS = 75;
+
 /**
  * The painted layout (scripts/art/paint_foes.py), which the smooth sheets keep: the ground line is
  * eight painted pixels above the bottom of the cell.
  */
-const PAINTED = {
+export const PAINTED = {
   cell: 128,
   cols: 8,
   frames: { idle: 8, attack: 8, hurt: 4, death: 8 },
@@ -512,6 +536,24 @@ const textureKey = (id: FoeSpriteId) => `foe-${id}`;
 
 const heavyKey = (id: FoeSpriteId) => `foe-${id}-heavy`;
 
+const extraKey = (id: FoeSpriteId) => `foe-${id}-extra`;
+
+/**
+ * Adds a foe that is not in the game yet, drawn from its pixel guide, and loads its sheets (dev and
+ * e2e builds only: src/scenes/debug/guideFoes.ts). Returns its id for a `Fighter`.
+ */
+export function addGuideFoe(scene: Phaser.Scene, name: string, sheet: Sheet): FoeSpriteId {
+  // Not a real FoeSpriteId, so no encounter can name it; nothing that looks one up needs to find it.
+  const id = `guide-${name}` as FoeSpriteId;
+  SHEETS[id] = sheet;
+  if (!scene.textures.exists(textureKey(id)))
+    scene.load.spritesheet(textureKey(id), sheet.url, {
+      frameWidth: sheet.cell,
+      frameHeight: sheet.cell,
+    });
+  return id;
+}
+
 export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
   for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
     const size = { frameWidth: SHEETS[id].cell, frameHeight: SHEETS[id].cell };
@@ -520,24 +562,25 @@ export function loadFoeSheets(load: Phaser.Loader.LoaderPlugin): void {
 }
 
 /**
- * Loads the heavy-attack sheets of these foes and drops the others: together they are too big to
- * keep in a phone's memory. Call from a scene's `preload`.
+ * Loads the heavy-attack and extra-move sheets of these foes and drops the others: together they
+ * are too big to keep in a phone's memory. Call from a scene's `preload`.
  */
 export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId | undefined>): void {
   const wanted = new Set(ids);
-  for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
-    const sheet = SHEETS[id].heavy;
-    if (!sheet) continue;
-    const key = heavyKey(id);
+  const want = (id: FoeSpriteId, key: string, url: string, cell: number) => {
     if (!wanted.has(id)) {
       if (scene.textures.exists(key)) scene.textures.remove(key);
     } else if (!scene.textures.exists(key)) {
-      const size = { frameWidth: sheet.cell, frameHeight: sheet.cell };
-      scene.load.spritesheet(key, sheet.url, size);
+      scene.load.spritesheet(key, url, { frameWidth: cell, frameHeight: cell });
       scene.load.once(`filecomplete-spritesheet-${key}`, () =>
         scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR),
       );
     }
+  };
+  for (const id of Object.keys(SHEETS) as FoeSpriteId[]) {
+    const { cell, heavy, extra } = SHEETS[id];
+    if (heavy) want(id, heavyKey(id), heavy.url, heavy.cell);
+    if (extra) want(id, extraKey(id), extra.url, cell);
   }
 }
 
@@ -547,7 +590,7 @@ export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId |
  */
 export class FoeSprite extends Phaser.GameObjects.Container {
   /** States played so far, oldest first (for tests); `move` marks each walk, `run` each charge. */
-  readonly history: (FoeAnim | 'move' | 'run' | 'charge' | 'chargedHurt' | 'heavy')[] = [];
+  readonly history: (FoeAnim | ExtraMove | 'run' | 'charge' | 'chargedHurt' | 'heavy')[] = [];
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly sheet: Sheet;
   private readonly pixelScale: number;
@@ -557,6 +600,8 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   private dead = false;
   /** Holding its gathered strength: it rests in the charge loop instead of the idle one. */
   private charged = false;
+  /** Behind its guard, waiting for the blow. */
+  private guarding = false;
   private readonly texture: string;
 
   constructor(
@@ -603,6 +648,12 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   /** Whether it has its own art for charging and for the heavy attack that follows. */
   get hasHeavy(): boolean {
     return this.sheet.heavy !== undefined && this.scene.textures.exists(heavyKey(this.id));
+  }
+
+  /** Whether it has its own art for this move. */
+  has(move: ExtraMove): boolean {
+    const extra = this.sheet.extra;
+    return (extra?.moves.includes(move) ?? false) && this.scene.textures.exists(extraKey(this.id));
   }
 
   get heavyStyle(): HeavyStyle | undefined {
@@ -747,15 +798,21 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Moves across the field: idle frames played quickly with a hop or bob, until `stop()`.
+   * Moves across the field until `stop()`: in its own way if it has one, else idle frames played
+   * quickly with a hop or bob.
    * `dir` is the way it walks (-1 toward the hero on the left, 1 back); walking back it turns round.
    */
   move(dir: 1 | -1): void {
     if (this.dead) return;
     this.history.push('move');
     this.face(dir);
-    this.run('idle', 55, true);
     this.bounce?.remove();
+    if (this.has('move')) {
+      this.sprite.y = 0;
+      this.playExtra('move', ALL_FRAMES, WALK_FRAME_MS, true);
+      return;
+    }
+    this.run('idle', 55, true);
     const hop = (this.sheet.gait ?? 'hop') === 'hop';
     this.bounce = this.scene.tweens.add({
       targets: this.sprite,
@@ -796,6 +853,7 @@ export class FoeSprite extends Phaser.GameObjects.Container {
       this.dead = true;
       this.charged = false;
     }
+    this.guarding = false;
     if (anim === 'hurt' && this.charged) return this.flinch(ms);
     this.history.push(anim);
     return new Promise((resolve) => {
@@ -807,6 +865,56 @@ export class FoeSprite extends Phaser.GameObjects.Container {
         resolve();
       });
     });
+  }
+
+  /** Puts its guard up and holds it until `guardDown()`. Nothing for a foe without one, or a charged one. */
+  guardUp(): void {
+    if (this.dead || this.charged || !this.has('guard')) return;
+    this.history.push('guard');
+    this.guarding = true;
+    this.playExtra('guard', GUARD_FRAMES.up, GUARD_FRAME_MS, false, undefined, () =>
+      this.playExtra('guard', GUARD_FRAMES.hold, GUARD_FRAME_MS * 1.5, true),
+    );
+  }
+
+  /** Whether its guard is up, so a blow lands on that instead of hurting it. */
+  get guarded(): boolean {
+    return this.guarding;
+  }
+
+  /** The blow lands on its guard: it holds a moment longer, then comes out again. */
+  guardDown(): Promise<void> {
+    if (!this.guarding) return Promise.resolve();
+    this.guarding = false;
+    const { hold, down } = GUARD_FRAMES;
+    return new Promise((resolve) => {
+      this.playExtra('guard', [...hold, ...down], GUARD_FRAME_MS * 1.5, false, undefined, () => {
+        this.rest();
+        resolve();
+      });
+    });
+  }
+
+  /** Plays its second attack once, calling `onImpact` on the frame where it lands. */
+  trick(onImpact?: () => void): Promise<void> {
+    if (this.dead) return Promise.resolve();
+    this.history.push('trick');
+    return new Promise((resolve) => {
+      const frame = (k: number) => {
+        if (k === TRICK_IMPACT) onImpact?.();
+      };
+      this.playExtra('trick', ALL_FRAMES, TRICK_FRAME_MS, false, frame, () => {
+        this.rest();
+        resolve();
+      });
+    });
+  }
+
+  /** Back to what it does between moves. */
+  private rest(): void {
+    if (this.dead) return;
+    if (this.looping) this.idle();
+    else this.show('idle', 0);
   }
 
   /** Brings a foe that has died back to its idle loop (the foe gallery replays the whole cycle). */
@@ -833,7 +941,12 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     this.sprite.setFrame(HEAVY_ROWS.indexOf(row) * HEAVY_COLS + k);
   }
 
-  /** Swaps between the main and the heavy sheet, keeping the feet where they are. */
+  private showExtra(move: ExtraMove, k: number): void {
+    this.useSheet(extraKey(this.id), this.sheet);
+    this.sprite.setFrame(EXTRA_MOVES.indexOf(move) * EXTRA_FRAMES + k);
+  }
+
+  /** Swaps between the main sheet and the others, keeping the feet where they are. */
   private useSheet(key: string, { cell, feet }: Pick<Sheet, 'cell' | 'feet'>): void {
     if (this.sprite.texture.key === key) return;
     const fx = feet.x / cell;
@@ -843,14 +956,39 @@ export class FoeSprite extends Phaser.GameObjects.Container {
   /** Steps through frames of the heavy sheet, once or over and over. */
   private step(
     row: HeavyRow,
-    frames: number[],
+    frames: readonly number[],
     frameMs: number,
     loop: boolean,
     done?: () => void,
   ): void {
+    this.stepThrough((k) => this.showHeavy(row, k), frames, frameMs, loop, undefined, done);
+  }
+
+  /** Steps through frames of one of its extra moves, reporting each one shown. */
+  private playExtra(
+    move: ExtraMove,
+    frames: readonly number[],
+    frameMs: number,
+    loop: boolean,
+    onFrame?: (k: number) => void,
+    done?: () => void,
+  ): void {
+    this.stepThrough((k) => this.showExtra(move, k), frames, frameMs, loop, onFrame, done);
+  }
+
+  private stepThrough(
+    show: (frame: number) => void,
+    frames: readonly number[],
+    frameMs: number,
+    loop: boolean,
+    onFrame?: (frame: number) => void,
+    done?: () => void,
+  ): void {
     this.stepper?.remove();
-    this.showHeavy(row, frames[0]!);
+    show(frames[0]!);
+    onFrame?.(frames[0]!);
     if (loop && frames.length < 2) return;
+    let shown = 0;
     this.stepper = this.scene.tweens.addCounter({
       from: 0,
       to: frames.length,
@@ -858,7 +996,9 @@ export class FoeSprite extends Phaser.GameObjects.Container {
       repeat: loop ? -1 : 0,
       onUpdate: (tween) => {
         const k = Math.min(frames.length - 1, Math.floor(tween.getValue() ?? 0));
-        this.showHeavy(row, frames[k]!);
+        show(frames[k]!);
+        // A big time step can skip frames; report each one so no event is missed.
+        for (; shown < k; shown++) onFrame?.(frames[shown + 1]!);
       },
       onComplete: () => done?.(),
     });

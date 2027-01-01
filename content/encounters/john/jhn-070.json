@@ -1,0 +1,114 @@
+{
+  "id": "jhn-070",
+  "title": "And It Was Night",
+  "passage": "JHN 13:21-30",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "21-25",
+      "foe": {
+        "id": "suspicion-smoke",
+        "name": "Suspicion Smoke",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "troubled"
+        },
+        {
+          "word": "disciples"
+        },
+        {
+          "word": "table"
+        }
+      ]
+    },
+    {
+      "verses": "26-30",
+      "foe": {
+        "id": "night-outside",
+        "name": "Night Outside",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "bread"
+        },
+        {
+          "word": "night"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-070-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Jesus feel?",
+      "choices": ["Deeply troubled", "Sleepy", "Cheerful", "Bored"],
+      "answerIndex": 0,
+      "highlight": "He was deeply troubled",
+      "section": 1
+    },
+    {
+      "id": "jhn-070-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the disciples do when they heard this?",
+      "choices": ["They looked at each other", "They ran away", "They sang", "They went to sleep"],
+      "answerIndex": 0,
+      "highlight": "The disciples looked at each other",
+      "section": 1
+    },
+    {
+      "id": "jhn-070-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who made a sign to ask who it was?",
+      "choices": ["Simon Peter", "Philip", "Thomas", "Martha"],
+      "answerIndex": 0,
+      "highlight": "Simon Peter made a sign",
+      "section": 1
+    },
+    {
+      "id": "jhn-070-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus give the piece of bread to?",
+      "choices": ["Judas", "Peter", "Andrew", "Thomas"],
+      "answerIndex": 0,
+      "highlight": "He dipped the bread and gave it to Judas",
+      "section": 2
+    },
+    {
+      "id": "jhn-070-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Did the others know why Jesus said this to Judas?",
+      "choices": ["No, no one knew", "Yes, they all knew", "Only Philip knew", "Only Thomas knew"],
+      "answerIndex": 0,
+      "highlight": "No one at the table knew why",
+      "section": 2
+    },
+    {
+      "id": "jhn-070-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What time was it when Judas went out?",
+      "choices": ["Night", "Noon", "Morning", "Supper the next day"],
+      "answerIndex": 0,
+      "highlight": "It was night",
+      "section": 2
+    }
+  ]
+}

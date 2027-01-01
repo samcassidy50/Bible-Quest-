@@ -1,0 +1,124 @@
+{
+  "id": "jhn-067",
+  "title": "I Came to Save",
+  "passage": "JHN 12:44-50",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "44-46",
+      "foe": {
+        "id": "stay-in-the-dark",
+        "name": "Stay-in-the-Dark",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "light"
+        },
+        {
+          "word": "sent Me"
+        }
+      ]
+    },
+    {
+      "verses": "47-50",
+      "foe": {
+        "id": "blame-cloud",
+        "name": "Blame Cloud",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "save"
+        },
+        {
+          "word": "last day"
+        },
+        {
+          "word": "Father"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-067-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does whoever sees Jesus see?",
+      "choices": ["The One who sent Him", "A stranger", "An angel", "A king of Egypt"],
+      "answerIndex": 0,
+      "highlight": "Whoever sees Me sees the One who sent Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-067-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What has Jesus come into the world as?",
+      "choices": ["A light", "A storm", "A soldier", "A shadow"],
+      "answerIndex": 0,
+      "highlight": "I have come into the world as a light",
+      "section": 1
+    },
+    {
+      "id": "jhn-067-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will happen to whoever believes in Jesus?",
+      "choices": [
+        "He will not stay in the dark",
+        "He will get lost",
+        "He will be cold",
+        "He will be alone"
+      ],
+      "answerIndex": 0,
+      "highlight": "will not stay in the dark",
+      "section": 1
+    },
+    {
+      "id": "jhn-067-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus come?",
+      "choices": [
+        "To save the world",
+        "To judge the world",
+        "To leave the world",
+        "To buy the world"
+      ],
+      "answerIndex": 0,
+      "highlight": "but to save the world",
+      "section": 2
+    },
+    {
+      "id": "jhn-067-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who told Jesus what to say?",
+      "choices": ["The Father", "Peter", "The crowd", "Isaiah"],
+      "answerIndex": 0,
+      "highlight": "The Father who sent Me told Me what to say",
+      "section": 2
+    },
+    {
+      "id": "jhn-067-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the Father’s command give?",
+      "choices": ["Eternal life", "Money", "A headache", "A long road"],
+      "answerIndex": 0,
+      "highlight": "what He commands gives eternal life",
+      "section": 2
+    }
+  ]
+}

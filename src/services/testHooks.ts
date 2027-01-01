@@ -176,7 +176,7 @@ export interface TestState {
   save: SaveData | null;
   /** Passage select: each passage, whether it is open, and its best stars. */
   map: { id: string; open: boolean; state: string; stars: number }[] | null;
-  /** Map: which map is shown (`genesis`, `egypt`). */
+  /** Map: which map is shown (`genesis`, `egypt`, `john-1`…). */
   mapId: string | null;
   /** Map: a reveal animation is playing. */
   mapRevealing: boolean;
@@ -223,7 +223,7 @@ export interface TestState {
     /** Foes on screen whose art is still an AI draft (tagged DRAFT). */
     drafts: string[];
     /** Which button is picked: the whole loop, or one animation on repeat. */
-    mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death';
+    mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death' | 'guard' | 'trick';
     /** What each foe on screen is playing now (null until it starts). */
     playing: (string | null)[];
     /** The mode buttons' centres, as fractions of the screen's width and height. */

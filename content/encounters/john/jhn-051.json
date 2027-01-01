@@ -1,0 +1,127 @@
+{
+  "id": "jhn-051",
+  "title": "Lord, I Believe",
+  "passage": "JHN 9:35-41",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "35-38",
+      "foe": {
+        "id": "nobodys-looking",
+        "name": "Nobody’s-Looking",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Son of God"
+        },
+        {
+          "word": "Lord"
+        },
+        {
+          "word": "worshiped"
+        }
+      ]
+    },
+    {
+      "verses": "39-41",
+      "foe": {
+        "id": "know-all-eye",
+        "name": "Know-All Eye",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "world"
+        },
+        {
+          "word": "blind"
+        },
+        {
+          "word": "guilty"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-051-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do when He heard the man was thrown out?",
+      "choices": ["He found him", "He went home", "He was angry with him", "He forgot him"],
+      "answerIndex": 0,
+      "highlight": "He found him and said",
+      "section": 1
+    },
+    {
+      "id": "jhn-051-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man say?",
+      "choices": ["Lord, I believe!", "I do not know You", "Go away", "I am hungry"],
+      "answerIndex": 0,
+      "highlight": "Lord, I believe!",
+      "section": 1
+    },
+    {
+      "id": "jhn-051-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man do then?",
+      "choices": ["He worshiped Jesus", "He ran away", "He sat and begged", "He went to sleep"],
+      "answerIndex": 0,
+      "highlight": "And he worshiped Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-051-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus come into this world?",
+      "choices": [
+        "To judge, so that people who cannot see will see",
+        "To build a temple",
+        "To be rich",
+        "To rest"
+      ],
+      "answerIndex": 0,
+      "highlight": "I came so that people who cannot see will see",
+      "section": 2
+    },
+    {
+      "id": "jhn-051-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Pharisees ask?",
+      "choices": [
+        "Are we blind too?",
+        "Where is the pool?",
+        "Who made the mud?",
+        "Is it the Sabbath?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Are we blind too?",
+      "section": 2
+    },
+    {
+      "id": "jhn-051-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "Why were they still guilty?",
+      "choices": ["They said, “We can see”", "They were blind", "They were poor", "They were late"],
+      "answerIndex": 0,
+      "highlight": "So you are still guilty",
+      "section": 2
+    }
+  ]
+}

@@ -17,7 +17,7 @@ by text in src/assets/narration/lines.json. Identical lines share one clip.
 Setup once (Kokoro needs Python 3.10–3.12 and eSpeak NG):
     brew install espeak-ng
     python3.12 -m venv .venv-narration
-    .venv-narration/bin/pip install "kokoro>=0.9,<1" soundfile
+    .venv-narration/bin/pip install "kokoro>=0.9,<1" "soundfile>=0.13"
 Run:
     .venv-narration/bin/python scripts/audio/narrate.py          # only new or changed verses
     .venv-narration/bin/python scripts/audio/narrate.py --all    # re-record everything
@@ -43,6 +43,9 @@ LINES_MANIFEST = OUT / "lines.json"
 VOICE = "af_bella"
 SPEED = 0.9  # matches NARRATION_RATE in src/services/narration.ts
 SAMPLE_RATE = 24000
+# 32 kbps mono MP3: speech stays clear, and two books of clips fit in the app's 150 MB budget
+# (docs/john-plan.md; samples to compare in docs/john-audio-samples/). After changing it, run --all.
+MP3 = {"format": "MP3", "bitrate_mode": "CONSTANT", "compression_level": 0.85}
 # eSpeak NG from Homebrew: the copy bundled with Kokoro's phonemizer has broken paths on macOS.
 ESPEAK_LIB = os.environ.get("ESPEAK_LIB", "/opt/homebrew/opt/espeak-ng/lib/libespeak-ng.dylib")
 ESPEAK_DATA = os.environ.get("ESPEAK_DATA", "/opt/homebrew/opt/espeak-ng/share/espeak-ng-data")
@@ -109,9 +112,17 @@ def line_name(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] + ".mp3"
 
 
+def save(path: Path, entries: dict) -> None:
+    """Writes a manifest; called every so often too, so a stopped run carries on where it was."""
+    path.write_text(
+        json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="re-record every verse")
+    ap.add_argument("--all", action="store_true", help="re-record every verse and line")
+    ap.add_argument("--all-lines", action="store_true", help="re-record every question and answer")
     args = ap.parse_args()
 
     import numpy as np
@@ -136,35 +147,37 @@ def main() -> None:
             manifest[ref] = prev
             continue
         audio = np.concatenate([a for _, _, a in pipe(text, voice=VOICE, speed=SPEED)])
-        sf.write(OUT / name, audio, SAMPLE_RATE, format="MP3")
+        sf.write(OUT / name, audio, SAMPLE_RATE, **MP3)
         manifest[ref] = {"file": name, "text": text, "ms": round(len(audio) / SAMPLE_RATE * 1000)}
-        print(f"{ref}: {manifest[ref]['ms']} ms")
+        print(f"{ref}: {manifest[ref]['ms']} ms", flush=True)
+        if len(manifest) % 50 == 0:
+            save(MANIFEST, {**old, **manifest})
 
     for ref, entry in old.items():  # drop clips for verses no longer in the source
         if ref not in manifest:
             (OUT / str(entry["file"])).unlink(missing_ok=True)
-    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    save(MANIFEST, manifest)
     print(f"{len(manifest)} clips in {MANIFEST.relative_to(ROOT)}")
 
-    old_lines = json.loads(LINES_MANIFEST.read_text()) if LINES_MANIFEST.exists() else {}
+    old_lines = json.loads(LINES_MANIFEST.read_text(encoding="utf-8")) if LINES_MANIFEST.exists() else {}
     LINES_DIR.mkdir(parents=True, exist_ok=True)
     lines: dict[str, dict[str, object]] = {}
     for text in read_question_lines():
         name = line_name(text)
         prev = old_lines.get(text)
-        if not args.all and prev and prev.get("file") == name and (LINES_DIR / name).exists():
+        if not (args.all or args.all_lines) and prev and prev.get("file") == name and (LINES_DIR / name).exists():
             lines[text] = prev
             continue
         audio = np.concatenate([a for _, _, a in pipe(text, voice=VOICE, speed=SPEED)])
-        sf.write(LINES_DIR / name, audio, SAMPLE_RATE, format="MP3")
+        sf.write(LINES_DIR / name, audio, SAMPLE_RATE, **MP3)
         lines[text] = {"file": name, "ms": round(len(audio) / SAMPLE_RATE * 1000)}
-        print(f"{text}: {lines[text]['ms']} ms")
+        print(f"{text}: {lines[text]['ms']} ms", flush=True)
+        if len(lines) % 100 == 0:
+            save(LINES_MANIFEST, {**old_lines, **lines})
     for text, entry in old_lines.items():  # drop clips for lines no question reads any more
         if text not in lines and entry["file"] not in {e["file"] for e in lines.values()}:
             (LINES_DIR / str(entry["file"])).unlink(missing_ok=True)
-    LINES_MANIFEST.write_text(
-        json.dumps(lines, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    save(LINES_MANIFEST, lines)
     print(f"{len(lines)} question lines in {LINES_MANIFEST.relative_to(ROOT)}")
 
 

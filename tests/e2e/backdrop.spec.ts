@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ENCOUNTERS } from './content';
 import { snap, state, waitFor } from './helpers';
 
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 150_000 });
 
 /** Each environment variant (flood twice: storm and clearing) with the first passage set in it. */
 const ENVIRONMENTS = new Map<string, string>();
@@ -37,7 +37,8 @@ test('backdrop viewer shows every passage with no text, tap for the next', async
   const firsts = new Set(ENVIRONMENTS.values());
   for (const { id } of ENCOUNTERS) {
     await waitFor(page, `s.scene === 'backdrops' && s.backdrop === '${id}'`);
-    expect((await state(page)).backdropPicture).toBe(id);
+    // John's pictures are still to be painted: a plain sky stands in for them.
+    expect((await state(page)).backdropPicture).toBe(id.startsWith('jhn-') ? null : id);
     if (firsts.has(id)) await snap(page, test.info().outputPath(`clean-${id}.png`));
     const box = (await page.locator('#game canvas').boundingBox())!;
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -56,6 +57,8 @@ test('each passage shows its own smooth picture', async ({ page }) => {
     expect((await state(page)).backdropPicture).toBe(id);
     await page.keyboard.press('ArrowRight');
   }
+  // Leaving while the last page's picture still loads makes WebKit report the cancelled downloads.
+  await waitFor(page, `s.backdropPicture === '${ENCOUNTERS[4]!.id}'`);
   for (const scene of ['scripture', 'battle']) {
     await page.goto(`/?scene=${scene}&encounter=gen-118&seed=1&freeze=1`);
     await waitFor(page, `s.scene === '${scene}' && s.backdropPicture === 'gen-118'`);

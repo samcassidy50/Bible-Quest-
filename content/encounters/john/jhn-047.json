@@ -1,0 +1,154 @@
+{
+  "id": "jhn-047",
+  "title": "Mud on His Eyes",
+  "passage": "JHN 9:1-7",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "whose-fault-crow",
+        "name": "Whose-Fault Crow",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "blind"
+        },
+        {
+          "word": "works of God"
+        }
+      ]
+    },
+    {
+      "verses": "4-5",
+      "foe": {
+        "id": "coming-night",
+        "name": "Coming Night",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7080",
+        "size": 0.9500000000000001,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "day"
+        },
+        {
+          "word": "light of the world"
+        }
+      ]
+    },
+    {
+      "verses": "6-7",
+      "foe": {
+        "id": "always-been-dark",
+        "name": "Always-Been-Dark",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "mud"
+        },
+        {
+          "word": "Siloam"
+        },
+        {
+          "word": "see"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-047-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long had the man been blind?",
+      "choices": ["Since he was born", "One day", "A week", "Since the feast"],
+      "answerIndex": 0,
+      "highlight": "blind since he was born",
+      "section": 1
+    },
+    {
+      "id": "jhn-047-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Was the man blind because he had sinned?",
+      "choices": [
+        "No, Jesus said it was not that",
+        "Yes, he was very bad",
+        "Yes, he told a lie",
+        "Yes, he stole bread"
+      ],
+      "answerIndex": 0,
+      "highlight": "It was not because this man or his parents sinned",
+      "section": 1
+    },
+    {
+      "id": "jhn-047-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did Jesus say He must do the works?",
+      "choices": ["While it is day", "At midnight", "In winter", "Never"],
+      "answerIndex": 0,
+      "highlight": "while it is day",
+      "section": 2
+    },
+    {
+      "id": "jhn-047-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He is?",
+      "choices": [
+        "The light of the world",
+        "The keeper of the pool",
+        "The king of the city",
+        "The oldest teacher"
+      ],
+      "answerIndex": 0,
+      "highlight": "I am the light of the world",
+      "section": 2
+    },
+    {
+      "id": "jhn-047-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus put on the man’s eyes?",
+      "choices": ["Mud", "Oil", "A cloth", "Honey"],
+      "answerIndex": 0,
+      "highlight": "He put the mud on the blind man’s eyes",
+      "section": 3
+    },
+    {
+      "id": "jhn-047-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus tell the man to wash?",
+      "choices": ["In the pool of Siloam", "In the Jordan", "In the sea", "In a jar"],
+      "answerIndex": 0,
+      "highlight": "Go and wash in the pool of Siloam",
+      "section": 3
+    },
+    {
+      "id": "jhn-047-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened after he washed?",
+      "choices": ["He could see", "He fell asleep", "He got lost", "He was cold"],
+      "answerIndex": 0,
+      "highlight": "he came back able to see!",
+      "section": 3
+    }
+  ]
+}

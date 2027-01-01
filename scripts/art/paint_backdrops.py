@@ -3458,7 +3458,755 @@ def paint_goshen() -> Layers:
     return L
 
 
-# name → (painter, landmark position in the preview: x fraction, dy design px)
+# ── The Gospel of John ────────────────────────────────────────────────────────
+#
+# Fifteen settings built from one outdoor recipe (sky, two hill lines, a middle band, a ground) or
+# one stone room, so they sit together as one land. No people are painted, and never Jesus.
+
+Tops = list[float]
+WHITE_CLOUD = ramp('#a8b8cc', '#c8d2dc', '#e2e6e6', '#f6f6ee', '#ffffff')
+DAY = ramp('#3f7cc4', '#5590ce', '#70a6d6', '#8cbadc', '#aaccde', '#c8d8d6', '#e2deca', '#f2e6be')
+NIGHT = ramp('#080a1c', '#0d1129', '#141a38', '#1d2648', '#283458', '#364566', '#485874')
+JUDEA_FAR = ramp('#8e92a4', '#9c9ea8', '#aeaca8', '#beb8a8', '#cec6ae')
+JUDEA_HILL = ramp('#8a7a50', '#9a8a5a', '#ac9a64', '#beac72', '#d0be84')
+GALILEE_HILL = ramp('#4e6a3e', '#5e7a46', '#70904e', '#86a45a', '#a0b86c')
+TURF = ramp('#4a6a30', '#587a36', '#6a8e3e', '#80a24a', '#9ab65a', '#b6ca70')
+DUST = ramp('#7a6446', '#8c7450', '#a0865c', '#b49868', '#c8aa76', '#dabc86', '#e8cc98')
+LIMESTONE = ramp('#6e6250', '#8c7e66', '#aa9c80', '#c6b898', '#ded2b2', '#f0e6cc', '#fbf6e6')
+GOLD = ramp('#6a4414', '#9a6a1e', '#c8942c', '#ecc048', '#fce48c')
+WOOD = ramp('#2a1a10', '#442c1a', '#5e4026', '#7a5634', '#967046')
+OLIVE_BARK = ramp('#2e2418', '#46382a', '#5e4c38', '#786248')
+OLIVE_LEAF = ramp('#3e4c36', '#4e5e40', '#60704c', '#74845a', '#8a9868', '#a2ac7c')
+CLAY = ramp('#4a2a18', '#6a3e22', '#8a5530', '#aa7044', '#c88e5c')
+INK_LINE = hexc('#140e0a')
+DARK = hexc('#1a120e')
+
+
+def darker(r: list[Color], f: float, tint: Color = (24, 32, 64)) -> list[Color]:
+    """A ramp as it looks at night: pulled towards a dark tint."""
+    return [lerp_c(c, tint, f) for c in r]
+
+
+def land(
+    seed: int, light: tuple[float, float], sky: list[Color], far_r: list[Color], hill_r: list[Color], mid_r: list[Color],
+    ground_r: list[Color], path_r: list[Color], *, sun: Optional[tuple[float, float, float]] = (410, 70, 10),
+    sun_c: tuple[str, str] = ('#fffcea', '#ffeeb4'), glow_r: Optional[list[Color]] = None, clouds: int = 3,
+    night: bool = False, path: float = 0.6, tuft: int = 140, far_y: float = 46, hill_y: float = 72, mid_y: float = 78,
+) -> tuple[Layers, random.Random, Tops, Tops]:
+    """The shared outdoor recipe. Returns the layers, the rng, and the hill and middle tops."""
+    global LIGHT
+    LIGHT = light
+    L, rng = Layers(), random.Random(seed)
+    sky_gradient(L.sky, sky, gamma=1.05)
+    if night:
+        stars(L.sky, rng, 230, lambda x, y: max(0.0, 1 - y / 170), [hexc('#8a9ac0'), hexc('#c0cce4'), hexc('#ffffff')])
+    if sun:
+        x, y, rad = sun
+        glow(L.sky, x, y, rad, rad * 5, glow_r or ramp('#c8dae0', '#e4e6d0', '#f8f0c4', '#fff8dc'))
+        disc(L.sky, x, y, rad, hexc(sun_c[0]), hexc(sun_c[1]))
+    for i in range(clouds):
+        cumulus(L.sky, rng, 80 + i * 400 / max(1, clouds - 1) + rng.uniform(-30, 30), rng.uniform(60, 112),
+                rng.uniform(56, 96), rng.uniform(20, 30), darker(WHITE_CLOUD, 0.6) if night else WHITE_CLOUD, seed=seed + 5 + i)
+    ridge_fill(
+        L.far, lambda x: far_y - wave(x, [(1, 10, seed % 7), (3, 5, seed % 5), (7, 2, 0.9)]) - fbm(x, 0, seed + 10, cells=(32, 16, 8)) * 5,
+        far_r, seed=seed + 11, bottom=FAR_H - PAD, base_t=0.55, slope_gain=0.5, fade=0.004, tex=0.1,
+    )
+    hills = ridge_fill(
+        L.far, lambda x: hill_y - wave(x, [(2, 5, seed % 3), (4, 2.5, 0.2), (9, 1, 1.4)]) - fbm(x, 3, seed + 12, cells=(16, 8)) * 3,
+        hill_r, seed=seed + 13, bottom=FAR_H - PAD, base_t=0.55, slope_gain=0.5, fade=0.006, tex=0.14, sy=0.6,
+    )
+    mids = ridge_fill(
+        L.mid, lambda x: mid_y - wave(x, [(2, 2.6, seed % 4), (5, 1.5, 1.9), (11, 0.7, 0.4)]) - fbm(x, 2, seed + 14, cells=(16, 8)) * 2,
+        mid_r, seed=seed + 15, bottom=MID_H - PAD, base_t=0.58, slope_gain=0.4, fade=0.01, tex=0.17,
+    )
+
+    def floor(u: float, v: float, d: float, px: int, py: int) -> Color:
+        n = fbm(u, v, seed + 21, cells=(32, 16, 8, 4))
+        top = 0.35 if d < 1 else 0.0
+        if fbm(u, v, seed + 22, cells=(64, 32, 16), sy=0.4) > path:
+            return shade(path_r, 0.55 + (n - 0.5) * 0.45 - d * 0.002 + top, px, py)
+        return shade(ground_r, 0.55 + (n - 0.5) * 0.45 - d * 0.003 + (vnoise(u, v, 1.5, 6, seed + 23, T) - 0.5) * 0.3 + top, px, py)
+
+    ground_fill(L.ground, 5, floor)
+    if tuft:
+        tufts(L.ground, rng, 5, ground_r, tuft, max_h=5)
+    return L, rng, hills, mids
+
+
+def stones(g: Canvas, rng: random.Random, r: list[Color], n: int) -> None:
+    for _ in range(n):
+        x, y = rng.uniform(0, T), rng.uniform(8, GROUND_H - 6)
+        w = rng.uniform(1.5, 3.2) * (0.7 + y / GROUND_H)
+        ball(g, x, y, w, w * 0.65, r)
+
+
+def pave(L: Layers, r: list[Color], seed: int, bw: float = 18, bh: float = 8) -> None:
+    """Lays stone flags over the whole ground."""
+    L.ground = Canvas(T, GROUND_H, wrap=True)
+    ground_fill(L.ground, 5, lambda u, v, d, px, py: paved(u, v, d, px, py, r, seed, bw=bw, bh=bh))
+    rough_top(L.ground, 5, r, seed + 2, 1)
+
+
+def lake(cv: Canvas, r: list[Color], y: float, seed: int, glint_x: float = 256, spread: float = 170) -> None:
+    """Fills a strip with water from y down, with a path of light on it."""
+    for py in range(round(y * K), round((cv.nh - PAD) * K)):
+        v = native(py)
+        for px in range(cv.w):
+            u = native(px)
+            n = fbm(u, v, seed, cells=(32, 16, 8), sy=4)
+            near = 1 - abs(u % T - glint_x) / spread
+            lit = near > 0 and vnoise(u, v, 8, 1, seed + 1, T) > 1.02 - near * 0.3
+            cv.put(px, py, r[-1] if lit else shade(r, 0.6 - (v - y) * 0.008 + (n - 0.5) * 0.4, px, py))
+
+
+def boat(cv: Canvas, x: float, y: float, s: float, sail: Optional[Color], tilt: float = 0) -> None:
+    """A wooden fishing boat with a mast, and a sail unless it is furled."""
+    hull = [(x - 12 * s, y - 3 * s - tilt), (x + 13 * s, y - 3.6 * s + tilt), (x + 9 * s, y + 2 * s), (x - 9 * s, y + 2 * s)]
+    for px, py in poly_pixels(hull):
+        cv.put(px, py, shade(WOOD, 0.75 - (native(py) - y) * 0.09 / s, px, py))
+    stroke(cv, [(x, y - 2 * s), (x + tilt, y - 20 * s)], 1.0 * s, 0.7 * s, [WOOD[1]])
+    if sail:
+        for px, py in poly_pixels([(x + 1 + tilt, y - 19 * s), (x + 10 * s, y - 8 * s), (x + 1, y - 5 * s)]):
+            cv.put(px, py, sail)
+
+
+def village(cv: Canvas, rng: random.Random, tops: Tops, xs: Iterable[float], r: list[Color], lit: Color, seed: int, size: float = 1.0) -> None:
+    for i, x in enumerate(xs):
+        w, h = rng.uniform(17, 26) * size, rng.uniform(11, 17) * size
+        house(cv, rng, x, tops[int(x + w / 2) % T] + 5, w, h, r, lit, seed + i, size)
+
+
+def house(cv: Canvas, rng: random.Random, x: float, base: float, w: float, h: float, r: list[Color], lit: Color, seed: int, s: float) -> None:
+    """A low flat-roofed stone house: one door, a small window or two, sometimes a room on the roof."""
+    if rng.random() < 0.45:
+        rw = w * rng.uniform(0.35, 0.5)
+        wall_block(cv, x + rng.uniform(2, w - rw - 2), base - h + 1, rw, 7 * s, r, seed + 50, False)
+    wall_block(cv, x, base, w, h, r, seed, False)
+    door = x + w * rng.uniform(0.3, 0.55)
+    holes = [(door, base - 7.5 * s, 4 * s, 7.5 * s), (x + w * 0.76, base - h + 3.4 * s, 2 * s, 2.6 * s)]
+    if door > x + w * 0.42:
+        holes.append((x + w * 0.24, base - h + 3.4 * s, 2 * s, 2.6 * s))
+    for hx, hy, hw, hh in holes:
+        for px, py in poly_pixels([(hx, hy), (hx + hw, hy), (hx + hw, hy + hh), (hx, hy + hh)]):
+            cv.put(px, py, lit)
+
+
+def jar(cv: Canvas, x: float, base: float, s: float, r: list[Color]) -> None:
+    """A tall water jar."""
+    ball(cv, x, base - s * 0.85, s * 0.62, s * 0.85, r)
+    for px, py in poly_pixels([(x - s * 0.3, base - s * 1.95), (x + s * 0.3, base - s * 1.95), (x + s * 0.24, base - s * 1.5), (x - s * 0.24, base - s * 1.5)]):
+        cv.put(px, py, shade(r, 0.6, px, py))
+    for px, py in poly_pixels([(x - s * 0.42, base - s * 2.1), (x + s * 0.42, base - s * 2.1), (x + s * 0.42, base - s * 1.9), (x - s * 0.42, base - s * 1.9)]):
+        cv.put(px, py, r[-1])
+
+
+def temple_front() -> Canvas:
+    """The temple porch: broad steps, tall pale columns, a gold-trimmed roof."""
+    cv = Canvas(170, 104)
+    base = 104
+    for i in range(4):
+        for px, py in poly_pixels([(2 + i * 5, base - i * 4 - 4), (168 - i * 5, base - i * 4 - 4), (168 - i * 5, base - i * 4), (2 + i * 5, base - i * 4)]):
+            cv.put(px, py, shade(LIMESTONE, 0.75 - (native(py) - (base - i * 4 - 4)) * 0.12, px, py))
+    wall_block(cv, 24, base - 16, 122, 62, LIMESTONE, 4101, False)
+    for px, py in poly_pixels([(70, base - 58), (100, base - 58), (100, base - 16), (70, base - 16)]):
+        cv.put(px, py, DARK)
+    for x in (28, 48, 66, 104, 122, 142):
+        for px, py in poly_pixels([(x - 3.5, base - 74), (x + 3.5, base - 74), (x + 3.5, base - 16), (x - 3.5, base - 16)]):
+            rel = (native(px) - x + 3.5) / 7
+            cv.put(px, py, shade(LIMESTONE, 0.45 + rel * 0.55, px, py))
+        for y in (base - 76, base - 18):
+            for px, py in poly_pixels([(x - 5, y), (x + 5, y), (x + 5, y + 3), (x - 5, y + 3)]):
+                cv.put(px, py, shade(GOLD, 0.7, px, py))
+    for px, py in poly_pixels([(18, base - 88), (152, base - 88), (152, base - 76), (18, base - 76)]):
+        cv.put(px, py, shade(GOLD if native(py) < base - 85 else LIMESTONE, 0.8, px, py))
+    for i in range(12):  # small gold spikes along the roof
+        stroke(cv, [(22 + i * 11.5, base - 88), (22 + i * 11.5, base - 93)], 1.4, 0.5, [GOLD[3]])
+    outline_pass(cv, INK_LINE)
+    return cv
+
+
+def stone_well() -> Canvas:
+    """Jacob's well: a round stone rim, a wooden frame, a rope and a jar left beside it."""
+    cv = Canvas(84, 62)
+    base = 60
+    for x in (22, 58):
+        stroke(cv, [(x, base - 10), (x, base - 48)], 3, 2.6, WOOD)
+    stroke(cv, [(16, base - 48), (64, base - 48)], 3, 3, WOOD)
+    stroke(cv, [(40, base - 47), (40, base - 18)], 1, 1, [hexc('#b89a68')])
+    for px, py in poly_pixels([(14, base - 20), (66, base - 20), (66, base), (14, base)]):
+        mortar, tone = brick(native(px), native(py), 4201, bw=9, bh=5)
+        cv.put(px, py, shade(LIMESTONE, 0.55 + (tone - 0.5) * 0.3 - (0.3 if mortar else 0) + (native(px) - 40) * 0.005, px, py))
+    for px, py in poly_pixels([(12, base - 23), (68, base - 23), (68, base - 19), (12, base - 19)]):
+        cv.put(px, py, shade(LIMESTONE, 0.9, px, py))
+    jar(cv, 75, base, 7, CLAY)
+    outline_pass(cv, INK_LINE)
+    return cv
+
+
+def rock_tomb(r: list[Color], leaf: Optional[list[Color]], closed: bool) -> Canvas:
+    """A tomb cut in a rock face, its round stone across the door or rolled aside."""
+    cv = Canvas(130, 78)
+    base = 78
+    blob(cv, [(24, base - 16, 24), (52, base - 32, 32), (84, base - 30, 31), (108, base - 14, 22), (66, base - 8, 40)],
+         r, outline=r[0], seed=4301, tex=0.4, tex_cell=3, cut_below=base)
+    cx = 60
+    for px, py in poly_pixels([(cx - 13, base - 26), (cx + 13, base - 26), (cx + 13, base), (cx - 13, base)]):
+        cv.put(px, py, DARK)
+    for py in span(base - 36, base - 26):
+        for px in span(cx - 13, cx + 13):
+            if ((native(px) - cx) / 13) ** 2 + ((native(py) - base + 26) / 10) ** 2 <= 1:
+                cv.put(px, py, DARK)
+    sx = cx if closed else cx + 34
+    ball(cv, sx, base - 17, 17, 17, LIMESTONE)
+    dot(cv, sx, base - 17, 3, LIMESTONE[1])
+    if leaf:
+        for x in (16, 112):
+            blob(cv, [(x, base - 6, 7), (x + 5, base - 9, 6)], leaf, outline=leaf[0], seed=4302 + x, tex=0.3, tex_cell=1.5, cut_below=base)
+    outline_pass(cv, INK_LINE)
+    return cv
+
+
+def sheep_pen() -> Canvas:
+    """A sheepfold: a low ring of field stones with one open gateway, sheep inside."""
+    cv = Canvas(130, 44)
+    base = 42
+    wool = ramp('#a89c84', '#c8bca2', '#e2d8c0', '#f6f0de')
+    for i, x in enumerate((26, 44, 96, 112, 60)):
+        sheep(cv, x, base - 13 - (i % 2) * 2, 6.5, wool, hexc('#2e2620'), 1 if i % 2 else -1)
+    for i in range(24):
+        x = 6 + i * 5.1
+        if 64 < x < 84:
+            continue
+        for k in range(3):
+            ball(cv, x + (k % 2) * 2, base - 3 - k * 4.6, 3.6, 2.9, LIMESTONE[:5])
+    for x in (65, 84):
+        stroke(cv, [(x, base), (x, base - 22)], 2.6, 2.4, WOOD)
+    outline_pass(cv, INK_LINE)
+    return cv
+
+
+def low_table() -> Canvas:
+    """The supper table: a low table with a cloth, bread, a cup, a lamp; a basin and towel beside it."""
+    cv = Canvas(140, 52)
+    base = 50
+    cloth = ramp('#8a7e70', '#b4a894', '#d6ccb6', '#efe8d6')
+    for x in (16, 98):
+        stroke(cv, [(x, base), (x, base - 16)], 3.4, 3.4, WOOD)
+    for px, py in poly_pixels([(6, base - 23), (108, base - 23), (108, base - 17), (6, base - 17)]):
+        cv.put(px, py, shade(WOOD, 0.7, px, py))
+    for px, py in poly_pixels([(26, base - 24), (88, base - 24), (86, base - 11), (28, base - 11)]):
+        cv.put(px, py, shade(cloth, 0.85 - (native(py) - base + 24) * 0.03, px, py))
+    for x in (38, 50):
+        ball(cv, x, base - 27, 6, 3.4, ramp('#7a4a20', '#a87034', '#d09a54', '#ecc68a'))
+    for px, py in poly_pixels([(66, base - 33), (74, base - 33), (71.5, base - 28), (72.5, base - 24), (67.5, base - 24), (68.5, base - 28)]):
+        cv.put(px, py, shade(GOLD, 0.6 + (native(px) - 70) * 0.06, px, py))
+    ball(cv, 96, base - 26, 5, 2.6, CLAY)
+    for px, py in poly_pixels([(114, base - 8), (138, base - 8), (134, base), (118, base)]):
+        cv.put(px, py, shade(CLAY, 0.7, px, py))
+    for px, py in poly_pixels([(118, base - 11), (128, base - 11), (128, base - 2), (118, base - 3)]):
+        cv.put(px, py, shade(cloth, 0.9, px, py))
+    outline_pass(cv, INK_LINE)
+    flame(cv, 101, base - 27, 3.6, 8, 3)
+    return cv
+
+
+def brazier() -> Canvas:
+    """A charcoal fire in an iron basket, burning on the courtyard stones."""
+    cv = Canvas(44, 52)
+    iron = ramp('#14120f', '#2a2622', '#443c36', '#625850')
+    for x0, x1 in ((12, 17), (32, 27)):
+        stroke(cv, [(x0, 50), (x1, 32)], 2, 1.8, iron)
+    for px, py in poly_pixels([(8, 26), (36, 26), (31, 36), (13, 36)]):
+        cv.put(px, py, shade(iron, 0.5 + (0.3 if int(native(px)) % 5 == 0 else 0), px, py))
+    outline_pass(cv, INK_LINE)
+    for x, w, h in ((14, 8, 14), (22, 11, 23), (30, 8, 16)):
+        flame(cv, x, 28, w, h, x)
+    return cv
+
+
+def paint_jordan() -> Layers:
+    """John 1, 3, 10:40: the Jordan winding through green banks, the dry wilderness hills behind."""
+    L, rng, hills, mids = land(5101, (0.6, -0.8), DAY, JUDEA_FAR, JUDEA_HILL, TURF, TURF, DUST, far_y=40, hill_y=60)
+    lake(L.far, ramp('#2e6478', '#3c7a8c', '#5294a0', '#74b0b4', '#a4d0cc', '#eef8f0'), 78, 5111)
+    leaf = ramp('#345a2e', '#437034', '#56883e', '#6ea04a', '#8cb85c')
+    for i, x in enumerate(scatter_points(rng, 7, 0, T, 50)):
+        b = mids[int(x) % T] + 6
+        h = rng.uniform(26, 38)
+        stroke(L.mid, [(x, b), (x + 2, b - h * 0.5)], 2.6, 1.8, OLIVE_BARK, outline=OLIVE_BARK[0])
+        blob(L.mid, [(x + rng.uniform(-h * 0.3, h * 0.3), b - h * rng.uniform(0.5, 0.95), h * 0.2) for _ in range(8)], leaf, outline=leaf[0], seed=5120 + i, tex=0.3, tex_cell=1.5)
+    for x in scatter_points(rng, 26, 0, T, 9):
+        papyrus(L.mid, rng, x, mids[int(x) % T] + 5, rng.uniform(12, 20), leaf[:3], leaf[2:])
+    stones(L.ground, rng, LIMESTONE[:5], 16)
+    return L
+
+
+def paint_cana() -> Layers:
+    """John 2, 4:46: a Galilee village dressed for a wedding, garlands strung between the houses."""
+    L, rng, hills, mids = land(5201, (0.55, -0.83), DAY, JUDEA_FAR, GALILEE_HILL, TURF, DUST, TURF, path=0.66, tuft=60)
+    village(L.far, rng, hills, scatter_points(rng, 7, 0, T, 40), LIMESTONE, DARK, 5210, 0.7)
+    xs = [10, 92, 176, 262, 350, 436]
+    village(L.mid, rng, mids, xs, LIMESTONE, DARK, 5220, 1.7)
+    petals = [hexc('#e05a6a'), hexc('#f4c95d'), hexc('#ffffff'), hexc('#7ab0e0')]
+    for x0, x1 in zip(xs, [*xs[1:], T + 10]):
+        for k in range(17):
+            f = k / 16
+            x, y = x0 + 22 + (x1 - x0) * f, 40 + math.sin(math.pi * f) * 11
+            dot(L.mid, x, y, 1.5, OLIVE_LEAF[2] if k % 2 else petals[(k // 2) % 4])
+    for x0 in (40, 296):  # the six stone water jars (John 2:6), along the edge of the street
+        for i in range(6):
+            jar(L.ground, x0 + i * 15, 24 + (i % 2) * 3, 9, LIMESTONE)
+    return L
+
+
+def paint_temple() -> Layers:
+    """John 2, 5, 7-8, 10: the temple courts at Jerusalem, a long porch of pale columns, gold in the sun."""
+    L, rng, hills, mids = land(5301, (0.6, -0.8), DAY, JUDEA_FAR, JUDEA_HILL, JUDEA_HILL, DUST, DUST, tuft=0)
+    village(L.far, rng, hills, scatter_points(rng, 13, 0, T, 24), LIMESTONE, DARK, 5310, 0.8)
+    m = L.mid = Canvas(T, MID_H, wrap=True)
+    for px in range(m.w):
+        u = native(px)
+        for py in range(round(24 * K), round((MID_H - PAD) * K)):
+            v = native(py)
+            if v < 36:
+                m.put(px, py, shade(GOLD if v < 27 else LIMESTONE, 0.85 - (v - 24) * 0.03, px, py))
+            elif u % 32 < 9:
+                m.put(px, py, shade(LIMESTONE, 0.4 + (u % 32) / 9 * 0.55, px, py))
+            elif v > 82:
+                m.put(px, py, shade(LIMESTONE, 0.7, px, py))
+            else:
+                m.put(px, py, shade(ramp('#4a4038', '#5e5246', '#746654'), 0.3 + (v - 36) / 60, px, py))
+    pave(L, LIMESTONE[1:], 5340, 22, 9)
+    L.landmark = temple_front()
+    return L
+
+
+def paint_well() -> Layers:
+    """John 4: Jacob's well at noon in Samaria, two mountains behind, fields pale for harvest."""
+    wheat = ramp('#9a7a30', '#b4923c', '#cca84a', '#e0c060', '#f0d880', '#faeaa8')
+    L, rng, hills, mids = land(5401, (0.3, -0.95), DAY, JUDEA_FAR, GALILEE_HILL, wheat, wheat, DUST, sun=(300, 34, 11), far_y=36, path=0.5)
+    for x in scatter_points(rng, 60, 0, T, 5):
+        sheaf(L.mid, x, mids[int(x) % T] + 5, rng.uniform(7, 11), wheat)
+    for i, x in enumerate(scatter_points(rng, 3, 0, T, 130)):
+        olive(L.mid, rng, x, mids[int(x) % T] + 6, rng.uniform(28, 36), OLIVE_BARK, OLIVE_LEAF, 5430 + i)
+    stones(L.ground, rng, LIMESTONE[:5], 14)
+    L.landmark = stone_well()
+    return L
+
+
+def paint_galilee() -> Layers:
+    """John 6, 21: the Sea of Galilee on a clear morning, green hills round it, boats out fishing."""
+    L, rng, hills, mids = land(5501, (0.65, -0.75), DAY, JUDEA_FAR, GALILEE_HILL, TURF, TURF, DUST, far_y=44, hill_y=56, mid_y=82, path=0.55)
+    lake(L.far, ramp('#285c86', '#36729c', '#4c8cb2', '#6ca8c4', '#98c8d6', '#f4fbf6'), 64, 5511)
+    for x, s in ((90, 1.0), (250, 0.7), (400, 0.9)):
+        boat(L.far, x, 78 + s * 6, s * 0.8, hexc('#f2ead4'))
+    flowers = [hexc('#e05a4a'), hexc('#f4d05a'), hexc('#ffffff')]
+    for _ in range(40):
+        x, y = rng.uniform(0, T), rng.uniform(9, GROUND_H - 6)
+        flower(L.ground, int(x), int(y), rng.choice(flowers), GOLD[3], TURF[0], y > 60)
+    stones(L.ground, rng, LIMESTONE[:5], 14)
+    cv = Canvas(100, 66)
+    boat(cv, 48, 58, 2.6, None)
+    for k in range(7):  # a net hung over the side to dry
+        stroke(cv, [(24 + k * 5, 50), (22 + k * 6, 63)], 0.7, 0.7, [hexc('#d8c8a0')])
+    outline_pass(cv, INK_LINE)
+    L.landmark = cv
+    return L
+
+
+def paint_lake_storm() -> Layers:
+    """John 6:16-21: the lake at night in a strong wind, waves heaving, a boat far from shore."""
+    sea = ramp('#0a1626', '#102236', '#18304a', '#24445e', '#3a6076', '#7a9ca4')
+    L, rng, hills, mids = land(5601, (0.4, -0.9), NIGHT, darker(JUDEA_FAR, 0.8), darker(GALILEE_HILL, 0.8), sea, sea, sea,
+                               sun=(390, 50, 9), sun_c=('#eef2f6', '#c4d0e0'), glow_r=ramp('#1e2a4a', '#36486a', '#6a7e9c', '#b4c4d4'), clouds=0, night=True, tuft=0, far_y=44, hill_y=62)
+    cloud_field(L.sky, ramp('#0c1022', '#161c32', '#222a44', '#343e5a', '#505c78'), 5605, 20, 170, 0.62)
+    lake(L.far, sea, 68, 5611, 330, 60)
+    boat(L.far, 200, 82, 0.9, None, 2)
+    for cv, y0, amp, sd in ((L.mid, 66, 7, 5621), (L.ground, 6, 2.2, 5631)):
+        fresh = Canvas(T, round(cv.nh), wrap=True)
+        ridge_fill(fresh, lambda x, a=amp, y=y0: swells(x, y, [(4, a, 0.4), (7, a * 0.5, 1.8), (13, a * 0.2, 0.7)], peak=a * 0.8),
+                   sea, seed=sd, bottom=MID_H - PAD if cv is L.mid else GROUND_H, base_t=0.45, slope_gain=0.6, fade=0.005, tex=0.2, sy=2.5, rim=1.6, rim_t=0.7)
+        if cv is L.mid:
+            L.mid = fresh
+        else:
+            L.ground = fresh
+    return L
+
+
+def paint_jerusalem() -> Layers:
+    """John 5, 9, 12: a stepped street of Jerusalem by day, houses crowded up the hill, the city gate."""
+    L, rng, hills, mids = land(5701, (0.55, -0.83), DAY, JUDEA_FAR, JUDEA_HILL, JUDEA_HILL, DUST, DUST, tuft=0)
+    village(L.far, rng, hills, scatter_points(rng, 20, 0, T, 16), LIMESTONE, DARK, 5710, 0.9)
+    village(L.mid, rng, mids, range(4, T - 24, 52), LIMESTONE, DARK, 5730, 1.75)
+    for x in (150, 402):
+        palm(L.mid, x, mids[x] + 5, 46, TRUNKS, PALMS, 0)
+    pave(L, DUST[1:], 5740, 16, 7)
+    L.landmark = city_gate(LIMESTONE[:6], DARK, WOOD, GOLD[2], INK_LINE)
+    return L
+
+
+TRUNKS = ramp('#3a2a1c', '#563e28', '#705434')
+PALMS = ramp('#2a4a2c', '#365e32', '#46703a', '#5a8444')
+
+
+def paint_sheepfold() -> Layers:
+    """John 10: green pasture at evening, flocks on the slopes, a stone fold with its one gate."""
+    dusk = ramp('#46508e', '#6a6aa0', '#9484a8', '#bc9ca4', '#dcb498', '#f2cc90', '#fce0a0')
+    L, rng, hills, mids = land(5801, (0.7, -0.7), dusk, JUDEA_FAR, GALILEE_HILL, TURF, TURF, DUST, sun=(430, 120, 12), path=0.68)
+    wool = ramp('#a89c84', '#c8bca2', '#e2d8c0', '#f6f0de')
+    for hx in (70, 230, 400):
+        for _ in range(6):
+            x = hx + rng.uniform(-16, 16)
+            dot(L.far, x, hills[int(x) % T] + rng.uniform(5, 14), 1.2, wool[3])
+    for i, x in enumerate(scatter_points(rng, 4, 0, T, 90)):
+        olive(L.mid, rng, x, mids[int(x) % T] + 6, rng.uniform(28, 36), OLIVE_BARK, OLIVE_LEAF, 5830 + i)
+    for _ in range(9):
+        x, y = rng.uniform(0, T), rng.uniform(16, GROUND_H - 10)
+        sheep(L.ground, x, y, rng.uniform(3, 4.4) * (0.7 + y / GROUND_H * 0.5), wool, hexc('#2e2620'), rng.choice((-1, 1)))
+    L.landmark = sheep_pen()
+    return L
+
+
+def paint_bethany() -> Layers:
+    """John 11-12: the village of Mary, Martha and Lazarus among olive trees, a rock tomb nearby."""
+    L, rng, hills, mids = land(5901, (-0.5, -0.86), DAY, JUDEA_FAR, JUDEA_HILL, OLIVE_LEAF, TURF, DUST, sun=(150, 80, 10), path=0.5)
+    village(L.far, rng, hills, [40, 70, 98, 300, 332], LIMESTONE, DARK, 5910, 0.8)
+    village(L.mid, rng, mids, [30, 76, 250], LIMESTONE, DARK, 5920, 1.6)
+    for i, x in enumerate((140, 196, 320, 390, 470)):
+        olive(L.mid, rng, x, mids[x] + 6, rng.uniform(32, 42), OLIVE_BARK, OLIVE_LEAF, 5930 + i)
+    stones(L.ground, rng, LIMESTONE[:5], 16)
+    L.landmark = rock_tomb(LIMESTONE[:5], OLIVE_LEAF, True)
+    return L
+
+
+def paint_upper_room() -> Layers:
+    """John 13-17, 20: a plain upstairs room at night, oil lamps lit, stars in the window."""
+    global LIGHT
+    LIGHT = (0.3, -0.95)
+    L, rng = Layers(), random.Random(6001)
+    wall = ramp('#241810', '#38261a', '#4e3726', '#664a34', '#805f44', '#9a7654', '#b48e68')
+    lamps = (96, 280, 464)
+    for py in range(L.sky.h):
+        v = native(py)
+        for px in range(L.sky.w):
+            u = native(px)
+            mortar, tone = brick(u, v, 6010, bw=20, bh=9)
+            near = max(math.exp(-(((u - x) / 60) ** 2 + ((v - 118) / 50) ** 2)) for x in lamps)
+            L.sky.put(px, py, shade(wall, 0.22 + near * 0.55 + (tone - 0.5) * 0.1 - (0.1 if mortar else 0), px, py))
+    for wx in (170, 356):  # arched windows on the night
+        for py in span(50, 104):
+            for px in span(wx, wx + 34):
+                u, v = native(px), native(py)
+                if v > 67 or ((u - wx - 17) / 17) ** 2 + ((v - 67) / 17) ** 2 <= 1:
+                    L.sky.put(px, py, shade(NIGHT, (v - 50) / 60, px, py))
+        for _ in range(9):
+            dot(L.sky, wx + rng.uniform(6, 28), rng.uniform(62, 98), 0.6, hexc('#e8eefa'))
+    for x in lamps:
+        glow(L.sky, x, 116, 3, 30, ramp('#7a5230', '#b07a3a', '#e8a848', '#ffdc8c'), power=2)
+        ball(L.sky, x, 122, 5, 2.6, CLAY)
+        flame(L.sky, x + 4, 121, 3.4, 8, x)
+    for x0 in range(0, T, 128):  # wooden posts and beams, and cushions along the wall
+        stroke(L.far, [(x0 + 8, 0), (x0 + 8, FAR_H - PAD)], 6, 6, WOOD)
+    for px in range(L.far.w):
+        for py in range(round(2 * K), round(9 * K)):
+            L.far.put(px, py, shade(WOOD, 0.75 - native(py) * 0.05, px, py))
+        for py in range(round(84 * K), round((FAR_H - PAD) * K)):
+            L.far.put(px, py, shade(wall, 0.4, px, py))
+    cloths = [ramp('#4a1e26', '#6e2c34', '#924046', '#b45c5a'), ramp('#1e3448', '#2c4c66', '#406a86', '#5c8aa4'), ramp('#5a4418', '#806424', '#a88636', '#cca850')]
+    for i, x in enumerate(range(10, T, 50)):
+        ball(L.mid, x + 12, 82, 17, 7, cloths[i % 3])
+    pave(L, wall[1:], 6040, 30, 8)
+    L.landmark = low_table()
+    return L
+
+
+def paint_vineyard() -> Layers:
+    """John 15: rows of vines heavy with grapes on a sunny terrace, a stone watchtower on the hill."""
+    L, rng, hills, mids = land(6101, (0.6, -0.8), DAY, JUDEA_FAR, GALILEE_HILL, TURF, DUST, TURF, path=0.52)
+    wall_block(L.far, 330, hills[336] + 6, 14, 26, LIMESTONE, 6110, True)
+    for px in range(L.far.w):  # far rows
+        u = native(px)
+        for k in range(4):
+            y = hills[int(u) % T] + 7 + k * 5
+            if vnoise(u, k * 9, 3, 3, 6111, T) > 0.3:
+                dot(L.far, u, y, 1.0, TURF[0])
+    leaf = ramp('#2e5424', '#3e6a2a', '#528232', '#6c9c3e', '#8cb650')
+    grape = ramp('#2c1440', '#4a2468', '#6e3a90', '#9a68b8')
+    for i, x in enumerate(range(12, T, 42)):
+        b = mids[x] + 7
+        stroke(L.mid, [(x, b), (x - 2, b - 12), (x + 1, b - 25)], 3, 2, OLIVE_BARK, outline=OLIVE_BARK[0])
+        blob(L.mid, [(x - 15 + k * 5, b - 27 - (k % 2) * 4, 6) for k in range(8)], leaf, outline=leaf[0], seed=6120 + i, tex=0.35, tex_cell=2)
+        for gx in (x - 10, x + 5, x + 15):
+            for dx, dy in ((-2, 0), (0, 0), (2, 0), (-1, 2.2), (1, 2.2), (0, 4.4)):
+                ball(L.mid, gx + dx, b - 20 + dy, 1.5, 1.5, grape)
+    stones(L.ground, rng, LIMESTONE[:5], 12)
+    return L
+
+
+def paint_gethsemane() -> Layers:
+    """John 18:1-11: an old olive garden at night under a full moon, the city's lamps across the valley."""
+    n = 0.62
+    L, rng, hills, mids = land(6201, (0.5, -0.86), NIGHT, darker(JUDEA_FAR, 0.75), darker(JUDEA_HILL, 0.7), darker(TURF, n), darker(TURF, n), darker(DUST, n),
+                               sun=(400, 56, 13), sun_c=('#f6f8fa', '#d0dcea'), glow_r=ramp('#1a2444', '#2e3e64', '#5a6e92', '#a8bcd2'), clouds=2, night=True)
+    village(L.far, rng, hills, scatter_points(rng, 14, 0, T, 22), darker(LIMESTONE, 0.72), hexc('#e8a848'), 6210, 0.7)
+    for i, x in enumerate((30, 118, 196, 290, 372, 462)):
+        olive(L.mid, rng, x, mids[x] + 7, rng.uniform(42, 56), darker(OLIVE_BARK, 0.45), darker(OLIVE_LEAF, 0.5), 6230 + i)
+    stones(L.ground, rng, darker(LIMESTONE[:5], 0.55), 16)
+    return L
+
+
+def paint_courtyard() -> Layers:
+    """John 18:12-19:16: a great house's stone courtyard before dawn, arches round it, a charcoal fire."""
+    stone = darker(LIMESTONE, 0.5)
+    L, rng, hills, mids = land(6301, (-0.4, -0.9), NIGHT, darker(JUDEA_FAR, 0.75), darker(JUDEA_HILL, 0.7), stone, stone, stone, sun=None, clouds=0, night=True, tuft=0)
+    village(L.far, rng, hills, scatter_points(rng, 13, 0, T, 26), stone, hexc('#c88a3c'), 6310, 0.9)
+    m = L.mid = Canvas(T, MID_H, wrap=True)
+    for px in range(m.w):
+        u = native(px)
+        a = u % 64
+        for py in range(round(16 * K), round((MID_H - PAD) * K)):
+            v = native(py)
+            arch = 44 - math.sqrt(max(0.0, 1 - ((a - 32) / 21) ** 2)) * 18 if 11 < a < 53 else 999
+            if v > arch:
+                torch = math.exp(-(((a - 32) / 16) ** 2 + ((v - 60) / 16) ** 2)) if int(u // 64) % 2 else 0
+                m.put(px, py, shade(ramp('#0c0c18', '#1c1820', '#3e2a22', '#7a4c28', '#c07c36'), torch * 0.7, px, py))
+                continue
+            mortar, tone = brick(u, v, 6320, bw=12, bh=6)
+            m.put(px, py, shade(stone, 0.5 + (tone - 0.5) * 0.2 - (0.2 if mortar else 0) + (0.35 if v < 18 else 0), px, py))
+    pave(L, stone, 6340, 18, 8)
+    fire = brazier()
+    for x0 in (90, 346):  # the charcoal fire (18:18), out on the paving
+        at = round((x0 - 14) * K)
+        for y in range(round(20 * K), fire.h):  # the basket and legs stand on the ground strip
+            for x in range(fire.w):
+                c = fire.get(x, y)
+                if c:
+                    L.ground.put(at + x, y - round(14 * K), c)
+    return L
+
+
+def paint_golgotha() -> Layers:
+    """John 19:17-37: a bare stony hill under a dark sky; far off, three small crosses against the light."""
+    sky = ramp('#17131f', '#241c2a', '#362836', '#4e3a42', '#6e524c', '#96705a', '#c49a70')
+    bare = darker(ramp('#5a4a3c', '#6c5a48', '#806c56', '#958066', '#aa967a'), 0.35, (30, 22, 34))
+    L, rng, hills, mids = land(6401, (0.2, -0.98), sky, darker(JUDEA_FAR, 0.6, (40, 30, 44)), bare, bare, bare, darker(DUST, 0.4, (30, 22, 34)), sun=None, clouds=0, tuft=30, far_y=58, hill_y=74)
+    cloud_field(L.sky, ramp('#120e18', '#1e1722', '#30242e', '#4a383c', '#6a5048'), 6405, 6, 150, 0.66)
+    ridge_fill(L.far, lambda x: 78 - 34 * math.exp(-(((x - 330) / 62) ** 2)) - fbm(x, 1, 6411, cells=(16, 8)) * 3, bare, seed=6412,
+               bottom=FAR_H - PAD, base_t=0.4, slope_gain=0.4, fade=0.006, tex=0.16)
+    for x, h in ((312, 15), (330, 19), (348, 15)):
+        b = 78 - 34 * math.exp(-(((x - 330) / 62) ** 2)) + 1
+        stroke(L.far, [(x, b), (x, b - h)], 1.5, 1.5, [DARK])
+        stroke(L.far, [(x - h * 0.27, b - h * 0.72), (x + h * 0.27, b - h * 0.72)], 1.4, 1.4, [DARK])
+    for x in scatter_points(rng, 9, 0, T, 34):
+        thorn_bush(L.mid, rng, x, mids[int(x) % T] + 6, rng.uniform(7, 11), rng.uniform(5, 8), bare)
+    stones(L.ground, rng, bare, 34)
+    return L
+
+
+def paint_garden_tomb() -> Layers:
+    """John 19:38-20:18: a garden at first light, flowers opening, the tomb with its stone rolled away."""
+    dawn = ramp('#3a4a8a', '#6a6ca6', '#a088b0', '#d0a4a8', '#f0c09c', '#fcdca0', '#fff2c8')
+    L, rng, hills, mids = land(6501, (0.6, -0.8), dawn, darker(JUDEA_FAR, 0.2, (120, 90, 130)), GALILEE_HILL, TURF, TURF, DUST,
+                               sun=(410, 126, 13), glow_r=ramp('#f0c4a0', '#fcdca4', '#fff0c0', '#fffbe6'), clouds=2)
+    leaf = ramp('#2c4c30', '#3a6038', '#4c7842', '#64924e', '#84ae60')
+    for i, x in enumerate((24, 104, 176, 262, 344, 420, 484)):
+        b = mids[x] + 6
+        if i % 2:
+            olive(L.mid, rng, x, b, rng.uniform(34, 44), OLIVE_BARK, OLIVE_LEAF, 6530 + i)
+        else:  # slim cypresses
+            blob(L.mid, [(x, b - 5 - k * 3.6, 6.2 - k * 0.42) for k in range(13)], leaf, outline=leaf[0], seed=6530 + i, tex=0.3, tex_cell=1.5, cut_below=b)
+    petals = [hexc('#ffffff'), hexc('#f49ab0'), hexc('#f4d05a'), hexc('#b494e0')]
+    for _ in range(70):
+        x, y = rng.uniform(0, T), rng.uniform(9, GROUND_H - 6)
+        flower(L.ground, int(x), int(y), rng.choice(petals), GOLD[3], TURF[0], y > 50)
+    L.landmark = rock_tomb(LIMESTONE[:6], leaf, False)
+    return L
+
+
+CEIL_H = 72  # native rows of the cave's ceiling strip (stalactites on transparency)
+
+CRYSTAL_TEAL = ramp('#0b2f3c', '#12505e', '#1b7880', '#2fa6a6', '#6cd8cc', '#c4f6ec', '#f4fffc')
+CRYSTAL_VIOLET = ramp('#22123a', '#3c1f62', '#5e308e', '#8650bc', '#b488e4', '#e2ccfa', '#fbf4ff')
+
+
+def rock_spike(
+    cv: Canvas, x: float, base: float, w: float, h: float, r: list[Color], seed: int, *,
+    down: bool = False, outline: Px = None, lift: float = 0.0,
+) -> None:
+    """
+    A tapering rock spike: a stalagmite rising from `base`, or a stalactite hanging from it when
+    `down`. Lit on the right, ringed with faint bands, darker (or, hanging, lighter) towards the tip.
+    """
+    sgn = 1 if down else -1
+    pts = [
+        (x - w / 2, base),
+        (x - w * 0.36, base + sgn * h * 0.4),
+        (x - w * 0.12, base + sgn * h * 0.85),
+        (x, base + sgn * h),
+        (x + w * 0.12, base + sgn * h * 0.83),
+        (x + w * 0.38, base + sgn * h * 0.38),
+        (x + w / 2, base),
+    ]
+    pix = poly_pixels(pts)
+    inside = set(pix)
+    for px, py in pix:
+        u, v = native(px), native(py)
+        f = min(1.0, abs(v - base) / h)  # 0 at the base, 1 at the tip
+        half = max(0.6, (w / 2) * (1 - f * 0.9))
+        rel = max(-1.0, min(1.0, (u - x) / half))
+        n = fbm(u, v, seed, T if cv.wrap else None, cells=(8, 4))
+        t = 0.4 + rel * 0.3 + (n - 0.5) * 0.3 + 0.06 * math.sin(v * 1.9 + seed) + lift
+        t += f * (0.18 if down else -0.05)
+        edge = any((px + dx, py + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, sgn * -1)))
+        if outline is not None and edge and f > 0.04 and rel < 0.35:
+            cv.put(px, py, outline)
+        else:
+            cv.put(px, py, shade(r, t, px, py))
+
+
+def crystal(cv: Canvas, x: float, base: float, w: float, h: float, ang: float, r: list[Color]) -> None:
+    """One crystal shard: a prism pointing along `ang` (radians from straight up), facets lit."""
+    dx, dy = math.sin(ang), -math.cos(ang)  # along the shard
+    nx, ny = math.cos(ang), math.sin(ang)  # across it
+    local = [(-w / 2, -1), (-w / 2, h * 0.72), (0, h), (w / 2, h * 0.72), (w / 2, -1)]
+    pts = [(x + a * nx + b * dx, base + a * ny + b * dy) for a, b in local]
+    for px, py in poly_pixels(pts):
+        u, v = native(px) - x, native(py) - base
+        a, b = u * nx + v * ny, u * dx + v * dy
+        t = (0.62 if a > w * 0.08 else 0.3 if a < -w * 0.12 else 0.48) + b / h * 0.35
+        if abs(a) < w * 0.08 and b > h * 0.2:
+            t += 0.15  # the bright ridge down the middle
+        cv.put(px, py, shade(r, t, px, py))
+
+
+def crystal_cluster(
+    cv: Canvas, rng: random.Random, x: float, base: float, s: float, r: list[Color], halo: list[Color], glow_too: bool = True,
+) -> None:
+    """
+    A clump of glowing shards fanning out of the rock, with a soft halo behind. Paint every halo
+    first (glow_too=False here) when clusters stand close, so no halo dithers over a shard.
+    """
+    if glow_too:
+        glow(cv, x, base - 7 * s, 1, 17 * s, halo, power=2.2)
+    shards = sorted(
+        ((rng.uniform(-0.75, 0.75), rng.uniform(0.55, 1.0)) for _ in range(rng.randint(3, 5))),
+        key=lambda a: -abs(a[0]),  # outer (shorter, leaning) shards first, the tall middle on top
+    )
+    for ang, k in shards:
+        crystal(cv, x + ang * 4 * s, base + 0.5, 3.2 * s * (0.7 + k * 0.4), 14 * s * k * (1.1 - abs(ang) * 0.5), ang, r)
+
+
+def paint_cave() -> Layers:
+    """The Cave Run trials: a deep cavern, lit only by crystals glowing in the rock."""
+    global LIGHT
+    LIGHT = (0.45, -0.89)
+    L = Layers()
+    rng = random.Random(2701)
+    wall_r = ramp('#06050b', '#0a0913', '#0f0d1c', '#151226', '#1c1730', '#241d3b', '#2e2547', '#3a2f55')
+    teal_halo = ramp('#0f1a28', '#12303c', '#16464e', '#1e6466', '#2c8a84')
+    violet_halo = ramp('#120f22', '#1e1636', '#2c1e4c', '#3e2a66', '#563a86')
+
+    # The back wall: layered rock in long uneven strata, fading into blackness at the top.
+    sky = L.sky
+    for py in range(sky.h):
+        v = native(py)
+        for px in range(sky.w):
+            u = native(px)
+            n = fbm(u, v, 2711, None, cells=(48, 24, 12, 6))
+            strata = fbm(u * 0.25, v, 2712, None, cells=(16, 8, 4))  # bands stretched sideways
+            f1, f2, _, _ = worley(u, v * 2.2, 44, 2710, period=560)
+            t = 0.04 + (v / SKY_H) ** 1.4 * 0.55 + (n - 0.5) * 0.35 + (strata - 0.5) * 0.3
+            if f2 - f1 < 0.7:
+                t -= 0.12  # a few long cracks
+            sky.put(px, py, shade(wall_r, t, px, py))
+    # Far-off pools of crystal light deep in the cavern, and veins of tiny crystals.
+    for cx, cy, rr, halo in ((150, 168, 70, teal_halo), (420, 150, 60, violet_halo), (300, 186, 46, teal_halo)):
+        glow(sky, cx, cy, 2, rr, halo, power=2.6)
+    for _ in range(7):  # little crystal clumps glinting in the far wall
+        x, y = rng.uniform(20, SKY_W - 20), rng.uniform(90, SKY_H - 30)
+        r = CRYSTAL_TEAL if rng.random() < 0.6 else CRYSTAL_VIOLET
+        for _ in range(3):
+            crystal(sky, x + rng.uniform(-2, 2), y, 1.4, rng.uniform(3, 5.5), rng.uniform(-0.6, 0.6), r[:5])
+
+    # Far: a row of distant spires and columns over a bank of rubble, in the haze.
+    far = L.far
+    spire_r = ramp('#0e0c1a', '#141126', '#1b1732', '#231d3e', '#2c254a', '#372e58', '#463a6a')
+    ridge_fill(
+        far, lambda x: swells(x, 82, [(5, 2.5, 0.3), (9, 1.6, 1.1), (16, 0.8, 2.2)]), spire_r,
+        seed=2720, bottom=FAR_H - PAD, fade=-0.004, tex=0.18, base_t=0.38, cells=(16, 8, 4), rim_t=0.15,
+    )
+    for x in scatter_points(rng, 11, 0, T, 26):
+        h = rng.uniform(34, 76)
+        rock_spike(far, x, 86, rng.uniform(12, 22), h, spire_r, 2721 + int(x), lift=0.02)
+    mist(far, 84, 8, hexc('#1c2a40'), 0.5, seed=2723)
+
+    # Mid: nearer stalagmites with crystal clusters glowing at their feet.
+    mid = L.mid
+    rock_r = ramp('#0b0914', '#120f1e', '#1a1529', '#231c35', '#2d2442', '#392d51', '#473862', '#5a4774')
+    outline = hexc('#06050a')
+    xs = scatter_points(rng, 7, 0, T, 50)
+    for x in xs:
+        rock_spike(mid, x, MID_H - PAD, rng.uniform(22, 36), rng.uniform(40, 78), rock_r, 2730 + int(x), outline=outline)
+        if rng.random() < 0.5:
+            rock_spike(mid, x + rng.uniform(12, 18), MID_H - PAD, rng.uniform(10, 16), rng.uniform(16, 30), rock_r, 2731 + int(x), outline=outline)
+    clusters = [(x + rng.choice((-1, 1)) * rng.uniform(16, 24), rng.uniform(1.5, 2.1), i % 3 != 1) for i, x in enumerate(xs)]
+    for cx, sc, teal in clusters:
+        glow(mid, cx, MID_H - PAD - 7 * sc, 1, 17 * sc, teal_halo if teal else violet_halo, power=2.2)
+    for cx, sc, teal in clusters:
+        crystal_cluster(mid, rng, cx, MID_H - PAD, sc, CRYSTAL_TEAL if teal else CRYSTAL_VIOLET, [], glow_too=False)
+
+    # Ground: worn cobbles of cave rock, damp patches catching the crystal light, a few shards.
+    g = L.ground
+    surface = 5
+    floor_r = ramp('#0d0b14', '#14111d', '#1b1726', '#231d30', '#2c243a', '#362c46', '#423654', '#544566')
+    sheen_r = ramp('#12202c', '#16323c', '#1e4a50', '#2e6a68', '#5aa69a')
+
+    def floor(u: float, v: float, d: float, px: int, py: int) -> Color:
+        f1, f2, _, _ = worley(u, v * 3, 32, 2740)
+        n = fbm(u, v, 2741, cells=(32, 16, 8, 4))
+        strata = fbm(u * 0.3, v, 2744, cells=(8, 4, 2))
+        wet = fbm(u, v, 2742, cells=(48, 24, 12), sy=0.3)
+        if wet > 0.7:  # damp hollows catching the crystal light
+            return shade(sheen_r, 0.2 + (wet - 0.7) * 3 + (n - 0.5) * 0.4, px, py)
+        t = 0.48 + (n - 0.5) * 0.45 + (strata - 0.5) * 0.25 - d * 0.0035
+        if f2 - f1 < 0.45:
+            t -= 0.3  # a few long cracks in the rock
+        if d < 1:
+            t += 0.3  # the lit lip of the floor
+        return shade(floor_r, t, px, py)
+
+    ground_fill(g, surface, floor)
+    rough_top(g, surface, floor_r, 2743, 3)
+    for _ in range(40):  # loose pebbles, bigger nearer the viewer
+        x, y = rng.uniform(0, T), rng.uniform(surface + 6, GROUND_H - 4)
+        s = rng.uniform(0.8, 2.0) * (0.6 + y / GROUND_H)
+        dot(g, x + 0.4, y + s * 0.5, s * 0.8, floor_r[0])
+        ball(g, x, y, s, s * 0.6, floor_r[2:])
+    for x in scatter_points(rng, 3, 0, T, 120):  # small shards poking out of the floor's edge
+        teal = rng.random() < 0.6
+        crystal_cluster(g, rng, x, surface + 1, 0.55, CRYSTAL_TEAL if teal else CRYSTAL_VIOLET, teal_halo if teal else violet_halo)
+
+    # Ceiling: the rock overhead and its stalactites, dripping (its own strip, on transparency).
+    c = Canvas(T, CEIL_H, wrap=True)
+    roof = lambda x: 9 + wave(x, [(4, 3, 0.5), (9, 2, 1.7), (17, 1, 0.9)])  # noqa: E731
+    for px in range(c.w):
+        u = native(px)
+        y0 = roof(u)
+        for py in range(0, round(y0 * K)):
+            v = native(py)
+            n = fbm(u, v, 2750, cells=(16, 8, 4))
+            t = 0.1 + v / y0 * 0.25 + (n - 0.5) * 0.3 + (0.25 if y0 - v < 1 else 0)
+            c.put(px, py, shade(rock_r, t, px, py))
+    for x in scatter_points(rng, 24, 0, T, 12):
+        h = rng.uniform(10, 54) if rng.random() < 0.7 else rng.uniform(4, 10)
+        w = max(5.0, h * rng.uniform(0.22, 0.34))
+        rock_spike(c, x, roof(x) - 1, w, h, rock_r, 2751 + int(x), down=True, outline=outline)
+        if h > 30 and rng.random() < 0.6:  # a drop of water gathering at the tip
+            dot(c, x + 0.5, roof(x) + h + 0.6, 0.8, hexc('#8fe8dc'))
+    L.ceiling = c
+    return L
+
+
+# name → (painter, landmark position as in Backdrop.ts LANDMARK_AT: x fraction, dy design px)
 # ── Scene pictures (one full screen, not layered) ────────────────────────────
 
 HEARTH_W, HEARTH_H = 448, 256
@@ -3639,6 +4387,21 @@ ENVIRONMENTS: dict[str, tuple[Callable[[], Layers], tuple[float, int]]] = {
     'palace': (paint_palace, (0.6, -10)),
     'granary': (paint_granary, (0.8, -28)),
     'goshen': (paint_goshen, (0.76, -26)),
+    'jordan': (paint_jordan, (0.75, 0)),
+    'cana': (paint_cana, (0.75, 0)),
+    'temple': (paint_temple, (0.76, -24)),
+    'well': (paint_well, (0.74, -26)),
+    'galilee': (paint_galilee, (0.76, -22)),
+    'lake-storm': (paint_lake_storm, (0.75, 0)),
+    'jerusalem': (paint_jerusalem, (0.76, -24)),
+    'sheepfold': (paint_sheepfold, (0.75, -24)),
+    'bethany': (paint_bethany, (0.76, -26)),
+    'upper-room': (paint_upper_room, (0.72, -10)),
+    'vineyard': (paint_vineyard, (0.75, 0)),
+    'gethsemane': (paint_gethsemane, (0.75, 0)),
+    'courtyard': (paint_courtyard, (0.75, 0)),
+    'golgotha': (paint_golgotha, (0.75, 0)),
+    'garden-tomb': (paint_garden_tomb, (0.75, -26)),
 }
 
 

@@ -59,6 +59,11 @@ export interface DebugParams {
   hero?: 'boy' | 'girl';
   /** `?name=Sam`: show this hero name whatever the save says (and fill the name screen). */
   name?: string;
+  /**
+   * A foe drawn from its pixel guide, before it is in the game: `?scene=foes&guide=all` (or a name to
+   * start at) shows them in the gallery, `?scene=battle&guide=dither-crab` puts one in a fight.
+   */
+  guide?: string;
   /** `?habits=off`: every foe just hits (no charges, burns or habit cards). */
   habitsOff: boolean;
   fast: boolean;
@@ -88,6 +93,9 @@ export function parseDebugParams(search: string): DebugParams {
 
   const encounter = p.get('encounter');
   if (encounter && ENCOUNTER_ID.test(encounter)) result.encounter = encounter;
+
+  const guide = p.get('guide');
+  if (guide && ENCOUNTER_ID.test(guide)) result.guide = guide;
 
   const seed = p.get('seed');
   if (seed !== null && /^\d{1,10}$/.test(seed)) result.seed = Number(seed) >>> 0;

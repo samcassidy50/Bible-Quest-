@@ -1,0 +1,114 @@
+{
+  "id": "jhn-007",
+  "title": "Under the Fig Tree",
+  "passage": "JHN 1:43-51",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "43-46",
+      "foe": {
+        "id": "turned-up-nose",
+        "name": "Turned-Up Nose",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "Follow Me"
+        },
+        {
+          "word": "Nazareth"
+        }
+      ]
+    },
+    {
+      "verses": "47-51",
+      "foe": {
+        "id": "doubting-tangle",
+        "name": "Doubting Tangle",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#4a6a3a",
+        "size": 1.4,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "fig tree"
+        },
+        {
+          "word": "King of Israel"
+        },
+        {
+          "word": "angels"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-007-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say to Philip?",
+      "choices": ["Follow Me", "Go away", "Sit down", "Bring bread"],
+      "answerIndex": 0,
+      "highlight": "Follow Me.",
+      "section": 1
+    },
+    {
+      "id": "jhn-007-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which town did Nathanael think nothing good could come from?",
+      "choices": ["Nazareth", "Jerusalem", "Bethsaida", "Egypt"],
+      "answerIndex": 0,
+      "highlight": "Can anything good come from Nazareth?",
+      "section": 1
+    },
+    {
+      "id": "jhn-007-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Philip answer Nathanael?",
+      "choices": ["Come and see", "Never mind", "You are right", "Ask Moses"],
+      "answerIndex": 0,
+      "highlight": "Philip said, “Come and see.”",
+      "section": 1
+    },
+    {
+      "id": "jhn-007-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus see Nathanael before Philip called him?",
+      "choices": ["Under the fig tree", "In a boat", "On a roof", "By a well"],
+      "answerIndex": 0,
+      "highlight": "I saw you under the fig tree",
+      "section": 2
+    },
+    {
+      "id": "jhn-007-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Nathanael call Jesus?",
+      "choices": ["The Son of God", "A stranger", "The son of Moses", "A farmer"],
+      "answerIndex": 0,
+      "highlight": "You are the Son of God!",
+      "section": 2
+    },
+    {
+      "id": "jhn-007-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said they would see heaven open.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "You will see heaven open",
+      "section": 2
+    }
+  ]
+}

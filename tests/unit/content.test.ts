@@ -68,9 +68,14 @@ const JOSEPH = [
   ].map((n) => `gen-${n}`),
 ];
 
+/** Every Genesis encounter, in reading order. */
+const GENESIS = ENCOUNTERS.filter((e) => e.book === 'GEN');
+/** Every built encounter of the Gospel of John (docs/john-plan.md). */
+const JOHN = ENCOUNTERS.filter((e) => e.book === 'JHN');
+
 describe('content: Genesis', () => {
   it('has Beginnings, the Noah, Babel and Sodom paths, then Joseph, in reading order', () => {
-    expect(ENCOUNTERS.map((e) => e.id)).toEqual([
+    expect(GENESIS.map((e) => e.id)).toEqual([
       ...BEGINNINGS,
       ...NOAH,
       'gen-031',
@@ -80,7 +85,7 @@ describe('content: Genesis', () => {
   });
 
   it('reads Genesis 1:1–3:19, 6:9–9:17, 11:1-9, 19:1-29, 37, 39–48 and 50:1-21 with no gaps or overlaps', () => {
-    expect(ENCOUNTERS.map((e) => e.passage)).toEqual([
+    expect(GENESIS.map((e) => e.passage)).toEqual([
       'GEN 1:1-5',
       'GEN 1:6-13',
       'GEN 1:14-19',
@@ -181,7 +186,7 @@ describe('content: Genesis', () => {
   });
 
   it('sets each passage in a fitting environment', () => {
-    expect(ENCOUNTERS.map((e) => e.setting)).toEqual([
+    expect(GENESIS.map((e) => e.setting)).toEqual([
       'deep',
       'shore',
       'light',
@@ -283,6 +288,34 @@ describe('content: Genesis', () => {
     expect(nextEncounter('gen-161')?.id).toBe('gen-166'); // Genesis 49 is left out
     expect(nextEncounter('gen-168')).toBeNull(); // the end of the Joseph trail
     expect(nextEncounter('nope')).toBeNull();
+  });
+});
+
+describe('content: the Gospel of John', () => {
+  it('reads the whole book in order, every verse once', () => {
+    const web = parseVpl(readFileSync('content/source/web/JHN.txt', 'utf8')).get('JHN')!;
+    expect(JOHN.flatMap((e) => e.verses.map((v) => v.ref))).toEqual([...web.keys()]);
+    expect(JOHN.map((e) => e.id)).toEqual(
+      Array.from({ length: 102 }, (_, i) => `jhn-${String(i + 1).padStart(3, '0')}`),
+    );
+  });
+
+  it('opens and closes its speech marks within each passage, since each is played alone', () => {
+    for (const e of JOHN) {
+      const text = e.verses.map((v) => v.text).join(' ');
+      expect(text.split('“').length, e.id).toBe(text.split('”').length);
+    }
+  });
+
+  it('keeps monster names short enough to fit beside the health numbers', () => {
+    for (const e of JOHN)
+      for (const foe of e.waves) expect(foe.name.length, foe.name).toBeLessThanOrEqual(16);
+  });
+
+  it('never makes a person in the story the foe', () => {
+    const people =
+      /jesus|judas|pilate|peter|caiaphas|annas|barabbas|thomas|jew|priest|pharisee|soldier|leader/i;
+    for (const e of JOHN) for (const foe of e.waves) expect(foe.name, e.id).not.toMatch(people);
   });
 });
 

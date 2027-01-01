@@ -1,0 +1,114 @@
+{
+  "id": "jhn-039",
+  "title": "Rivers of Living Water",
+  "passage": "JHN 7:32-39",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "32-36",
+      "foe": {
+        "id": "puzzled-prowler",
+        "name": "Puzzled Prowler",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "a little longer"
+        },
+        {
+          "word": "Greeks"
+        }
+      ]
+    },
+    {
+      "verses": "37-39",
+      "foe": {
+        "id": "dust-dry-heart",
+        "name": "Dust-Dry Heart",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#7a5a3a",
+        "size": 1.4,
+        "sprite": "famine-cow"
+      },
+      "orbs": [
+        {
+          "word": "thirsty"
+        },
+        {
+          "word": "rivers"
+        },
+        {
+          "word": "Spirit"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-039-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was sent to arrest Jesus?",
+      "choices": ["Temple guards", "His brothers", "Fishermen", "Shepherds"],
+      "answerIndex": 0,
+      "highlight": "sent temple guards to arrest Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-039-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus say He would go?",
+      "choices": ["To the One who sent Him", "To Egypt", "To the Greeks", "To His brothers"],
+      "answerIndex": 0,
+      "highlight": "I will go to the One who sent Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-039-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "The leaders understood just what Jesus meant.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "What does He mean",
+      "section": 1
+    },
+    {
+      "id": "jhn-039-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus call to come and drink?",
+      "choices": ["Anyone who is thirsty", "Only the priests", "Only children", "The sheep"],
+      "answerIndex": 0,
+      "highlight": "Is anyone thirsty? Come to Me and drink!",
+      "section": 2
+    },
+    {
+      "id": "jhn-039-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will flow from inside whoever believes in Jesus?",
+      "choices": ["Rivers of living water", "Honey", "Sand", "Gold coins"],
+      "answerIndex": 0,
+      "highlight": "rivers of living water will flow",
+      "section": 2
+    },
+    {
+      "id": "jhn-039-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was Jesus talking about?",
+      "choices": ["The Spirit", "Moses", "The guards", "The king"],
+      "answerIndex": 0,
+      "highlight": "He was talking about the Spirit",
+      "section": 2
+    }
+  ]
+}

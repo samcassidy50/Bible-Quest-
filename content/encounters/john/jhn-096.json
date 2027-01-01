@@ -1,0 +1,144 @@
+{
+  "id": "jhn-096",
+  "title": "Mary!",
+  "passage": "JHN 20:11-18",
+  "setting": "garden-tomb",
+  "sections": [
+    {
+      "verses": "11-13",
+      "foe": {
+        "id": "goodbye-gloom",
+        "name": "Goodbye Gloom",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7080",
+        "size": 0.9,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "two angels"
+        },
+        {
+          "word": "Lord"
+        }
+      ]
+    },
+    {
+      "verses": "14-16",
+      "foe": {
+        "id": "didnt-see-you",
+        "name": "Didn’t-See-You",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c0a080",
+        "size": 0.9500000000000001,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "gardener"
+        },
+        {
+          "word": "Mary"
+        },
+        {
+          "word": "Teacher"
+        }
+      ]
+    },
+    {
+      "verses": "17-18",
+      "foe": {
+        "id": "scoffing-crow",
+        "name": "Scoffing Crow",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a7a8a",
+        "size": 1.4,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "brothers"
+        },
+        {
+          "word": "seen the Lord"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-096-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Mary see in the tomb?",
+      "choices": ["Two angels", "Two soldiers", "Peter", "A lion"],
+      "answerIndex": 0,
+      "highlight": "She saw two angels in white",
+      "section": 1
+    },
+    {
+      "id": "jhn-096-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the angels ask Mary?",
+      "choices": [
+        "Why are you crying?",
+        "Where is Peter?",
+        "What is your name?",
+        "Are you hungry?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Woman, why are you crying?",
+      "section": 1
+    },
+    {
+      "id": "jhn-096-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Mary think Jesus was?",
+      "choices": ["The gardener", "A soldier", "An angel", "Thomas"],
+      "answerIndex": 0,
+      "highlight": "She thought He was the gardener",
+      "section": 2
+    },
+    {
+      "id": "jhn-096-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say so that Mary knew Him?",
+      "choices": ["Her name", "A song", "A riddle", "His age"],
+      "answerIndex": 0,
+      "highlight": "Jesus said to her, “Mary.”",
+      "section": 2
+    },
+    {
+      "id": "jhn-096-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Mary tell the disciples?",
+      "choices": [
+        "I have seen the Lord!",
+        "I am tired",
+        "The garden is closed",
+        "I met a gardener"
+      ],
+      "answerIndex": 0,
+      "highlight": "I have seen the Lord!",
+      "section": 3
+    },
+    {
+      "id": "jhn-096-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus send Mary to?",
+      "choices": ["His brothers", "Pilate", "The guards", "The angels"],
+      "answerIndex": 0,
+      "highlight": "go to My brothers and tell them",
+      "section": 3
+    }
+  ]
+}

@@ -25,16 +25,35 @@ Paints the original foes as pixel-art guides, from which the smooth sheets the g
 Every sheet is a grid of 128x128 cells (chain-snarl: 192x192, for its long whip), COLS wide, one row per state: idle, attack, hurt, death
 (frame counts in FRAMES; src/scenes/battle/FoeSprite.ts mirrors them). Foes face LEFT and meet
 the ground at (GX, GY). The engine is foe_engine.py.
+
+New foes each have a file of their own, scripts/art/foes/<name>.py (`lonely_blanket.py` paints
+`lonely-blanket`), with a `frame(state, f)` that returns one cell; it is found by itself. It paints
+idle, attack and hurt: every foe dies the same way, bursting into bits of what it is made of, which
+burst_death.py makes from hurt frame 2 once KINDS there names the bits. A foe that
+charges up and then strikes hard has a second function, `heavy(state, f)`, painted into
+art/foe-guides/<name>-heavy.png: 8 frames each of charge (0-3 gather strength, 4-7 loop), heavy
+(0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent) and hurt (struck while charged, ending
+charged again), as HeavySheet in FoeSprite.ts plays them. Its cells are 80px bigger, so a painter
+working in its usual coordinates ends with `c.image(CELL + 80, 40, 64)` (128px foes: 208).
+
+A foe may also have moves of its own, as functions of the frame (0-7) in a dict named EXTRAS. They are
+painted into art/foe-guides/<name>-extra.png, in the foe's usual cells, one row each in this order (a
+row it does not have stays empty): `move`, its own way of getting about, a loop on the spot facing
+left; `guard`, its defence: 0-2 up, 3-5 held (a loop), 6-7 down again; `trick`, a quick second
+attack, landing on frame 4. The game plays them from `extra` in FoeSprite.ts; watch the guides with
+`?scene=foes&guide=<name>`, after listing them in src/scenes/debug/guideFoes.ts.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import math
 from pathlib import Path
 
 from PIL import Image
 
+import burst_death
 import foe_engine
 from foe_engine import (
     GX,
@@ -67,6 +86,9 @@ PREVIEW_DIR = ROOT / 'art' / 'foe-previews'
 ROWS = ('idle', 'attack', 'hurt', 'death')
 FRAMES = {'idle': 8, 'attack': 8, 'hurt': 4, 'death': 8}
 COLS = 8
+HEAVY_ROWS = ('charge', 'heavy', 'hurt')
+EXTRA_ROWS = ('move', 'guard', 'trick')
+HEAVY_ROOM = 80  # a heavy cell is this much bigger: 40px each side, 64 above, 16 below
 
 WHITE = hexc('ffffff')
 INK = hexc('141222')
@@ -2334,6 +2356,41 @@ FOES = {
 
 # Foes painted in a bigger cell than 128px.
 CELLS = {'chain-snarl': SNARL_CELL[0]}
+# Second sheets, for foes with a heavy attack: heavy(state, f) from their own files.
+HEAVIES: dict = {}
+# Third sheets, of extra moves: {row: paint(f)}.
+EXTRAS: dict = {}
+
+
+def load_foes() -> None:
+    """Adds the foes that have a file of their own: `frame(state, f)`, and `CELL` if not 128px."""
+    for path in sorted((Path(__file__).resolve().parent / 'foes').glob('*.py')):
+        spec = importlib.util.spec_from_file_location(f'foe_{path.stem}', path)
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        name = path.stem.replace('_', '-')
+        FOES[name] = bursting(module.frame, name)
+        if hasattr(module, 'CELL'):
+            CELLS[name] = module.CELL
+        if hasattr(module, 'heavy'):
+            HEAVIES[name] = module.heavy
+        if hasattr(module, 'EXTRAS'):
+            EXTRAS[name] = module.EXTRAS
+
+
+def bursting(paint, name: str):
+    """The foe's painter with the shared death in place of any of its own."""
+    dying: list = []
+
+    def frame(state: str, f: int) -> Image.Image:
+        if state != 'death':
+            return paint(state, f)
+        if not dying:
+            dying.extend(burst_death.burst(paint('hurt', burst_death.WINCE), burst_death.KINDS[name], name, crisp=True))
+        return dying[f]
+
+    return frame
 
 
 def sheet_for(name: str) -> Image.Image:
@@ -2345,7 +2402,26 @@ def sheet_for(name: str) -> Image.Image:
     return sheet
 
 
+def heavy_sheet_for(name: str) -> Image.Image:
+    w = (CELLS.get(name, W) + HEAVY_ROOM) * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, w * len(HEAVY_ROWS)), (0, 0, 0, 0))
+    for r, state in enumerate(HEAVY_ROWS):
+        for f in range(COLS):
+            sheet.paste(HEAVIES[name](state, f), (f * w, r * w))
+    return sheet
+
+
+def extra_sheet_for(name: str) -> Image.Image:
+    w = CELLS.get(name, W) * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, w * len(EXTRA_ROWS)), (0, 0, 0, 0))
+    for state, paint in EXTRAS[name].items():
+        for f in range(COLS):
+            sheet.paste(paint(f), (f * w, EXTRA_ROWS.index(state) * w))
+    return sheet
+
+
 def main() -> None:
+    load_foes()
     ap = argparse.ArgumentParser()
     ap.add_argument('names', nargs='*', help=f'which to paint (default all): {", ".join(FOES)}')
     ap.add_argument('--preview', action='store_true')
@@ -2358,8 +2434,14 @@ def main() -> None:
     foe_engine.SCALE = args.scale
     out_dir = Path(args.out).resolve() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
+    sheets = []
     for name in args.names or list(FOES):
-        sheet = sheet_for(name)
+        sheets.append((name, sheet_for(name)))
+        if name in HEAVIES:
+            sheets.append((f'{name}-heavy', heavy_sheet_for(name)))
+        if name in EXTRAS:
+            sheets.append((f'{name}-extra', extra_sheet_for(name)))
+    for name, sheet in sheets:
         out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
         colours = {c for c in sheet.getdata() if c[3] > 0}

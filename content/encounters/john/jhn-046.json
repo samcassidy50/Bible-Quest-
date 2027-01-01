@@ -1,0 +1,149 @@
+{
+  "id": "jhn-046",
+  "title": "Before Abraham, I Am",
+  "passage": "JHN 8:48-59",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "48-51",
+      "foe": {
+        "id": "insult-spitter",
+        "name": "Insult Spitter",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "honor"
+        },
+        {
+          "word": "word"
+        }
+      ]
+    },
+    {
+      "verses": "52-55",
+      "foe": {
+        "id": "who-do-you-think",
+        "name": "Who-Do-You-Think",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a7080",
+        "size": 0.9500000000000001,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "prophets"
+        },
+        {
+          "word": "Father"
+        }
+      ]
+    },
+    {
+      "verses": "56-59",
+      "foe": {
+        "id": "rattling-rubble",
+        "name": "Rattling Rubble",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Abraham"
+        },
+        {
+          "word": "stones"
+        },
+        {
+          "word": "temple"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-046-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does Jesus honor?",
+      "choices": ["His Father", "The crowd", "The king", "Himself"],
+      "answerIndex": 0,
+      "highlight": "I honor My Father",
+      "section": 1
+    },
+    {
+      "id": "jhn-046-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will never happen to whoever keeps Jesus’s word?",
+      "choices": [
+        "He will never see death",
+        "He will never sleep",
+        "He will never eat",
+        "He will never travel"
+      ],
+      "answerIndex": 0,
+      "highlight": "whoever keeps My word will never see death",
+      "section": 1
+    },
+    {
+      "id": "jhn-046-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did they ask if Jesus was greater than?",
+      "choices": ["Abraham", "John", "Andrew", "Philip"],
+      "answerIndex": 0,
+      "highlight": "Are You greater than our father Abraham?",
+      "section": 2
+    },
+    {
+      "id": "jhn-046-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who praises Jesus?",
+      "choices": ["His Father", "The leaders", "The prophets", "The guards"],
+      "answerIndex": 0,
+      "highlight": "My Father is the One who praises Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-046-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Abraham feel about seeing Jesus’s day?",
+      "choices": ["Glad", "Angry", "Bored", "Afraid"],
+      "answerIndex": 0,
+      "highlight": "He saw it and was glad",
+      "section": 3
+    },
+    {
+      "id": "jhn-046-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say about before Abraham was born?",
+      "choices": ["I AM", "I was asleep", "I was in Egypt", "I do not know"],
+      "answerIndex": 0,
+      "highlight": "before Abraham was born, I AM",
+      "section": 3
+    },
+    {
+      "id": "jhn-046-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did they pick up to throw at Jesus?",
+      "choices": ["Stones", "Bread", "Coins", "Sticks"],
+      "answerIndex": 0,
+      "highlight": "they picked up stones to throw at Him",
+      "section": 3
+    }
+  ]
+}

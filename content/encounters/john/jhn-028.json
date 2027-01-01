@@ -1,0 +1,117 @@
+{
+  "id": "jhn-028",
+  "title": "Twelve Baskets Left",
+  "passage": "JHN 6:10-15",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "10-12",
+      "foe": {
+        "id": "grumbling-hunger",
+        "name": "Grumbling Hunger",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#7a5a3a",
+        "size": 0.9,
+        "sprite": "famine-cow"
+      },
+      "orbs": [
+        {
+          "word": "grass"
+        },
+        {
+          "word": "thanks"
+        },
+        {
+          "word": "full"
+        }
+      ]
+    },
+    {
+      "verses": "13-15",
+      "foe": {
+        "id": "grab-a-crown",
+        "name": "Grab-a-Crown",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "twelve baskets"
+        },
+        {
+          "word": "prophet"
+        },
+        {
+          "word": "king"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-028-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "About how many men were there?",
+      "choices": ["Five thousand", "Fifty", "Twelve", "Two hundred"],
+      "answerIndex": 0,
+      "highlight": "about five thousand men",
+      "section": 1
+    },
+    {
+      "id": "jhn-028-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do before He handed out the bread?",
+      "choices": ["He gave thanks", "He counted it", "He hid it", "He sold it"],
+      "answerIndex": 0,
+      "highlight": "Jesus took the loaves and gave thanks",
+      "section": 1
+    },
+    {
+      "id": "jhn-028-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How much did everyone have?",
+      "choices": ["As much as they wanted", "One crumb", "Nothing", "Half a fish"],
+      "answerIndex": 0,
+      "highlight": "Everyone had as much as they wanted",
+      "section": 1
+    },
+    {
+      "id": "jhn-028-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many baskets were filled with leftovers?",
+      "choices": ["Twelve", "Two", "Five", "A hundred"],
+      "answerIndex": 0,
+      "highlight": "They filled twelve baskets",
+      "section": 2
+    },
+    {
+      "id": "jhn-028-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people want to make Jesus?",
+      "choices": ["King", "A cook", "A fisherman", "A soldier"],
+      "answerIndex": 0,
+      "highlight": "make Him king by force",
+      "section": 2
+    },
+    {
+      "id": "jhn-028-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go?",
+      "choices": ["To the mountain by Himself", "To the palace", "To the market", "To Egypt"],
+      "answerIndex": 0,
+      "highlight": "He went away to the mountain again by Himself",
+      "section": 2
+    }
+  ]
+}

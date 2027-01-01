@@ -1,0 +1,124 @@
+{
+  "id": "jhn-003",
+  "title": "The Word Became Flesh",
+  "passage": "JHN 1:14-18",
+  "setting": "light",
+  "sections": [
+    {
+      "verses": "14-15",
+      "foe": {
+        "id": "too-far-away-fog",
+        "name": "Too-Far-Away Fog",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "glory"
+        },
+        {
+          "word": "grace"
+        }
+      ]
+    },
+    {
+      "verses": "16-18",
+      "foe": {
+        "id": "guessing-gloom",
+        "name": "Guessing Gloom",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "kindness"
+        },
+        {
+          "word": "truth"
+        },
+        {
+          "word": "Father"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-003-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Word become?",
+      "choices": ["A person", "A star", "A mountain", "A book"],
+      "answerIndex": 0,
+      "highlight": "The Word became a person",
+      "section": 1
+    },
+    {
+      "id": "jhn-003-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is the Son full of?",
+      "choices": ["Grace and truth", "Gold and silver", "Wind and rain", "Food and drink"],
+      "answerIndex": 0,
+      "highlight": "full of grace and truth",
+      "section": 1
+    },
+    {
+      "id": "jhn-003-q3",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "Why did John say the One coming after him was greater?",
+      "choices": [
+        "He was there before John",
+        "He was taller",
+        "He was richer",
+        "He could run faster"
+      ],
+      "answerIndex": 0,
+      "highlight": "because He was there before me",
+      "section": 1
+    },
+    {
+      "id": "jhn-003-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who gave the law to the people, long ago?",
+      "choices": [
+        "It was given through Moses",
+        "It was given through Noah",
+        "It was given through Adam",
+        "It was given through Joseph"
+      ],
+      "answerIndex": 0,
+      "highlight": "The law was given through Moses",
+      "section": 2
+    },
+    {
+      "id": "jhn-003-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What came through Jesus Christ?",
+      "choices": ["Grace and truth", "A big storm", "A new boat", "A sword"],
+      "answerIndex": 0,
+      "highlight": "Grace and truth came through Jesus Christ",
+      "section": 2
+    },
+    {
+      "id": "jhn-003-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who has shown us what God is like?",
+      "choices": ["The only Son", "A great king", "The stars", "No one"],
+      "answerIndex": 0,
+      "highlight": "has shown us what God is like",
+      "section": 2
+    }
+  ]
+}

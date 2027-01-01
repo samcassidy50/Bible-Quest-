@@ -1,0 +1,165 @@
+{
+  "id": "jhn-098",
+  "title": "Thomas Believes",
+  "passage": "JHN 20:24-31",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "24-25",
+      "foe": {
+        "id": "left-out-lump",
+        "name": "Left-Out Lump",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "Thomas"
+        },
+        {
+          "word": "nail marks"
+        }
+      ]
+    },
+    {
+      "verses": "26-29",
+      "foe": {
+        "id": "wont-believe-it",
+        "name": "Won’t-Believe-It",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a6a3a",
+        "size": 0.9500000000000001,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "Peace"
+        },
+        {
+          "word": "doubting"
+        },
+        {
+          "word": "Lord"
+        },
+        {
+          "word": "God"
+        }
+      ]
+    },
+    {
+      "verses": "30-31",
+      "foe": {
+        "id": "just-a-story",
+        "name": "Just-a-Story",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a8a4a",
+        "size": 1.4,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "signs"
+        },
+        {
+          "word": "book"
+        },
+        {
+          "word": "life"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-098-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was not there when Jesus came?",
+      "choices": ["Thomas", "Peter", "Philip", "Andrew"],
+      "answerIndex": 0,
+      "highlight": "He was not with them when Jesus came",
+      "section": 1
+    },
+    {
+      "id": "jhn-098-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the others tell Thomas?",
+      "choices": [
+        "We have seen the Lord!",
+        "You are late!",
+        "Supper is ready!",
+        "The door is locked!"
+      ],
+      "answerIndex": 0,
+      "highlight": "We have seen the Lord!",
+      "section": 1
+    },
+    {
+      "id": "jhn-098-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell Thomas to do?",
+      "choices": ["Stop doubting and believe", "Go home", "Lock the door", "Sit down"],
+      "answerIndex": 0,
+      "highlight": "Stop doubting and believe.",
+      "section": 2
+    },
+    {
+      "id": "jhn-098-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Thomas say to Jesus?",
+      "choices": ["My Lord and my God!", "Who are You?", "I do not believe", "Where is Peter?"],
+      "answerIndex": 0,
+      "highlight": "My Lord and my God!",
+      "section": 2
+    },
+    {
+      "id": "jhn-098-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does God bless?",
+      "choices": [
+        "Those who have not seen Jesus and still believe",
+        "Only Thomas",
+        "Only those who saw Him",
+        "Only kings"
+      ],
+      "answerIndex": 0,
+      "highlight": "God blesses those who have not seen Me and still believe",
+      "section": 2
+    },
+    {
+      "id": "jhn-098-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why were these things written?",
+      "choices": [
+        "So that you will believe",
+        "To fill a book",
+        "To teach fishing",
+        "To make you laugh"
+      ],
+      "answerIndex": 0,
+      "highlight": "written so that you will believe",
+      "section": 3
+    },
+    {
+      "id": "jhn-098-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will you have when you believe?",
+      "choices": ["Life in Jesus’s name", "A new boat", "A crown", "A long beard"],
+      "answerIndex": 0,
+      "highlight": "you will have life in His name",
+      "section": 3
+    }
+  ]
+}

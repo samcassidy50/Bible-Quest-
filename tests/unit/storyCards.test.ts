@@ -30,6 +30,9 @@ describe('story cards', () => {
       'The Tower of Babel',
       'Escape from Sodom',
       'Joseph in Egypt',
+      'John: Signs',
+      'John: The Light',
+      'John: The Hour',
     ]);
     expect(groups.flatMap((g) => g.ids).sort()).toEqual([...BUILT].sort());
   });

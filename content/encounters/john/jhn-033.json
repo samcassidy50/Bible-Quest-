@@ -1,0 +1,114 @@
+{
+  "id": "jhn-033",
+  "title": "A Hard Teaching",
+  "passage": "JHN 6:52-59",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "52-55",
+      "foe": {
+        "id": "knotted-quarrel",
+        "name": "Knotted Quarrel",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "argue"
+        },
+        {
+          "word": "true food"
+        }
+      ]
+    },
+    {
+      "verses": "56-59",
+      "foe": {
+        "id": "all-by-yourself",
+        "name": "All-by-Yourself",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "lives in Me"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "synagogue"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-033-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people do when they heard Jesus?",
+      "choices": ["They argued", "They danced", "They slept", "They sang"],
+      "answerIndex": 0,
+      "highlight": "began to argue with each other",
+      "section": 1
+    },
+    {
+      "id": "jhn-033-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus promise to do on the last day?",
+      "choices": ["Raise him up", "Send him away", "Give him gold", "Ask him questions"],
+      "answerIndex": 0,
+      "highlight": "I will raise him up on the last day",
+      "section": 1
+    },
+    {
+      "id": "jhn-033-q3",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "What did Jesus say His body is?",
+      "choices": ["True food", "A tall tree", "A cloud", "A stone"],
+      "answerIndex": 0,
+      "highlight": "My body is true food",
+      "section": 1
+    },
+    {
+      "id": "jhn-033-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does Jesus live because of?",
+      "choices": ["The Father", "The crowd", "The disciples", "Moses"],
+      "answerIndex": 0,
+      "highlight": "I live because of the Father",
+      "section": 2
+    },
+    {
+      "id": "jhn-033-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long will whoever eats this bread live?",
+      "choices": ["Forever", "One day", "A hundred years", "Until winter"],
+      "answerIndex": 0,
+      "highlight": "Whoever eats this bread will live forever",
+      "section": 2
+    },
+    {
+      "id": "jhn-033-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus teaching?",
+      "choices": ["In the synagogue in Capernaum", "On a boat", "In Egypt", "At a wedding"],
+      "answerIndex": 0,
+      "highlight": "teaching in Capernaum, in the synagogue",
+      "section": 2
+    }
+  ]
+}

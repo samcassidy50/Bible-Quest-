@@ -1,0 +1,119 @@
+{
+  "id": "jhn-012",
+  "title": "Lifted Up",
+  "passage": "JHN 3:9-15",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "9-12",
+      "foe": {
+        "id": "know-it-all-knot",
+        "name": "Know-It-All Knot",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#4a6a3a",
+        "size": 0.9,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "Israel"
+        },
+        {
+          "word": "heaven"
+        }
+      ]
+    },
+    {
+      "verses": "13-15",
+      "foe": {
+        "id": "old-snake-sting",
+        "name": "Old Snake Sting",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#5a8a3a",
+        "size": 1.4,
+        "sprite": "viper"
+      },
+      "orbs": [
+        {
+          "word": "Moses"
+        },
+        {
+          "word": "Son of Man"
+        },
+        {
+          "word": "eternal life"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-012-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Nicodemus ask?",
+      "choices": [
+        "How can these things be?",
+        "Where is Your house?",
+        "Who is Your mother?",
+        "When is supper?"
+      ],
+      "answerIndex": 0,
+      "highlight": "How can these things be?",
+      "section": 1
+    },
+    {
+      "id": "jhn-012-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was Nicodemus’s job?",
+      "choices": ["A teacher", "A fisherman", "A farmer", "A builder"],
+      "answerIndex": 0,
+      "highlight": "You are the teacher of Israel",
+      "section": 1
+    },
+    {
+      "id": "jhn-012-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He speaks about?",
+      "choices": ["What He knows", "What He dreams", "What He guesses", "What He reads"],
+      "answerIndex": 0,
+      "highlight": "We speak about what We know",
+      "section": 1
+    },
+    {
+      "id": "jhn-012-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Moses lift up in the wilderness?",
+      "choices": ["A snake", "A flag", "A sheep", "A lamp"],
+      "answerIndex": 0,
+      "highlight": "Moses lifted up the snake in the wilderness",
+      "section": 2
+    },
+    {
+      "id": "jhn-012-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who came down from heaven?",
+      "choices": ["The Son of Man", "Moses", "Nicodemus", "A dove"],
+      "answerIndex": 0,
+      "highlight": "He is the Son of Man",
+      "section": 2
+    },
+    {
+      "id": "jhn-012-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will everyone who believes in Him have?",
+      "choices": ["Eternal life", "A big house", "A new coat", "A long sleep"],
+      "answerIndex": 0,
+      "highlight": "will have eternal life",
+      "section": 2
+    }
+  ]
+}

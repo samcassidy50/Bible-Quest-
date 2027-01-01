@@ -1,0 +1,151 @@
+{
+  "id": "jhn-004",
+  "title": "A Voice in the Wilderness",
+  "passage": "JHN 1:19-28",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "19-22",
+      "foe": {
+        "id": "pretenders-mask",
+        "name": "Pretender’s Mask",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Messiah"
+        },
+        {
+          "word": "Elijah"
+        }
+      ]
+    },
+    {
+      "verses": "23-25",
+      "foe": {
+        "id": "brambly-path",
+        "name": "Brambly Path",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a6a3a",
+        "size": 0.9500000000000001,
+        "sprite": "thorn-plant"
+      },
+      "orbs": [
+        {
+          "word": "voice"
+        },
+        {
+          "word": "Lord"
+        }
+      ]
+    },
+    {
+      "verses": "26-28",
+      "foe": {
+        "id": "puffed-up-pride",
+        "name": "Puffed-Up Pride",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#8a6a3a",
+        "size": 1.4,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "water"
+        },
+        {
+          "word": "sandals"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-004-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the priests and Levites ask John?",
+      "choices": ["Who are you?", "Where is your boat?", "How old are you?", "What is for dinner?"],
+      "answerIndex": 0,
+      "highlight": "Who are you?",
+      "section": 1
+    },
+    {
+      "id": "jhn-004-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did John say he was not?",
+      "choices": ["The Messiah", "A man", "A friend", "A son"],
+      "answerIndex": 0,
+      "highlight": "I am not the Messiah",
+      "section": 1
+    },
+    {
+      "id": "jhn-004-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "John said he was Elijah.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "I am not.",
+      "section": 1
+    },
+    {
+      "id": "jhn-004-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "John said he was a voice calling where?",
+      "choices": ["In the wilderness", "On a ship", "In a palace", "On a mountain top"],
+      "answerIndex": 0,
+      "highlight": "the voice of someone calling in the wilderness",
+      "section": 2
+    },
+    {
+      "id": "jhn-004-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the voice say to make for the Lord?",
+      "choices": ["A straight road", "A tall tower", "A golden chair", "A warm coat"],
+      "answerIndex": 0,
+      "highlight": "Make a straight road for the Lord",
+      "section": 2
+    },
+    {
+      "id": "jhn-004-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did John baptize with?",
+      "choices": ["Water", "Sand", "Oil", "Milk"],
+      "answerIndex": 0,
+      "highlight": "I baptize with water",
+      "section": 3
+    },
+    {
+      "id": "jhn-004-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did John say he was not good enough to do?",
+      "choices": ["Untie Jesus’s sandals", "Eat with Him", "Sing to Him", "Walk by the river"],
+      "answerIndex": 0,
+      "highlight": "I am not good enough even to untie His sandals",
+      "section": 3
+    },
+    {
+      "id": "jhn-004-q8",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "By which river was John?",
+      "choices": ["The Jordan", "The Nile", "The Red River", "The Tigris"],
+      "answerIndex": 0,
+      "highlight": "on the other side of the Jordan River",
+      "section": 3
+    }
+  ]
+}

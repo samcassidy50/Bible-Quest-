@@ -1,0 +1,146 @@
+{
+  "id": "jhn-056",
+  "title": "Lazarus Is Sick",
+  "passage": "JHN 11:1-10",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "1-4",
+      "foe": {
+        "id": "sickroom-shiver",
+        "name": "Sickroom Shiver",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "Lazarus"
+        },
+        {
+          "word": "glory of God"
+        }
+      ]
+    },
+    {
+      "verses": "5-6",
+      "foe": {
+        "id": "tick-tock-worry",
+        "name": "Tick-Tock Worry",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#5a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "loved"
+        },
+        {
+          "word": "two more days"
+        }
+      ]
+    },
+    {
+      "verses": "7-10",
+      "foe": {
+        "id": "stumble-shade",
+        "name": "Stumble Shade",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Judea"
+        },
+        {
+          "word": "light"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-056-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was sick?",
+      "choices": ["Lazarus", "Martha", "Peter", "Philip"],
+      "answerIndex": 0,
+      "highlight": "A man named Lazarus was sick",
+      "section": 1
+    },
+    {
+      "id": "jhn-056-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who were the sisters of Lazarus?",
+      "choices": ["Mary and Martha", "Ruth and Naomi", "Leah and Rachel", "Anna and Eve"],
+      "answerIndex": 0,
+      "highlight": "Mary and her sister Martha",
+      "section": 1
+    },
+    {
+      "id": "jhn-056-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Jesus feel about Martha, Mary and Lazarus?",
+      "choices": [
+        "He loved them",
+        "He did not know them",
+        "He was cross with them",
+        "He forgot them"
+      ],
+      "answerIndex": 0,
+      "highlight": "Jesus loved Martha, her sister and Lazarus",
+      "section": 2
+    },
+    {
+      "id": "jhn-056-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long did Jesus stay where He was?",
+      "choices": ["Two more days", "One hour", "A year", "Forty days"],
+      "answerIndex": 0,
+      "highlight": "He stayed where He was for two more days",
+      "section": 2
+    },
+    {
+      "id": "jhn-056-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why were the disciples worried about Judea?",
+      "choices": [
+        "The leaders there had tried to stone Jesus",
+        "It was too hot",
+        "There was no food",
+        "It was far away"
+      ],
+      "answerIndex": 0,
+      "highlight": "the Jewish leaders there were just trying to stone You",
+      "section": 3
+    },
+    {
+      "id": "jhn-056-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who trips?",
+      "choices": [
+        "A person who walks at night",
+        "A person who walks in the day",
+        "A person who sings",
+        "A person who runs"
+      ],
+      "answerIndex": 0,
+      "highlight": "a person who walks at night trips",
+      "section": 3
+    }
+  ]
+}

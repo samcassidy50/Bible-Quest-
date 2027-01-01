@@ -1,0 +1,122 @@
+{
+  "id": "jhn-036",
+  "title": "Teaching at the Feast",
+  "passage": "JHN 7:10-18",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "10-13",
+      "foe": {
+        "id": "rumor-rustler",
+        "name": "Rumor Rustler",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a8a4a",
+        "size": 0.9,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "feast"
+        },
+        {
+          "word": "whispering"
+        },
+        {
+          "word": "afraid"
+        }
+      ]
+    },
+    {
+      "verses": "14-18",
+      "foe": {
+        "id": "scholars-sneer",
+        "name": "Scholar’s Sneer",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7a8a",
+        "size": 1.4,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "temple"
+        },
+        {
+          "word": "teaching"
+        },
+        {
+          "word": "praise"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-036-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Jesus go to the feast?",
+      "choices": ["In secret", "With a parade", "In a boat", "On a camel"],
+      "answerIndex": 0,
+      "highlight": "not go openly, but in secret",
+      "section": 1
+    },
+    {
+      "id": "jhn-036-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did some people say about Jesus?",
+      "choices": ["He is a good man", "He is a king of Egypt", "He is a farmer", "He is asleep"],
+      "answerIndex": 0,
+      "highlight": "He is a good man.",
+      "section": 1
+    },
+    {
+      "id": "jhn-036-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did no one speak about Him out loud?",
+      "choices": [
+        "They were afraid of the leaders",
+        "They had sore throats",
+        "They did not know Him",
+        "It was night"
+      ],
+      "answerIndex": 0,
+      "highlight": "because they were afraid of the leaders",
+      "section": 1
+    },
+    {
+      "id": "jhn-036-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus teach?",
+      "choices": ["In the temple", "On a roof", "In a field", "By a well"],
+      "answerIndex": 0,
+      "highlight": "went up into the temple and taught",
+      "section": 2
+    },
+    {
+      "id": "jhn-036-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where does Jesus’s teaching come from?",
+      "choices": ["The One who sent Him", "A big school", "His brothers", "An old book"],
+      "answerIndex": 0,
+      "highlight": "It comes from the One who sent Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-036-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does a person who speaks for himself want?",
+      "choices": ["Praise for himself", "Bread", "A nap", "A friend"],
+      "answerIndex": 0,
+      "highlight": "wants praise for himself",
+      "section": 2
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "jhn-073",
+  "title": "Show Us the Father",
+  "passage": "JHN 14:8-14",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "8-11",
+      "foe": {
+        "id": "one-more-look",
+        "name": "One-More-Look",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Philip"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "works"
+        }
+      ]
+    },
+    {
+      "verses": "12-14",
+      "foe": {
+        "id": "youre-too-small",
+        "name": "You’re-Too-Small",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "greater works"
+        },
+        {
+          "word": "ask"
+        },
+        {
+          "word": "name"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-073-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who asked Jesus to show them the Father?",
+      "choices": ["Philip", "Thomas", "Peter", "Nicodemus"],
+      "answerIndex": 0,
+      "highlight": "Philip said to Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-073-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who has a person seen if he has seen Jesus?",
+      "choices": ["The Father", "Moses", "A king", "An angel"],
+      "answerIndex": 0,
+      "highlight": "Whoever has seen Me has seen the Father",
+      "section": 1
+    },
+    {
+      "id": "jhn-073-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who lives in Jesus and does His works?",
+      "choices": ["The Father", "Philip", "The crowd", "John"],
+      "answerIndex": 0,
+      "highlight": "The Father lives in Me, and He does His works",
+      "section": 1
+    },
+    {
+      "id": "jhn-073-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will whoever believes in Jesus do?",
+      "choices": ["The works that He does", "Nothing", "Only easy things", "Sleep"],
+      "answerIndex": 0,
+      "highlight": "whoever believes in Me will do the works that I do",
+      "section": 2
+    },
+    {
+      "id": "jhn-073-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "In whose name should they ask?",
+      "choices": ["Jesus’s", "Philip’s", "The king’s", "Their own"],
+      "answerIndex": 0,
+      "highlight": "If you ask for anything in My name, I will do it",
+      "section": 2
+    },
+    {
+      "id": "jhn-073-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus going?",
+      "choices": ["To His Father", "To Egypt", "To the sea", "To Cana"],
+      "answerIndex": 0,
+      "highlight": "because I am going to My Father",
+      "section": 2
+    }
+  ]
+}

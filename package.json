@@ -18,7 +18,8 @@
     "ios": "npm run cap:sync && cap run ios",
     "android": "npm run cap:sync && cap run android",
     "distribute:android": "node scripts/distribute-android.mjs",
-    "cap:sync:test": "VITE_TEST_HOOKS=true npm run build && cap sync",
+    "cap:sync:john": "node scripts/with-env.mjs VITE_INCLUDE_BOOKS=JHN npm run cap:sync",
+    "cap:sync:test": "node scripts/with-env.mjs VITE_TEST_HOOKS=true VITE_INCLUDE_BOOKS=JHN npm run cap:sync",
     "android:test": "npm run cap:sync:test && cap run android",
     "ios:test": "npm run cap:sync:test && cap run ios",
     "validate:content": "vitest run tests/unit/content.test.ts tests/unit/contentBuild.test.ts"

@@ -1,0 +1,149 @@
+{
+  "id": "jhn-068",
+  "title": "Washing Their Feet",
+  "passage": "JHN 13:1-11",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "table-whisper",
+        "name": "Table Whisper",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#3a2f4a",
+        "size": 0.9,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "loved"
+        },
+        {
+          "word": "supper"
+        },
+        {
+          "word": "hands"
+        }
+      ]
+    },
+    {
+      "verses": "4-5",
+      "foe": {
+        "id": "too-important",
+        "name": "Too-Important",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#8a6a3a",
+        "size": 0.9500000000000001,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "towel"
+        },
+        {
+          "word": "water"
+        }
+      ]
+    },
+    {
+      "verses": "6-11",
+      "foe": {
+        "id": "never-let-him",
+        "name": "Never-Let-Him",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Peter"
+        },
+        {
+          "word": "clean"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-068-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How long did Jesus love His own people?",
+      "choices": ["To the end", "For a day", "Until supper", "For a year"],
+      "answerIndex": 0,
+      "highlight": "He loved them to the end",
+      "section": 1
+    },
+    {
+      "id": "jhn-068-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where was Jesus going back to?",
+      "choices": ["God", "Galilee", "Egypt", "Bethany"],
+      "answerIndex": 0,
+      "highlight": "was going back to God",
+      "section": 1
+    },
+    {
+      "id": "jhn-068-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tie around His waist?",
+      "choices": ["A towel", "A rope", "A belt of gold", "A net"],
+      "answerIndex": 0,
+      "highlight": "He picked up a towel and tied it around His waist",
+      "section": 2
+    },
+    {
+      "id": "jhn-068-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus wash?",
+      "choices": ["The disciples’ feet", "The plates", "The table", "The floor"],
+      "answerIndex": 0,
+      "highlight": "He began to wash the disciples’ feet",
+      "section": 2
+    },
+    {
+      "id": "jhn-068-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter say at first?",
+      "choices": [
+        "You will never wash my feet!",
+        "Thank You, Lord",
+        "Wash Andrew first",
+        "I have washed already"
+      ],
+      "answerIndex": 0,
+      "highlight": "You will never wash my feet!",
+      "section": 3
+    },
+    {
+      "id": "jhn-068-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter ask Jesus to wash after that?",
+      "choices": ["His hands and head too", "Nothing", "His coat", "His boat"],
+      "answerIndex": 0,
+      "highlight": "wash not only my feet, but my hands and my head too!",
+      "section": 3
+    },
+    {
+      "id": "jhn-068-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When did Jesus say Peter would understand?",
+      "choices": ["Later", "Never", "Right now", "Yesterday"],
+      "answerIndex": 0,
+      "highlight": "you will understand later",
+      "section": 3
+    }
+  ]
+}

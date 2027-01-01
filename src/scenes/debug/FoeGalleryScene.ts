@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { DebugParams } from '../../core/debugParams';
-import type { EncounterFoe } from '../../core/content/types';
+import type { Encounter, EncounterFoe } from '../../core/content/types';
 import { ENCOUNTERS } from '../../content';
 import { Backdrop } from '../backdrop/Backdrop';
 import { fetchSceneArt } from '../backdrop/sceneArt';
@@ -9,7 +9,8 @@ import { FONT_TITLE, FONT_UI } from '../util';
 import { updateTestState, type TestState } from '../../services/testHooks';
 import { isDraftFoe } from '../../core/content/foeArt';
 import { loadHeavySheets } from '../battle/FoeSprite';
-import { FOE_SPRITES } from '../../core/content/schema';
+import { GUIDE_FOES, GUIDE_NAMES, loadGuideFoe } from './guideFoes';
+import { FOE_SPRITES, type FoeSpriteId } from '../../core/content/schema';
 import { Button } from '../ui/Button';
 import { COLOR } from '../battle/actionInfo';
 import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
@@ -19,12 +20,37 @@ import { readSafeAreaInsets, toGameInsets } from '../../services/safeArea';
  * that passage's backdrop and named. Every foe loops its whole cycle: idle for 5 seconds, then
  * attack, hurt and death (2 seconds of idle between each), then stands up and starts again. Tap (or press →) for the next passage;
  * `&encounter=gen-005` starts on a given one and `&freeze=1` holds still for screenshots.
- * The buttons along the bottom (or keys 1–7) swap the loop for one animation on repeat: idle,
+ * `&guide=all` (or a foe's name to start at) shows the foes that so far have only a pixel guide.
+ * The buttons along the bottom (or keys 1–9) swap the loop for one animation on repeat: idle,
  * move (walking up to the hero and back), attack, heavy (charging, then the heavy attack; foes
- * without their own art for it tremble and attack), hurt or death. The choice stays across passages.
+ * without their own art for it tremble and attack), hurt, death, guard (its guard up against a blow) or
+ * trick (its second attack); a foe without a guard or trick idles. The choice stays across passages.
  */
-export const GALLERY_MODES = ['loop', 'idle', 'move', 'attack', 'hurt', 'death', 'heavy'] as const;
+export const GALLERY_MODES = [
+  'loop',
+  'idle',
+  'move',
+  'attack',
+  'hurt',
+  'death',
+  'heavy',
+  'guard',
+  'trick',
+] as const;
 export type GalleryMode = (typeof GALLERY_MODES)[number];
+
+/** One screen of foes, in the backdrop of a passage. */
+interface Page {
+  id: string;
+  title: string;
+  backdrop: Encounter;
+  foes: Pick<EncounterFoe, 'name' | 'color' | 'size' | 'sprite'>[];
+  /** What to write under each foe. */
+  note: (i: number) => string;
+}
+const GUIDES_PER_PAGE = 3;
+/** How long the gallery's guard stays up before the blow lands on it. */
+const GUARD_MS = 900;
 
 /** How long each foe idles before it attacks, is hurt and dies. */
 const IDLE_MS = 5000;
@@ -41,6 +67,7 @@ const CHARGE_PX = 260;
 
 export class FoeGalleryScene extends Phaser.Scene {
   private index = 0;
+  private pages: Page[] = [];
   private backdrop?: Backdrop;
   private shown: Phaser.GameObjects.GameObject[] = [];
   private mode: GalleryMode = 'loop';
@@ -52,13 +79,30 @@ export class FoeGalleryScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadHeavySheets(this, FOE_SPRITES); // every passage is a page here
+    const { guide } = this.registry.get('debug') as DebugParams;
+    if (guide === undefined) {
+      this.pages = ENCOUNTERS.map((e) => ({
+        id: e.id,
+        title: `${e.reference} · ${e.title}`,
+        backdrop: e,
+        foes: e.waves as EncounterFoe[],
+        note: (i) => `Wave ${i + 1}`,
+      }));
+      loadHeavySheets(this, FOE_SPRITES); // every passage is a page here
+      return;
+    }
+    const sprites = GUIDE_NAMES.map((name) => loadGuideFoe(this, name));
+    loadHeavySheets(this, sprites);
+    this.pages = this.guidePages(sprites);
   }
 
   create(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    const start = ENCOUNTERS.findIndex((e) => e.id === debug.encounter);
-    this.index = start >= 0 ? start : 0;
+    const start =
+      debug.guide === undefined
+        ? this.pages.findIndex((p) => p.id === debug.encounter)
+        : Math.floor(GUIDE_NAMES.indexOf(debug.guide) / GUIDES_PER_PAGE);
+    this.index = Math.max(0, start);
     this.show();
     // A tap on empty screen turns the page; a tap on a mode button only picks the mode.
     this.input.on(
@@ -77,6 +121,29 @@ export class FoeGalleryScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.show, this));
   }
 
+  /** Pages of the foes that so far have only a pixel guide, in the backdrop of one passage. */
+  private guidePages(sprites: (FoeSpriteId | undefined)[]): Page[] {
+    const { encounter } = this.registry.get('debug') as DebugParams;
+    const backdrop = ENCOUNTERS.find((e) => e.id === encounter) ?? ENCOUNTERS[0]!;
+    const count = Math.ceil(GUIDE_NAMES.length / GUIDES_PER_PAGE);
+    return Array.from({ length: count }, (_, n) => {
+      const first = n * GUIDES_PER_PAGE;
+      const names = GUIDE_NAMES.slice(first, first + GUIDES_PER_PAGE);
+      return {
+        id: `guides-${n + 1}`,
+        title: `Pixel guides ${n + 1} of ${count}`,
+        backdrop,
+        foes: names.map((name, i) => ({
+          name: name.replace(/(^|-)([a-z])/g, (_m, dash, c) => (dash && ' ') + c.toUpperCase()),
+          color: 0x8a7ab8,
+          size: 1,
+          sprite: sprites[first + i],
+        })),
+        note: (i) => (GUIDE_FOES[names[i]!]!.extra ? 'Own walk, guard and trick' : ''),
+      };
+    });
+  }
+
   private setMode(mode: GalleryMode): void {
     this.mode = mode;
     this.show();
@@ -93,7 +160,7 @@ export class FoeGalleryScene extends Phaser.Scene {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms, r));
     const mode = this.mode;
     if (mode === 'loop') return this.cycle(foe, i);
-    if (mode === 'idle') {
+    if (mode === 'idle' || ((mode === 'guard' || mode === 'trick') && !foe.foeSprite?.has(mode))) {
       foe.idle();
       this.played(i, 'idle');
       return;
@@ -119,11 +186,15 @@ export class FoeGalleryScene extends Phaser.Scene {
     }
     while (foe.active) {
       this.played(i, mode);
-      await (mode === 'attack'
-        ? this.attack(foe)
-        : mode === 'heavy'
-          ? this.heavy(foe)
-          : foe.foeAct(mode));
+      if (mode === 'attack') await this.attack(foe);
+      else if (mode === 'heavy') await this.heavy(foe);
+      else if (mode === 'trick') await foe.foeStrike(() => {}, 'trick');
+      else if (mode === 'guard') {
+        foe.foeGuard();
+        await wait(GUARD_MS);
+        if (!foe.active) return;
+        await foe.foeStruck();
+      } else await foe.foeAct(mode);
       if (!foe.active) return;
       if (mode === 'death') {
         foe.foeSprite?.setVisible(false);
@@ -168,7 +239,7 @@ export class FoeGalleryScene extends Phaser.Scene {
   }
 
   private next(step = 1): void {
-    this.index = (this.index + step + ENCOUNTERS.length) % ENCOUNTERS.length;
+    this.index = (this.index + step + this.pages.length) % this.pages.length;
     this.show();
   }
 
@@ -200,7 +271,8 @@ export class FoeGalleryScene extends Phaser.Scene {
 
   private show(): void {
     const debug = this.registry.get('debug') as DebugParams;
-    const encounter = ENCOUNTERS[this.index]!;
+    const page = this.pages[this.index]!;
+    const encounter = page.backdrop;
     const { width: W, height: H } = this.scale.gameSize;
     const groundY = H * 0.7;
     this.backdrop?.destroy();
@@ -230,10 +302,9 @@ export class FoeGalleryScene extends Phaser.Scene {
           strokeThickness: Math.max(4, size / 5),
         })
         .setOrigin(0.5, 0);
-    const title = `${encounter.reference} · ${encounter.title}`;
-    this.shown.push(label(W / 2, 22, title, 34).setFontFamily(FONT_TITLE));
+    this.shown.push(label(W / 2, 22, page.title, 34).setFontFamily(FONT_TITLE));
 
-    const waves = encounter.waves as EncounterFoe[];
+    const waves = page.foes;
     // Left to right, leaving the right of the screen to the passage's landmark.
     const slots =
       waves.length === 3 ? [0.13, 0.35, 0.6] : waves.map((_, i) => (i + 1) / (waves.length + 1));
@@ -246,7 +317,7 @@ export class FoeGalleryScene extends Phaser.Scene {
       this.shown.push(
         foe,
         label(x, groundY + 24, spec.name, 26),
-        label(x, groundY + 58, `Wave ${i + 1}`, 18),
+        label(x, groundY + 58, page.note(i), 18),
       );
       if (isDraftFoe(spec.sprite)) {
         drafts.push(spec.sprite!);
@@ -277,7 +348,7 @@ export class FoeGalleryScene extends Phaser.Scene {
     }
 
     this.gallery = {
-      encounter: encounter.id,
+      encounter: page.id,
       foes: waves.map((w) => w.sprite ?? null),
       drafts: [...new Set(drafts)],
       mode: this.mode,

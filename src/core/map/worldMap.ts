@@ -1,3 +1,4 @@
+import type { LeftOutBooks } from '../content/hiddenBooks';
 import type { SaveData } from '../progress/progress';
 import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads';
 
@@ -9,14 +10,17 @@ import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads'
  * Each map is a tree of paths: each location names the one it follows (`after`), always on the
  * same map. On Genesis 1–11, Beginnings is one trail; after it the player chooses a path (Noah,
  * Babel or Sodom), and each path opens on its own. A later map opens when a location on an
- * earlier one is won (`opensAfter`): Joseph in Egypt opens at the end of the Noah path.
+ * earlier one is won (`opensAfter`): Joseph in Egypt opens at the end of the Noah path, and the
+ * three maps of the Gospel of John (docs/john-plan.md) follow Joseph one after another.
  *
- * A map may list locations whose passages aren't written yet. Pass `built` to the reveal rules:
- * such a location shows as "coming soon" when it would otherwise be open.
+ * A map may list locations whose passages aren't written yet: such a location shows as "coming
+ * soon" when it would otherwise be open. A hidden book's maps are listed here too: in a build that
+ * leaves the book out, its maps and places are absent, not even "coming soon". The reveal rules must
+ * be given both facts about the build (BuildFacts).
  */
 export const WORLD_H = 720;
 
-export const MAP_IDS = ['genesis', 'egypt'] as const;
+export const MAP_IDS = ['genesis', 'egypt', 'john-1', 'john-2', 'john-3'] as const;
 export type MapId = (typeof MAP_IDS)[number];
 
 export type { Point };
@@ -38,6 +42,8 @@ export interface MapPath {
 
 export interface WorldMap {
   id: MapId;
+  /** The code of the book its passages are from (`GEN`): a build may leave that book out. */
+  book: string;
   /** Shown on the plate at the top of the map. */
   title: string;
   /** Short name, for the signpost and the map switch button. */
@@ -87,6 +93,13 @@ const JOSEPH = [
   ...[166, 167, 168],
 ].map((n) => `gen-${String(n).padStart(3, '0')}`);
 
+/** The Gospel of John (docs/john-plan.md, content/plans/JHN.json): one trail per map. */
+const johnTrail = (from: number, to: number): string[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => `jhn-${String(from + i).padStart(3, '0')}`);
+const JOHN_1 = johnTrail(1, 34);
+const JOHN_2 = johnTrail(35, 67);
+const JOHN_3 = johnTrail(68, 102);
+
 /** The paths after Beginnings, offered as a choice at its last location. */
 export const MAP_PATHS: readonly MapPath[] = [
   { name: 'Noah and the Flood', ids: NOAH },
@@ -97,6 +110,7 @@ export const MAP_PATHS: readonly MapPath[] = [
 export const WORLD_MAPS: readonly WorldMap[] = [
   {
     id: 'genesis',
+    book: 'GEN',
     title: 'Genesis 1–11 · Beginnings',
     short: 'Beginnings',
     width: 4200,
@@ -110,12 +124,13 @@ export const WORLD_MAPS: readonly WorldMap[] = [
   },
   {
     id: 'egypt',
+    book: 'GEN',
     title: 'Genesis 37–50 · Joseph',
     short: 'Joseph in Egypt',
     width: 4700,
     regions: [
       // Between the road out (along the top) and the road back (along the bottom).
-      { name: 'CANAAN', x: 330, y: 380 },
+      { name: 'CANAAN', x: 480, y: 380 },
       { name: 'GOSHEN', x: 960, y: 380 },
       { name: 'THE PRISON', x: 1560, y: 380 },
       { name: 'THE NILE', x: 2400, y: 380 },
@@ -125,6 +140,58 @@ export const WORLD_MAPS: readonly WorldMap[] = [
     paths: [],
     opensAfter: 'gen-027',
     signpost: { x: 4030, y: 330 },
+  },
+  {
+    id: 'john-1',
+    book: 'JHN',
+    title: 'John 1–6 · Signs',
+    short: 'John: Signs',
+    width: 3900,
+    regions: [
+      { name: 'THE JORDAN', x: 560, y: 380 },
+      { name: 'CANA', x: 1130, y: 380 },
+      { name: 'JERUSALEM', x: 2060, y: 380 },
+      { name: 'SAMARIA', x: 3330, y: 380 },
+      { name: 'SEA OF GALILEE', x: 780, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'gen-168',
+    signpost: { x: 200, y: 335 },
+  },
+  {
+    id: 'john-2',
+    book: 'JHN',
+    title: 'John 7–12 · The Light',
+    short: 'John: The Light',
+    width: 3900,
+    regions: [
+      { name: 'THE TEMPLE', x: 1000, y: 380 },
+      { name: 'POOL OF SILOAM', x: 2480, y: 380 },
+      { name: 'THE SHEEPFOLD', x: 3370, y: 380 },
+      { name: 'BETHANY', x: 2300, y: 670 },
+      { name: 'ROAD OF PALMS', x: 900, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'jhn-034',
+    signpost: { x: 200, y: 335 },
+  },
+  {
+    id: 'john-3',
+    book: 'JHN',
+    title: 'John 13–21 · The Hour',
+    short: 'John: The Hour',
+    width: 4100,
+    regions: [
+      { name: 'THE UPPER ROOM', x: 900, y: 380 },
+      { name: 'THE VINEYARD', x: 2000, y: 380 },
+      { name: 'GETHSEMANE', x: 3480, y: 380 },
+      { name: 'THE HILL', x: 2700, y: 670 },
+      { name: 'THE GARDEN TOMB', x: 1650, y: 670 },
+      { name: 'THE LAKE SHORE', x: 520, y: 670 },
+    ],
+    paths: [],
+    opensAfter: 'jhn-067',
+    signpost: { x: 200, y: 335 },
   },
 ];
 
@@ -239,25 +306,74 @@ const JOSEPH_ROAD: Point[] = [
 /** The point mirrored through `p` from `q`: a phantom end that keeps a road straight there. */
 const mirror = (p: Point, q: Point): Point => ({ x: 2 * p.x - q.x, y: 2 * p.y - q.y });
 
-const josephRoad = (() => {
-  const pts = JOSEPH_ROAD;
-  const path = smoothPath([mirror(pts[0]!, pts[1]!), ...pts, mirror(pts.at(-1)!, pts.at(-2)!)], 24);
-  return { path, cum: cumulative(path) };
-})();
-/** Distance along Joseph's road of each of his passages. */
-const josephAt = JOSEPH.map((_, i) => (josephRoad.cum.at(-1)! * i) / (JOSEPH.length - 1));
-
-function josephPlaces(): Record<string, [number, number]> {
-  const out: Record<string, [number, number]> = {};
-  const { path, cum } = josephRoad;
-  JOSEPH.forEach((id, i) => {
-    const p = pointAt(path, cum, josephAt[i]!);
-    out[id] = [Math.round(p.x), Math.round(p.y)];
-  });
-  return out;
+/**
+ * A road in two bands, like Joseph's: east along the top, round the east end, back west along the
+ * bottom. The heights (one per bend) keep the bends uneven.
+ */
+function twoBands(width: number, top: readonly number[], bottom: readonly number[]): Point[] {
+  const along = (ys: readonly number[], x0: number, x1: number) =>
+    ys.map((y, i) => ({
+      x: Math.round(x0 + ((x1 - x0) * i) / (ys.length - 1) + (i % 3 === 1 ? 24 : 0)),
+      y,
+    }));
+  return [
+    ...along(top, 200, width - 290),
+    { x: width - 145, y: 300 },
+    { x: width - 200, y: 465 },
+    ...along(bottom, width - 420, 200),
+  ];
 }
 
-const PLACES: Record<string, [number, number]> = { ...GENESIS_PLACES, ...josephPlaces() };
+const JOHN_1_ROAD = twoBands(
+  3900,
+  [190, 280, 170, 120, 250, 295, 190, 120, 240, 290, 180, 125, 230, 290, 200, 120, 215, 290, 180],
+  [560, 480, 575, 580, 485, 570, 480, 540, 580, 490, 570, 480, 500, 580, 490, 480, 575, 560, 480],
+);
+const JOHN_2_ROAD = twoBands(
+  3900,
+  [190, 120, 240, 290, 170, 125, 265, 285, 160, 120, 230, 290, 200, 120, 180, 290, 240, 130, 170],
+  [575, 490, 480, 580, 540, 480, 575, 500, 480, 570, 580, 485, 560, 480, 520, 580, 490, 570, 480],
+);
+const JOHN_3_ROAD = twoBands(
+  4100,
+  [
+    190, 285, 240, 125, 170, 290, 250, 120, 200, 290, 170, 120, 250, 290, 190, 125, 240, 285, 190,
+    150,
+  ],
+  [
+    560, 480, 540, 580, 485, 575, 480, 510, 580, 490, 570, 480, 560, 580, 480, 530, 580, 490, 575,
+    480,
+  ],
+);
+
+/** A trail whose passages are spread evenly along one smooth road. */
+interface EvenRoad {
+  ids: readonly string[];
+  path: Point[];
+  cum: number[];
+  /** Distance along the road of each passage. */
+  at: number[];
+}
+
+function evenRoad(ids: readonly string[], pts: readonly Point[]): EvenRoad {
+  const path = smoothPath([mirror(pts[0]!, pts[1]!), ...pts, mirror(pts.at(-1)!, pts.at(-2)!)], 24);
+  const cum = cumulative(path);
+  return { ids, path, cum, at: ids.map((_, i) => (cum.at(-1)! * i) / (ids.length - 1)) };
+}
+
+const EVEN_ROADS: readonly EvenRoad[] = [
+  evenRoad(JOSEPH, JOSEPH_ROAD),
+  evenRoad(JOHN_1, JOHN_1_ROAD),
+  evenRoad(JOHN_2, JOHN_2_ROAD),
+  evenRoad(JOHN_3, JOHN_3_ROAD),
+];
+
+const PLACES: Record<string, [number, number]> = { ...GENESIS_PLACES };
+for (const { ids, path, cum, at } of EVEN_ROADS)
+  ids.forEach((id, i) => {
+    const p = pointAt(path, cum, at[i]!);
+    PLACES[id] = [Math.round(p.x), Math.round(p.y)];
+  });
 
 /** Each location follows the one before it on its trail; a path's first follows `from`. */
 function trail(ids: readonly string[], from?: string): [string, string | undefined][] {
@@ -270,14 +386,20 @@ const AFTER = new Map([
   ...trail(BABEL, 'gen-011'),
   ...trail(SODOM, 'gen-011'),
   ...trail(JOSEPH),
+  ...trail(JOHN_1),
+  ...trail(JOHN_2),
+  ...trail(JOHN_3),
 ]);
 
 const ON_MAP: [MapId, readonly string[]][] = [
   ['genesis', [...BEGINNINGS, ...NOAH, ...BABEL, ...SODOM]],
   ['egypt', JOSEPH],
+  ['john-1', JOHN_1],
+  ['john-2', JOHN_2],
+  ['john-3', JOHN_3],
 ];
 
-/** Locations in reading order (each map in turn: Beginnings, then each path, then Joseph). */
+/** Locations in reading order (each map in turn: Beginnings, then each path, then Joseph, then John). */
 export const MAP_NODES: readonly MapNode[] = ON_MAP.flatMap(([map, ids]) =>
   ids.map((id) => {
     const [x, y] = PLACES[id]!;
@@ -343,6 +465,12 @@ export function trialNode(id: string): TrialNode | undefined {
   return TRIAL_NODES.find((n) => n.id === id);
 }
 
+/** The code of the book a passage or a cave belongs to, by the map it stands on; else undefined. */
+export function bookOfPlace(id: string): string | undefined {
+  const place = trialNode(id) ?? byId.get(id);
+  return place && worldMap(place.map).book;
+}
+
 /**
  * The passages always won before reaching a passage or a cave, whatever path the player took:
  * everything up its trail, and for a later map, everything before the location that opens it.
@@ -363,30 +491,53 @@ export function alwaysBefore(id: string): string[] | null {
   return out;
 }
 
+/** What the reveal rules need to know of this build; src/content/index.ts has the real one. */
+export interface BuildFacts {
+  /** The books it leaves out (core/content/hiddenBooks.ts). */
+  leftOut: LeftOutBooks;
+  /** Whether a location's passage is written. */
+  isBuilt(id: string): boolean;
+}
+
 /**
  * hidden until the passage it forks off is won (or `unlockAll`); open after that; done once the
  * cave has been won. A lost run changes nothing: the cave stays open to try again.
  */
 export function trialStates(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
 ): { id: string; state: Exclude<NodeState, 'soon'> }[] {
-  return TRIAL_NODES.map((n) => {
+  return TRIAL_NODES.filter((n) => !isMapLeftOut(n.map, build)).map((n) => {
     if ((save.trials[n.id]?.wins ?? 0) > 0) return { id: n.id, state: 'done' as const };
     if (unlockAll || n.after in save.completed) return { id: n.id, state: 'open' as const };
     return { id: n.id, state: 'hidden' as const };
   });
 }
 
-/** True once the player may see a map: the first always, a later one after its `opensAfter`. */
-export function mapUnlocked(save: SaveData, map: MapId, unlockAll = false): boolean {
+/** True when a map belongs to a book this build leaves out. */
+function isMapLeftOut(map: MapId, { leftOut }: BuildFacts): boolean {
+  return leftOut.has(worldMap(map).book);
+}
+
+/**
+ * True once the player may see a map: the first always, a later one after its `opensAfter`, and
+ * one of a book left out never.
+ */
+export function mapUnlocked(
+  save: SaveData,
+  map: MapId,
+  build: BuildFacts,
+  unlockAll = false,
+): boolean {
+  if (isMapLeftOut(map, build)) return false;
   const opens = worldMap(map).opensAfter;
   return unlockAll || !opens || opens in save.completed;
 }
 
 /** The maps the player can visit, in order. */
-export function unlockedMaps(save: SaveData, unlockAll = false): MapId[] {
-  return MAP_IDS.filter((m) => mapUnlocked(save, m, unlockAll));
+export function unlockedMaps(save: SaveData, build: BuildFacts, unlockAll = false): MapId[] {
+  return MAP_IDS.filter((m) => mapUnlocked(save, m, build, unlockAll));
 }
 
 /**
@@ -396,26 +547,23 @@ export function unlockedMaps(save: SaveData, unlockAll = false): MapId[] {
  */
 export type NodeState = 'done' | 'open' | 'soon' | 'hidden';
 
-/** Whether a location's passage exists (content decides; everything counts as built by default). */
-export type IsBuilt = (id: string) => boolean;
-const ALL_BUILT: IsBuilt = () => true;
-
+/** The state of every location, except those of books left out. */
 export function nodeStates(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
-  built: IsBuilt = ALL_BUILT,
 ): { id: string; state: NodeState }[] {
-  return MAP_NODES.map((n) => {
+  return MAP_NODES.filter((n) => !isMapLeftOut(n.map, build)).map((n) => {
     if (n.id in save.completed) return { id: n.id, state: 'done' as const };
-    const reachable = n.after ? n.after in save.completed : mapUnlocked(save, n.map);
+    const reachable = n.after ? n.after in save.completed : mapUnlocked(save, n.map, build);
     if (!unlockAll && !reachable) return { id: n.id, state: 'hidden' as const };
-    return { id: n.id, state: built(n.id) ? ('open' as const) : ('soon' as const) };
+    return { id: n.id, state: build.isBuilt(n.id) ? ('open' as const) : ('soon' as const) };
   });
 }
 
 /** Visible locations the player hasn't seen appear yet (they get the reveal animation). */
-export function newlyRevealed(save: SaveData, unlockAll = false, built?: IsBuilt): string[] {
-  return nodeStates(save, unlockAll, built)
+export function newlyRevealed(save: SaveData, build: BuildFacts, unlockAll = false): string[] {
+  return nodeStates(save, build, unlockAll)
     .filter((n) => n.state !== 'hidden' && !save.seenOnMap.includes(n.id))
     .map((n) => n.id);
 }
@@ -436,11 +584,11 @@ export function revealsToAnimate(fresh: readonly string[]): string[] {
  */
 export function focusNode(
   save: SaveData,
+  build: BuildFacts,
   unlockAll = false,
   map: MapId = 'genesis',
-  built?: IsBuilt,
 ): MapNode {
-  const states = new Map(nodeStates(save, unlockAll, built).map((s) => [s.id, s.state]));
+  const states = new Map(nodeStates(save, build, unlockAll).map((s) => [s.id, s.state]));
   const here = nodesOn(map);
   const open = here.filter((n) => states.get(n.id) === 'open');
   const visible = here.filter((n) => states.get(n.id) !== 'hidden');
@@ -455,8 +603,13 @@ export function focusNode(
 }
 
 /** True while the player stands at a fork on this map with no path started yet. */
-export function choosingPath(save: SaveData, unlockAll = false, map: MapId = 'genesis'): boolean {
-  const fork = focusNode(save, unlockAll, map);
+export function choosingPath(
+  save: SaveData,
+  build: BuildFacts,
+  unlockAll = false,
+  map: MapId = 'genesis',
+): boolean {
+  const fork = focusNode(save, build, unlockAll, map);
   const kids = childrenOf(fork.id);
   return (
     fork.id in save.completed && kids.length > 1 && kids.every((k) => !(k.id in save.completed))
@@ -468,29 +621,34 @@ export function choosingPath(save: SaveData, unlockAll = false, map: MapId = 'ge
  * opened (by winning, not by `unlockAll`) that has a playable location, so a map whose passages
  * are all still coming soon doesn't take over, and debug unlocking doesn't move the start.
  */
-export function startMap(save: SaveData, unlockAll = false, built?: IsBuilt): MapId {
-  const states = new Map(nodeStates(save, unlockAll, built).map((s) => [s.id, s.state]));
-  const playable = unlockedMaps(save).filter((m) =>
+export function startMap(save: SaveData, build: BuildFacts, unlockAll = false): MapId {
+  const states = new Map(nodeStates(save, build, unlockAll).map((s) => [s.id, s.state]));
+  const playable = unlockedMaps(save, build).filter((m) =>
     nodesOn(m).some((n) => states.get(n.id) === 'open' || states.get(n.id) === 'done'),
   );
   return playable[playable.length - 1] ?? 'genesis';
 }
 
 /** A map whose signpost stands on `map` and is unlocked (the next map to travel to), if any. */
-export function signpostsOn(save: SaveData, map: MapId, unlockAll = false): WorldMap[] {
+export function signpostsOn(
+  save: SaveData,
+  map: MapId,
+  build: BuildFacts,
+  unlockAll = false,
+): WorldMap[] {
   return WORLD_MAPS.filter(
     (m) =>
       m.opensAfter &&
       m.signpost &&
       mapNode(m.opensAfter)?.map === map &&
-      mapUnlocked(save, m.id, unlockAll),
+      mapUnlocked(save, m.id, build, unlockAll),
   );
 }
 
 /**
  * The road into `node` from the location it follows, as a polyline from that location to `node`
- * (empty for a map's first location). Roads bend through their bends (Genesis) or follow
- * Joseph's road, and curve smoothly on through each location into the road after it.
+ * (empty for a map's first location). Roads bend through their bends (Genesis) or follow their
+ * map's one road (Joseph, John), and curve smoothly on through each location into the road after it.
  */
 export function trailPath(node: MapNode): Point[] {
   let path = roadCache.get(node.id);
@@ -506,8 +664,11 @@ const roadCache = new Map<string, Point[]>();
 function buildRoad(node: MapNode): Point[] {
   const a = parentOf(node);
   if (!a) return [];
-  const j = JOSEPH.indexOf(node.id);
-  if (j > 0) return slicePath(josephRoad.path, josephRoad.cum, josephAt[j - 1]!, josephAt[j]!);
+  const road = EVEN_ROADS.find((r) => r.ids.includes(node.id));
+  if (road) {
+    const i = road.ids.indexOf(node.id);
+    return slicePath(road.path, road.cum, road.at[i - 1]!, road.at[i]!);
+  }
   const bends = GENESIS_BENDS[node.id] ?? [];
   // The points either side steer the curve: where the road before `a` comes from, and where the
   // road after `node` goes (its first bend, or the location itself).

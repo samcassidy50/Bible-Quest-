@@ -1,0 +1,122 @@
+{
+  "id": "jhn-048",
+  "title": "Is This the Same Man?",
+  "passage": "JHN 9:8-17",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "8-12",
+      "foe": {
+        "id": "cant-be-cuckoo",
+        "name": "Can’t-Be Cuckoo",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#a8c0c8",
+        "size": 0.9,
+        "sprite": "wind-wisp"
+      },
+      "orbs": [
+        {
+          "word": "neighbors"
+        },
+        {
+          "word": "eyes"
+        },
+        {
+          "word": "Jesus"
+        }
+      ]
+    },
+    {
+      "verses": "13-17",
+      "foe": {
+        "id": "nit-pick-beetle",
+        "name": "Nit-Pick Beetle",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#5a4a3a",
+        "size": 1.4,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "Pharisees"
+        },
+        {
+          "word": "Sabbath"
+        },
+        {
+          "word": "prophet"
+        }
+      ]
+    }
+  ],
+  "rune": "haste",
+  "questions": [
+    {
+      "id": "jhn-048-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man use to do?",
+      "choices": ["Sit and beg", "Catch fish", "Bake bread", "Guard the gate"],
+      "answerIndex": 0,
+      "highlight": "the man who used to sit and beg",
+      "section": 1
+    },
+    {
+      "id": "jhn-048-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man say when they were not sure it was him?",
+      "choices": ["I am the man", "I am his brother", "Go away", "Who are you?"],
+      "answerIndex": 0,
+      "highlight": "I am the man.",
+      "section": 1
+    },
+    {
+      "id": "jhn-048-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did he say put mud on his eyes?",
+      "choices": ["A man called Jesus", "A doctor", "Peter", "His father"],
+      "answerIndex": 0,
+      "highlight": "A man called Jesus made mud",
+      "section": 1
+    },
+    {
+      "id": "jhn-048-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "On which day did Jesus open his eyes?",
+      "choices": ["The Sabbath", "The first day", "A feast day", "His birthday"],
+      "answerIndex": 0,
+      "highlight": "opened his eyes on the Sabbath",
+      "section": 2
+    },
+    {
+      "id": "jhn-048-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Did all the Pharisees agree about Jesus?",
+      "choices": [
+        "No, they did not agree",
+        "Yes, they all believed",
+        "Yes, they all laughed",
+        "Yes, they all left"
+      ],
+      "answerIndex": 0,
+      "highlight": "they did not agree with each other",
+      "section": 2
+    },
+    {
+      "id": "jhn-048-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the man say about Jesus?",
+      "choices": ["He is a prophet", "He is a farmer", "He is a stranger", "He is a soldier"],
+      "answerIndex": 0,
+      "highlight": "The man said, “He is a prophet.”",
+      "section": 2
+    }
+  ]
+}

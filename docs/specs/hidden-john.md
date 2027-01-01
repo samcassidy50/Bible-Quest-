@@ -140,7 +140,8 @@ choose gives the safe result, a build without John.
   owner can't be found, keep it.
 - **Monster art is not left out.** Every monster John uses today is also in Genesis. A monster used only by a
   hidden book becomes a case for this function when John gets its own.
-- The index of recordings may still mention John's entries. It is small, and holds no recording.
+- The indexes of recordings hold the text that each one reads, so John's entries are removed from them too, by
+  the same rule as the recordings: shared and unknown ones are kept.
 
 ### Saves
 

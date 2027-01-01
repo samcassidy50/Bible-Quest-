@@ -14,6 +14,10 @@ _Avoid_: Release (on its own), launch
 A version sent only to invited testers.
 _Avoid_: Release, beta
 
+**Ordinary build**:
+A build made without asking for any hidden book, so it holds only the books meant for players. Every store release is one.
+_Avoid_: Normal build, Genesis build, production build
+
 **Book download**:
 A book of the Bible, such as John, that the app fetches by itself after it is installed, so that the first download stays small.
 _Avoid_: DLC, expansion, asset pack

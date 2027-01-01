@@ -1,0 +1,124 @@
+{
+  "id": "jhn-038",
+  "title": "Where Is He From?",
+  "passage": "JHN 7:25-31",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "25-27",
+      "foe": {
+        "id": "too-sure-swirl",
+        "name": "Too-Sure Swirl",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7080",
+        "size": 0.9,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "Jerusalem"
+        },
+        {
+          "word": "Christ"
+        }
+      ]
+    },
+    {
+      "verses": "28-31",
+      "foe": {
+        "id": "clutching-shadow",
+        "name": "Clutching Shadow",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "temple"
+        },
+        {
+          "word": "sent"
+        },
+        {
+          "word": "signs"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-038-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people wonder?",
+      "choices": [
+        "If Jesus really was the Christ",
+        "If it would rain",
+        "If the feast was over",
+        "If Jesus was hungry"
+      ],
+      "answerIndex": 0,
+      "highlight": "He really is the Christ",
+      "section": 1
+    },
+    {
+      "id": "jhn-038-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people think they knew about Jesus?",
+      "choices": ["Where He came from", "What He ate", "How old He was", "His favorite song"],
+      "answerIndex": 0,
+      "highlight": "we know where this man comes from",
+      "section": 1
+    },
+    {
+      "id": "jhn-038-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus say sent Him?",
+      "choices": ["The One who is true", "The leaders", "The crowd", "His brothers"],
+      "answerIndex": 0,
+      "highlight": "The One who sent Me is true",
+      "section": 2
+    },
+    {
+      "id": "jhn-038-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did no one lay a hand on Jesus?",
+      "choices": ["His time had not come yet", "He was too fast", "It was dark", "He had guards"],
+      "answerIndex": 0,
+      "highlight": "because His time had not come yet",
+      "section": 2
+    },
+    {
+      "id": "jhn-038-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did many people in the crowd do?",
+      "choices": [
+        "They believed in Him",
+        "They went to sleep",
+        "They threw bread",
+        "They got lost"
+      ],
+      "answerIndex": 0,
+      "highlight": "Many people in the crowd believed in Him",
+      "section": 2
+    },
+    {
+      "id": "jhn-038-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said that He knows the One who sent Him.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "I know Him, because I am from Him",
+      "section": 2
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "jhn-045",
+  "title": "Whose Children?",
+  "passage": "JHN 8:39-47",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "39-42",
+      "foe": {
+        "id": "bragging-crow",
+        "name": "Bragging Crow",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "Abraham"
+        },
+        {
+          "word": "God"
+        }
+      ]
+    },
+    {
+      "verses": "43-47",
+      "foe": {
+        "id": "lie-spinner",
+        "name": "Lie-Spinner",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#5a8a3a",
+        "size": 1.4,
+        "sprite": "viper"
+      },
+      "orbs": [
+        {
+          "word": "liar"
+        },
+        {
+          "word": "truth"
+        },
+        {
+          "word": "listens"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-045-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did the people say their father was?",
+      "choices": ["Abraham", "Moses", "David", "Noah"],
+      "answerIndex": 0,
+      "highlight": "Our father is Abraham.",
+      "section": 1
+    },
+    {
+      "id": "jhn-045-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus told them?",
+      "choices": ["The truth He heard from God", "A secret code", "A funny story", "His dream"],
+      "answerIndex": 0,
+      "highlight": "told you the truth I heard from God",
+      "section": 1
+    },
+    {
+      "id": "jhn-045-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What would they do if God were their Father?",
+      "choices": ["Love Jesus", "Run away", "Build a tower", "Sell sheep"],
+      "answerIndex": 0,
+      "highlight": "If God were your Father, you would love Me",
+      "section": 1
+    },
+    {
+      "id": "jhn-045-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who is the father of lies?",
+      "choices": ["The devil", "Abraham", "Jacob", "Nicodemus"],
+      "answerIndex": 0,
+      "highlight": "he is a liar and the father of lies",
+      "section": 2
+    },
+    {
+      "id": "jhn-045-q5",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "There is a lot of truth in the devil.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "there is no truth in him",
+      "section": 2
+    },
+    {
+      "id": "jhn-045-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does whoever belongs to God do?",
+      "choices": ["Listens to what God says", "Shouts loudly", "Hides", "Makes money"],
+      "answerIndex": 0,
+      "highlight": "Whoever belongs to God listens to what God says",
+      "section": 2
+    }
+  ]
+}

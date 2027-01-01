@@ -1,0 +1,114 @@
+{
+  "id": "jhn-086",
+  "title": "Peter by the Fire",
+  "passage": "JHN 18:12-18",
+  "setting": "courtyard",
+  "sections": [
+    {
+      "verses": "12-14",
+      "foe": {
+        "id": "helpless-feeling",
+        "name": "Helpless Feeling",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 0.9,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "Annas"
+        },
+        {
+          "word": "Caiaphas"
+        }
+      ]
+    },
+    {
+      "verses": "15-18",
+      "foe": {
+        "id": "i-dont-know-him",
+        "name": "I-Don’t-Know-Him",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#3a2f4a",
+        "size": 1.4,
+        "sprite": "hissling"
+      },
+      "orbs": [
+        {
+          "word": "courtyard"
+        },
+        {
+          "word": "door"
+        },
+        {
+          "word": "fire"
+        }
+      ]
+    }
+  ],
+  "rune": "zeal",
+  "questions": [
+    {
+      "id": "jhn-086-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did they take Jesus to first?",
+      "choices": ["Annas", "Pilate", "Nicodemus", "Pharaoh"],
+      "answerIndex": 0,
+      "highlight": "First they took Him to Annas",
+      "section": 1
+    },
+    {
+      "id": "jhn-086-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was Caiaphas that year?",
+      "choices": ["The high priest", "The king", "A soldier", "A doorkeeper"],
+      "answerIndex": 0,
+      "highlight": "Caiaphas, the high priest that year",
+      "section": 1
+    },
+    {
+      "id": "jhn-086-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who followed Jesus?",
+      "choices": ["Peter and another disciple", "The whole crowd", "No one", "Mary and Martha"],
+      "answerIndex": 0,
+      "highlight": "Simon Peter and another disciple followed Jesus",
+      "section": 2
+    },
+    {
+      "id": "jhn-086-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter say when the girl asked if he was a disciple?",
+      "choices": ["I am not", "Yes, I am", "Go away", "Ask John"],
+      "answerIndex": 0,
+      "highlight": "He said, “I am not.”",
+      "section": 2
+    },
+    {
+      "id": "jhn-086-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why had they made a fire?",
+      "choices": ["It was cold", "It was dark", "To cook fish", "To send a signal"],
+      "answerIndex": 0,
+      "highlight": "It was cold, so the servants and guards had made a fire",
+      "section": 2
+    },
+    {
+      "id": "jhn-086-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Peter stand at first?",
+      "choices": ["Outside at the door", "On the roof", "By the river", "In the garden"],
+      "answerIndex": 0,
+      "highlight": "Peter stood outside at the door",
+      "section": 2
+    }
+  ]
+}

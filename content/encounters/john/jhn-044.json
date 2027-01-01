@@ -1,0 +1,114 @@
+{
+  "id": "jhn-044",
+  "title": "The Truth Sets You Free",
+  "passage": "JHN 8:31-38",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "31-33",
+      "foe": {
+        "id": "need-no-help",
+        "name": "Need-No-Help",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a6a3a",
+        "size": 0.9,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "disciples"
+        },
+        {
+          "word": "truth"
+        },
+        {
+          "word": "Abraham"
+        }
+      ]
+    },
+    {
+      "verses": "34-38",
+      "foe": {
+        "id": "sins-tight-grip",
+        "name": "Sin’s Tight Grip",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "grabsack"
+      },
+      "orbs": [
+        {
+          "word": "slave"
+        },
+        {
+          "word": "free"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-044-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What will the truth do?",
+      "choices": ["Set you free", "Make you rich", "Make you tall", "Send you away"],
+      "answerIndex": 0,
+      "highlight": "the truth will set you free",
+      "section": 1
+    },
+    {
+      "id": "jhn-044-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What do Jesus’s true disciples hold on to?",
+      "choices": ["His word", "His coat", "A rope", "A coin"],
+      "answerIndex": 0,
+      "highlight": "If you keep holding on to My word",
+      "section": 1
+    },
+    {
+      "id": "jhn-044-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose children did the people say they were?",
+      "choices": ["Abraham’s", "Noah’s", "Pharaoh’s", "Peter’s"],
+      "answerIndex": 0,
+      "highlight": "We are Abraham’s children",
+      "section": 1
+    },
+    {
+      "id": "jhn-044-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is everyone who sins?",
+      "choices": ["A slave to sin", "A king", "A teacher", "A son"],
+      "answerIndex": 0,
+      "highlight": "everyone who sins is a slave to sin",
+      "section": 2
+    },
+    {
+      "id": "jhn-044-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who can make people truly free?",
+      "choices": ["The Son", "A soldier", "Pharaoh", "A judge"],
+      "answerIndex": 0,
+      "highlight": "if the Son sets you free, you will be truly free",
+      "section": 2
+    },
+    {
+      "id": "jhn-044-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who belongs in the house forever?",
+      "choices": ["A son", "A slave", "A guest", "A sheep"],
+      "answerIndex": 0,
+      "highlight": "a son belongs there forever",
+      "section": 2
+    }
+  ]
+}

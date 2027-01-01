@@ -1,0 +1,117 @@
+{
+  "id": "jhn-092",
+  "title": "It Is Finished",
+  "passage": "JHN 19:25-30",
+  "setting": "golgotha",
+  "sections": [
+    {
+      "verses": "25-27",
+      "foe": {
+        "id": "left-with-no-one",
+        "name": "Left-With-No-One",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#c0a080",
+        "size": 0.9,
+        "sprite": "gust"
+      },
+      "orbs": [
+        {
+          "word": "mother"
+        },
+        {
+          "word": "disciple"
+        },
+        {
+          "word": "home"
+        }
+      ]
+    },
+    {
+      "verses": "28-30",
+      "foe": {
+        "id": "love-has-lost",
+        "name": "Love-Has-Lost",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "thirsty"
+        },
+        {
+          "word": "finished"
+        },
+        {
+          "word": "spirit"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-092-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who stood near Jesus’s cross?",
+      "choices": ["His mother", "Pilate", "Nicodemus", "Caiaphas"],
+      "answerIndex": 0,
+      "highlight": "Jesus’s mother stood near His cross",
+      "section": 1
+    },
+    {
+      "id": "jhn-092-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who took Jesus’s mother into his home?",
+      "choices": ["The disciple He loved", "Pilate", "A soldier", "A priest"],
+      "answerIndex": 0,
+      "highlight": "the disciple took her into his own home",
+      "section": 1
+    },
+    {
+      "id": "jhn-092-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say to the disciple?",
+      "choices": ["Here is your mother", "Go fishing", "Run away", "Be brave"],
+      "answerIndex": 0,
+      "highlight": "Here is your mother.",
+      "section": 1
+    },
+    {
+      "id": "jhn-092-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say He was?",
+      "choices": ["Thirsty", "Hungry", "Cold", "Lost"],
+      "answerIndex": 0,
+      "highlight": "I am thirsty.",
+      "section": 2
+    },
+    {
+      "id": "jhn-092-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say after He tasted the sour wine?",
+      "choices": ["It is finished!", "Come with Me!", "Who are you?", "Where is Peter?"],
+      "answerIndex": 0,
+      "highlight": "It is finished!",
+      "section": 2
+    },
+    {
+      "id": "jhn-092-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do then?",
+      "choices": ["He gave up His spirit", "He slept", "He went home", "He sang"],
+      "answerIndex": 0,
+      "highlight": "gave up His spirit",
+      "section": 2
+    }
+  ]
+}

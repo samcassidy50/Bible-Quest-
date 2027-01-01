@@ -1,0 +1,122 @@
+{
+  "id": "jhn-069",
+  "title": "Do As I Have Done",
+  "passage": "JHN 13:12-20",
+  "setting": "upper-room",
+  "sections": [
+    {
+      "verses": "12-15",
+      "foe": {
+        "id": "not-my-job",
+        "name": "Not-My-Job",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "Teacher"
+        },
+        {
+          "word": "Lord"
+        },
+        {
+          "word": "wash"
+        }
+      ]
+    },
+    {
+      "verses": "16-20",
+      "foe": {
+        "id": "climb-over-you",
+        "name": "Climb-Over-You",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "servant"
+        },
+        {
+          "word": "bless"
+        },
+        {
+          "word": "welcomes"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-069-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What do the disciples call Jesus?",
+      "choices": ["Teacher and Lord", "King and Captain", "Friend and Baker", "Judge and Guard"],
+      "answerIndex": 0,
+      "highlight": "You call Me ‘Teacher’ and ‘Lord.’",
+      "section": 1
+    },
+    {
+      "id": "jhn-069-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What should the disciples do for each other?",
+      "choices": ["Wash each other’s feet", "Buy each other gifts", "Race each other", "Argue"],
+      "answerIndex": 0,
+      "highlight": "you should wash each other’s feet too",
+      "section": 1
+    },
+    {
+      "id": "jhn-069-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did Jesus show them how?",
+      "choices": [
+        "So that they would do as He did",
+        "To make them laugh",
+        "To get clean",
+        "To test the water"
+      ],
+      "answerIndex": 0,
+      "highlight": "so that you will do as I have done for you",
+      "section": 1
+    },
+    {
+      "id": "jhn-069-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Is a servant greater than his master?",
+      "choices": ["No", "Yes", "Only at night", "Only on the Sabbath"],
+      "answerIndex": 0,
+      "highlight": "a servant is not greater than his master",
+      "section": 2
+    },
+    {
+      "id": "jhn-069-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "When will God bless them?",
+      "choices": ["If they do these things", "If they win", "If they are rich", "If they hide"],
+      "answerIndex": 0,
+      "highlight": "God will bless you if you do them",
+      "section": 2
+    },
+    {
+      "id": "jhn-069-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who does someone welcome when he welcomes a person Jesus sends?",
+      "choices": ["Jesus", "A thief", "A stranger", "No one"],
+      "answerIndex": 0,
+      "highlight": "whoever welcomes someone I send welcomes Me",
+      "section": 2
+    }
+  ]
+}

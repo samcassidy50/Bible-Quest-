@@ -1,0 +1,122 @@
+{
+  "id": "jhn-102",
+  "title": "Follow Me",
+  "passage": "JHN 21:20-25",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "20-23",
+      "foe": {
+        "id": "what-about-him",
+        "name": "What-About-Him",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "supper"
+        },
+        {
+          "word": "stay"
+        },
+        {
+          "word": "follow Me"
+        }
+      ]
+    },
+    {
+      "verses": "24-25",
+      "foe": {
+        "id": "the-last-doubt",
+        "name": "The Last Doubt",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a7080",
+        "size": 1.4,
+        "sprite": "thunder-cloud"
+      },
+      "orbs": [
+        {
+          "word": "wrote"
+        },
+        {
+          "word": "true"
+        },
+        {
+          "word": "books"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-102-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Peter ask about the other disciple?",
+      "choices": ["What about him?", "Is he hungry?", "Is he a king?", "Can he swim?"],
+      "answerIndex": 0,
+      "highlight": "Lord, what about him?",
+      "section": 1
+    },
+    {
+      "id": "jhn-102-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell Peter to do?",
+      "choices": ["Follow Him", "Go back", "Ask the others", "Stay on the beach"],
+      "answerIndex": 0,
+      "highlight": "You follow Me.",
+      "section": 1
+    },
+    {
+      "id": "jhn-102-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus said that this disciple would never die.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "Jesus did not say that he would not die",
+      "section": 1
+    },
+    {
+      "id": "jhn-102-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who wrote these things down?",
+      "choices": ["The disciple who tells about them", "Pilate", "A soldier", "Nicodemus"],
+      "answerIndex": 0,
+      "highlight": "the disciple who tells about these things and wrote them down",
+      "section": 2
+    },
+    {
+      "id": "jhn-102-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What would the whole world not have room for?",
+      "choices": [
+        "The books about all Jesus did",
+        "All the fish",
+        "All the boats",
+        "All the sheep"
+      ],
+      "answerIndex": 0,
+      "highlight": "the whole world would not have room for the books",
+      "section": 2
+    },
+    {
+      "id": "jhn-102-q6",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "What this disciple says is true.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "what he says is true",
+      "section": 2
+    }
+  ]
+}

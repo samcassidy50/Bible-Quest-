@@ -10,8 +10,16 @@ import {
   type RuneTier,
   type SetRune,
 } from '../battle/runes';
-import { plainNeeded, previousTier, RECIPE_IDS, RECIPES, type RecipeId } from '../battle/recipes';
+import {
+  plainNeeded,
+  previousTier,
+  RECIPE_IDS,
+  RECIPES,
+  type Ingredient,
+  type RecipeId,
+} from '../battle/recipes';
 import type { SpecialId } from '../battle/types';
+import { bookOfPlace } from '../map/worldMap';
 import { ownedArmor, type SaveData } from './progress';
 import type { ReadingGear } from '../scripture/reading';
 
@@ -22,6 +30,10 @@ import type { ReadingGear } from '../scripture/reading';
  * their items' slots, and combines them at the Forge by recipe. A blessing is known by the id of what
  * awarded it (a passage id, or `<trial id>#<kind>`), or by `forge-<n>` once forged, so two
  * blessings of the same kind stay distinct.
+ *
+ * A build that leaves a hidden book out (core/content/hiddenBooks.ts) has none of its sources, but
+ * the save may hold blessings won in it. They are not shown and do nothing meanwhile, and every rule
+ * that changes a save keeps them, so they are as they were when the book is back.
  */
 
 /** The part of an encounter (or a trial's blessing or recipe) the blessing rules read. */
@@ -107,47 +119,70 @@ export function markRecipesSeen(save: SaveData, sources: readonly RuneSource[]):
 
 // ── What the hero owns ──────────────────────────────────────────────────────
 
+/** Whether `id` was won in a hidden book this build leaves out, so that it has no source here. */
+function wonInHiddenBook(save: SaveData, sources: readonly RuneSource[], id: string): boolean {
+  const [place, kind] = id.split('#') as [string, string?];
+  const book = bookOfPlace(place);
+  if (!book || sources.some((s) => bookOfPlace(s.trial ?? s.id) === book)) return false;
+  return kind ? (save.trials[place]?.wins ?? 0) > 0 : place in save.completed;
+}
+
 interface Held {
   kind: BlessingKind;
   tier: RuneTier;
 }
 
+interface Holdings {
+  /** The blessings held, in award order then forge order. */
+  held: Map<string, Held>;
+  /** Ids of the blessings used up at the Forge. */
+  usedUp: Set<string>;
+}
+
 /**
  * The forgings that still make sense, replayed in order over the blessings earned: each needs a
  * known recipe and two distinct blessings still held that match its inputs. Hand-edited saves
- * can't forge what the rules don't allow. Returns the blessings held afterwards, in award order
- * then forge order.
+ * can't forge what the rules don't allow.
+ *
+ * A blessing won in a hidden book counts as matching, because its kind isn't known here: what the
+ * player forged with it stays theirs, and every forging comes out the same with the book and without.
  */
-function heldBlessings(save: SaveData, sources: readonly RuneSource[]): Map<string, Held> {
+function holdings(save: SaveData, sources: readonly RuneSource[]): Holdings {
   const held = new Map<string, Held>();
+  const usedUp = new Set<string>();
   for (const s of sources) if (s.rune && earned(save, s)) held.set(s.id, { kind: s.rune, tier: 1 });
   const known = new Set(knownRecipes(save, sources));
+  const ingredient = (id: string): Held | 'hidden' | undefined =>
+    held.get(id) ?? (!usedUp.has(id) && wonInHiddenBook(save, sources, id) ? 'hidden' : undefined);
   for (const f of save.forged) {
     const recipe = RECIPES[f.recipe];
     if (!known.has(f.recipe) || !f.id.startsWith('forge-') || held.has(f.id)) continue;
-    const [a, b] = f.from.map((id) => held.get(id));
+    const a = ingredient(f.from[0]);
+    const b = ingredient(f.from[1]);
     if (!a || !b || f.from[0] === f.from[1]) continue;
     const [x, y] = recipe.inputs;
-    const same = (h: Held, i: { kind: BlessingKind; tier: RuneTier }) =>
-      h.kind === i.kind && h.tier === i.tier;
-    if (!((same(a, x) && same(b, y)) || (same(a, y) && same(b, x)))) continue;
-    held.delete(f.from[0]);
-    held.delete(f.from[1]);
+    const fits = (h: Held | 'hidden', i: Ingredient) =>
+      h === 'hidden' ? i.tier === 1 : h.kind === i.kind && h.tier === i.tier;
+    if (!((fits(a, x) && fits(b, y)) || (fits(a, y) && fits(b, x)))) continue;
+    for (const id of f.from) {
+      held.delete(id);
+      usedUp.add(id);
+    }
     held.set(f.id, { ...recipe.output });
   }
-  return held;
+  return { held, usedUp };
 }
 
 /** Blessings held now, in the order they were awarded (forged ones last, in forge order). */
 export function ownedRunes(save: SaveData, sources: readonly RuneSource[]): OwnedRune[] {
-  const held = heldBlessings(save, sources);
+  const has = holdings(save, sources);
   const placed = new Map<string, { item: ItemId; index: number }>();
-  const slots = slotsFrom(save, sources, held);
+  const slots = validSlots(save, sources, has);
   for (const item of ITEM_IDS)
     slots[item].forEach((id, index) => {
       if (id) placed.set(id, { item, index });
     });
-  return [...held].map(([id, h]) => ({
+  return [...has.held].map(([id, h]) => ({
     id,
     kind: h.kind,
     item: RUNES[h.kind].item,
@@ -161,19 +196,31 @@ export function itemOpen(save: SaveData, sources: readonly RuneSource[], item: I
   return item === 'sword' || ownedArmor(save, sources).specials.includes(item);
 }
 
-function slotsFrom(
+type Slots = Record<ItemId, (string | null)[]>;
+
+/**
+ * The save's slots with anything that no longer fits removed: blessings not (or no longer) held,
+ * blessings in the wrong item, items not yet open, and duplicates. Old or hand-edited saves never
+ * give the hero blessings they have not earned. A hidden book's blessings stay, for the rules that
+ * change a save: everything else uses validSlots, where they are left out.
+ */
+function slotsToKeep(
   save: SaveData,
   sources: readonly RuneSource[],
-  held: Map<string, Held>,
-): Record<ItemId, (string | null)[]> {
+  { held, usedUp } = holdings(save, sources),
+): Slots {
   const seen = new Set<string>();
-  const out = {} as Record<ItemId, (string | null)[]>;
+  const fits = (id: string, item: ItemId) => {
+    const h = held.get(id);
+    if (h) return RUNES[h.kind].item === item;
+    return !usedUp.has(id) && wonInHiddenBook(save, sources, id);
+  };
+  const out = {} as Slots;
   for (const item of ITEM_IDS) {
     const open = itemOpen(save, sources, item);
     out[item] = Array.from({ length: RUNE_SLOTS }, (_, i) => {
       const id = save.runes[item][i] ?? null;
-      const h = id ? held.get(id) : undefined;
-      if (!id || !h || !open || RUNES[h.kind].item !== item || seen.has(id)) return null;
+      if (!id || !open || seen.has(id) || !fits(id, item)) return null;
       seen.add(id);
       return id;
     });
@@ -181,16 +228,33 @@ function slotsFrom(
   return out;
 }
 
-/**
- * The save's slots with anything that no longer fits removed: blessings not (or no longer) held,
- * blessings in the wrong item, items not yet open, and duplicates. Old or hand-edited saves never
- * give the hero blessings they have not earned.
- */
+/** The blessings that are really set in the hero's items: what the player sees and fights with. */
 export function validSlots(
   save: SaveData,
   sources: readonly RuneSource[],
-): Record<ItemId, (string | null)[]> {
-  return slotsFrom(save, sources, heldBlessings(save, sources));
+  has = holdings(save, sources),
+): Slots {
+  const slots = slotsToKeep(save, sources, has);
+  for (const item of ITEM_IDS)
+    slots[item] = slots[item].map((id) => (id && has.held.has(id) ? id : null));
+  return slots;
+}
+
+/**
+ * The slot the player's next blessing for this item goes into, or null when both are full: an empty
+ * one, or else one that only holds a blessing of a hidden book.
+ */
+export function freeSlot(
+  save: SaveData,
+  sources: readonly RuneSource[],
+  item: ItemId,
+): number | null {
+  if (!itemOpen(save, sources, item)) return null;
+  for (const slots of [slotsToKeep(save, sources), validSlots(save, sources)]) {
+    const free = slots[item].indexOf(null);
+    if (free >= 0) return free;
+  }
+  return null;
 }
 
 /** The kinds of the blessings set in the hero's items. */
@@ -283,7 +347,7 @@ export function forge(save: SaveData, sources: readonly RuneSource[], recipe: Re
   let n = save.forged.length + 1;
   while (taken.has(`forge-${n}`)) n++;
   const id = `forge-${n}`;
-  const slots = validSlots(save, sources);
+  const slots = slotsToKeep(save, sources);
   const into = used.find((r) => r.slot)?.slot ?? null;
   for (const r of used) if (r.slot) slots[r.slot.item][r.slot.index] = null;
   if (into) slots[into.item][into.index] = id;
@@ -322,7 +386,7 @@ export function setRune(
   const rune = ownedRunes(save, sources).find((r) => r.id === runeId);
   if (!rune || rune.item !== item || index < 0 || index >= RUNE_SLOTS) return save;
   if (!itemOpen(save, sources, item)) return save;
-  const slots = validSlots(save, sources);
+  const slots = slotsToKeep(save, sources);
   if (rune.slot) slots[rune.slot.item][rune.slot.index] = null;
   slots[item][index] = runeId;
   return { ...save, runes: slots };
@@ -335,15 +399,16 @@ export function clearSlot(
   item: ItemId,
   index: number,
 ): SaveData {
-  const slots = validSlots(save, sources);
-  if (!slots[item][index]) return save;
+  if (!validSlots(save, sources)[item][index]) return save;
+  const slots = slotsToKeep(save, sources);
   slots[item][index] = null;
   return { ...save, runes: slots };
 }
 
 /**
  * Sets a newly won blessing straight into the first free slot of its item, if the item is open
- * (so a player who never opens the Equipment screen still gets its effect).
+ * (so a player who never opens the Equipment screen still gets its effect). A slot that holds a
+ * hidden book's blessing is not free here: only the player may give it to another.
  */
 export function autoSetRune(
   save: SaveData,
@@ -352,7 +417,7 @@ export function autoSetRune(
 ): SaveData {
   const rune = ownedRunes(save, sources).find((r) => r.id === runeId);
   if (!rune || rune.slot) return save;
-  const free = validSlots(save, sources)[rune.item].indexOf(null);
+  const free = slotsToKeep(save, sources)[rune.item].indexOf(null);
   return free < 0 ? save : setRune(save, sources, runeId, rune.item, free);
 }
 

@@ -1,0 +1,122 @@
+{
+  "id": "jhn-015",
+  "title": "From Above",
+  "passage": "JHN 3:31-36",
+  "setting": "jordan",
+  "sections": [
+    {
+      "verses": "31-33",
+      "foe": {
+        "id": "stopped-up-ears",
+        "name": "Stopped-Up Ears",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a8ac8",
+        "size": 0.9,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "above"
+        },
+        {
+          "word": "heaven"
+        },
+        {
+          "word": "true"
+        }
+      ]
+    },
+    {
+      "verses": "34-36",
+      "foe": {
+        "id": "go-my-own-way",
+        "name": "Go-My-Own-Way",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#8a6a3a",
+        "size": 1.4,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "Spirit"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "Son"
+        }
+      ]
+    }
+  ],
+  "rune": "renewal",
+  "questions": [
+    {
+      "id": "jhn-015-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who is greater than all?",
+      "choices": [
+        "The One who comes from above",
+        "The strongest soldier",
+        "The oldest man",
+        "The richest king"
+      ],
+      "answerIndex": 0,
+      "highlight": "The One who comes from above is greater than all",
+      "section": 1
+    },
+    {
+      "id": "jhn-015-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does He tell people?",
+      "choices": ["What He has seen and heard", "Funny stories", "Only riddles", "Nothing at all"],
+      "answerIndex": 0,
+      "highlight": "He tells what He has seen and heard",
+      "section": 1
+    },
+    {
+      "id": "jhn-015-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Whoever accepts what He says shows that he is sure God is true.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "he is sure God is true",
+      "section": 1
+    },
+    {
+      "id": "jhn-015-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Whose words does the One God sent speak?",
+      "choices": ["God’s words", "The king’s words", "John’s words", "No words"],
+      "answerIndex": 0,
+      "highlight": "the One God sent speaks God’s words",
+      "section": 2
+    },
+    {
+      "id": "jhn-015-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What has the Father put in the Son’s hands?",
+      "choices": ["Everything", "One sheep", "A sword", "A letter"],
+      "answerIndex": 0,
+      "highlight": "has put everything in His hands",
+      "section": 2
+    },
+    {
+      "id": "jhn-015-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does whoever believes in the Son have?",
+      "choices": ["Eternal life", "A long nap", "A silver cup", "A big army"],
+      "answerIndex": 0,
+      "highlight": "Whoever believes in the Son has eternal life",
+      "section": 2
+    }
+  ]
+}

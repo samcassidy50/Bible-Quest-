@@ -25,6 +25,9 @@ import { QuestionDeck } from '../../core/quiz/QuestionDeck';
 import { createRng, type Rng } from '../../core/rng';
 import { shuffleChoices } from '../../core/quiz/shuffleChoices';
 import { ENCOUNTERS, getEncounter, nextEncounter, RUNE_SOURCES } from '../../content';
+import { guardsAgainst, nextBlow } from '../../core/anim/foeMoves';
+import type { FoeSpriteId } from '../../core/content/schema';
+import { loadGuideFoe } from '../debug/guideFoes';
 import { loadHeavySheets } from './FoeSprite';
 import { childrenOf } from '../../core/map/worldMap';
 import { sectionQuestions } from '../../core/content/types';
@@ -95,6 +98,12 @@ export class BattleScene extends Phaser.Scene {
   private engine!: BattleEngine;
   private deck!: QuestionDeck<Question>;
   private rng!: Rng;
+  /** Picks the look of foes' hits: apart from `rng`, so it never changes the questions drawn. */
+  private lookRng!: Rng;
+  /** The look of each foe's last ordinary hit. */
+  private lastBlow = new WeakMap<Fighter, 'attack' | 'trick'>();
+  /** `?guide=`: every foe is drawn from this pixel guide (dev and e2e builds). */
+  private guide?: FoeSpriteId;
   private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
   private backdrop!: Backdrop;
@@ -164,9 +173,12 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     loadSceneArt(this, this.currentEncounter().id);
+    this.guide = loadGuideFoe(this, (this.registry.get('debug') as DebugParams).guide);
     loadHeavySheets(
       this,
-      this.currentEncounter().waves.flatMap((w) => [w.sprite, w.partner?.sprite]),
+      this.guide
+        ? [this.guide]
+        : this.currentEncounter().waves.flatMap((w) => [w.sprite, w.partner?.sprite]),
     );
   }
 
@@ -201,6 +213,7 @@ export class BattleScene extends Phaser.Scene {
     const seed = ((this.registry.get('seed') as number) + attempt) >>> 0;
     const rng = createRng(seed);
     this.rng = rng;
+    this.lookRng = createRng((seed ^ 0x5f0e) >>> 0);
 
     const timeScale = (this.registry.get('timeScale') as number | undefined) ?? 1;
     this.tweens.timeScale = timeScale;
@@ -334,7 +347,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private makeFoe(spec: EncounterFoe): Fighter {
-    return new Fighter(this, 0, 0, 'foe', spec.color, spec.size, spec.sprite);
+    return new Fighter(this, 0, 0, 'foe', spec.color, spec.size, this.guide ?? spec.sprite);
   }
 
   /** The back foe of a pair, if this wave has one (its bar is narrower so both fit). */
@@ -870,6 +883,9 @@ export class BattleScene extends Phaser.Scene {
    */
   private async heroStrike(res: HeroActionResult, powered: boolean): Promise<void> {
     const startX = this.hero.x;
+    // Armor that will take the whole blow: the foe has its guard up by the time it lands.
+    if (guardsAgainst(res.damage, res.armorDamage, res.stun)) this.foe.foeGuard();
+    if (guardsAgainst(res.backDamage, res.backArmorDamage)) this.back?.foeGuard();
     // A hit aimed only at the back foe of a pair runs to it; anything else to the front foe.
     const struck = res.damage === 0 && this.back ? this.back : this.foe;
     this.hero.run();
@@ -974,7 +990,7 @@ export class BattleScene extends Phaser.Scene {
         this.foe.figure.setAlpha(0.4);
         this.time.delayedCall(90, () => this.foe.figure.setAlpha(1));
       }
-      void this.foe.foeAct('hurt');
+      void this.foe.foeStruck();
       // Steel-coloured, with a clang, while armor takes the whole hit.
       const onArmor = res.armorDamage === res.damage;
       if (res.armorDamage > 0) sfx.play('block');
@@ -995,7 +1011,7 @@ export class BattleScene extends Phaser.Scene {
         back.figure.setAlpha(0.4);
         this.time.delayedCall(90, () => back.figure.setAlpha(1));
       }
-      void back.foeAct('hurt');
+      void back.foeStruck();
       if (res.backArmorDamage > 0) sfx.play('block');
       this.floatText(
         back.x,
@@ -1164,7 +1180,10 @@ export class BattleScene extends Phaser.Scene {
         });
         attacker.foeStop();
         cry();
-        await attacker.foeStrike(hit);
+        // A charged blow is always its main attack; an ordinary one may be its second.
+        const blow = strike ? 'attack' : nextBlow(this.lookRng, this.lastBlow.get(attacker));
+        this.lastBlow.set(attacker, blow);
+        await attacker.foeStrike(hit, blow);
       }
       attacker.foeMove(1);
       await tweenAsync(this, {

@@ -1,0 +1,121 @@
+{
+  "id": "jhn-089",
+  "title": "A Crown of Thorns",
+  "passage": "JHN 19:1-7",
+  "setting": "courtyard",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "mocking-laughter",
+        "name": "Mocking Laughter",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a7a8a",
+        "size": 0.9,
+        "sprite": "pecking-crow"
+      },
+      "orbs": [
+        {
+          "word": "crown"
+        },
+        {
+          "word": "purple robe"
+        }
+      ]
+    },
+    {
+      "verses": "4-7",
+      "foe": {
+        "id": "go-along-echo",
+        "name": "Go-Along Echo",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a70a0",
+        "size": 1.4,
+        "sprite": "storm-wisp"
+      },
+      "orbs": [
+        {
+          "word": "nothing wrong"
+        },
+        {
+          "word": "Son of God"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-089-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What was the crown made of?",
+      "choices": ["Thorns", "Gold", "Flowers", "Silver"],
+      "answerIndex": 0,
+      "highlight": "twisted thorns into a crown",
+      "section": 1
+    },
+    {
+      "id": "jhn-089-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What color was the robe?",
+      "choices": ["Purple", "Green", "White", "Blue"],
+      "answerIndex": 0,
+      "highlight": "dressed Him in a purple robe",
+      "section": 1
+    },
+    {
+      "id": "jhn-089-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the soldiers do to Jesus?",
+      "choices": ["They made fun of Him", "They helped Him", "They fed Him", "They sang to Him"],
+      "answerIndex": 0,
+      "highlight": "They made fun of Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-089-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Pilate say he found?",
+      "choices": [
+        "Jesus had done nothing wrong",
+        "Jesus was a robber",
+        "Jesus was asleep",
+        "Jesus was lost"
+      ],
+      "answerIndex": 0,
+      "highlight": "I find that He has done nothing wrong",
+      "section": 2
+    },
+    {
+      "id": "jhn-089-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Pilate say when Jesus came out?",
+      "choices": ["Look, here is the man!", "Who is this?", "Go home!", "Be quiet!"],
+      "answerIndex": 0,
+      "highlight": "Look, here is the man!",
+      "section": 2
+    },
+    {
+      "id": "jhn-089-q6",
+      "type": "multiple_choice",
+      "difficulty": "medium",
+      "prompt": "Why did the leaders say Jesus must die?",
+      "choices": [
+        "He said He is the Son of God",
+        "He stole bread",
+        "He broke a jar",
+        "He was late"
+      ],
+      "answerIndex": 0,
+      "highlight": "because He said He is the Son of God",
+      "section": 2
+    }
+  ]
+}

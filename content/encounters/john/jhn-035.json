@@ -1,0 +1,116 @@
+{
+  "id": "jhn-035",
+  "title": "Not Yet My Time",
+  "passage": "JHN 7:1-9",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "1-5",
+      "foe": {
+        "id": "show-off-sprite",
+        "name": "Show-Off Sprite",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#e07a3a",
+        "size": 0.9,
+        "sprite": "flame-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Galilee"
+        },
+        {
+          "word": "brothers"
+        }
+      ]
+    },
+    {
+      "verses": "6-9",
+      "foe": {
+        "id": "right-now-rush",
+        "name": "Right-Now Rush",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#8a6a3a",
+        "size": 1.4,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "time"
+        },
+        {
+          "word": "feast"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-035-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Which feast was near?",
+      "choices": ["The Feast of Booths", "A wedding", "Passover", "A birthday"],
+      "answerIndex": 0,
+      "highlight": "the Jewish Feast of Booths",
+      "section": 1
+    },
+    {
+      "id": "jhn-035-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus’s brothers tell Him to do?",
+      "choices": ["Show Himself to the world", "Hide in a cave", "Bake bread", "Go fishing"],
+      "answerIndex": 0,
+      "highlight": "show Yourself to the world!",
+      "section": 1
+    },
+    {
+      "id": "jhn-035-q3",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "All of Jesus’s brothers believed in Him.",
+      "choices": ["True", "False"],
+      "answerIndex": 1,
+      "highlight": "Even His own brothers did not believe in Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-035-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say had not come yet?",
+      "choices": ["His time", "The rain", "His mother", "The boat"],
+      "answerIndex": 0,
+      "highlight": "My time has not come yet",
+      "section": 2
+    },
+    {
+      "id": "jhn-035-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the world hate Jesus?",
+      "choices": [
+        "He told it that the things it does are evil",
+        "He was loud",
+        "He was tall",
+        "He was late"
+      ],
+      "answerIndex": 0,
+      "highlight": "because I tell it that the things it does are evil",
+      "section": 2
+    },
+    {
+      "id": "jhn-035-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus stay?",
+      "choices": ["In Galilee", "In Judea", "In Egypt", "In Samaria"],
+      "answerIndex": 0,
+      "highlight": "He stayed in Galilee",
+      "section": 2
+    }
+  ]
+}

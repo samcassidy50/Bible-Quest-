@@ -1,0 +1,147 @@
+{
+  "id": "jhn-040",
+  "title": "The Crowd Is Divided",
+  "passage": "JHN 7:40-53",
+  "setting": "jerusalem",
+  "sections": [
+    {
+      "verses": "40-44",
+      "foe": {
+        "id": "pull-apart",
+        "name": "Pull-Apart",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#8a6a3a",
+        "size": 0.9,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "prophet"
+        },
+        {
+          "word": "David"
+        },
+        {
+          "word": "divided"
+        }
+      ]
+    },
+    {
+      "verses": "45-49",
+      "foe": {
+        "id": "scoffing-scarab",
+        "name": "Scoffing Scarab",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#5a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "guards"
+        },
+        {
+          "word": "Pharisees"
+        }
+      ]
+    },
+    {
+      "verses": "50-53",
+      "foe": {
+        "id": "no-ears-wall",
+        "name": "No-Ears Wall",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "Nicodemus"
+        },
+        {
+          "word": "law"
+        },
+        {
+          "word": "Galilee"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-040-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "From which village would the Christ come?",
+      "choices": ["Bethlehem", "Cana", "Babel", "Sodom"],
+      "answerIndex": 0,
+      "highlight": "He will come from Bethlehem",
+      "section": 1
+    },
+    {
+      "id": "jhn-040-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened to the people because of Jesus?",
+      "choices": ["They were divided", "They fell asleep", "They all agreed", "They went fishing"],
+      "answerIndex": 0,
+      "highlight": "the people were divided because of Him",
+      "section": 1
+    },
+    {
+      "id": "jhn-040-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the guards not bring Jesus?",
+      "choices": [
+        "No one ever spoke like Him",
+        "They could not find Him",
+        "They were too tired",
+        "He ran away"
+      ],
+      "answerIndex": 0,
+      "highlight": "No one ever spoke like this man!",
+      "section": 2
+    },
+    {
+      "id": "jhn-040-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the Pharisees ask the guards?",
+      "choices": [
+        "Has He fooled you too?",
+        "Are you hungry?",
+        "Where is your hat?",
+        "Is it raining?"
+      ],
+      "answerIndex": 0,
+      "highlight": "Has He fooled you too?",
+      "section": 2
+    },
+    {
+      "id": "jhn-040-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who spoke up and asked the leaders to be fair?",
+      "choices": ["Nicodemus", "Andrew", "Pharaoh", "Philip"],
+      "answerIndex": 0,
+      "highlight": "Nicodemus was one of the Pharisees",
+      "section": 3
+    },
+    {
+      "id": "jhn-040-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Nicodemus say they should do before judging a man?",
+      "choices": ["Listen to him", "Send him away", "Count his money", "Ask the king"],
+      "answerIndex": 0,
+      "highlight": "before we listen to him",
+      "section": 3
+    }
+  ]
+}

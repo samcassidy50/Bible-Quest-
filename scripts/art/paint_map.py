@@ -905,7 +905,7 @@ class MapPainter:
         return cv.image()
 
 
-# ── The two maps ──────────────────────────────────────────────────────────────
+# ── Genesis and Joseph ──────────────────────────────────────────────────────────────
 
 
 def genesis(m: MapPainter) -> None:
@@ -1061,10 +1061,129 @@ def egypt_layout(m: MapPainter) -> None:
     m.biome('stony', 4050, 70, 620, 70)
     m.biome('stony', 4450, 880, 260, 120)
 
+# ── The Gospel of John: three maps ────────────────────────────────────────────
+
+
+def john_town(m: MapPainter, x: float, y: float, n: int, w: float = 130, h: float = 60) -> None:
+    """A town of small houses round (x, y)."""
+    r = m.rng
+    m.scatter(n, (x - w, y - h, x + w, y + h), lambda cv, a, b: hut(cv, a, b, r.random()), 24)
+
+
+def john_country(m: MapPainter, width: int) -> None:
+    """Olives, hills, trees and stones over the whole land, thinner where it is dry."""
+    r = m.rng
+    m.scatter(150, (60, 30, width - 60, 980), lambda cv, x, y: olive(cv, x, y, r.random()), 30, where=lambda x, y: m.is_green(x, y))
+    m.scatter(110, (60, 30, width - 60, 980), lambda cv, x, y: tree(cv, x, y, r.random() * 0.6), 32, where=lambda x, y: m.is_green(x, y))
+    m.scatter(80, (60, 30, width - 60, 980), lambda cv, x, y: hill(cv, x, y, 5 + r.random() * 4, LAND['grass']), 34)
+    m.scatter(60, (60, 30, width - 60, 980), lambda cv, x, y: bush(cv, x, y, LAND['dry']), 26, where=lambda x, y: not m.is_green(x, y))
+    m.scatter(60, (60, 30, width - 60, 980), lambda cv, x, y: boulder(cv, x, y, 1.5 + r.random() * 1.8), 28)
+
+
+def john_range(m: MapPainter, x0: float, x1: float, y0: float, y1: float, n: int) -> None:
+    r = m.rng
+    for _ in range(n):
+        x, y, s = x0 + r.random() * (x1 - x0), y0 + r.random() * (y1 - y0), 14 + r.random() * 12
+        if m.clear(x, y, 56):
+            m.add(x, y, lambda cv, px, py, s=s: mountain(cv, px, py, s, snow=False))
+
+
+def john_1_layout(m: MapPainter) -> None:
+    m.river(20, (330, -20), (380, 160), (320, 330), (390, 450), (430, 700), (520, 800))  # the Jordan
+    m.sea(800, 860, 520, 150)  # the Sea of Galilee
+    m.biome('lush', 420, 330, 220, 260)
+    m.biome('dry', 2050, 200, 520, 200)
+    m.biome('farm', 3330, 330, 420, 230)
+    m.biome('stony', 2450, 850, 520, 150)
+    m.river_banks('fertile', 60)
+
+
+def john_1(m: MapPainter) -> None:
+    r = m.rng
+    john_town(m, 1130, 420, 14)  # Cana
+    john_town(m, 2060, 425, 26, 210, 50)  # Jerusalem
+    m.add(2060, 345, lambda cv, x, y: house(cv, x, y))  # the temple
+    for _ in range(30):  # Samaria's harvest fields
+        fx, fy = 3000 + r.random() * 640, 320 + r.random() * 190
+        if m.clear(fx, fy, 40):
+            m.add(fx, fy, lambda cv, x, y: field(cv, x - 9, y - 6, 18, 11, LAND['farm'], x % 2 < 1))
+    m.scatter(120, (240, 0, 620, 800), lambda cv, x, y: reed(cv, x, y), 24, dry=False,
+              where=lambda x, y: m.is_water(x + 8, y, 0) != m.is_water(x - 8, y, 0) and not m.is_water(x, y, 0))
+    m.scatter(24, (240, 40, 620, 700), lambda cv, x, y: palm(cv, x, y, r.random()), 30)
+    john_range(m, 1450, 1800, 340, 430, 12)
+    john_range(m, 2100, 3000, 700, 960, 26)
+    john_country(m, 3900)
+    m.add(3700, 700, lambda cv, x, y: compass(cv, x, y))
+
+
+def john_2_layout(m: MapPainter) -> None:
+    m.pool(2480, 445, 74, 26)  # the pool of Siloam
+    m.river(18, (3760, -20), (3700, 200), (3790, 420), (3740, 700), (3800, 1000))  # the Jordan
+    m.biome('dry', 1000, 330, 620, 230)
+    m.biome('grass', 3370, 330, 330, 220)
+    m.biome('lush', 2300, 760, 520, 180)
+    m.biome('stony', 1500, 900, 420, 120)
+
+
+def john_2(m: MapPainter) -> None:
+    r = m.rng
+    john_town(m, 1000, 430, 34, 320, 50)  # Jerusalem round the temple
+    m.add(1000, 340, lambda cv, x, y: house(cv, x, y))  # the temple
+    john_town(m, 2480, 340, 10, 150, 30)
+    john_town(m, 2300, 740, 16, 170, 50)  # Bethany
+    m.scatter(60, (450, 640, 1400, 800), lambda cv, x, y: palm(cv, x, y, r.random()), 28)  # palms on the road in
+    m.scatter(70, (1700, 660, 2900, 940), lambda cv, x, y: olive(cv, x, y, r.random()), 28)
+    john_range(m, 1500, 2100, 340, 430, 14)
+    john_range(m, 3000, 3600, 720, 950, 18)
+    john_country(m, 3900)
+    m.add(3480, 660, lambda cv, x, y: compass(cv, x, y))
+
+
+def john_3_layout(m: MapPainter) -> None:
+    m.sea(420, 880, 460, 160)  # the Sea of Galilee (Tiberias)
+    m.river(9, (3180, -20), (3150, 200), (3220, 400), (3170, 700), (3230, 1000))  # the brook Kidron
+    m.biome('dry', 900, 330, 600, 220)
+    m.biome('farm', 2000, 330, 430, 220)
+    m.biome('lush', 3600, 330, 380, 260)
+    m.biome('scorch', 2700, 760, 260, 110)
+    m.biome('lush', 1650, 760, 380, 150)
+
+
+def john_3(m: MapPainter) -> None:
+    r = m.rng
+    john_town(m, 900, 430, 32, 330, 50)
+    m.add(900, 335, lambda cv, x, y: house(cv, x, y))  # the temple
+    for _ in range(34):  # rows of vines
+        fx, fy = 1640 + r.random() * 720, 320 + r.random() * 190
+        if m.clear(fx, fy, 40):
+            m.add(fx, fy, lambda cv, x, y: field(cv, x - 10, y - 6, 20, 12, LAND['farm'], True))
+    m.scatter(80, (3260, 40, 4020, 640), lambda cv, x, y: olive(cv, x, y, 0.5 + r.random() * 0.5), 28)  # Gethsemane
+    m.scatter(40, (2480, 690, 2920, 860), lambda cv, x, y: thorn(cv, x, y), 28)
+    m.add(2700, 760, lambda cv, x, y: hill(cv, x, y, 24, LAND['dry']))  # the bare hill
+    m.scatter(70, (1330, 690, 1980, 900), lambda cv, x, y: tree(cv, x, y, r.random(), EDEN_TREE), 28)  # the garden
+    m.add(1650, 745, lambda cv, x, y: garden_tomb(cv, x, y))
+    john_range(m, 2550, 3100, 330, 430, 10)
+    john_range(m, 3000, 4000, 760, 950, 24)
+    john_country(m, 4100)
+    m.add(3880, 700, lambda cv, x, y: compass(cv, x, y))
+
+
+def garden_tomb(cv: Canvas, x: float, y: float) -> None:
+    """The garden tomb: a rock with a dark doorway, its round stone rolled aside."""
+    pts = {}
+    for dx, dy, rx, ry in ((-9, -7, 10, 8), (6, -9, 12, 10), (0, -4, 17, 6)):
+        pts.update(ball(x + dx, y + dy, rx, ry, ROCK, lift=0.05))
+    cv.stamp(pts)
+    cv.stamp({(int(x) + i, int(y) - j): hexc('#1a120e') for i in range(-3, 4) for j in range(1, 9 - (abs(i) == 3))}, None)
+    cv.stamp(ball(x + 9, y - 4, 5, 5, SNOW, lift=0.05))
+
 
 MAPS: dict[str, tuple[str, int, Callable[[MapPainter], None], Callable[[MapPainter], None]]] = {
     'genesis': ('grass', 11, genesis_layout, genesis),
     'egypt': ('sand', 37, egypt_layout, egypt),
+    'john-1': ('grass', 41, john_1_layout, john_1),
+    'john-2': ('grass', 53, john_2_layout, john_2),
+    'john-3': ('grass', 67, john_3_layout, john_3),
 }
 
 

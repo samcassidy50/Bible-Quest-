@@ -12,8 +12,8 @@ this skill is about pinning it down.
 
 For the flame, leaf, storm, surf and wind wisps, follow [wisps.md](wisps.md) instead of steps 1–4.
 
-The user checks the art at three stops: the test frames, the full comparison, the labelled frame
-sheet. Show each one with `SendUserFile` and wait for their word before moving on.
+The user approves once: the **finished foe, moving in the gallery** (step 5), about three foes at a
+time. Until then, check every step yourself and fix what is wrong without asking.
 
 ## Setup
 
@@ -59,14 +59,14 @@ on two idle frames, a raised arm, an open mouth), and the instructions must name
    Look at it beside its guide frame; it becomes the look every other frame copies.
 2. Test two or three telling frames (a plain idle, a special idle, the impact frame) with
    `REF=<dir>/idle-0.png NOTES=<dir>/notes.json START=<i>`, appending "Draw it in the same style and
-   colours as image 2." to the prompt. **Stop 1**: show them.
+   colours as image 2." to the prompt. Fix what is wrong before rendering whole rows.
 3. Render the rows in the background. Idle frames built by `IDLE_BODY` (step 4) need rendering only
    when they carry extras below the body (rain, a flicker); otherwise idle 0 alone is enough. Render
-   hurt and death too when the guide's rows are real poses; the builder uses them when every frame
+   hurt too when the guide's rows are real poses; the builder uses them when every frame
    of the row exists.
 4. Build a comparison grid (guide row / old sheet / Qwen row per state) and inspect it at full
    size, since small views make a darker back layer look like a doubled body. Re-roll a bad frame
-   with a new seed into a side folder (`seed23/`) and keep the old one. **Stop 2**: show the grid.
+   with a new seed into a side folder (`seed23/`) and keep the old one.
 
 ### When the bodies will not match
 
@@ -95,7 +95,11 @@ docstring; reach for them by symptom:
 Re-rolling seeds rarely fixes sprouting puffs (two seeds failed on the cloud); building from idle 0
 does. Then measure: overlay each built frame's silhouette on its guide frame (red = beyond the
 guide, blue = short of it) and check that no frame stands out. Make a labelled frame sheet
-(`frames.png`: idle then attack, "attack 3" over each cell). **Stop 3**: show it.
+(`frames.png`: idle then attack, "attack 3" over each cell) and go over it frame by frame.
+
+Last, name what the foe breaks into in `KINDS` in `scripts/art/burst_death.py` and run
+`python scripts/art/burst_death.py <name>`: it writes the death every foe shares into the sheet's last
+row, from hurt frame 2. Run it again after every rebuild. Never render a death with Qwen.
 
 ## 5. Wire in and check
 
@@ -107,6 +111,10 @@ guide, blue = short of it) and check that no frame stands out. Make a labelled f
 3. Battle: `/?scene=battle&encounter=<id>&narration=off`, checking the HP bar and shadow sit right.
 4. `npm run lint && npm run typecheck && npm run test:coverage && npm run test:e2e`.
 5. Add an `art/README.md` entry: prompt, notes, seeds, builder options, **AI-drafted, needs human
-   review**. Tell the user it is an AI draft.
+   review**. Set the foe's `status` to `'draft'` in `PAINTED_FOES` (`src/core/content/foeArt.ts`).
+6. **The approval**: when about three foes are ready (or all that were asked for), show them to the user
+   moving in the gallery, one link per foe, say they are AI drafts, and wait for their word on each. Redo
+   what they turn down and show it again. Set an approved foe's `status` to `'approved'` and update its
+   `art/README.md` entry.
 
-Done when the user has seen every row play in the gallery and all checks are green.
+Done when the user has approved every foe in the gallery and all checks are green.

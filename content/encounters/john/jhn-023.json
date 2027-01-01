@@ -1,0 +1,119 @@
+{
+  "id": "jhn-023",
+  "title": "Healed on the Sabbath",
+  "passage": "JHN 5:10-18",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "10-13",
+      "foe": {
+        "id": "heavy-mat-muddle",
+        "name": "Heavy-Mat Muddle",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#5a4a3a",
+        "size": 0.9,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "Sabbath"
+        },
+        {
+          "word": "mat"
+        }
+      ]
+    },
+    {
+      "verses": "14-18",
+      "foe": {
+        "id": "boiling-anger",
+        "name": "Boiling Anger",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "temple"
+        },
+        {
+          "word": "Father"
+        },
+        {
+          "word": "equal"
+        }
+      ]
+    }
+  ],
+  "rune": "peace",
+  "questions": [
+    {
+      "id": "jhn-023-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders say the man should not carry?",
+      "choices": ["His mat", "His lunch", "His lamp", "His son"],
+      "answerIndex": 0,
+      "highlight": "The law does not let you carry your mat",
+      "section": 1
+    },
+    {
+      "id": "jhn-023-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Did the man know who had healed him?",
+      "choices": [
+        "No, he did not know who it was",
+        "Yes, it was his brother",
+        "Yes, it was Andrew",
+        "Yes, it was a priest"
+      ],
+      "answerIndex": 0,
+      "highlight": "the man did not know who it was",
+      "section": 1
+    },
+    {
+      "id": "jhn-023-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What is the Sabbath?",
+      "choices": ["God’s day of rest", "A kind of bread", "A river", "A song"],
+      "answerIndex": 0,
+      "highlight": "the Sabbath, God’s day of rest",
+      "section": 1
+    },
+    {
+      "id": "jhn-023-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus find the man later?",
+      "choices": ["In the temple", "By the sea", "On a hill", "In a boat"],
+      "answerIndex": 0,
+      "highlight": "Jesus found him in the temple",
+      "section": 2
+    },
+    {
+      "id": "jhn-023-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus say His Father is always doing?",
+      "choices": ["Working", "Sleeping", "Hiding", "Traveling"],
+      "answerIndex": 0,
+      "highlight": "My Father is always working",
+      "section": 2
+    },
+    {
+      "id": "jhn-023-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus call His own Father?",
+      "choices": ["God", "Moses", "The king", "A priest"],
+      "answerIndex": 0,
+      "highlight": "He also called God His own Father",
+      "section": 2
+    }
+  ]
+}

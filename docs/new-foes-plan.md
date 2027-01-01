@@ -76,6 +76,9 @@ each.
 
 ## Tier 2: the wishlist and the arcs not built yet
 
+Genesis stays at its 68 passages and Exodus is not planned (decided 2027-01-01, `docs/big-projects-plan.md`),
+so only the ideas that fit a built passage still apply, here and in tier 1.
+
 | Sprite id         | Foe idea                                                                                        | Idle / attack / death                                                   | Where                                                                  |
 | ----------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `brick-golem`     | **Stacked bricks** with a kiln glow inside, cracks of fire between bricks.                      | creaks, bricks shift / stomps / topples into a pile of bricks           | Babel boss (replaces Pride Brute), Exodus brick-making                 |
@@ -84,6 +87,60 @@ each.
 | `snatching-swoop` | **A shadow bird spirit** (not a real vulture) that dives to steal.                              | hovers, wings beat / dives / scatters into feathers                     | Gen 15:11 birds Abram drives away; Pecking Flock (gen-129)             |
 | `parchclod`       | **Famine and drought.** A cracked clod of dry earth with dead grass hair.                       | crumbles and puffs dust / dust blast / breaks apart, a sprout pokes out | Famines (12, 26, 41–47), Hagar's empty water (21), Barren Field (158)  |
 | `fibber-mask`     | **Trickery.** A floating smiling mask that flips to show a frown behind it.                     | bobs, smiling / flips and strikes / cracks in two                       | Jacob arc: the stolen blessing (27), Laban's trick (29), the robe (37) |
+
+## Batch 5: shared by Genesis and John (2027-01-01)
+
+Status: **painted in code; guides approved by the user on 2027-01-01**, waiting for their smooth redraw. Six feelings that both books still draw with weather and slime sheets. The
+swaps are drafts too; nothing changes in the game yet. Grudge Snail takes the place of `grudge-stone` above and Envy
+Chameleon that of `green-eye`: do not paint both. Murk, Babble Imp, Slump, Puffer Toad (`swellhead`), Shiverling and
+Painted Mask (`fibber-mask`) are in `docs/john-new-monsters.md`.
+
+| Foe                               | Attack                                   | Move                                                     | Guard                                                    | Trick                                         | Heavy attack                                           |
+| --------------------------------- | ---------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------ |
+| Fret Hare (`fret-hare`)           | Dashes in zigzags and kicks              | Skitters low in quick bounds                             | Dodges: springs aside and leaves a puff of loose threads | Drums its feet so fast that the ground shakes | –                                                      |
+| Grudge Snail (`grudge-snail`)     | Heaves forward and drops its heavy shell | Drags itself along, shell swaying, stones clicking       | Pulls into its shell and shuts the door                  | Flicks a stone off its pile                   | –                                                      |
+| Boiling Pot (`boiling-pot`)       | Tips and splashes scalding stew          | Hops from leg to leg, slopping over                      | Claps its lid down tight and sits                        | Pops its lid off at the hero                  | Clamps shut until it shakes, then boils over (`blast`) |
+| Yawning Sloth (`yawning-sloth`)   | Falls over on the hero, pillow first     | Drags itself along by its long arms, stopping to nod off | Rolls up behind its pillow                               | Yawns a slow, sleepy cloud                    | –                                                      |
+| Frost Hedgehog (`frost-hedgehog`) | Shakes a spray of icicles loose          | Trots along on a trail of frost                          | Curls into a ball of ice spikes                          | Breathes a puff of frost                      | Curls up and rolls at the hero (`ram`)                 |
+| Envy Chameleon (`envy-chameleon`) | Shoots out its long, sticky tongue       | Rocks to and fro with each careful step                  | Changes colour and almost disappears                     | Whips round with its curled tail              | –                                                      |
+
+- **Fret Hare:** Worry and rush: a skinny, frazzled hare made of wound, fraying thread, all ears and wide eyes. 9 fights: Anxious Road (`gen-142`), Nervous Stammer (`gen-143`), Rushing Worry (`gen-150`), Run-Out Worry (`jhn-008`), What-If Wind (`jhn-021`, boss), Right-Now Rush (`jhn-035`, boss), Tick-Tock Worry (`jhn-056`), Jumpy Jitters (`jhn-075`), When-When Wisp (`jhn-080`).
+- **Grudge Snail:** Grudges, blame and old guilt: a grumpy snail dragging a shell piled up with stones it will not put down. 11 fights: Bitter Memory (`gen-136`), Old Guilt (`gen-139`), Crushing Blame (`gen-146`, boss), Old Ache (`gen-160`), Broken Promise (`gen-166`, boss), Old Grudge (`gen-168`, boss), Heavy Wrongs (`jhn-005`), Old-Me Shell (`jhn-011`, boss), Never-Forgiven (`jhn-041`, boss), Blame Cloud (`jhn-067`, boss), Hold-a-Grudge (`jhn-097`, boss).
+- **Boiling Pot:** Anger: a round clay cooking pot on three stubby legs, lid rattling, face glowing hotter and hotter. 7 fights: Anger Shade (`gen-026`, boss), Quarrel Spark (`gen-151`, boss), Boiling Anger (`jhn-023`, boss), Too-Hard Huff (`jhn-034`), Insult Spitter (`jhn-046`), No-Reason Rage (`jhn-078`), Hit-Back Fury (`jhn-085`, boss).
+- **Yawning Sloth:** Laziness and not caring: a shaggy sloth hugging a pillow, one eye open at most. 7 fights: Careless Waste (`gen-134`), Weary Feet (`gen-154`), Stay-Put Slump (`jhn-006`), Shrugging Blob (`jhn-020`), Will-Not-Look (`jhn-049`), Not-My-Job (`jhn-069`), Give-In Slump (`jhn-090`, boss).
+- **Frost Hedgehog:** Coldness and shutting people out: a round hedgehog with icicles for spines and its nose in the air. 7 fights: Frozen Fright (`gen-149`), Cold Distance (`gen-150`, boss), Numb Disbelief (`gen-152`), Not-Our-Kind (`jhn-016`, boss), Winter Whisper (`jhn-054`), Keep-Out Fence (`jhn-064`), Cold-Shoulder (`jhn-071`).
+- **Envy Chameleon:** Envy: a green chameleon whose two eyes roll separately, always fixed on what someone else has. 6 fights: Green Envy (`gen-118`), Jealous Glare (`gen-118`, boss), Jealous Glance (`gen-144`, boss), Jealous Grumble (`jhn-014`), Jealous Simmer (`jhn-063`), One-More-Look (`jhn-073`).
+
+### Extra moves
+
+`scripts/art/paint_foes.py` paints a foe's extra moves into a third sheet, `<name>-extra.png`. **The game can play them
+since 2027-01-01** (`extra` in `FoeSprite.ts`, rules in `src/core/anim/foeMoves.ts`), once a foe with its smooth art is
+in it. No number changes:
+
+- **Move** replaces the bouncing idle that other foes walk with.
+- **Guard** shows armor at work: the foe puts it up when its armor takes the whole blow, so only a foe with armor ever
+  uses it. Which of these get armor is still to be decided with the fights.
+- **Trick** is a second look for an ordinary hit, for the same damage. The first hit is always the main attack, and the
+  trick never comes twice running.
+
+Watch the pixel guides move with `npm run dev`: `?scene=foes&guide=all`, or in a fight with
+`?scene=battle&encounter=jhn-005&specials=sword&guide=dither-crab` (any passage; the fight keeps its own foe's rules).
+
+## Batch 6: shared by Genesis and John (2027-01-01)
+
+Status: **painted in code; guides approved by the user on 2027-01-01**, like batch 5. Dazzle Trap is only for passages that come after plants are made.
+
+| Foe                               | Attack                                        | Move                                                  | Guard                                              | Trick                                | Heavy attack                                                 |
+| --------------------------------- | --------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| Dither Crab (`dither-crab`)       | Dithers left and right, then snaps both claws | Scuttles one way, then back, then on                  | Shuts both claws in front of its face like a gate  | Kicks up a spray of sand             | –                                                            |
+| Hollow Pelican (`hollow-pelican`) | Scoops at the hero with its great beak        | Waddles, tripping over its own pouch                  | Folds its wings round itself and pulls its beak in | Claps its beak in a hungry clatter   | Gulps its pouch full of air, then spits it all out (`blast`) |
+| Cling Octopus (`cling-octopus`)   | Flings out two arms and squeezes              | Hauls itself along, arm over arm, dragging its things | Wraps itself up in all its arms                    | Slaps the ground with one long arm   | –                                                            |
+| Dazzle Trap (`dazzle-trap`)       | Snaps its trap shut on the hero               | Pulls itself along on its roots, bait bobbing         | Folds its leaves shut round the bait               | Flashes its bait in a dazzling burst | –                                                            |
+
+- **Dither Crab:** Doubt: a crab that cannot make up its mind, its two big claws always pointing opposite ways. 10 fights: Tangled Doubt (`gen-128`), Doubting Murmur (`gen-134`, boss), Locked Doubt (`gen-138`, boss), Wavering Heart (`gen-141`, boss), Grumbling Doubt (`gen-158`, boss), Guessing Gloom (`jhn-003`, boss), Not-Sure Swirl (`jhn-005`, boss), Prove-It Prickle (`jhn-010`), Won't-Believe-It (`jhn-098`), The Last Doubt (`jhn-102`, boss).
+- **Hollow Pelican:** Hunger and never having enough: a scrawny pelican whose huge, empty beak pouch drags on the ground. 11 fights: Lean Hunger (`gen-130`), Gnawing Want (`gen-132`), Great Famine (`gen-136`, boss), Hungry Ache (`gen-141`), Gnawing Famine (`gen-156`, boss), Hollow Hunger (`gen-157`, boss), Endless Thirst (`jhn-017`), Growly Tummy (`jhn-019`), Not-Enough Bug (`jhn-027`), Grumbling Hunger (`jhn-028`), Tummy Troll (`jhn-030`, boss).
+- **Cling Octopus:** Holding on too tight: a pouting octopus that hugs odds and ends in every arm and will not let go. 11 fights: Tight Grip (`gen-139`), Clinging Fear (`gen-140`, boss), Holding Back (`gen-144`), Selfish Pull (`gen-148`, boss), Stingy Grip (`gen-151`), Clinging Home (`gen-153`, boss), Mine-Mine Magpie (`jhn-014`), Clutching Shadow (`jhn-038`, boss), Snatch-Claw (`jhn-054`, boss), Hold-It-Back (`jhn-062`), Clenched-Tight (`jhn-064`, boss).
+- **Dazzle Trap:** Temptation: a plant with a glittering golden bait over a wide, leafy snapping trap. 6 fights: Clinging Lure (`gen-125`, boss), Sly Temptation (`gen-125`), Gleaming Trap (`gen-145`), Look-at-Me Flame (`jhn-002`), Show-Me-More (`jhn-031`), Show-Off Sprite (`jhn-035`).
 
 ## How to build it
 

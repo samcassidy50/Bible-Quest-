@@ -1,0 +1,114 @@
+{
+  "id": "jhn-090",
+  "title": "Pilate Decides",
+  "passage": "JHN 19:8-16",
+  "setting": "courtyard",
+  "sections": [
+    {
+      "verses": "8-11",
+      "foe": {
+        "id": "puffed-up-pride",
+        "name": "Puffed-Up Pride",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#8a6a3a",
+        "size": 0.9,
+        "sprite": "whirlwind"
+      },
+      "orbs": [
+        {
+          "word": "palace"
+        },
+        {
+          "word": "power"
+        }
+      ]
+    },
+    {
+      "verses": "12-16",
+      "foe": {
+        "id": "give-in-slump",
+        "name": "Give-In Slump",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#6a8ac8",
+        "size": 1.4,
+        "sprite": "slime-blue"
+      },
+      "orbs": [
+        {
+          "word": "friend"
+        },
+        {
+          "word": "Caesar"
+        },
+        {
+          "word": "King"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-090-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How did Pilate feel?",
+      "choices": ["Afraid", "Happy", "Sleepy", "Proud"],
+      "answerIndex": 0,
+      "highlight": "he was even more afraid",
+      "section": 1
+    },
+    {
+      "id": "jhn-090-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus do when Pilate asked where He came from?",
+      "choices": ["He did not answer", "He laughed", "He told a story", "He ran away"],
+      "answerIndex": 0,
+      "highlight": "But Jesus did not answer him",
+      "section": 1
+    },
+    {
+      "id": "jhn-090-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who had given Pilate his power?",
+      "choices": ["God", "The leaders", "Peter", "The crowd"],
+      "answerIndex": 0,
+      "highlight": "if God had not given it to you",
+      "section": 1
+    },
+    {
+      "id": "jhn-090-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Pilate try to do?",
+      "choices": ["Let Jesus go", "Go home", "Hide", "Call the disciples"],
+      "answerIndex": 0,
+      "highlight": "Pilate tried to let Jesus go",
+      "section": 2
+    },
+    {
+      "id": "jhn-090-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who was the ruler of Rome?",
+      "choices": ["Caesar", "Pilate", "Caiaphas", "Barabbas"],
+      "answerIndex": 0,
+      "highlight": "Caesar, the ruler of Rome",
+      "section": 2
+    },
+    {
+      "id": "jhn-090-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Pilate say to the people?",
+      "choices": ["Look, here is your King!", "I am the king!", "Go to sleep!", "Bring me water!"],
+      "answerIndex": 0,
+      "highlight": "Look, here is your King!",
+      "section": 2
+    }
+  ]
+}

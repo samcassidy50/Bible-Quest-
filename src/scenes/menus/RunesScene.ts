@@ -4,6 +4,7 @@ import { ITEM_IDS, ITEMS, RUNE_SLOTS, runeLabel, type ItemId } from '../../core/
 import {
   clearSlot,
   forgeableCount,
+  freeSlot,
   itemOpen,
   knownRecipes,
   newRecipes,
@@ -380,8 +381,8 @@ export class RunesScene extends Phaser.Scene {
   private tapBag(item: ItemId, id: string): void {
     const save = progress.save;
     if (!itemOpen(save, RUNE_SOURCES, item)) return;
-    const free = validSlots(save, RUNE_SOURCES)[item].findIndex((s) => s === null);
-    if (free >= 0) {
+    const free = freeSlot(save, RUNE_SOURCES, item);
+    if (free !== null) {
       progress.update((s) => setRune(s, RUNE_SOURCES, id, item, free));
       sfx.play('poweredUp');
       this.scene.restart({ item, selected: null });

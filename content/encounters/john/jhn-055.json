@@ -1,0 +1,122 @@
+{
+  "id": "jhn-055",
+  "title": "Stones in Their Hands",
+  "passage": "JHN 10:31-42",
+  "setting": "temple",
+  "sections": [
+    {
+      "verses": "31-36",
+      "foe": {
+        "id": "boulder-heart",
+        "name": "Boulder-Heart",
+        "maxHp": 50,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 0.9,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "good works"
+        },
+        {
+          "word": "Scriptures"
+        },
+        {
+          "word": "Son of God"
+        }
+      ]
+    },
+    {
+      "verses": "37-42",
+      "foe": {
+        "id": "head-shaker",
+        "name": "Head-Shaker",
+        "maxHp": 80,
+        "attack": 14,
+        "color": "#2a2434",
+        "size": 1.4,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "works"
+        },
+        {
+          "word": "Jordan"
+        },
+        {
+          "word": "believed"
+        }
+      ]
+    }
+  ],
+  "rune": "mending",
+  "questions": [
+    {
+      "id": "jhn-055-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the leaders pick up?",
+      "choices": ["Stones", "Coins", "Bread", "Lamps"],
+      "answerIndex": 0,
+      "highlight": "The Jewish leaders picked up stones again",
+      "section": 1
+    },
+    {
+      "id": "jhn-055-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What had Jesus shown them?",
+      "choices": ["Many good works", "A map", "A sword", "A boat"],
+      "answerIndex": 0,
+      "highlight": "I have shown you many good works from My Father",
+      "section": 1
+    },
+    {
+      "id": "jhn-055-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who sent Jesus into the world?",
+      "choices": ["The Father", "John", "The leaders", "Moses"],
+      "answerIndex": 0,
+      "highlight": "The Father chose Me as His own and sent Me into the world",
+      "section": 1
+    },
+    {
+      "id": "jhn-055-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell them to believe, even if they did not believe Him?",
+      "choices": ["The works", "The stones", "The rumors", "The guards"],
+      "answerIndex": 0,
+      "highlight": "believe the works, even if you do not believe Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-055-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go?",
+      "choices": ["Across the Jordan", "To Egypt", "To Rome", "To Babel"],
+      "answerIndex": 0,
+      "highlight": "He went back across the Jordan",
+      "section": 2
+    },
+    {
+      "id": "jhn-055-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people say about John’s words?",
+      "choices": [
+        "Everything he said was true",
+        "They were lies",
+        "They were too long",
+        "They were lost"
+      ],
+      "answerIndex": 0,
+      "highlight": "everything John said about this man is true",
+      "section": 2
+    }
+  ]
+}

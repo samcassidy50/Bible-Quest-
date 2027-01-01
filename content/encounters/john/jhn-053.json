@@ -1,0 +1,131 @@
+{
+  "id": "jhn-053",
+  "title": "The Good Shepherd",
+  "passage": "JHN 10:11-18",
+  "setting": "sheepfold",
+  "sections": [
+    {
+      "verses": "11-13",
+      "foe": {
+        "id": "run-away-coward",
+        "name": "Run-Away Coward",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8a4a",
+        "size": 0.9,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "good shepherd"
+        },
+        {
+          "word": "wolf"
+        }
+      ]
+    },
+    {
+      "verses": "14-16",
+      "foe": {
+        "id": "scatter-storm",
+        "name": "Scatter Storm",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#8a9ab0",
+        "size": 0.9500000000000001,
+        "sprite": "squall"
+      },
+      "orbs": [
+        {
+          "word": "flock"
+        },
+        {
+          "word": "voice"
+        }
+      ]
+    },
+    {
+      "verses": "17-18",
+      "foe": {
+        "id": "taken-by-force",
+        "name": "Taken-By-Force",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#6a4a3a",
+        "size": 1.4,
+        "sprite": "rock-rhino"
+      },
+      "orbs": [
+        {
+          "word": "loves"
+        },
+        {
+          "word": "power"
+        }
+      ]
+    }
+  ],
+  "rune": "life",
+  "questions": [
+    {
+      "id": "jhn-053-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the good shepherd do for the sheep?",
+      "choices": ["He gives up his life", "He sells them", "He runs away", "He hides"],
+      "answerIndex": 0,
+      "highlight": "The good shepherd gives up his life for the sheep",
+      "section": 1
+    },
+    {
+      "id": "jhn-053-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does the paid man do when the wolf comes?",
+      "choices": ["He runs away", "He fights it", "He sings", "He feeds it"],
+      "answerIndex": 0,
+      "highlight": "he leaves the sheep and runs away",
+      "section": 1
+    },
+    {
+      "id": "jhn-053-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who knows Jesus?",
+      "choices": ["His own sheep", "The wolf", "The thief", "No one"],
+      "answerIndex": 0,
+      "highlight": "I know My own sheep, and they know Me",
+      "section": 2
+    },
+    {
+      "id": "jhn-053-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "How many flocks and shepherds will there be?",
+      "choices": ["One flock and one shepherd", "Two flocks", "Ten shepherds", "None"],
+      "answerIndex": 0,
+      "highlight": "There will be one flock and one shepherd",
+      "section": 2
+    },
+    {
+      "id": "jhn-053-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Does anyone take Jesus’s life from Him?",
+      "choices": ["No, He gives it up Himself", "Yes, the wolf", "Yes, a thief", "Yes, a stranger"],
+      "answerIndex": 0,
+      "highlight": "No one takes it from Me. I give it up Myself",
+      "section": 3
+    },
+    {
+      "id": "jhn-053-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What does Jesus have the power to do after He gives up His life?",
+      "choices": ["Take it back again", "Forget it", "Sell it", "Hide it"],
+      "answerIndex": 0,
+      "highlight": "I have the power to take it back again",
+      "section": 3
+    }
+  ]
+}

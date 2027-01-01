@@ -1,0 +1,149 @@
+{
+  "id": "jhn-085",
+  "title": "Torches in the Garden",
+  "passage": "JHN 18:1-11",
+  "setting": "gethsemane",
+  "sections": [
+    {
+      "verses": "1-3",
+      "foe": {
+        "id": "creeping-dark",
+        "name": "Creeping Dark",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#2a2434",
+        "size": 0.9,
+        "sprite": "shade-wisp"
+      },
+      "orbs": [
+        {
+          "word": "garden"
+        },
+        {
+          "word": "lanterns"
+        }
+      ]
+    },
+    {
+      "verses": "4-9",
+      "foe": {
+        "id": "run-and-hide",
+        "name": "Run-and-Hide",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#6a8a4a",
+        "size": 0.9500000000000001,
+        "sprite": "leaf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "Nazareth"
+        },
+        {
+          "word": "ground"
+        },
+        {
+          "word": "let these men go"
+        }
+      ]
+    },
+    {
+      "verses": "10-11",
+      "foe": {
+        "id": "hit-back-fury",
+        "name": "Hit-Back Fury",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#c87030",
+        "size": 1.4,
+        "sprite": "slime-lava"
+      },
+      "orbs": [
+        {
+          "word": "sword"
+        },
+        {
+          "word": "cup"
+        }
+      ]
+    }
+  ],
+  "rune": "guard",
+  "questions": [
+    {
+      "id": "jhn-085-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus go with His disciples?",
+      "choices": ["To a garden", "To a boat", "To a palace", "To a market"],
+      "answerIndex": 0,
+      "highlight": "There was a garden there, and they went into it",
+      "section": 1
+    },
+    {
+      "id": "jhn-085-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the people with Judas carry?",
+      "choices": ["Lanterns, torches and weapons", "Bread and fish", "Palm branches", "Baskets"],
+      "answerIndex": 0,
+      "highlight": "They carried lanterns, torches and weapons",
+      "section": 1
+    },
+    {
+      "id": "jhn-085-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What happened when Jesus said, “I am He”?",
+      "choices": [
+        "They stepped back and fell to the ground",
+        "They laughed",
+        "They ran home",
+        "They sang"
+      ],
+      "answerIndex": 0,
+      "highlight": "they stepped back and fell to the ground",
+      "section": 2
+    },
+    {
+      "id": "jhn-085-q4",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus want them to do with His friends?",
+      "choices": ["Let them go", "Take them too", "Give them swords", "Count them"],
+      "answerIndex": 0,
+      "highlight": "let these men go",
+      "section": 2
+    },
+    {
+      "id": "jhn-085-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who used a sword?",
+      "choices": ["Simon Peter", "Thomas", "Philip", "Jesus"],
+      "answerIndex": 0,
+      "highlight": "Simon Peter had a sword",
+      "section": 3
+    },
+    {
+      "id": "jhn-085-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did Jesus tell Peter to do?",
+      "choices": ["Put his sword away", "Fight harder", "Run away", "Call for help"],
+      "answerIndex": 0,
+      "highlight": "Put your sword away!",
+      "section": 3
+    },
+    {
+      "id": "jhn-085-q7",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who gave Jesus the cup of suffering?",
+      "choices": ["The Father", "Judas", "Peter", "The soldiers"],
+      "answerIndex": 0,
+      "highlight": "that the Father has given Me",
+      "section": 3
+    }
+  ]
+}

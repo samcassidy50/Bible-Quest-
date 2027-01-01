@@ -207,6 +207,16 @@ export class Fighter extends Phaser.GameObjects.Container {
     return this.foeSprite ? this.foeSprite.play(anim, ms) : Promise.resolve();
   }
 
+  /** It sees the blow coming and puts up its guard (nothing for a foe without one). */
+  foeGuard(): void {
+    this.foeSprite?.guardUp();
+  }
+
+  /** The blow lands: on its guard, if that is up, or it is hurt. */
+  foeStruck(): Promise<void> {
+    return this.foeSprite?.guarded ? this.foeSprite.guardDown() : this.foeAct('hurt');
+  }
+
   /**
    * Starts a foe walking across the field (-1 toward the hero, 1 back to its spot). Placeholder
    * foes just bob. Call `foeStop()` when it arrives.
@@ -233,16 +243,19 @@ export class Fighter extends Phaser.GameObjects.Container {
 
   /**
    * Plays a foe's attack and calls `onImpact` on the frame where the blow lands (once, and at
-   * the latest when the attack ends). Placeholder foes lunge a little and land halfway.
+   * the latest when the attack ends). `trick` is its second attack, if it has one. Placeholder foes
+   * lunge a little and land halfway.
    */
-  async foeStrike(onImpact: () => void): Promise<void> {
+  async foeStrike(onImpact: () => void, blow: 'attack' | 'trick' = 'attack'): Promise<void> {
     let landed = false;
     const land = () => {
       if (landed) return;
       landed = true;
       onImpact();
     };
-    if (this.foeSprite) {
+    if (blow === 'trick' && this.foeSprite?.has('trick')) {
+      await this.foeSprite.trick(land);
+    } else if (this.foeSprite) {
       const impact = this.foeSprite.impactFrame;
       await this.foeSprite.play('attack', undefined, (k) => {
         if (k >= impact) land();

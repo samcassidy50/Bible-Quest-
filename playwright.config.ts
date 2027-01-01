@@ -36,10 +36,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Production build with test hooks enabled (hooks are stripped from store builds). The
-    // variable goes through `env` (not `VAR=1 cmd`) so the command also runs in Windows shells.
+    // Production build with test hooks and the Gospel of John (store builds have neither). The
+    // variables go through `env` (not `VAR=1 cmd`) so the command also runs in Windows shells.
     command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
-    env: { VITE_TEST_HOOKS: 'true' },
+    env: { VITE_TEST_HOOKS: 'true', VITE_INCLUDE_BOOKS: 'JHN' },
     port: PORT,
     // Always build and serve this checkout: reusing a server already on the port would test
     // whatever build it happens to serve.

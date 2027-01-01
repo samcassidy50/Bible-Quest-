@@ -1,0 +1,139 @@
+{
+  "id": "jhn-027",
+  "title": "Five Loaves and Two Fish",
+  "passage": "JHN 6:1-9",
+  "setting": "galilee",
+  "sections": [
+    {
+      "verses": "1-4",
+      "foe": {
+        "id": "crowd-crush",
+        "name": "Crowd Crush",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#4a8ab0",
+        "size": 0.9,
+        "sprite": "surf-wisp"
+      },
+      "orbs": [
+        {
+          "word": "crowd"
+        },
+        {
+          "word": "mountain"
+        }
+      ]
+    },
+    {
+      "verses": "5-7",
+      "foe": {
+        "id": "not-enough-bug",
+        "name": "Not-Enough Bug",
+        "maxHp": 50,
+        "attack": 12,
+        "color": "#5a4a3a",
+        "size": 0.9500000000000001,
+        "sprite": "grain-scarab"
+      },
+      "orbs": [
+        {
+          "word": "Philip"
+        },
+        {
+          "word": "bread"
+        }
+      ]
+    },
+    {
+      "verses": "8-9",
+      "foe": {
+        "id": "too-small-taunt",
+        "name": "Too-Small Taunt",
+        "maxHp": 80,
+        "attack": 13,
+        "color": "#8a9a6a",
+        "size": 1.4,
+        "sprite": "empty-basket"
+      },
+      "orbs": [
+        {
+          "word": "boy"
+        },
+        {
+          "word": "five"
+        },
+        {
+          "word": "two fish"
+        }
+      ]
+    }
+  ],
+  "rune": "might",
+  "questions": [
+    {
+      "id": "jhn-027-q1",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Why did the great crowd follow Jesus?",
+      "choices": [
+        "They saw the signs He did",
+        "They wanted a boat",
+        "They were lost",
+        "He owed them money"
+      ],
+      "answerIndex": 0,
+      "highlight": "because they saw the signs He did",
+      "section": 1
+    },
+    {
+      "id": "jhn-027-q2",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Where did Jesus sit with His disciples?",
+      "choices": ["On the mountain", "In a palace", "In a boat", "In the temple"],
+      "answerIndex": 0,
+      "highlight": "Jesus went up the mountain and sat there",
+      "section": 1
+    },
+    {
+      "id": "jhn-027-q3",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who did Jesus ask about buying bread?",
+      "choices": ["Philip", "The boy", "Peter", "Nicodemus"],
+      "answerIndex": 0,
+      "highlight": "He said to Philip",
+      "section": 2
+    },
+    {
+      "id": "jhn-027-q4",
+      "type": "true_false",
+      "difficulty": "easy",
+      "prompt": "Jesus already knew what He was going to do.",
+      "choices": ["True", "False"],
+      "answerIndex": 0,
+      "highlight": "He already knew what He was going to do",
+      "section": 2
+    },
+    {
+      "id": "jhn-027-q5",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "What did the boy have?",
+      "choices": ["Five loaves and two fish", "Ten apples", "A pot of soup", "One big fish"],
+      "answerIndex": 0,
+      "highlight": "a boy with five barley loaves and two fish",
+      "section": 3
+    },
+    {
+      "id": "jhn-027-q6",
+      "type": "multiple_choice",
+      "difficulty": "easy",
+      "prompt": "Who told Jesus about the boy?",
+      "choices": ["Andrew", "Moses", "The boy’s mother", "A soldier"],
+      "answerIndex": 0,
+      "highlight": "Andrew, Simon Peter’s brother",
+      "section": 3
+    }
+  ]
+}
