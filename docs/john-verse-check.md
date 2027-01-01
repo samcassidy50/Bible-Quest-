@@ -65,3 +65,5 @@ question against its verses. Nothing in the game was changed. "Fix" means it rea
 - **The right answer is often the longest:** in 343 of 598 multiple-choice questions (57%). Genesis is much the
   same, at 203 of 386 (53%), so this is a habit of both books and not a John problem.
 - **Nothing is missing:** all 879 verses are there, and no sentence is over 25 words.
+- **John is easier than Genesis:** 616 of his 628 questions (98%) are marked `easy`, against 309 of 442 (70%) in
+  Genesis. He comes after Genesis, so some should be `medium` or `hard`.
