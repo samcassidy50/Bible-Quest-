@@ -1,4 +1,4 @@
-"""jhn-085 Torches in the Garden, option A"""
+"""jhn-085 Torches in the Garden"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Night in the garden: torches and lanterns come through the trees, with Judas in front.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

@@ -1,4 +1,4 @@
-"""jhn-017 The Woman at the Well, option A"""
+"""jhn-017 The Woman at the Well"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = '“The well is deep. Where do You get this living water?”'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

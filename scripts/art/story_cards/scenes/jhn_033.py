@@ -1,4 +1,4 @@
-"""jhn-033 A Hard Teaching, option C"""
+"""jhn-033 A Hard Teaching"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..props import *
 from ..john_c import *
 
 IDEA = 'A girl holds the bread close and is at peace: “Whoever feeds on Me will live because of Me.”'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

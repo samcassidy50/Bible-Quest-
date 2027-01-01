@@ -1,4 +1,4 @@
-"""jhn-041 The First Stone, option B"""
+"""jhn-041 The First Stone"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..props import *
 from ..john_c import *
 
 IDEA = 'She stands alone and safe in the light, with the stones at her feet. “I do not condemn you either.”'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

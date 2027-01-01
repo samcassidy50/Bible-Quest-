@@ -1,4 +1,4 @@
-"""jhn-090 Pilate Decides, option A"""
+"""jhn-090 Pilate Decides"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Pilate sits on the judge’s seat. Everyone shouts at him, and he is afraid.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

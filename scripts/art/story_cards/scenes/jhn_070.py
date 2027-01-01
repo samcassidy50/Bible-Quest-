@@ -1,4 +1,4 @@
-"""jhn-070 And It Was Night, option A"""
+"""jhn-070 And It Was Night"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Judas leaves the warm, bright room and goes out alone into the night.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

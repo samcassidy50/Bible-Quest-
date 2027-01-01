@@ -1,4 +1,4 @@
-"""jhn-088 What Is Truth?, option B"""
+"""jhn-088 What Is Truth?"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = '“My kingdom is not part of this world.” A crown of light, far above Pilate’s palace.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

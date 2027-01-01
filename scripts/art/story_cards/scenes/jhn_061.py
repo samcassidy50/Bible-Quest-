@@ -1,4 +1,4 @@
-"""jhn-061 The Plot, option C"""
+"""jhn-061 The Plot"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Away from the plotting city, Jesus and His friends are safe in the little town of Ephraim, near the wilderness.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

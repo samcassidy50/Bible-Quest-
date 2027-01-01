@@ -1,4 +1,4 @@
-"""jhn-078 When the World Hates You, option A"""
+"""jhn-078 When the World Hates You"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'People point and shout at Jesus’ friends, but they stay close together in the light.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

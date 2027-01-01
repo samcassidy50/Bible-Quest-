@@ -21,6 +21,11 @@ writes the painting text (`/story-card` step 7) and for the reviewer.
 - **024:** three people come out of their tombs. Keep the middle one a woman, so that nobody looks like the risen Jesus.
 - **025:** only John's lamp; the greater witness of the title is not shown.
 
+## Picked by the user (2027-01-01)
+
+017 A, 033 C, 041 B, 045 B, 046 A, 061 C, 070 A, 078 A, 079 B, 085 A, 087 A, 088 B, 089 A, 090 A, 091 A, 092 A, 093 B, 094 B.
+These are in `scenes/`; the others stay in `options/`.
+
 ## Everyone, on every card
 
 - **Peter** has grey hair, a short grey beard and a blue robe. **Lazarus** is young, with no beard and a green robe. **The healed blind man** (047 to 051) is young, with no beard and a beggar's patched robe. **John the apostle** has no beard and a red robe. Name them in every painting text, so that nobody is painted to look like Jesus.

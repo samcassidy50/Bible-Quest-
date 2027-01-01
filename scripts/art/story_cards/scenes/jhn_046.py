@@ -1,4 +1,4 @@
-"""jhn-046 Before Abraham, I Am, option A"""
+"""jhn-046 Before Abraham, I Am"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..props import *
 from ..john_c import *
 
 IDEA = '“Abraham was full of joy that he would see My day. He saw it and was glad.”'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

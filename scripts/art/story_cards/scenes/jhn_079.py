@@ -1,4 +1,4 @@
-"""jhn-079 The Spirit of Truth, option B"""
+"""jhn-079 The Spirit of Truth"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Their hearts are full of sadness, but the promised Helper’s light is on its way.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

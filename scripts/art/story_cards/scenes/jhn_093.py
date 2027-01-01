@@ -1,4 +1,4 @@
-"""jhn-093 Blood and Water, option B"""
+"""jhn-093 Blood and Water"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'John was there and saw it. “What I say is true, so that you may believe too.”'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

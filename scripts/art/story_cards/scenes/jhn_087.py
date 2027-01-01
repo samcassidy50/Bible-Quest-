@@ -1,4 +1,4 @@
-"""jhn-087 Before the Rooster Crows, option A"""
+"""jhn-087 Before the Rooster Crows"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Peter says it three times: “I am not.” And right then, the rooster crows.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

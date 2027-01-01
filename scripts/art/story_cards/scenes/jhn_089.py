@@ -1,4 +1,4 @@
-"""jhn-089 A Crown of Thorns, option A"""
+"""jhn-089 A Crown of Thorns"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'The crown of thorns and the purple robe. The soldiers laugh, but He really is the King.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

@@ -1,4 +1,4 @@
-"""jhn-091 The Cross, option A"""
+"""jhn-091 The Cross"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'Three crosses on a hill far away. Jesus is the one in the middle, the King.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

@@ -1,4 +1,4 @@
-"""jhn-045 Whose Children?, option B"""
+"""jhn-045 Whose Children?"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..props import *
 from ..john_c import *
 
 IDEA = '“Whoever belongs to God listens to what God says.” A child listens, a hand to the ear.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

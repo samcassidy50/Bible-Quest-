@@ -1,4 +1,4 @@
-"""jhn-094 Laid in the Tomb, option B"""
+"""jhn-094 Laid in the Tomb"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = 'A new tomb in a garden, and the evening light. The story is not over yet.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:

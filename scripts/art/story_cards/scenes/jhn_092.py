@@ -1,4 +1,4 @@
-"""jhn-092 It Is Finished, option A"""
+"""jhn-092 It Is Finished"""
 
 from ..animals import *
 from ..glass import *
@@ -8,7 +8,7 @@ from ..people import *
 from ..props import *
 
 IDEA = '“Here is your mother.” From now on, John will take care of Mary.'
-STATUS = 'option'
+STATUS = 'approved'
 
 
 def scene() -> Win:
