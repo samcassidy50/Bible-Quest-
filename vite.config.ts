@@ -1,8 +1,9 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Connect, type Plugin } from 'vite';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
 import { HIDDEN_BOOKS, leftOutBooks } from './src/core/content/hiddenBooks';
+import { isLeftOut, lineClipBooks } from './src/core/content/leftOutFiles';
 
 /**
  * The hidden books to include (VITE_INCLUDE_BOOKS, book codes separated by commas). A build leaves
@@ -14,6 +15,65 @@ function includeBooks(command: 'build' | 'serve'): string {
     process.env.VITE_INCLUDE_BOOKS ?? (command === 'serve' ? HIDDEN_BOOKS.join(',') : '');
   leftOutBooks(include); // stops here on a name that isn't a hidden book
   return include;
+}
+
+/** A file as a path from the project's root, with forward slashes on Windows too. */
+const fromRoot = (path: string) => relative(__dirname, path).replaceAll('\\', '/');
+
+const filesIn = (dir: string) =>
+  (readdirSync(resolve(__dirname, dir), { recursive: true }) as string[])
+    .filter((name) => /\.\w+$/.test(name))
+    .map((name) => fromRoot(resolve(__dirname, dir, name)));
+
+const readJson = (file: string) => JSON.parse(readFileSync(resolve(__dirname, file), 'utf8'));
+
+/** The files this build leaves out with its hidden books (src/core/content/leftOutFiles.ts). */
+function leftOutFiles(include: string): Set<string> {
+  const leftOut = leftOutBooks(include);
+  const passages = filesIn('content/encounters').map((file) => {
+    const { passage, questions } = readJson(file);
+    return { book: passage.split(' ')[0], questions };
+  });
+  const clipBooks = lineClipBooks(readJson('src/assets/narration/lines.json'), passages);
+  return new Set(
+    [...filesIn('content'), ...filesIn('src/assets')].filter((file) =>
+      isLeftOut(file, leftOut, clipBooks),
+    ),
+  );
+}
+
+/**
+ * Builds only: keeps the files of the hidden books left out from being gathered, by excluding them
+ * from every import.meta.glob before Vite expands it. Stops the build if one gets in another way.
+ */
+function leaveOutHiddenBooks(include: string): Plugin {
+  const files = leftOutFiles(include);
+  const excluded = [...files].map((file) => `'!/${file}'`).join(', ');
+  return {
+    name: 'leave-out-hidden-books',
+    enforce: 'pre',
+    transform(code, id) {
+      if (files.size === 0 || id.includes('node_modules') || !code.includes('import.meta.glob'))
+        return;
+      // On one line, so that line numbers in errors stay right.
+      return {
+        code: code.replace(
+          /(import\.meta\.glob(?:<[^(]*>)?\(\s*)('[^']*')/g,
+          (_, call: string, pattern: string) => `${call}[${pattern}, ${excluded}]`,
+        ),
+        map: null,
+      };
+    },
+    generateBundle() {
+      const inside = [...this.getModuleIds()]
+        .map((id) => fromRoot(id.replace(/\?.*$/, '')))
+        .filter((file) => files.has(file));
+      if (inside.length > 0)
+        this.error(
+          `${inside.length} files of a hidden book are in this build, such as ${inside[0]}`,
+        );
+    },
+  };
 }
 
 /** Where the content review page (review.html) keeps proposed wording changes. */
@@ -92,7 +152,11 @@ export default defineConfig(({ command }) => ({
   },
   // Relative base so the build works inside Capacitor's native WebView.
   base: './',
-  plugins: [reviewEdits(), guideArt()],
+  plugins: [
+    command === 'build' && leaveOutHiddenBooks(includeBooks(command)),
+    reviewEdits(),
+    guideArt(),
+  ],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000, // Phaser is ~1.5 MB; it's bundled locally, not downloaded.
