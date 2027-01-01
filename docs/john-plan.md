@@ -48,7 +48,7 @@ its uncommitted foe work; the checks have not been run on the `john` branch itse
 | Area                 | State       | What is needed                                                                                                                                                   |
 | -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Source text          | **Blocked** | `fetch_web.py JHN` finds nothing: eBible's file calls John `JOH`, the game calls it `JHN`. Needs a code table (step 1). The text itself is there, all 879 verses |
-| App size             | **Blocked** | All of John adds about 105 MB of narration at today's quality. The last debug APK was 89 MB and the limit is 150 MB (step 2)                                     |
+| App size             | Settled     | Settled on 2027-01-01: narration is 32 kbps, and John is a book download on Android, outside the app's 150 MB (step 2)                                           |
 | Retelling style      | Gap         | `STYLE.md` only covers Genesis words. John needs its own (step 3)                                                                                                |
 | Passage plan         | Draft below | Checked against the WEB text, approved, then written to `content/plans/JHN.json`                                                                                 |
 | Map code             | Gap         | Two maps today, with Joseph's road built in by name. John needs three more (step 4)                                                                              |
@@ -68,6 +68,10 @@ books: SNG→SOL, EZK→EZE, JOL→JOE, NAM→NAH, MRK→MAR, JHN→JOH, PHP→P
 
 ### 2. App size
 
+**Settled on 2027-01-01:** narration is 32 kbps, John is a book download on Android and is built into the
+iPhone app. Needing Wi-Fi once for a later book on Android is accepted
+(`docs/adr/0001-john-is-a-book-download-on-android.md`). What follows is how it looked before.
+
 Measured on 40 existing clips (now about 57 kbps); totals are estimates that count about 35 MB for
 everything that isn't narration:
 
@@ -80,7 +84,7 @@ everything that isn't narration:
 Make a short listening sample of the same verses at all three, and let the user pick by ear. Then
 set it in `narrate.py` and record Genesis again at that setting from the model (not by squeezing
 the MP3s a second time). If neither lower setting sounds good enough, John's audio has to become a
-separate download, which is a new feature and breaks the "works fully offline" goal until fetched.
+separate download, which is a new feature (since decided, see above).
 
 ### 3. Retelling rules for John
 

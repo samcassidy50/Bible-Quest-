@@ -23,4 +23,4 @@
 
 - 2027-01-01: merged into `john`. The setting is `VITE_INCLUDE_BOOKS` (hidden book codes separated by commas, such as `JHN`); a name that isn't a hidden book stops the build. `npm run cap:sync:john` is the native sync that includes John, and both Firebase scripts use it.
 - Not run here: `cap sync`, the native builds and the Firebase scripts (read, not run), anything on Windows, and the browser tests (CI runs them).
-- Known limit: if a tester changes their blessings while John is hidden, a John blessing that was set in an item goes back to the bag. They still own it when John returns.
+- Corrected after the code review: playing while John is hidden changes none of his blessings. They keep their slots, and newly won blessings never take them by themselves. Only a slot the player fills themselves changes; the John blessing that was there goes back to the bag, and they still own it when John returns. A blessing forged with a John one stays forged and usable.
