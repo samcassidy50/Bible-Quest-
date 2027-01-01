@@ -26,6 +26,15 @@ writes the painting text (`/story-card` step 7) and for the reviewer.
 017 A, 033 C, 041 B, 045 B, 046 A, 061 C, 070 A, 078 A, 079 B, 085 A, 087 A, 088 B, 089 A, 090 A, 091 A, 092 A, 093 B, 094 B.
 These are in `scenes/`; the others stay in `options/`.
 
+## Check first once painted
+
+The painting texts are in `art/story-cards-painted/cards.json` (AI drafts, never tried with the model).
+
+- **Counts:** 007 (7 figs), 008 (6 jars), 009 (8 coins), 022 (5 arches), 027 (5 loaves, 2 fish), 028 (12 baskets), 038 (4 hands), 041 (4 stones), 083 (11 men), 084 (7 people), 097 (6 men), 099 (7 men, 7 fish).
+- **Nobody like Jesus:** 057, 072, 073, 074, 077, 079, 081 and 098 have a friend with a brown beard; 073 and 098 are the riskiest. Lazarus (060) has no beard.
+- **Made-up writing:** the scrolls in 026 and 036, and the page in 102.
+- **Odd readings:** the mud in 047 as glasses, the teardrops in 059 as rain or jewels, a saddle or rider on the donkey in 063, two different men in 080, somebody wearing the crown in 088.
+
 ## Everyone, on every card
 
 - **Peter** has grey hair, a short grey beard and a blue robe. **Lazarus** is young, with no beard and a green robe. **The healed blind man** (047 to 051) is young, with no beard and a beggar's patched robe. **John the apostle** has no beard and a red robe. Name them in every painting text, so that nobody is painted to look like Jesus.
