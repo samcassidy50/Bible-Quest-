@@ -275,8 +275,11 @@ files, `prompt.txt` and `notes.json` are in `art/foe-wip/<name>-qwen/`. Sheets a
 pixel, to keep the memory of loading every sheet at boot down.
 
 `rock-rhino` and `grain-scarab` charge head down: their attack rows are not redrawn but posed in code
-from `idle-0.png` (`charge_poses.py`: head, legs and body turned as parts; re-measure its outlines if
-that frame is drawn again), and the game runs them at the hero (`charge` in `FoeSprite.ts`).
+from `idle-0.png` (`charge_poses.py`: the neck bends, each leg turns about its joint; re-measure its
+outlines if that frame is drawn again), and the game runs them at the hero (`charge` in `FoeSprite.ts`).
+The run is six steps: attack frames 3 and 4, then the four spare cells at the end of the hurt row. Their
+heavy sheets are posed by the same code from one lit-up drawing (`glow.png`), with the run in a fourth
+row. The bent necks, the runs and the redrawn glow (2027-01-01) **need human review**.
 
 `slime-lava` is the exception (2026-12-25): frames drawn one by one changed its shape and face, so
 `scripts/art/comfy/build_slime_lava.py` (run by `smooth_redraw.py build slime-lava`) animates one drawn

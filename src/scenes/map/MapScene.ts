@@ -16,6 +16,7 @@ import {
   nodeStates,
   nodesOn,
   parentOf,
+  revealsToAnimate,
   signpostsOn,
   startMap,
   trailPath,
@@ -35,6 +36,7 @@ import { markSeenOnMap, totalStars } from '../../core/progress/progress';
 import { newRecipes, runesToSet } from '../../core/progress/runes';
 import { newCards } from '../../core/progress/storyCards';
 import { pulseGlow } from '../ui/pulseGlow';
+import { onTap } from '../ui/tap';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
@@ -169,11 +171,7 @@ export class MapScene extends Phaser.Scene {
     // Animate a single reveal or the paths of one fork; big jumps (like ?unlockAll) just appear.
     const here = new Set(nodes.map((n) => n.id));
     const fresh = newlyRevealed(save, unlockAll, isBuilt).filter((id) => here.has(id));
-    const forkOf = (id: string) => mapNode(id)?.after;
-    const animate =
-      fresh.length === 1 || (fresh.length === 2 && forkOf(fresh[0]!) === forkOf(fresh[1]!))
-        ? fresh
-        : [];
+    const animate = revealsToAnimate(fresh);
     if (animate.length === 0 && fresh.length > 0) progress.update((s) => markSeenOnMap(s, fresh));
 
     this.drawMapArt(mapH);
@@ -308,7 +306,7 @@ export class MapScene extends Phaser.Scene {
     const plate = buttonBox(this, 0, 0, w, 66, PLATE);
     const post = this.add.rectangle(0, 56, 10, 48, 0x6b4a22).setStrokeStyle(2, INK);
     const hit = this.add.rectangle(0, 10, w, 110, 0x000000, 0).setInteractive();
-    hit.on('pointerup', () => {
+    onTap(hit, () => {
       if (this.drag.moved || this.revealing) return;
       sfx.play('uiTap');
       this.switchTo(to.id);
@@ -403,7 +401,7 @@ export class MapScene extends Phaser.Scene {
       .setOrigin(0.5);
     // Bigger than the medallion, so it stays easy to tap.
     const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
-    hit.on('pointerup', () => {
+    onTap(hit, () => {
       if (this.drag.moved || this.revealing) return;
       sfx.play('uiTap');
       this.openCard(node.id);
@@ -597,7 +595,8 @@ export class MapScene extends Phaser.Scene {
     const cw = 560;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = panelBox(this, 0, 0, cw, ch);
+    // The card takes its own taps, so none reach the locations under it.
+    const bg = panelBox(this, 0, 0, cw, ch).setInteractive();
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, enc.title, {
       fontFamily: FONT_READ,
       fontSize: '30px',
@@ -664,7 +663,7 @@ export class MapScene extends Phaser.Scene {
       .setOrigin(0.5);
     const plate = buttonBox(this, 0, PLATE_Y + 6, label.width + 22, 26, PLATE);
     const hit = this.add.circle(0, 10, 40, 0x000000, 0).setInteractive();
-    hit.on('pointerup', () => {
+    onTap(hit, () => {
       if (this.drag.moved || this.revealing) return;
       sfx.play('uiTap');
       this.openCaveCard(node.id);
@@ -691,7 +690,8 @@ export class MapScene extends Phaser.Scene {
     const cw = 600;
     const ch = 200;
     const y = H - this.insets.bottom - 100 - ch / 2;
-    const bg = panelBox(this, 0, 0, cw, ch);
+    // The card takes its own taps, so none reach the locations under it.
+    const bg = panelBox(this, 0, 0, cw, ch).setInteractive();
     const title = this.add.text(-cw / 2 + 24, -ch / 2 + 18, trial.title, {
       fontFamily: FONT_READ,
       fontSize: '28px',

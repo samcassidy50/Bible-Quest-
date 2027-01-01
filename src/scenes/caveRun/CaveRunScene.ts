@@ -6,7 +6,7 @@ import type { DebugParams } from '../../core/debugParams';
 import { READING_SPEEDS, recordTrialWin } from '../../core/progress/progress';
 import { autoSetOnTrialWin } from '../../core/progress/runes';
 import { hapticTap } from '../../services/haptics';
-import { createNarration, type Narration } from '../../services/narration';
+import { createNarration, lineClip, type Narration } from '../../services/narration';
 import { progress } from '../../services/progress';
 import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/safeArea';
 import { sfx } from '../../services/sfx';
@@ -204,7 +204,7 @@ export class CaveRunScene extends Phaser.Scene {
     this.card = new CaveCard(this, this.insets.top + 76, q, (i) => this.answer(i));
     void this.card.slideIn().then(() => this.sync());
     this.voice?.stop();
-    void this.voice?.speak(q.prompt);
+    void this.voice?.speak(q.spoken, lineClip(q.spoken));
     if (this.debug.autoAnswer) {
       const pick =
         this.debug.autoAnswer === 'correct'

@@ -8,6 +8,11 @@ describe('trackForScene', () => {
     expect(trackForScene('intro')).toBe('intro');
   });
 
+  it('keeps the title music while a new player picks and names their hero', () => {
+    expect(trackForScene('heroSelect')).toBe('title');
+    expect(trackForScene('heroName')).toBe('title');
+  });
+
   it('is silent while reading and fighting', () => {
     expect(trackForScene('scripture')).toBeNull();
     expect(trackForScene('battle')).toBeNull();

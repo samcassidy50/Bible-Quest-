@@ -4,7 +4,10 @@
                                               skips poses already drawn)
 
 Each pose is a frame of the foe's own game sheet, blown up to 1024px, with only its face and inner
-light changed, so it lines up with the sheet it came from. build_heavy.py turns the poses into
+light changed, so it lines up with the sheet it came from. The foes that charge head down (CHARGERS in
+charge_poses.py) need only one, `glow`, their big idle drawing lit up: build_heavy.py poses it in code.
+For those, run render, build_heavy.py, then render and build_heavy.py again: the struck face is drawn on
+the posed charge that the first build saves. build_heavy.py turns the poses into
 src/assets/foes/<name>-heavy.webp. Work files are in art/foe-wip/<name>-heavy/ (WIP=<dir> puts them
 elsewhere): src-<pose>.png, <pose>.png. Delete a pose to draw it again, with SEED=<n>."""
 import os
@@ -18,13 +21,13 @@ ROOT = Path(__file__).resolve().parents[3]
 WIP = Path(os.environ.get("WIP", ROOT / "art/foe-wip"))
 GREY, PINK = (180, 179, 182), (206, 140, 186)
 
-ROCK = "the gaps between its stone blocks glow with bright molten orange light from inside, its eye blazes bright orange-yellow, its brow is pressed down in anger, and its horn glows hot orange at the tip"
+ROCK = "every stone block of its back and sides, from top to bottom, has a big bright patch of glowing yellow-orange molten lava in its middle, its round knee stones have small glowing orange spots, its eye blazes bright orange-yellow, its brow is pressed down in anger, and its whole horn is red-hot, glowing bright orange and yellow, with no flames on it"
 WATER = "its eyes blaze bright glowing yellow-white, its brows press down in rage, its dark mouth is open wide in a roar, bright glowing turquoise light swirls through the water from inside, and its foam is brilliant white"
 SCARAB = "the seams between the golden kernels of its shell glow bright orange-gold from inside, and its eye blazes bright yellow in anger"
 
-# name -> (background, what it is, {pose: (sheet row, frame, what to change)})
+# name -> (background, what it is, {pose: (sheet row, frame, what to change), or for `glow` just what to change})
 FOES = {
-    "rock-rhino": (PINK, "rhinoceros made of grey stone blocks", {"charge": (1, 2, ROCK), "run1": (1, 3, ROCK), "run2": (1, 4, ROCK), "hit": (1, 5, ROCK)}),
+    "rock-rhino": (PINK, "rhinoceros made of grey stone blocks", {"glow": ROCK}),
     "wave": (GREY, "small ocean wave monster made of blue water", {"charge": (1, 2, WATER), "mid": (1, 3, WATER), "roar": (1, 4, WATER)}),
     "deluge": (GREY, "giant ocean wave monster made of blue water", {"charge": (1, 2, WATER), "mid": (1, 3, WATER), "roar": (1, 4, WATER)}),
     "whirlwind": (PINK, "dark blue-purple tornado monster with a storm cloud on top", {
@@ -54,7 +57,7 @@ FOES = {
     "shade-wisp": (GREY, "dark purple shadow spirit monster", {
         "charge": (0, 0, "its eyes blaze bright white-violet, bright violet light glows inside its chest and in its hands, and glowing violet streaks run through its dark body"),
         "roar": (1, 5, "its eyes blaze bright white-violet, its mouth is wide open in a roar with a violet glow inside, and glowing violet streaks run through its dark body")}),
-    "grain-scarab": (GREY, "big golden beetle monster", {"charge": (1, 2, SCARAB), "run1": (1, 3, SCARAB), "run2": (1, 4, SCARAB), "hit": (1, 5, SCARAB)}),
+    "grain-scarab": (GREY, "big golden beetle monster", {"glow": SCARAB}),
     "viper": (GREY, "coiled green cobra monster with a golden belly", {
         "charge": (0, 0, "its eye blazes bright glowing red-orange, its mouth is closed in a tight snarl with fangs showing, and its dark red bands glow bright ember-red from inside"),
         "roar": (1, 4, "its eye blazes bright glowing red-orange, its mouth is open very wide with long fangs, and its dark red bands glow bright ember-red from inside")}),
@@ -127,14 +130,22 @@ def draw(d, src, pose, text):
 def render(name):
     d = WIP / f"{name}-heavy"
     d.mkdir(parents=True, exist_ok=True)
-    for pose, (row, frame, change) in FOES[name][2].items() if name in FOES else ():
+    for pose, how in FOES[name][2].items() if name in FOES else ():
         if (d / f"{pose}.png").exists():
             continue
+        if pose == "glow":
+            draw(d, ROOT / f"art/foe-wip/{name}-qwen/idle-0.png", pose, prompt(name, how))
+            continue
+        row, frame, change = how
         src = d / f"src-{pose}.png"
         source(name, row, frame, src)
         draw(d, src, pose, prompt(name, change))
     if not (d / "hurt.png").exists():
         charged = d / ("charge.png" if name in FOES else "charge/idle-0.png")
+        if "glow" in FOES.get(name, (0, 0, ()))[2]:
+            charged = d / "src-hurt.png"
+            if not charged.exists():
+                return print(f"{name}: run build_heavy.py, then render again for its struck face", flush=True)
         draw(d, charged, "hurt", prompt(name, HURT[name] + ". Keep all of its glowing light exactly as it is"))
 
 

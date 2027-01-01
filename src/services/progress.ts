@@ -7,7 +7,7 @@ import { updateTestState } from './testHooks';
 const KEY = 'bible-quest-save';
 
 /** Where saves live: native key-value storage on phones, localStorage on the web. */
-interface Storage {
+export interface Storage {
   get(): Promise<string | null>;
   set(value: string): Promise<void>;
 }
@@ -45,17 +45,21 @@ const webStorage: Storage = {
  * it only through `progress.update(fn)` with the pure helpers in core/progress — every update is
  * written to storage straight away.
  */
-class ProgressStore {
+export class ProgressStore {
   private data: SaveData = newSave();
-  private storage: Storage = Capacitor.isNativePlatform() ? nativeStorage : webStorage;
   private writing: Promise<void> = Promise.resolve();
+
+  constructor(
+    private readonly storage: Storage = Capacitor.isNativePlatform() ? nativeStorage : webStorage,
+  ) {}
 
   get save(): SaveData {
     return this.data;
   }
 
+  /** Never throws: with storage that can't be read, the game starts from a fresh save. */
   async load(): Promise<void> {
-    this.data = loadSave(await this.storage.get());
+    this.data = loadSave(await this.storage.get().catch(() => null));
     this.applySideEffects();
   }
 
@@ -63,7 +67,9 @@ class ProgressStore {
     this.data = fn(this.data);
     this.applySideEffects();
     const json = JSON.stringify(this.data);
-    this.writing = this.writing.then(() => this.storage.set(json));
+    // A write that fails is dropped, never the ones after it: each holds the whole save, so the
+    // next one that works stores everything.
+    this.writing = this.writing.then(() => this.storage.set(json)).catch(() => undefined);
     return this.data;
   }
 

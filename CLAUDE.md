@@ -154,6 +154,20 @@ When creating or editing a skill (`SKILL.md`), follow Anthropic's authoring guid
 - Forward slashes in paths. Commands must run as written from the repo root (on this Windows PC `python`, not `python3`).
 - Try a new skill on a real task before calling it done, and say if you did not.
 
+## Agent skills
+
+### Issue tracker
+
+Tickets are markdown files in `.scratch/<feature>/issues/`; specs are in `docs/specs/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Workflow
 
 - Commit directly to `main` once all checks pass, then push (solo project, no PRs for now).

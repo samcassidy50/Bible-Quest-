@@ -533,6 +533,16 @@ export function newlyRevealed(save: SaveData, unlockAll = false, built?: IsBuilt
 }
 
 /**
+ * The newly revealed locations to animate: a single one, or every path of one fork (however many
+ * part there). Bigger jumps, like `unlockAll`, just appear.
+ */
+export function revealsToAnimate(fresh: readonly string[]): string[] {
+  const from = fresh.map((id) => byId.get(id)?.after);
+  const oneFork = from[0] !== undefined && from.every((after) => after === from[0]);
+  return fresh.length === 1 || oneFork ? [...fresh] : [];
+}
+
+/**
  * Where the hero stands on a map: at the open location furthest along its trail. When the furthest
  * open locations are the start of a choice of paths, the hero waits at the fork instead.
  */

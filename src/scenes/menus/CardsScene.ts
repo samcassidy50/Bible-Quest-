@@ -17,6 +17,7 @@ import { updateTestState } from '../../services/testHooks';
 import { COLOR } from '../battle/actionInfo';
 import { Button } from '../ui/Button';
 import { panelBox, starImage } from '../ui/pixelUi';
+import { onTap } from '../ui/tap';
 import { enableTextScroll, scrolled, scrolls, type ScrollingText } from '../ui/textScroll';
 import { FONT_READ, FONT_UI, FONT_VERSE } from '../util';
 import {
@@ -215,21 +216,21 @@ export class CardsScene extends Phaser.Scene {
       17,
       card.lit,
     );
-    this.add
+    const hit = this.add
       .rectangle(x, top + (h + PLAQUE_H + 6) / 2, CELL_W - 8, h + PLAQUE_H + 6, 0, 0)
       .setInteractive()
       // A finger going down counts as passing over, so a tap starts the movement at once.
       .on('pointerover', () => {
         if (card.lit) this.move(window, card.id, page);
-      })
-      .on('pointerup', () => {
-        if (!card.lit) return this.showHint();
-        sfx.play('uiTap');
-        // A second tap does not wait for the movement to end.
-        const again = this.opening === card.id;
-        this.opening = card.id;
-        if (again || !this.move(window, card.id, page)) this.openCard(card.id, page);
       });
+    onTap(hit, () => {
+      if (!card.lit) return this.showHint();
+      sfx.play('uiTap');
+      // A second tap does not wait for the movement to end.
+      const again = this.opening === card.id;
+      this.opening = card.id;
+      if (again || !this.move(window, card.id, page)) this.openCard(card.id, page);
+    });
     if (fresh && !this.frozen()) this.lightUp(window);
     return { x: Math.round(x), y: Math.round(top + h / 2) };
   }
