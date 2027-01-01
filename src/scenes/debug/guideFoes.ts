@@ -33,6 +33,7 @@ interface GuideFoe {
 }
 
 const ALL: readonly ExtraMove[] = ['move', 'guard', 'trick'];
+const NO_GUARD: readonly ExtraMove[] = ['move', 'trick'];
 
 export const GUIDE_FOES: Readonly<Record<string, GuideFoe>> = {
   // With moves of their own first: they are the ones to watch.
@@ -46,14 +47,16 @@ export const GUIDE_FOES: Readonly<Record<string, GuideFoe>> = {
   'hollow-pelican': { tall: 94, front: 49, extra: ALL, heavy: ['blast', WIND, 101, [-50, -64]] },
   'cling-octopus': { tall: 93, front: 47, extra: ALL },
   'dazzle-trap': { tall: 107, front: 55, extra: ALL },
-  murk: { tall: 58, front: 55, glide: true },
-  shiverling: { tall: 71, front: 31, heavy: ['leap', VIOLET, 150] },
+  'brick-golem': { tall: 97, front: 43, extra: ALL, heavy: ['blast', EMBER, 103, [-20, -30]] },
+  murk: { tall: 58, front: 55, glide: true, extra: NO_GUARD },
+  shiverling: { tall: 71, front: 31, extra: NO_GUARD, heavy: ['leap', VIOLET, 150] },
   'babble-imp': { tall: 83, front: 50 },
   'lonely-blanket': { tall: 84, front: 38, glide: true },
   'creeping-dark': {
     tall: 95,
     front: 41,
     glide: true,
+    extra: NO_GUARD,
     heavy: ['blast', VIOLET, 110, [-26, -50]],
   },
   'puffer-toad': { tall: 67, front: 34, heavy: ['gale', GOLD, 121, [-38, -71]] },

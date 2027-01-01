@@ -49,6 +49,7 @@ KINDS = {
     # New foes, still guides (docs/john-new-monsters.md, docs/new-foes-plan.md).
     'babble-imp': 'puff',
     'boiling-pot': 'rock',
+    'brick-golem': 'brick',
     'cling-octopus': 'puff',
     'creeping-dark': 'puff',
     'crowned-serpent': 'puff',
@@ -73,7 +74,7 @@ KINDS = {
     'yawning-sloth': 'puff',
 }
 # How much longer than wide each shape is.
-LONG = {'leaf': 1.9, 'feather': 2.6, 'sliver': 3.0, 'flame': 1.6, 'page': 1.3, 'rope': 2.4}
+LONG = {'leaf': 1.9, 'feather': 2.6, 'sliver': 3.0, 'flame': 1.6, 'page': 1.3, 'rope': 2.4, 'brick': 1.7}
 SS = 3  # drawn this many times bigger, then reduced
 
 
@@ -117,6 +118,8 @@ def outline_of(kind: str, r: float, rng: random.Random) -> Image.Image:
         disc(w * 0.7, 0, h * 0.75)
     elif kind == 'sliver':
         shape([(-w, -h * 0.75), (w * 0.9, -h), (w, h * 0.8), (-w * 0.92, h)])
+    elif kind == 'brick':
+        shape([(-w, -h * 0.92), (w * 0.96, -h), (w, h * 0.94), (-w * 0.95, h)])
     elif kind == 'page':
         shape([(-w, -h * 0.9), (w * 0.55, -h), (w, -h * 0.5), (w * 0.92, h), (-w * 0.95, h * 0.85)])
     elif kind == 'ring':

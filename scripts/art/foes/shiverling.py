@@ -520,3 +520,67 @@ def heavy(state: str, f: int) -> Image.Image:
     c.outline()
     im = c.image(208, 40, 64)
     return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ── Moves of its own ───────────────────────────────────────────────────────────────────────────
+
+
+def move(f: int) -> Image.Image:
+    """It creeps along on tiptoe with its hands at its mouth, knees knocking, and has to look behind it."""
+    c = Canvas()
+    t = f / 8
+
+    def step(q: float) -> tuple[Pt, float]:  # back along the ground, then a high, careful step
+        q %= 1.0
+        if q < 0.5:
+            return (lerp(-9, 9, q * 2), 0.0), 0.25
+        k = (q - 0.5) * 2
+        return (lerp(9, -9, k), -11 * math.sin(k * math.pi)), -0.35 * math.sin(k * math.pi)
+
+    (fx, fy), ft = step(t)
+    (nx, ny), nt = step(t + 0.5)
+    bob = abs(math.sin(t * math.tau))  # up as the feet pass, down as each one lands
+    p = 0.12 + 0.12 * bob
+    shake = 1 if f % 2 else -1
+    paint(c, **puffed(
+        p, shake * 0.7, hip=(66, 106 - 3 * bob), neck=(62 + shake * 0.7, 95 - 4 * bob), ang=0.08,
+        feet=((62 + fx, 119 + fy), (72 + nx, 119 + ny)), toes=(ft, nt), knees=(-1.0, -1.0), shiver=f,
+        look=((-0.9, 0.1), (-0.9, 0.2), (-0.9, 0.0), (-0.6, 0.0), (0.9, 0.0), (0.95, 0.1), (0.9, 0.1), (-0.4, 0.1))[f], big=1.08 if 4 <= f <= 6 else 1.0,
+        ears=(-0.5 + 0.12 * shake, 0.9 - 0.12 * shake), stick=(88 + 4 * math.sin(t * math.tau), 116 - 3 * bob),
+    ))
+    c.erase([q for q in c.px if q[1] >= GY])
+    c.outline()
+    return c.image()
+
+
+def trick(f: int) -> Image.Image:
+    """It shuts its eyes and slaps wildly with both hands; one of them is bound to hit something."""
+    c = Canvas()
+    if f == 0:  # don't come any closer!
+        paint(c, **puffed(0.3, 4, hands=((40, 84), (52, 100)), point=(1.0, 0.8), look=(-0.9, 0), big=1.08, shiver=0))
+    elif f == 1:  # eyes shut, both hands up
+        paint(c, **puffed(0.4, 7, ang=-0.15, eyes='shut', hands=((50, 62), (104, 72)), point=(1.3, 2.2), elbows=(-1, 1), spread=0.6, mouth='wobble', shiver=1))
+    else:
+        # Round and round go the arms, one down while the other is up, the whole puppet running at the hero.
+        high, mid, low = ((30, 56), 0.9), ((15, 80), 0.1), ((22, 103), -0.5)
+        far, near = ((high, ((92, 62), 1.9)), (mid, ((88, 48), 1.6)), (low, ((13, 82), 0.1)), (high, low), (((40, 100), -0.2), ((60, 104), 0.0)), (((50, 100), 0.7), ((62, 102), 0.7)))[f - 2]
+        x = (2, -3, -7, -6, -2, 0)[f - 2]
+        wild = f < 6
+        paint(c, **puffed(
+            0.35 if wild else 0.1, x, hip=(70 + x * 0.4, 106), neck=(62 + x, 93 if wild else 97), bow=-4 if wild else 0, ang=(0.1, 0.16, 0.24, 0.18, 0.05, 0.0)[f - 2],
+            eyes='shut' if wild else 'wide', mouth='roar' if wild else 'wobble', gape=(2, 4, 6, 4, 0, 0)[f - 2], bristle=0.8 if wild else 0.1,
+            hands=(far[0], near[0]), point=(far[1], near[1]), elbows=((-1, 1), (-1, -1), (1, -1), (-1, 1), (1, 1), (1, -1))[f - 2], spread=0.65 if wild else 0.3, grip=1.1 if wild else 1.0,
+            ears=((0.5, 1.2), (0.9, 1.0), (0.6, 1.3), (0.9, 1.1), (-0.5, 1.0), (-0.5, 0.95))[f - 2], flop=(0.3, 0.3) if wild else (-1.0, 1.0),
+            look=(-0.7, 0.3) if f == 6 else (0.7, 0.1), big=1.1 if f == 6 else 1.0, shiver=f,
+            feet=((58 + x, 119 - (4 if f % 2 and wild else 0)), (76 + x * 0.5, 119 - (0 if f % 2 or not wild else 4))), stick=(94 + x * 0.5, 118),
+        ))
+        if f == 4:  # slap!
+            for a in (2.2, 2.9, 3.6):
+                r0, r1 = 10, 15
+                c.put(line((14 + math.cos(a) * r0, 80 - math.sin(a) * r0), (14 + math.cos(a) * r1, 80 - math.sin(a) * r1)), GLOW[1], EDGE)
+    c.erase([q for q in c.px if q[1] >= GY])
+    c.outline()
+    return c.image()
+
+
+EXTRAS = {'move': move, 'trick': trick}

@@ -492,3 +492,66 @@ def heavy(state: str, f: int) -> Image.Image:
                 c.put([q], STAR[1])
     im = c.image(208, 40, 64)
     return flash(im, 0.55) if state == 'hurt' and f == 0 else im
+
+
+# ── Moves of its own ───────────────────────────────────────────────────────────────────────────
+
+REACH: Pose = (  # its foot runs out ahead along the ground and the crest stoops after it
+    [(70, 120, 46), (72, 112, 33), (77, 99, 23), (75, 81, 20), (60, 64, 18.5), (41, 61, 12.5), (28, 73, 7.5), (31, 86, 2)],
+    [(58, 82, 4.8, 3.8, 2.2), (73, 80, 6.2, 4.6, -2.4)],
+)
+DRAWN: Pose = (  # then it pours itself up over that foot
+    [(69, 120, 32), (71, 110, 25), (77, 93, 20.5), (78, 70, 19), (67, 48, 17.5), (48, 42, 12.5), (34, 53, 7.6), (37, 66, 2)],
+    [(64, 67, 4.9, 4.5, 2.1), (78, 65, 6.3, 5.3, -2.5)],
+)
+LOW: Pose = (  # sunk down over the arm it sends out
+    [(84, 120, 34), (84, 112, 27), (87, 101, 22), (85, 85, 20.5), (73, 69, 19), (54, 66, 13), (41, 78, 7.8), (45, 90, 2)],
+    [(69, 86, 4.8, 3.2, 2.6), (84, 84, 6.2, 3.8, -2.8)],
+)
+
+
+def move(f: int) -> Image.Image:
+    """It creeps: the foot spreads out ahead over the ground, and the rest of it flows up after."""
+    c = Canvas()
+    t = f / 8
+    k = 0.5 - 0.5 * math.cos(t * math.tau)
+    pose = blend(DRAWN, REACH, k)
+    dx = 5 * math.sin(t * math.tau)  # drawn up it slides ahead; spread out it holds the ground
+    pose = ([(x - dx * (0.3 + 0.7 * i / 7), y, r) for i, (x, y, r) in enumerate(pose[0])], [(x - dx * 0.6, *e) for x, *e in pose[1]])
+    paint(c, sway(pose, t, 0.5), t, wild=0.4 * k, trail=0.28, reach=-2 - 6 * (1 - k))
+    c.outline()
+    return c.image()
+
+
+def lash(c: Canvas, pts: list) -> None:
+    """A long arm of dark along the ground, lit along its top like the rest of it."""
+    surf = {p: v for p, v in tube(pts, 8).items() if p[1] <= GROUND}
+    c.solid(surf, T, EDGE, bands=(-0.2, 0.2, 0.62, 0.9), seam=T[0])
+
+
+def trick(f: int) -> Image.Image:
+    """It sends a long arm of dark creeping out along the ground, which snatches at the hero's feet."""
+    c = Canvas()
+    k = (0.45, 1.0, 1.0, 1.0, 0.9, 0.8, 0.5, 0.2)[f]
+    pose = blend(REST, LOW, k)
+    def body() -> None:
+        paint(c, sway(pose, f / 8, 0.3), f / 8, wild=(0, 0.1, 0.2, 0.4, 0.5, 0.3, 0.1, 0)[f], trail=(0, 0.2, 0.3, 0, -0.25, -0.1, 0, 0)[f], reach=(0, -6, -8, -8, -8, -8, -5, -1)[f])
+
+    arm = (
+        None,
+        [(84, 116, 7), (66, 115, 7), (50, 116, 5), (40, 113, 3), (38, 107, 1.3)],
+        [(84, 116, 8), (62, 114, 8), (42, 116, 6.5), (28, 115, 4.5), (20, 109, 3), (22, 103, 1.3)],
+        [(84, 116, 8), (60, 113, 8.5), (38, 115, 7.5), (20, 112, 6), (10, 99, 4.8), (12, 86, 3.4), (20, 82, 1.4)],  # it rears up
+        [(84, 116, 8), (60, 112, 9), (38, 109, 8.5), (20, 98, 7.5), (7, 101, 6), (5, 112, 4.4), (14, 115, 2.8), (19, 110, 1.3)],  # and snatches
+        [(84, 116, 8), (62, 114, 8.5), (42, 112, 8), (26, 106, 7), (14, 108, 5.4), (13, 115, 3.6), (21, 115, 1.6)],
+        [(84, 116, 7), (66, 115, 7.5), (50, 114, 6.5), (37, 113, 4.6), (30, 115, 2.4), (33, 117, 1.2)],
+        None,
+    )[f]
+    if arm:
+        lash(c, arm)  # from behind its foot
+    body()
+    c.outline()
+    return c.image()
+
+
+EXTRAS = {'move': move, 'trick': trick}

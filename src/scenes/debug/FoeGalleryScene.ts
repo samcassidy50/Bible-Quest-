@@ -139,7 +139,11 @@ export class FoeGalleryScene extends Phaser.Scene {
           size: 1,
           sprite: sprites[first + i],
         })),
-        note: (i) => (GUIDE_FOES[names[i]!]!.extra ? 'Own walk, guard and trick' : ''),
+        note: (i) => {
+          const extra = GUIDE_FOES[names[i]!]!.extra;
+          if (!extra) return '';
+          return extra.includes('guard') ? 'Own walk, guard and trick' : 'Own walk and trick';
+        },
       };
     });
   }

@@ -142,6 +142,26 @@ Status: **painted in code; guides approved by the user on 2027-01-01**, like bat
 - **Cling Octopus:** Holding on too tight: a pouting octopus that hugs odds and ends in every arm and will not let go. 11 fights: Tight Grip (`gen-139`), Clinging Fear (`gen-140`, boss), Holding Back (`gen-144`), Selfish Pull (`gen-148`, boss), Stingy Grip (`gen-151`), Clinging Home (`gen-153`, boss), Mine-Mine Magpie (`jhn-014`), Clutching Shadow (`jhn-038`, boss), Snatch-Claw (`jhn-054`, boss), Hold-It-Back (`jhn-062`), Clenched-Tight (`jhn-064`, boss).
 - **Dazzle Trap:** Temptation: a plant with a glittering golden bait over a wide, leafy snapping trap. 6 fights: Clinging Lure (`gen-125`, boss), Sly Temptation (`gen-125`), Gleaming Trap (`gen-145`), Look-at-Me Flame (`jhn-002`), Show-Me-More (`jhn-031`), Show-Off Sprite (`jhn-035`).
 
+## Batch 7: Babel's boss, and more moves (2027-01-01)
+
+Status: **painted in code as DRAFTS; waiting for the user to approve the guides.** Nothing changes in the game yet.
+
+- **Brick Golem** (`brick-golem`): the pride of Babel: a half-built brick tower with tar for mortar (Gen 11:3), window
+  eyes, a kiln for a mouth and a pennant on its unfinished top. It would take the place of the rhino picture for Pride
+  Brute (`gen-031`, boss). Attack: slams both brick fists down. Move: a rocking stomp. Guard: sinks into itself behind
+  its fists. Trick: topples its top storey onto the hero. Heavy attack: stokes the kiln until the tar glows, then blasts
+  the fire out (`blast`). It bursts into bricks.
+- **Moves and tricks for three guides that had none** (no guard yet):
+
+| Foe           | Move                                                      | Trick                                                     |
+| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| Murk          | Its layers of fog slide out ahead in turn, and catch up   | Flicks one long curl of fog, then forgets why             |
+| Shiverling    | Creeps on tiptoe, hands at its mouth, looking behind it   | Shuts its eyes and slaps wildly with both hands           |
+| Creeping Dark | Its foot spreads ahead, and the rest of it flows up after | Sends a long arm of dark along the ground, which snatches |
+
+Eleven approved guides still have no moves of their own: Babble Imp, Lonely Blanket, Puffer Toad, Tangled Knot, Slump,
+Slammed Door, Lamp Moth, Stubborn Mule, Painted Mask, Crowned Serpent and Many-Eyed Cloud.
+
 ## How to build it
 
 Work in batches of two or three foes, one commit each.

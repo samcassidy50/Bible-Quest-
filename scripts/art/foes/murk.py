@@ -119,8 +119,8 @@ def eye(c: Canvas, x: float, y: float, r: float, look: Pt = (0, 0), lid: float =
         c.put(fine(p for p in whole if cut <= p[1] < cut + 1), PUPIL)
 
 
-def bank(c: Canvas, t: float, eyes: list[Eye], dx: float = 0.0, lift: float = 1.0, squeeze: float = 0.0) -> None:
-    """The bank of fog at rest. `lift` raises it, `squeeze` draws its ends in."""
+def bank(c: Canvas, t: float, eyes: list[Eye], dx: float = 0.0, lift: float = 1.0, squeeze: float = 0.0, arm=None) -> None:
+    """The bank of fog at rest. `lift` raises it, `squeeze` draws its ends in, `arm(c)` paints something behind its front layer."""
     a, b = math.sin(t * math.tau), math.cos(t * math.tau)
     q = squeeze
 
@@ -134,6 +134,8 @@ def bank(c: Canvas, t: float, eyes: list[Eye], dx: float = 0.0, lift: float = 1.
         eye(c, x, ey, r, **how)
     wind(c, band(17 + dx - 2.5 * a + q, 99 + dx + 2 * a - q, y(75.5), 7.5, t, 1, 0.0, -3), MID)
     wind(c, band(12 + dx + 2 * a + q, 110 + dx * 0.6 - 2 * b - q, y(106), 7, t, -1, 0.35, 1), MID, 0.9)
+    if arm:
+        arm(c)
     wind(c, band(5 + dx + 1.5 * b + q, 122 + dx * 0.3 + a - q, 113.5, 8, t, 1, 0.6, 0), FRONT)
 
 
@@ -260,3 +262,68 @@ def hurt(c: Canvas, f: int) -> None:
         bank(c, 0.6, [(42, 91, 7.6, sq), (68, 89.5, 9, rsq)], 5, 1.06, 3)
     else:
         bank(c, 0.85, [(38, 93, 7.4, dict(look=(0.5, 0.3), lid=0.6)), (64, 91.5, 8.8, dict(look=(-0.5, 0.3), lid=0.8))], 2, 1.0)
+
+
+# ── Moves of its own ───────────────────────────────────────────────────────────────────────────
+
+
+def move(f: int) -> Image.Image:
+    """It rolls along: each layer in turn slides out ahead, and the one under it catches up."""
+    c = Canvas()
+    t = f / 8
+
+    def go(ph: float) -> float:  # how far ahead this layer is; the top leads
+        return -6.5 * math.sin((t - ph) * math.tau)
+
+    up = 2.5 * math.cos((t - 0.1) * math.tau)
+    wind(c, band(37 + go(0.05), 117 + go(0.2) * 0.6, 73 - up, 9, t, 1, 0.2, 5, 2), BACK, 0.9)
+    wind(c, band(52 + go(0.2), 120 + go(0.35) * 0.4, 94 - up * 0.5, 12, t, 1, 0.5, 3), BACK, 0)
+    x = 54 + go(0.14)
+    hollow(c, x, 93 - up * 0.6, 35, 17)
+    lids = (0.7, 0.7, 0.75, 0.8, 0.85, 0.85, 0.8, 0.75)[f]
+    for dx, y, r, ph in ((-17, 93, 7.6, 0.0), (9, 91.5, 9.2, 0.12)):
+        eye(c, x + dx, y - up * 0.6 + 1.2 * math.sin((t + ph) * math.tau), r, look=(-0.7, 0.25 * math.cos((t + ph) * math.tau)), lid=lids)
+    wind(c, band(19 + go(0.0), 100 + go(0.15), 75.5 - up, 7.5, t, 1, 0.0, -3, 3 + up), MID)
+    wind(c, band(16 + go(0.28), 111 + go(0.4) * 0.6, 106, 7, t, 1, 0.35, 1), MID, 0.9)
+    wind(c, band(10 + go(0.42), 121 + go(0.55) * 0.3, 113.5, 8, t, 1, 0.6, 0), FRONT)
+    c.outline()
+    return c.image()
+
+
+def tongue(c: Canvas, pts: list, t: float) -> None:
+    """A long curl of fog reaching out of the bank: (x, y, radius) from its root to its tip."""
+    wind(c, [(x, y, r * (1 + 0.07 * math.sin(i * 1.7 - t * math.tau))) for i, (x, y, r) in enumerate(pts)], FRONT, 0)
+
+
+def trick(f: int) -> Image.Image:
+    """It draws back and flicks one long curl of fog over the hero's head, then forgets why."""
+    c = Canvas()
+    t = f / 8
+    back = (4, 11, 15, 13, 10, 10, 7, 3)[f]
+    lift = (0.96, 1.0, 1.08, 1.04, 0.94, 0.94, 0.95, 0.98)[f]
+    squeeze = (2, 8, 11, 9, 7, 6, 3, 1)[f]
+    aim = dict(look=(-0.75, 0.0), lid=0.6)
+    hit = dict(look=(-0.75, 0.2), small=0.85)
+    left, right = (
+        (dict(look=(-0.6, -0.2), lid=0.8), dict(look=(-0.6, -0.2), lid=0.95)), (aim, aim), (aim, {**aim, 'lid': 0.5}), (hit, hit), (hit, hit),
+        (dict(look=(-0.6, 0.3), lid=0.8), dict(look=(-0.4, -0.3), lid=0.9)), (dict(look=(0.3, -0.5), lid=0.7), dict(mode='shut')),
+        (dict(look=(0.2, 0.3), lid=0.75), dict(look=(-0.2, -0.4), lid=0.85)),
+    )[f]
+    y = GROUND - 27.5 * lift
+    curl = (
+        None,
+        [(58, 110, 7), (46, 103, 7), (42, 93, 5), (48, 87, 3), (53, 90, 1.2)],
+        [(66, 109, 8), (48, 104, 8.5), (33, 90, 7.5), (32, 71, 6), (43, 60, 4.5), (53, 64, 2.8), (52, 71, 1.2)],
+        [(66, 109, 8), (47, 102, 8.5), (30, 84, 8), (22, 62, 7), (12, 50, 5), (4, 52, 2.6), (3, 58, 1.1)],
+        [(68, 109, 8), (50, 103, 8.5), (35, 92, 8), (21, 88, 8), (10, 96, 7), (7, 108, 5), (14, 113, 3), (18, 108, 1.2)],
+        [(66, 111, 8), (48, 109, 8), (32, 107, 7), (18, 111, 5), (8, 113, 2.6), (3, 109, 1.1)],
+        [(58, 112, 7), (42, 111, 6.5), (27, 111, 4.6), (16, 108, 2), (13, 104, 1)],
+        None,
+    )[f]
+    bank(c, t, [(37 + back + squeeze * 0.4, y, 7.5, left), (62 + back, y - 1.4, 9, right)], back, lift, squeeze,
+         arm=(lambda canvas: tongue(canvas, curl, t)) if curl else None)
+    c.outline()
+    return c.image()
+
+
+EXTRAS = {'move': move, 'trick': trick}
