@@ -19,6 +19,11 @@ describe('parseDebugParams', () => {
     expect(parseDebugParams('?habits=on').habitsOff).toBe(false);
   });
 
+  it('?guide= names a pixel guide, and ignores anything that is not a plain name', () => {
+    expect(parseDebugParams('?guide=dither-crab').guide).toBe('dither-crab');
+    expect(parseDebugParams('?guide=../secret').guide).toBeUndefined();
+  });
+
   it('returns safe defaults for an empty query', () => {
     expect(parseDebugParams('')).toEqual(DEFAULTS);
   });

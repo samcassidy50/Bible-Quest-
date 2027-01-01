@@ -46,3 +46,34 @@ test('a charging foe runs at the hero from its own spot, lands its blow and walk
   expect(scarab.heroHp).toBeLessThan(scarab.heroMaxHp);
   expect(errors).toEqual([]);
 });
+
+// `?guide=` changes only the picture: these fights keep the rock rhino's rules, armor included.
+const GUIDE_FIGHT =
+  '/?scene=battle&encounter=jhn-005&guide=dither-crab&seed=1&fast=1&narration=off&autoAnswer=';
+
+test('a foe with a guard puts it up against blows its armor takes, and is hurt once that breaks', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await logStates(page);
+  await page.goto(`${GUIDE_FIGHT}correct&specials=sword`); // armor needs an owned Sword
+  await waitFor(page, "s.battle && s.battle.wave === 0 && s.battle.foeAnims.includes('hurt')");
+  const anims = (await loggedState(page, "s.battle && s.battle.foeAnims.includes('hurt')"))!.battle!
+    .foeAnims;
+  expect(anims).toContain('guard');
+  expect(anims.indexOf('guard')).toBeLessThan(anims.indexOf('hurt'));
+  expect(errors).toEqual([]);
+});
+
+test('a foe with a second attack opens with its main one and mixes the other in', async ({
+  page,
+}) => {
+  await logStates(page);
+  await page.goto(`${GUIDE_FIGHT}wrong&hp=900`);
+  const trick = "s.battle && s.battle.foeAnims.includes('trick')";
+  await waitFor(page, trick, 60_000);
+  const { foeAnims } = (await loggedState(page, trick))!.battle!;
+  expect(foeAnims.indexOf('attack')).toBeGreaterThanOrEqual(0);
+  expect(foeAnims.indexOf('attack')).toBeLessThan(foeAnims.indexOf('trick'));
+});

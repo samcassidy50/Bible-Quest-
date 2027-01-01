@@ -40,7 +40,8 @@ A foe may also have moves of its own, as functions of the frame (0-7) in a dict 
 painted into art/foe-guides/<name>-extra.png, in the foe's usual cells, one row each in this order (a
 row it does not have stays empty): `move`, its own way of getting about, a loop on the spot facing
 left; `guard`, its defence: 0-2 up, 3-5 held (a loop), 6-7 down again; `trick`, a quick second
-attack, landing on frame 4. The game does not play them yet.
+attack, landing on frame 4. The game plays them from `extra` in FoeSprite.ts; watch the guides with
+`?scene=foes&guide=<name>`, after listing them in src/scenes/debug/guideFoes.ts.
 """
 
 from __future__ import annotations

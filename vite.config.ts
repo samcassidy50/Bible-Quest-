@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
-import { defineConfig, type Plugin } from 'vite';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { defineConfig, type Connect, type Plugin } from 'vite';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 /** Where the content review page (review.html) keeps proposed wording changes. */
@@ -51,10 +51,32 @@ function reviewEdits(): Plugin {
   };
 }
 
+/**
+ * Local servers only (dev, and the preview the e2e tests use): hands out the foes' pixel guides for
+ * `&guide=` (src/scenes/debug/guideFoes.ts), so that no build has to contain them.
+ */
+function guideArt(): Plugin {
+  const serve = ({ middlewares }: { middlewares: Connect.Server }): void => {
+    middlewares.use('/__guides', (req, res) => {
+      const file = /^\/([a-z0-9-]+\.png)(?:\?|$)/.exec(req.url ?? '')?.[1];
+      const path = file && resolve(__dirname, 'art/foe-guides', file);
+      if (!path || !existsSync(path)) {
+        res.statusCode = 404;
+        res.end();
+        return;
+      }
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.end(readFileSync(path));
+    });
+  };
+  return { name: 'guide-art', configureServer: serve, configurePreviewServer: serve };
+}
+
 export default defineConfig({
   // Relative base so the build works inside Capacitor's native WebView.
   base: './',
-  plugins: [reviewEdits()],
+  plugins: [reviewEdits(), guideArt()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 2000, // Phaser is ~1.5 MB; it's bundled locally, not downloaded.

@@ -21,6 +21,8 @@ test('the gallery buttons pick one animation for every foe, and a tap on them ke
     'hurt',
     'death',
     'heavy',
+    'guard',
+    'trick',
   ]);
 
   // Tap the Attack button: every foe attacks on repeat, and the passage stays.
@@ -31,7 +33,7 @@ test('the gallery buttons pick one animation for every foe, and a tap on them ke
   await waitFor(page, "s.foeGallery.playing.every((p) => p === 'attack')");
   expect((await state(page)).foeGallery!.encounter).toBe('gen-129');
 
-  // Keys 1–7 pick too; the mode carries over to the next passage.
+  // Keys 1–9 pick too; the mode carries over to the next passage.
   await page.keyboard.press('3');
   await waitFor(
     page,
@@ -42,5 +44,20 @@ test('the gallery buttons pick one animation for every foe, and a tap on them ke
   expect((await state(page)).foeGallery!.mode).toBe('move');
   await page.keyboard.press('5');
   await waitFor(page, "s.foeGallery.playing.every((p) => p === 'hurt')");
+  expect(errors).toEqual([]);
+});
+
+test('the pixel guides page through the gallery with their own guard and second attack', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?scene=foes&guide=dither-crab');
+  await waitFor(page, "s.scene === 'foes' && s.foeGallery");
+  expect((await state(page)).foeGallery!.foes).toContain('guide-dither-crab');
+  await page.keyboard.press('8');
+  await waitFor(page, "s.foeGallery.playing.every((p) => p === 'guard')");
+  await page.keyboard.press('9');
+  await waitFor(page, "s.foeGallery.playing.every((p) => p === 'trick')");
   expect(errors).toEqual([]);
 });

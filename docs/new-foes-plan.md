@@ -110,13 +110,18 @@ Painted Mask (`fibber-mask`) are in `docs/john-new-monsters.md`.
 
 ### Extra moves
 
-`scripts/art/paint_foes.py` paints a foe's extra moves into a third sheet, `<name>-extra.png`. **The game does not play
-them yet.** What they could be for:
+`scripts/art/paint_foes.py` paints a foe's extra moves into a third sheet, `<name>-extra.png`. **The game can play them
+since 2027-01-01** (`extra` in `FoeSprite.ts`, rules in `src/core/anim/foeMoves.ts`), once a foe with its smooth art is
+in it. No number changes:
 
-- **Move** replaces the bouncing idle that every foe walks with now.
-- **Guard** shows armor (and thorns) at work: the foe puts it up when an ordinary hit lands on its armor bar. It adds
-  no new rule.
-- **Trick** is a second look for an ordinary hit, so that one foe does not repeat itself. It does the same damage.
+- **Move** replaces the bouncing idle that other foes walk with.
+- **Guard** shows armor at work: the foe puts it up when its armor takes the whole blow, so only a foe with armor ever
+  uses it. Which of these get armor is still to be decided with the fights.
+- **Trick** is a second look for an ordinary hit, for the same damage. The first hit is always the main attack, and the
+  trick never comes twice running.
+
+Watch the pixel guides move with `npm run dev`: `?scene=foes&guide=all`, or in a fight with
+`?scene=battle&encounter=jhn-005&specials=sword&guide=dither-crab` (any passage; the fight keeps its own foe's rules).
 
 ## Batch 6: shared by Genesis and John (2027-01-01)
 

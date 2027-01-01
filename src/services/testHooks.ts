@@ -223,7 +223,7 @@ export interface TestState {
     /** Foes on screen whose art is still an AI draft (tagged DRAFT). */
     drafts: string[];
     /** Which button is picked: the whole loop, or one animation on repeat. */
-    mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death';
+    mode: 'loop' | 'idle' | 'move' | 'attack' | 'heavy' | 'hurt' | 'death' | 'guard' | 'trick';
     /** What each foe on screen is playing now (null until it starts). */
     playing: (string | null)[];
     /** The mode buttons' centres, as fractions of the screen's width and height. */
