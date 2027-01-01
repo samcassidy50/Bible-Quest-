@@ -92,7 +92,8 @@ CAST: dict[str, dict] = {
     # John. Jesus is never here: He is never drawn.
     # Short wild hair and a pale camel-hair cloak, so that nobody takes him for Jesus.
     'baptist': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['7a4a26', '8a5a32'], cloak=['d8b070', 'c49a58', 'e4c088'], sash='3a2418'),
-    'peter': dict(skin='b9774a', shade='a9683f', hair=['6b3f26', '7a4a2e'], beard=['6b3f26', '7a4a2e'], robe=['2b6fc2', '3d8ad6'], sash='f0dca8'),
+    # Grey, as old paintings show him, so that nobody takes him for Jesus.
+    'peter': dict(skin='b9774a', shade='a9683f', hair=GREY, beard=['dfdcd6', 'c9c4bd'], robe=['2b6fc2', '3d8ad6'], sash='f0dca8'),
     'andrew': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['3f8a4a', '4f9a5a'], sash='e8c878'),
     'john': dict(skin='c98757', shade='b97749', hair=['7a4a26', '8f5a2e'], robe=['c23a3a', 'd04a46'], sash='f0dca8'),
     'james': dict(skin='b9774a', shade='a9683f', hair=BROWN, beard=BROWN, robe=['c8762c', 'd8863c'], sash='5a3320'),
@@ -113,7 +114,8 @@ CAST: dict[str, dict] = {
     'pilate': dict(skin='c98757', shade='b97749', hair=GREY, robe=['fffaf0', 'f0e8dc'], cloak=['8a2a4a', '9a3a5a'], sash='f7c04a'),
     'soldier': dict(skin='c98757', shade='b97749', hair=BROWN, robe=['b03a34', 'c04a40'], sash='8a6a3a', hat='cap', hatcol=['b8bcc8', 'a0a6b4'], collar=['b8bcc8', '8a90a0']),
     'temple-guard': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, beard=BLACK, robe=['4a5a6a', '5a6a7a'], sash='c8a060', hat='cap', hatcol=['8a6a3a', '9a7a4a']),
-    'blind-man': dict(skin='9a5f3a', shade='8a5230', hair=BROWN, beard=BROWN, robe=['a89878', 'b8a888'], sash='6a5a44'),
+    # A young man with no beard, so that nobody takes him for Jesus.
+    'blind-man': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, robe=['a89878', 'b8a888'], sash='6a5a44'),
     'lame-man': dict(skin='b9774a', shade='a9683f', hair=GREY, beard=['a8a29a', 'b9b3ac'], robe=['7a8a9a', '8a9aaa'], sash='5a4a3a'),
     'official': dict(skin='b9774a', shade='a9683f', hair=BLACK, beard=BLACK, robe=['2f7a6a', '3f8a7a'], cloak=['c88a30', 'b87a28'], sash='f7c04a', hat='cap', hatcol=['c88a30', 'd89a40']),
     'servant': dict(skin='c98757', shade='b97749', hair=BROWN, robe=['e0d4b8', 'd0c2a2'], sash='8a5a2e'),
