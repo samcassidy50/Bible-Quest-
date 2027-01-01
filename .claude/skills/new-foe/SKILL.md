@@ -30,6 +30,8 @@ The user approves the **proposal** (concept + painted preview) before any redraw
    `flash` on hurt frame 0, and a hurt frame 2 that winces with the whole foe in view. Do not paint a death: every foe shares
    one (it bursts into bits of what it is made of). Name its bits in `KINDS` in
    `scripts/art/burst_death.py` and the painter adds the row.
+   Where they suit the foe, also paint a second attack after a charging turn (`heavy`) and moves of its
+   own (`EXTRAS`: move, guard, trick); the header of `paint_foes.py` says how.
    Keep everything inside the cell and the body in one connected piece on idle/attack frames.
 3. `python scripts/art/paint_foes.py <name> --preview` writes the guide to `art/foe-guides/<name>.png`.
    **Look at** `art/foe-previews/<name>.png` yourself and fix it. Always give the name: without one the

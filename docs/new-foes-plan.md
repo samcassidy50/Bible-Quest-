@@ -85,6 +85,39 @@ each.
 | `parchclod`       | **Famine and drought.** A cracked clod of dry earth with dead grass hair.                       | crumbles and puffs dust / dust blast / breaks apart, a sprout pokes out | Famines (12, 26, 41–47), Hagar's empty water (21), Barren Field (158)  |
 | `fibber-mask`     | **Trickery.** A floating smiling mask that flips to show a frown behind it.                     | bobs, smiling / flips and strikes / cracks in two                       | Jacob arc: the stolen blessing (27), Laban's trick (29), the robe (37) |
 
+## Batch 5: shared by Genesis and John (2027-01-01)
+
+Status: **being painted in code; drafts.** Six feelings that both books still draw with weather and slime sheets. The
+swaps are drafts too; nothing changes in the game yet. Grudge Snail takes the place of `grudge-stone` above and Envy
+Chameleon that of `green-eye`: do not paint both. Murk, Babble Imp, Slump, Puffer Toad (`swellhead`), Shiverling and
+Painted Mask (`fibber-mask`) are in `docs/john-new-monsters.md`.
+
+| Foe                               | Attack                                   | Move                                                     | Guard                                                    | Trick                                         | Heavy attack                                           |
+| --------------------------------- | ---------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------ |
+| Fret Hare (`fret-hare`)           | Dashes in zigzags and kicks              | Skitters low in quick bounds                             | Dodges: springs aside and leaves a puff of loose threads | Drums its feet so fast that the ground shakes | –                                                      |
+| Grudge Snail (`grudge-snail`)     | Heaves forward and drops its heavy shell | Drags itself along, shell swaying, stones clicking       | Pulls into its shell and shuts the door                  | Flicks a stone off its pile                   | –                                                      |
+| Boiling Pot (`boiling-pot`)       | Tips and splashes scalding stew          | Hops from leg to leg, slopping over                      | Claps its lid down tight and sits                        | Pops its lid off at the hero                  | Clamps shut until it shakes, then boils over (`blast`) |
+| Yawning Sloth (`yawning-sloth`)   | Falls over on the hero, pillow first     | Drags itself along by its long arms, stopping to nod off | Rolls up behind its pillow                               | Yawns a slow, sleepy cloud                    | –                                                      |
+| Frost Hedgehog (`frost-hedgehog`) | Shakes a spray of icicles loose          | Trots along on a trail of frost                          | Curls into a ball of ice spikes                          | Breathes a puff of frost                      | Curls up and rolls at the hero (`ram`)                 |
+| Envy Chameleon (`envy-chameleon`) | Shoots out its long, sticky tongue       | Rocks to and fro with each careful step                  | Changes colour and almost disappears                     | Whips round with its curled tail              | –                                                      |
+
+- **Fret Hare:** Worry and rush: a skinny, frazzled hare made of wound, fraying thread, all ears and wide eyes. 9 fights: Anxious Road (`gen-142`), Nervous Stammer (`gen-143`), Rushing Worry (`gen-150`), Run-Out Worry (`jhn-008`), What-If Wind (`jhn-021`, boss), Right-Now Rush (`jhn-035`, boss), Tick-Tock Worry (`jhn-056`), Jumpy Jitters (`jhn-075`), When-When Wisp (`jhn-080`).
+- **Grudge Snail:** Grudges, blame and old guilt: a grumpy snail dragging a shell piled up with stones it will not put down. 11 fights: Bitter Memory (`gen-136`), Old Guilt (`gen-139`), Crushing Blame (`gen-146`, boss), Old Ache (`gen-160`), Broken Promise (`gen-166`, boss), Old Grudge (`gen-168`, boss), Heavy Wrongs (`jhn-005`), Old-Me Shell (`jhn-011`, boss), Never-Forgiven (`jhn-041`, boss), Blame Cloud (`jhn-067`, boss), Hold-a-Grudge (`jhn-097`, boss).
+- **Boiling Pot:** Anger: a round clay cooking pot on three stubby legs, lid rattling, face glowing hotter and hotter. 7 fights: Anger Shade (`gen-026`, boss), Quarrel Spark (`gen-151`, boss), Boiling Anger (`jhn-023`, boss), Too-Hard Huff (`jhn-034`), Insult Spitter (`jhn-046`), No-Reason Rage (`jhn-078`), Hit-Back Fury (`jhn-085`, boss).
+- **Yawning Sloth:** Laziness and not caring: a shaggy sloth hugging a pillow, one eye open at most. 7 fights: Careless Waste (`gen-134`), Weary Feet (`gen-154`), Stay-Put Slump (`jhn-006`), Shrugging Blob (`jhn-020`), Will-Not-Look (`jhn-049`), Not-My-Job (`jhn-069`), Give-In Slump (`jhn-090`, boss).
+- **Frost Hedgehog:** Coldness and shutting people out: a round hedgehog with icicles for spines and its nose in the air. 7 fights: Frozen Fright (`gen-149`), Cold Distance (`gen-150`, boss), Numb Disbelief (`gen-152`), Not-Our-Kind (`jhn-016`, boss), Winter Whisper (`jhn-054`), Keep-Out Fence (`jhn-064`), Cold-Shoulder (`jhn-071`).
+- **Envy Chameleon:** Envy: a green chameleon whose two eyes roll separately, always fixed on what someone else has. 6 fights: Green Envy (`gen-118`), Jealous Glare (`gen-118`, boss), Jealous Glance (`gen-144`, boss), Jealous Grumble (`jhn-014`), Jealous Simmer (`jhn-063`), One-More-Look (`jhn-073`).
+
+### Extra moves
+
+`scripts/art/paint_foes.py` paints a foe's extra moves into a third sheet, `<name>-extra.png`. **The game does not play
+them yet.** What they could be for:
+
+- **Move** replaces the bouncing idle that every foe walks with now.
+- **Guard** shows armor (and thorns) at work: the foe puts it up when an ordinary hit lands on its armor bar. It adds
+  no new rule.
+- **Trick** is a second look for an ordinary hit, so that one foe does not repeat itself. It does the same damage.
+
 ## How to build it
 
 Work in batches of two or three foes, one commit each.

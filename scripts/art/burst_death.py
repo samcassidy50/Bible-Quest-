@@ -46,10 +46,15 @@ KINDS = {
     'viper': 'puff',
     'wave': 'drop',
     'whirlwind': 'puff',
-    # The Gospel of John's new foes (docs/john-new-monsters.md).
+    # New foes, still guides (docs/john-new-monsters.md, docs/new-foes-plan.md).
     'babble-imp': 'puff',
+    'boiling-pot': 'rock',
     'creeping-dark': 'puff',
     'crowned-serpent': 'puff',
+    'envy-chameleon': 'puff',
+    'fret-hare': 'rope',
+    'frost-hedgehog': 'rock',
+    'grudge-snail': 'rock',
     'lamp-moth': 'page',
     'lonely-blanket': 'page',
     'many-eyed-cloud': 'puff',
@@ -61,6 +66,7 @@ KINDS = {
     'slump': 'puff',
     'stubborn-mule': 'puff',
     'tangled-knot': 'rope',
+    'yawning-sloth': 'puff',
 }
 # How much longer than wide each shape is.
 LONG = {'leaf': 1.9, 'feather': 2.6, 'sliver': 3.0, 'flame': 1.6, 'page': 1.3, 'rope': 2.4}

@@ -35,6 +35,12 @@ art/foe-guides/<name>-heavy.png: 8 frames each of charge (0-3 gather strength, 4
 (0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent) and hurt (struck while charged, ending
 charged again), as HeavySheet in FoeSprite.ts plays them. Its cells are 80px bigger, so a painter
 working in its usual coordinates ends with `c.image(CELL + 80, 40, 64)` (128px foes: 208).
+
+A foe may also have moves of its own, as functions of the frame (0-7) in a dict named EXTRAS. They are
+painted into art/foe-guides/<name>-extra.png, in the foe's usual cells, one row each in this order (a
+row it does not have stays empty): `move`, its own way of getting about, a loop on the spot facing
+left; `guard`, its defence: 0-2 up, 3-5 held (a loop), 6-7 down again; `trick`, a quick second
+attack, landing on frame 4. The game does not play them yet.
 """
 
 from __future__ import annotations
@@ -80,6 +86,7 @@ ROWS = ('idle', 'attack', 'hurt', 'death')
 FRAMES = {'idle': 8, 'attack': 8, 'hurt': 4, 'death': 8}
 COLS = 8
 HEAVY_ROWS = ('charge', 'heavy', 'hurt')
+EXTRA_ROWS = ('move', 'guard', 'trick')
 HEAVY_ROOM = 80  # a heavy cell is this much bigger: 40px each side, 64 above, 16 below
 
 WHITE = hexc('ffffff')
@@ -2350,6 +2357,8 @@ FOES = {
 CELLS = {'chain-snarl': SNARL_CELL[0]}
 # Second sheets, for foes with a heavy attack: heavy(state, f) from their own files.
 HEAVIES: dict = {}
+# Third sheets, of extra moves: {row: paint(f)}.
+EXTRAS: dict = {}
 
 
 def load_foes() -> None:
@@ -2365,6 +2374,8 @@ def load_foes() -> None:
             CELLS[name] = module.CELL
         if hasattr(module, 'heavy'):
             HEAVIES[name] = module.heavy
+        if hasattr(module, 'EXTRAS'):
+            EXTRAS[name] = module.EXTRAS
 
 
 def bursting(paint, name: str):
@@ -2399,6 +2410,15 @@ def heavy_sheet_for(name: str) -> Image.Image:
     return sheet
 
 
+def extra_sheet_for(name: str) -> Image.Image:
+    w = CELLS.get(name, W) * foe_engine.SCALE
+    sheet = Image.new('RGBA', (w * COLS, w * len(EXTRA_ROWS)), (0, 0, 0, 0))
+    for state, paint in EXTRAS[name].items():
+        for f in range(COLS):
+            sheet.paste(paint(f), (f * w, EXTRA_ROWS.index(state) * w))
+    return sheet
+
+
 def main() -> None:
     load_foes()
     ap = argparse.ArgumentParser()
@@ -2418,6 +2438,8 @@ def main() -> None:
         sheets.append((name, sheet_for(name)))
         if name in HEAVIES:
             sheets.append((f'{name}-heavy', heavy_sheet_for(name)))
+        if name in EXTRAS:
+            sheets.append((f'{name}-extra', extra_sheet_for(name)))
     for name, sheet in sheets:
         out = out_dir / f'{name}.png'
         sheet.save(out, optimize=True)
