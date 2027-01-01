@@ -3,6 +3,11 @@
 Testers get an email with a download link for each new Android build. Currently: myunwantedmail11@gmail.com
 (change the `-Testers` default in `scripts/distribute-android.ps1`, or pass `-Testers "a@x.com,b@y.com"`).
 
+Test builds include the Gospel of John, a hidden book that ordinary builds leave out. Both scripts
+(`scripts/distribute-android.ps1`, and `npm run distribute:android` on any system) ask for it with
+`npm run cap:sync:john`. John is built in, so it works offline and opens after Joseph. The book download
+can't be tested this way: it comes from Google Play.
+
 ## One-time setup
 
 1. https://console.firebase.google.com → Add project → Add app → Android, package `com.biblequest.app`

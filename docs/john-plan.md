@@ -4,7 +4,13 @@ Status (2026-12-25): **all 102 passages built as DRAFTS for human review** on br
 from `main`: text, questions, monsters (`docs/john-encounters.md`), fifteen backgrounds and three
 maps. The user asked for the whole book in one go, so the pilot gate and the up-front approvals
 below were skipped: every passage marked `hard` or `grown-up` still needs a person to read it. The
-sections below are the plan as first written.
+sections below are the plan as first written; where they differ from `docs/big-projects-plan.md`
+(2027-01-01), that plan is right.
+
+John goes into `main` now as a **hidden book** (`GLOSSARY.md`): ordinary builds leave it out, and it does
+not wait for its backgrounds or story cards. It is switched on when two people have reviewed every verse,
+question and answer, every passage has its background and story card, and the book download works on
+Android (`docs/adr/0001-john-is-a-book-download-on-android.md`).
 
 ## Does it match the smooth-art game? (2027-01-01)
 
@@ -19,10 +25,9 @@ sections below are the plan as first written.
 | **Passage backgrounds**      | **Missing** | The game no longer shows pixel backdrops, so all 102 passages show a plain sky. Each needs an entry in `art/scenes-painted/scenes.json` and a painting (`paint_scenes.py`); the fifteen pixel guides are ready in `art/backdrop-guides/` |
 | **Story cards**              | **Missing** | All 102 show the plain window. Jesus is never drawn, so each needs a scene that tells the story without Him                                                                                                                              |
 | Birds in the sky             | Check       | Nicodemus comes at night (`jhn-011`, `jhn-012`), but `jerusalem` draws day birds: add them to `NO_BIRDS` when their pictures are painted                                                                                                 |
-| App size                     | Watch       | Assets are about 183 MB, 117 of them narration. Backgrounds and cards at Genesis's sizes add about 33 MB                                                                                                                                 |
+| App size                     | Watch       | Assets are about 183 MB, 117 of them narration. Backgrounds and cards at Genesis's sizes add about 33 MB. John's share is a book download on Android, so it is not in the app's 150 MB                                                   |
 
-`john` should not go into `main` before the backgrounds are painted. The sections below are from 2026-12-25 and describe
-the older pixel art.
+The sections below are from 2026-12-25 and describe the older pixel art.
 
 ## Decisions (2026-12-25)
 

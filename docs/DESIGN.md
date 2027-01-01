@@ -20,7 +20,7 @@ The game teaches Scripture through repetition and recall, wrapped in a combat lo
 - Get players reading and _remembering_ Scripture: questions always come from the verse just read.
 - **Mobile-first:** the primary product is an iOS and Android app, played in landscape and one-handed where possible. Web is a dev/test target, not the main product.
 - Keep battles short (60–120 s) so they fit short phone sessions.
-- Work fully offline: all Scripture, questions, art, and narration are bundled in the app.
+- Play offline: all of Genesis (Scripture, questions, art, and narration) is bundled in the app. On Android each later book is a book download, fetched once over Wi-Fi and then played offline; on iPhone John is built in (decided 2027-01-01, `docs/adr/0001-john-is-a-book-download-on-android.md`).
 - **Mostly written by AI:** code, tests, question drafts, and narration audio are produced by AI agents (Claude Code), with a human reviewing and approving. See §11.
 - Walk through the Bible in canonical order, starting at Genesis 1:1.
 - **Audience (decided 2026-12-18):** children aged 8–12, often playing with their family. Reading level, timer default and store policy follow from this (§7 Phase 6). Nothing gory, and nothing that mocks Scripture.
@@ -168,7 +168,7 @@ One Shield block stops a whole hit and anything that comes with it. A card expla
 - **Story Cards (2026-12-26; replaced the Verse Journal):** each passage gives one collectable card on its first win, an arched window of its story (since 2026-12-29 each is a storybook painting, repainted from a stained-glass scene and approved by the user). The collection (scene key `cards`, "Story Cards" on the map) is the wall of a candlelit stone hall (a smooth painting since 2026-12-30, chosen by the user) hung with windows grouped by story, with a count of those earned. A window stays dark, with "???" on its plaque, until its passage is won, and lights up the first time the player sees it after that; until then the map's Story Cards button pulses. Three stars give it a gold frame. Tapping a lit window opens it large beside the full passage, which scrolls, so every won passage can be reread outside of battle; arrows under the window go on to the won passage before or after it.
   - Cards are read from `completed`, so passages won before cards existed have theirs already. Only `cardsSeen` (windows seen lit) is saved. Rules: `core/progress/storyCards.ts`.
   - **Moving cards (2026-12-29):** a card can come to life for one second (24 frames, then a short fade back to the still picture), made from its painting by local Wan 2.2 image-to-video (`scripts/art/comfy/animate_cards.py`). On the wall it plays when a mouse passes over a lit window, and when one is tapped, just before the card opens; a second tap opens it at once. All 68 cards have one (drafts until a human approves them); a card without one opens straight away. Only the movements of the page on show are kept in memory.
-  - Windows are painted by `scripts/art/paint_story_cards.py`, one scene file per passage, with the `/story-card` skill. A passage without a scene shows a plain patterned window. God is shown only as light. Every window is a draft until a human approves it; the user chose and approved the windows of all 68 built passages on 2026-12-26.
+  - Windows are painted by `scripts/art/paint_story_cards.py`, one scene file per passage, with the `/story-card` skill. A passage without a scene shows a plain patterned window. God is shown only as light, and Jesus is never drawn: no hands, shadow, back or outline. Objects, light, and other people's faces and poses show that He is there. Every window is a draft until a human approves it; the user chose and approved the windows of all 68 built passages on 2026-12-26.
 - **Passage map (2026-11-12):** passage select is an original parchment map of the Genesis 1–11 lands (The Deep, Eden, Ararat, Shinar), drawn in code. Only won and playable locations show; winning reveals the next one once (trail draws itself, the hero walks it). Drag to pan; tap a location for its card and Begin.
 - **Map art (2026-12-18; smooth since 2027-01-01):** each map is in the style of an old parchment map, laid out by `scripts/art/paint_map.py` and drawn smooth by `scripts/art/paint_map_smooth.py` into `src/assets/map/` (aged paper with stains, folds and burnt edges; faded colour washes for forest, desert and fields; trees, peaks and buildings outlined in brown ink; water a pale wash with an ink coastline, hatching along the shore and small ink waves). The painter reads the stop positions from `worldMap.ts` and keeps its features off them. Stops are plain medallions with no glyph (art for them is still to be decided); Cave Run entrances are a painted cave mouth that glows until won; trails and region names are dark ink drawn by the game.
 - **Second map, Joseph in Egypt (2026-11-27):** opens once the Noah path is won (`gen-027`); a "To Egypt" signpost stands past the rainbow and a button switches maps. One trail of 44 passages (`gen-118`–`gen-168`) winding in two bands from Canaan to Goshen. Plan: `docs/joseph-map-plan.md`.
@@ -389,9 +389,11 @@ Content is authored as **passage → encounter** pairs. **Re-split 2026-11-25:**
 | John 7–12 · The Light          | jhn-035–jhn-067                       | John 7:1–12:50 (33 passages)              |
 | John 13–21 · The Hour          | jhn-068–jhn-102                       | John 13:1–21:25 (35 passages)             |
 
-Not built yet (left out for now, as chosen in the plan): Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
+**John is a hidden book (2027-01-01):** it is in the project but left out of store releases until it is finished and reviewed (`docs/big-projects-plan.md`). Test builds include it. How a build includes it is in `CLAUDE.md`.
 
-Later arcs: Abraham (12–25), Isaac and Jacob (25–36), and then Exodus.
+**Genesis stays at these 68 passages (decided 2027-01-01).** Left out: Gen 3:20–6:8, 9:18–10:32, 11:10–18:33, 19:30–36:43, 38 (Judah and Tamar), 49 (Jacob's blessings) and 50:22-26. Foes and backdrops reuse the existing art, so passages may share a backdrop. Saves from before the re-split (version 1) keep their settings but start the map again.
+
+The next book is John; Exodus is not planned.
 
 ---
 
@@ -402,7 +404,7 @@ Later arcs: Abraham (12–25), Isaac and Jacob (25–36), and then Exodus.
 - **Thumb zones:** answer buttons sit in the lower half of the screen within thumb reach. Nothing important is placed in the top corners.
 - **Interruptions:** the game auto-pauses on app background or phone call and resumes on the same question.
 - **Audio:** audio unlocks on the first tap (iOS requirement) and respects the device's silent switch for music while still letting narration play when enabled.
-- **Performance budget:** 60 fps on an iPhone 11 and Pixel 6a; 30 fps minimum on a low-end Android device (about 3 GB of RAM). Cold start under 3 s. App size under 150 MB.
+- **Performance budget:** 60 fps on an iPhone 11 and Pixel 6a; 30 fps minimum on a low-end Android device (about 3 GB of RAM). Cold start under 3 s. The Android app stays under 150 MB, without book downloads; the iPhone app, with John built in, is about 230 MB (estimate).
 - **HUD (gold style, 2026-12-16):** a glossy progress bar for the passage's fights with sword badges (top), ✕ Leave (top right), health and energy bars (bottom left), and the **action bar** (bottom right, thumb zone): Attack, the Shield straight above it, the Sword, and the Ultimate with the Faith gauge running into its bottom. Specials show only once earned. Floating damage numbers.
 - **Question card:** large tap targets (at least 48 px), and readable font (at least 24 px at 720p). The card shows only the question and its answers. The passage reference is not on screen while reading or fighting (it is on the map card and in Full text).
 - **Read questions aloud** (setting, on by default): the device voice reads each question (tap it to hear it again) and each answer the player taps; the tapped answer is highlighted and a separate **Confirm** button locks it in. With the setting off, tapping an answer answers at once. Prompts are always whole questions (no fill-in-the-blank), so they read well aloud.
@@ -490,6 +492,7 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### Phase 6: Store release (≈2 weeks)
 
+- **The first store release is Genesis only (decided 2027-01-01),** Android first. John follows as an update.
 - Fastlane lanes for TestFlight and Play internal testing, run from CI (set up earlier for testers, finalized here).
 - Store listings, screenshots (captured automatically by Playwright/Fastlane), privacy policy, and privacy labels.
 - **Android first (decided 2026-12-18):** testers already get Android builds through Firebase App Distribution; iOS follows once there is an Apple Developer account.
@@ -498,7 +501,8 @@ Each phase ends in something playable. Phases 0–5 are done: their bullets are 
 
 ### Phase 7 and later: More content
 
-- Genesis 12–50, then Exodus onward. Each new arc goes through §6 only, with no engine changes.
+- **The Gospel of John** is next (decided 2027-01-01). It is switched on when every verse, question and answer has been reviewed by two people, every passage has its background and story card, and the book download works on Android. Order of work: `docs/big-projects-plan.md`.
+- Genesis stays at its 68 passages, and Exodus is not planned. Another new book would also start as a hidden book, and its content goes through §6.
 
 ---
 

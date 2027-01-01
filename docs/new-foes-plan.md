@@ -76,6 +76,9 @@ each.
 
 ## Tier 2: the wishlist and the arcs not built yet
 
+Genesis stays at its 68 passages and Exodus is not planned (decided 2027-01-01, `docs/big-projects-plan.md`),
+so only the ideas that fit a built passage still apply, here and in tier 1.
+
 | Sprite id         | Foe idea                                                                                        | Idle / attack / death                                                   | Where                                                                  |
 | ----------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `brick-golem`     | **Stacked bricks** with a kiln glow inside, cracks of fire between bricks.                      | creaks, bricks shift / stomps / topples into a pile of bricks           | Babel boss (replaces Pride Brute), Exodus brick-making                 |
