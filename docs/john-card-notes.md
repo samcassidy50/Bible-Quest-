@@ -23,7 +23,7 @@ writes the painting text (`/story-card` step 7) and for the reviewer.
 
 ## Everyone, on every card
 
-- **Peter** has grey hair, a short grey beard and a blue robe. **The healed blind man** (047 to 051) is young, with no beard and a beggar's patched robe. **John the apostle** has no beard and a red robe. Name them in every painting text, so that nobody is painted to look like Jesus.
+- **Peter** has grey hair, a short grey beard and a blue robe. **Lazarus** is young, with no beard and a green robe. **The healed blind man** (047 to 051) is young, with no beard and a beggar's patched robe. **John the apostle** has no beard and a red robe. Name them in every painting text, so that nobody is painted to look like Jesus.
 - A tall beam of light stands for Jesus. It must stay light, with no shape in it.
 
 ## jhn-027 to jhn-051
@@ -43,6 +43,29 @@ Options, for the user to pick:
 - **041:** A dropped stones and the accusers' footprints leading away (they could be misread as Jesus's); B the woman safe in the light; C the oldest leader letting his stone fall.
 - **045:** A Abraham lifting his hands under the stars (not in John 8 itself); B a child listening, hand to ear; C leaders covering their ears.
 - **046:** A Abraham joyful, close up; B men with stones at an open doorway full of light; C a great light above Abraham's tiny tent.
+
+## jhn-052 to jhn-084
+
+- **053:** a shepherd's staff stands alone in the light, with the wolf far off.
+- **054:** the sheep are from Jesus's words; the cold blue and the columns hint at winter in the temple.
+- **055:** the empty, lit road shows that He slipped away.
+- **056, 060:** Lazarus is a young man with no beard. In 060 he wears a green robe under strips of cloth, between his two sisters, so that he never looks like the risen Jesus.
+- **057, 073:** Thomas (purple) and Philip (teal) have brown beards. Name them, and keep Peter beside them.
+- **059:** blue tears fall inside the light, for "Jesus wept". The boldest idea: check it.
+- **062:** the perfume pours into the light. His feet are not shown.
+- **063:** the young donkey has no rider yet.
+- **067, 082 and 079 C:** all show light falling on buildings, so keep them different.
+- **068, 069:** nobody kneels to wash the feet.
+- **071:** Jesus only speaks of the rooster here.
+- **080:** Peter twice, crying and then joyful. The mother and baby of 16:21 are left out, because they could be read as Mary and Jesus.
+- **083:** eleven friends. Four of them, and some people in the crowds of 059, 061 B, 063, 065, 078 and 084, borrow the looks of people from Genesis.
+
+Options, for the user to pick:
+
+- **061:** A the leaders plotting round a lamp; B people in the temple asking "Will He come?"; C the safe little town of Ephraim, with the dark city far off.
+- **070:** A Judas from behind, going out into the night with a purse; B the dipped bread and the money box; C the friends looking at each other.
+- **078:** A leaders pointing at Peter and John, who stand in the light; B Peter telling people about Jesus; C John in the light while grey people walk away.
+- **079:** A Peter outside the shut synagogue door; B three sad friends with light coming; C light sweeping over a dark city.
 
 ## jhn-085 to jhn-102
 

@@ -105,7 +105,8 @@ CAST: dict[str, dict] = {
     'mary-magdalene': dict(skin='c98757', shade='b97749', hair=['6b2f1e', '7a3a26'], long=True, robe=['b0345a', 'c0446a'], sash='f0dca8', hat='cloth', hatcol=['f0b8a8', 'e0a494'], band='8a2444'),
     'martha': dict(skin='b9774a', shade='a9683f', hair=BLACK, long=True, robe=['c8862c', 'd8963c'], sash='fff0d0', hat='cloth', hatcol=['fff0d0', 'eedcb4'], band='a8642c'),
     'mary-bethany': dict(skin='c98757', shade='b97749', hair=BROWN, long=True, robe=['5a9a8a', '6aaa9a'], sash='f0dca8'),
-    'lazarus': dict(skin='b9774a', shade='a9683f', hair=BROWN, beard=BROWN, robe=['9ab84a', 'aac85a'], sash='5a3320'),
+    # No beard: coming out of his tomb, he must not look like the risen Jesus.
+    'lazarus': dict(skin='b9774a', shade='a9683f', hair=BLACK, robe=['9ab84a', 'aac85a'], sash='5a3320'),
     'samaritan': dict(skin='9a5f3a', shade='8a5230', hair=BLACK, long=True, robe=['d8603c', 'e8704c'], sash='2fa8a0', hat='cloth', hatcol=['f0c04a', 'e0b03c'], band='2f8a8a'),
     'nicodemus': dict(skin='b9774a', shade='a9683f', hair=GREY, beard=['dfdcd6', 'c9c4bd'], robe=['2f3f78', '3f4f88'], cloak=['d8d0b8', 'c8c0a8'], sash='f7c04a', hat='cloth', hatcol=['f4ecd8', 'e0d6bc'], band='2f3f78'),
     'pharisee': dict(skin='b9774a', shade='a9683f', hair=BLACK, beard=BLACK, robe=['ece4d0', 'd8cfb8'], sash='3a3a68', hat='cloth', hatcol=['3a3a68', '4a4a7c'], band='f0dca8'),
