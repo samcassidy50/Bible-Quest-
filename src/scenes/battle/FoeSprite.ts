@@ -87,8 +87,8 @@ interface Sheet {
   beam?: { x: number; y: number; poses: [number, number][] };
   /**
    * Set for a foe that lowers its head and charges: it runs at the hero from its own spot instead
-   * of walking up first. Attack frames: 1 head dipping, 2 head down, 3 and 4 the gallop, 5 the
-   * blow, 6 the horn tossed up.
+   * of walking up first. Attack frames: 1 head dipping, 2 head down, 3 and 4 the run (with four
+   * more in the spare cells of the hurt row: `RUN`), 5 the blow, 6 the horn tossed up.
    */
   charge?: boolean;
   /** How it moves when approaching the hero (default: hop). */
@@ -112,7 +112,8 @@ interface Sheet {
 /**
  * A second sheet at the same pixel size as the main one, 8 columns by 3 rows. Charge row: 0-3 gather
  * strength once, 4-7 loop until its next turn. Heavy row: 0 crouch, 1 rear up, 2-4 the attack
- * (looping), 5 easing off, 6 and 7 spent. Hurt row: struck while charged, ending charged again.
+ * (looping), 5 easing off, 6 and 7 spent. Hurt row: struck while charged, ending charged again. A foe
+ * that `charge`s has a fourth row with the six steps of its run.
  */
 interface HeavySheet {
   url: string;
@@ -159,8 +160,19 @@ function heavy(
   };
 }
 const HEAVY_COLS = 8;
-type HeavyRow = 'charge' | 'heavy' | 'hurt';
-const HEAVY_ROWS: HeavyRow[] = ['charge', 'heavy', 'hurt'];
+type HeavyRow = 'charge' | 'heavy' | 'hurt' | 'run';
+const HEAVY_ROWS: HeavyRow[] = ['charge', 'heavy', 'hurt', 'run'];
+/** The run of a foe that charges, one full cycle of its legs: which cell of the sheet each step is. */
+const RUN: [FoeAnim, number][] = [
+  ['attack', 3],
+  ['attack', 4],
+  ['hurt', 4],
+  ['hurt', 5],
+  ['hurt', 6],
+  ['hurt', 7],
+];
+/** How long each step of the run shows, in ms: short enough for two cycles on the way to the hero. */
+const RUN_MS = 45;
 /** How long the foe takes to gather its strength, in ms. */
 const GATHER_MS = 900;
 /** How long a charged foe flinches when it is struck. */
@@ -534,8 +546,8 @@ export function loadHeavySheets(scene: Phaser.Scene, ids: Iterable<FoeSpriteId |
  * animations so they follow the scene's time scale (`?fast=1`) like everything else in battle.
  */
 export class FoeSprite extends Phaser.GameObjects.Container {
-  /** States played so far, oldest first (for tests); `move` marks each walk across the field. */
-  readonly history: (FoeAnim | 'move' | 'charge' | 'chargedHurt' | 'heavy')[] = [];
+  /** States played so far, oldest first (for tests); `move` marks each walk, `run` each charge. */
+  readonly history: (FoeAnim | 'move' | 'run' | 'charge' | 'chargedHurt' | 'heavy')[] = [];
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly sheet: Sheet;
   private readonly pixelScale: number;
@@ -661,20 +673,36 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     return this.sheet.charge ?? false;
   }
 
-  /** Shows these attack frames in turn, `frameMs` each, over and over until the next call. */
-  attackFrames(frames: number[], frameMs = 90): void {
+  /** Runs at the hero, legs going, until the next call; `heavy` in its charged form. */
+  gallop(heavy = false): void {
     if (this.dead) return;
+    this.history.push('run');
+    if (heavy) {
+      this.step(
+        'run',
+        RUN.map((_, k) => k),
+        RUN_MS,
+        true,
+      );
+      return;
+    }
+    const show = (k: number) => this.show(...RUN[k % RUN.length]!);
     this.stepper?.remove();
-    this.show('attack', frames[0]!);
-    if (frames.length < 2) return;
+    show(0);
     this.stepper = this.scene.tweens.addCounter({
       from: 0,
-      to: frames.length,
-      duration: frames.length * frameMs,
+      to: RUN.length,
+      duration: RUN.length * RUN_MS,
       repeat: -1,
-      onUpdate: (tween) =>
-        this.show('attack', frames[Math.floor(tween.getValue() ?? 0) % frames.length]!),
+      onUpdate: (tween) => show(Math.floor(tween.getValue() ?? 0)),
     });
+  }
+
+  /** Holds one frame of the attack row. */
+  attackFrame(frame: number): void {
+    if (this.dead) return;
+    this.stepper?.remove();
+    this.show('attack', frame);
   }
 
   /** Records the start of an attack that is posed frame by frame (for tests). */

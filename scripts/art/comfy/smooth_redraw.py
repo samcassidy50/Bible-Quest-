@@ -507,11 +507,13 @@ def build(name):
         k = min(1.15, max(0.87, math.sqrt((g[2] - g[0]) * (g[3] - g[1]) / ((b[2] - b[0]) * (b[3] - b[1])))))
         ox, oy = (g[0] + g[2]) / 2 - k * (b[0] + b[2]) / 2, g[3] - k * b[3]
         posed = charge_frames(name, cut(d / "idle-0.png", small=False))
-        return [idle0, *(shrink(posed[i]).convert("RGBa").transform(
+        placed = {i: shrink(im).convert("RGBa").transform(
             (size, size), Image.AFFINE, (1 / k, 0, -ox / k, 0, 1 / k, -oy / k), Image.BICUBIC).convert("RGBA")
-            for i in range(1, 7)), idle0]
+            for i, im in posed.items()}
+        return [idle0, *(placed[i] for i in range(1, 7)), idle0], [placed[i] for i in range(8, 12)]
 
-    attack = charge() if name in ("rock-rhino", "grain-scarab") else []
+    # the rest of a charging foe's run goes in the four spare cells at the end of the hurt row
+    attack, run = charge() if name in ("rock-rhino", "grain-scarab") else ([], [])
     for i in range(len(attack), 8):
         if ("attack", i) in drawn:
             attack.append(drawn["attack", i])
@@ -531,6 +533,8 @@ def build(name):
     for i, k in enumerate([0.85, 0.45, 0.12, 0.0]):
         src, gfrom = (idle0, guides["idle"][0]) if i == 3 else (base, guides["hurt"][j] if j is not None else guides["idle"][0])
         hurt.append(white(follow(src, gfrom, guides["hurt"][i], 0.08), k))
+
+    hurt += run
 
     death = []
     own = spec["frames"]["death"]

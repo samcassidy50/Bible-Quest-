@@ -2,11 +2,12 @@
 
     python build_heavy.py [name…]     (ComfyUI's embedded Python: numpy, scipy; WIP=<dir> as there)
 
-Writes src/assets/foes/<name>-heavy.webp: 8 columns, three rows, the foe's own cell with 40px of room
+Writes src/assets/foes/<name>-heavy.webp: 8 columns, three rows (four for a foe that charges), the foe's own cell with 40px of room
 added at each side, 64px above and 16px below (`heavy()` in FoeSprite.ts):
   row 0, charge: 0-3 gather strength once, 4-7 loop while the foe waits for its next turn
   row 1, heavy:  0 crouch, 1 rear up, 2-4 the attack, 5 easing off, 6-7 spent
   row 2, hurt:   struck while charged: 0-1 knocked back, 2-5 shaking as its light sputters, 6-7 it flares up again
+  row 3, run:    only for a foe that charges head down: 0-5 the six steps of its run
 Every frame is one of the foe's drawn poses, squashed, stretched and shaken in code, with a glow
 round it and motes rising (or lightning crawling) over it. The bolt, blast, wind or splash itself is
 drawn by the game (src/scenes/fx/heavyFx.ts). Also writes <WIP>/<name>-heavy/sheet-preview.png."""
@@ -19,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from charge_poses import RUN, charge_frames  # noqa: E402
 from heavy_poses import FOES, ROOT, WIP  # noqa: E402
 
 SIDE, TOP, EXTRA = 40, 64, 80
@@ -27,8 +29,8 @@ SS = 2                                                   # working px per sheet 
 GOLD, EMBER, VIOLET, AQUA, WIND = (255, 196, 60), (255, 120, 30), (170, 80, 255), (70, 205, 255), (170, 230, 255)
 # name -> glow colour, sparks ("arcs" of lightning or rising "motes"), poses for frames 2-5 of the attack
 LOOKS = {
-    "rock-rhino": (EMBER, "motes", ("run1", "run2", "hit", "hit")),
-    "grain-scarab": (GOLD, "motes", ("run1", "run2", "hit", "hit")),
+    "rock-rhino": (EMBER, "motes", ("run0", "run1", "hit", "hit")),
+    "grain-scarab": (GOLD, "motes", ("run0", "run1", "hit", "hit")),
     "wave": (AQUA, "motes", ("mid", "charge", "roar", "roar")),
     "deluge": (AQUA, "motes", ("mid", "charge", "roar", "roar")),
     "viper": (EMBER, "motes", ("roar",) * 4),
@@ -112,11 +114,12 @@ class Foe:
         self.W = self.cell * SS
         calm = sheet.crop((0, 0, self.base, self.base)).convert("RGBa").resize((self.base * SS,) * 2, Image.LANCZOS).convert("RGBA")
         self.poses = {"calm": self.seat(calm)}
+        if "glow" in FOES[name][2]:
+            self.pose_charge(calm)
+            return
         for pose in FOES[name][2]:
             drawn = cut(self.dir / f"{pose}.png", self.base * SS)
             made_from = cut(self.dir / f"src-{pose}.png", self.base * SS)
-            if "run1" in FOES[name][2]:
-                drawn, made_from = lone(drawn), lone(made_from)
             fitted = self.match(pose, drawn, made_from)
             if pose == "charge":
                 charged = fitted
@@ -124,6 +127,29 @@ class Foe:
         # drawn from the charging pose, so it is matched to that pose as it ended up
         hurt = self.match("hurt", cut(self.dir / "hurt.png", self.base * SS), charged)
         self.poses["hurt"] = self.seat(within(hurt, charged))
+
+    def pose_charge(self, calm):
+        """Every pose of a foe that charges head down, from its one lit-up drawing (glow.png), moved as
+        smooth_redraw.py moved the plain one onto the sheet."""
+        plain = cut(ROOT / f"art/foe-wip/{self.name}-qwen/idle-0.png", 1024)
+        glow = cut(self.dir / "glow.png", 1024)               # must line up with idle-0.png
+        b, g = box(plain), box(calm)
+        k = math.sqrt((g[2] - g[0]) * (g[3] - g[1]) / ((b[2] - b[0]) * (b[3] - b[1])))
+        ox, oy = (g[0] + g[2]) / 2 - k * (b[0] + b[2]) / 2, g[3] - k * b[3]
+        posed = {i: im.convert("RGBa").transform(calm.size, Image.AFFINE, (1 / k, 0, -ox / k, 0, 1 / k, -oy / k),
+                                                 Image.BICUBIC).convert("RGBA")
+                 for i, im in charge_frames(self.name, glow, dusty=False).items()}
+        names = {"charge": 2, "hit": 5, **{f"run{n}": i for n, i in enumerate(RUN)}}
+        self.poses.update({pose: self.seat(posed[i]) for pose, i in names.items()})
+        flat = Image.new("RGBA", calm.size, FOES[self.name][0] + (255,))
+        flat.alpha_composite(posed[2])
+        flat.convert("RGB").resize((1024, 1024), Image.LANCZOS).save(self.dir / "src-hurt.png")
+        struck = posed[2]
+        if (self.dir / "hurt.png").exists():
+            struck = within(self.match("hurt", cut(self.dir / "hurt.png", self.base * SS), posed[2]), posed[2])
+        else:
+            print(f"  {self.name}: no hurt.png yet; draw it with heavy_poses.py render, then build again")
+        self.poses["hurt"] = self.seat(struck)
 
     def match(self, pose, drawn, source):
         """Undoes any growth or drift the model added, so poses join up with the ordinary sheet."""
@@ -244,12 +270,17 @@ class Foe:
             f("charge", 1.08, 0.98, dx=2, glow=0.7, bright=0.15, sparks=n, seed=24),
             f("charge", 1.07, 1.10, glow=0.95, bright=0.4, sparks=n + 2, seed=25),
         ]
-        return charge, heavy, hurt
+        if "run0" not in self.poses:
+            return charge, heavy, hurt
+        run = [f(f"run{i}", 1.05, 1.03, dx=-4, glow=0.9, bright=0.25 + 0.08 * (i % 2), sparks=n, seed=31 + i)
+               for i in range(len(RUN))]
+        return charge, heavy, hurt, run
 
     def build(self):
         c = self.cell
-        sheet = Image.new("RGBA", (c * 8, c * 3))
-        for r, frames in enumerate(self.rows()):
+        rows = self.rows()
+        sheet = Image.new("RGBA", (c * 8, c * len(rows)))
+        for r, frames in enumerate(rows):
             for i, fr in enumerate(frames):
                 small = fr.convert("RGBa").resize((c, c), Image.BOX).convert("RGBA")
                 a = np.asarray(small)[..., 3]
