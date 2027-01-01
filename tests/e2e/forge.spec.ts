@@ -8,7 +8,9 @@ test('a new recipe glows on the map and in Equipment until the Forge is opened; 
   page,
 }) => {
   test.setTimeout(120_000);
+  // Might and Zeal are set, as winning the passages would have done; a second Might waits in the bag.
   const save = returningSave({ completed: wonAll(BEGINNINGS), recipesSeen: [] });
+  save.runes.sword = ['gen-001', 'gen-002'];
   await seedSave(page, save);
   await page.goto('/?scene=map&fast=1');
   await waitFor(page, "s.scene === 'map' && !s.mapRevealing && !!s.targets.runes");
@@ -24,6 +26,8 @@ test('a new recipe glows on the map and in Equipment until the Forge is opened; 
   await waitFor(page, "s.scene === 'forge' && !!s.forge && !!s.targets.forge");
   let s = await state(page);
   expect(s.forge).toMatchObject({ known: ['might-2'], ready: ['might-2'], selected: 'might-2' });
+  // The panel says what forging would change before the player spends anything.
+  expect(s.forge!.preview).toEqual(['Attack 11 → 13', 'Right-answer hit 41 → 49']);
   // The fire burns in browsers that can play the loop (WebKit's test build on a PC may not).
   if (test.info().project.name === 'android-landscape')
     await waitFor(page, "s.scene === 'forge' && s.forge.burning");

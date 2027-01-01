@@ -1,4 +1,5 @@
 import {
+  isMix,
   ITEM_IDS,
   RUNE_SLOTS,
   RUNES,
@@ -10,7 +11,15 @@ import {
   type RuneTier,
   type SetRune,
 } from '../battle/runes';
-import { plainNeeded, previousTier, RECIPE_IDS, RECIPES, type RecipeId } from '../battle/recipes';
+import {
+  plainNeeded,
+  previousTier,
+  RECIPE_IDS,
+  RECIPES,
+  type Ingredient,
+  type RecipeId,
+} from '../battle/recipes';
+import { TUNING } from '../battle/tuning';
 import type { SpecialId } from '../battle/types';
 import { ownedArmor, type SaveData } from './progress';
 import type { ReadingGear } from '../scripture/reading';
@@ -272,8 +281,10 @@ export function forgeableCount(save: SaveData, sources: readonly RuneSource[]): 
 
 /**
  * Forges a known recipe: its two ingredients are used up and the new blessing (`forge-<n>`) takes
- * the slot of whichever ingredient was set (the first one's, if both were). Returns the save
- * unchanged when the recipe is unknown or the hero lacks the ingredients.
+ * the slot of whichever ingredient was set (the first one's, if both were). When both were set, the
+ * slot left empty is filled from the bag (`bestWaiting`), so forging never leaves a gap the player
+ * has a blessing for. Returns the save unchanged when the recipe is unknown or the hero lacks the
+ * ingredients.
  */
 export function forge(save: SaveData, sources: readonly RuneSource[], recipe: RecipeId): SaveData {
   if (!knownRecipes(save, sources).includes(recipe)) return save;
@@ -287,11 +298,114 @@ export function forge(save: SaveData, sources: readonly RuneSource[], recipe: Re
   const into = used.find((r) => r.slot)?.slot ?? null;
   for (const r of used) if (r.slot) slots[r.slot.item][r.slot.index] = null;
   if (into) slots[into.item][into.index] = id;
-  return {
+  const next: SaveData = {
     ...save,
     forged: [...save.forged, { id, recipe, from: [used[0].id, used[1].id] }],
     runes: slots,
   };
+  const gap = used[0].slot && used[1].slot;
+  if (!gap) return next;
+  const fill = bestWaiting(next, sources, gap.item);
+  return fill ? autoSetRune(next, sources, fill.id) : next;
+}
+
+/**
+ * The best blessing waiting in the bag for an item: the highest tier, then a mix over a plain one,
+ * then a kind the item does not hold yet, then the one awarded first.
+ */
+function bestWaiting(
+  save: SaveData,
+  sources: readonly RuneSource[],
+  item: ItemId,
+): OwnedRune | undefined {
+  const mine = ownedRunes(save, sources).filter((r) => r.item === item);
+  const set = new Set(mine.filter((r) => r.slot).map((r) => r.kind));
+  const worth = (r: OwnedRune) => r.tier * 4 + (isMix(r.kind) ? 2 : 0) + (set.has(r.kind) ? 0 : 1);
+  return mine.filter((r) => !r.slot).sort((a, b) => worth(b) - worth(a))[0];
+}
+
+/** How many of one of a recipe's ingredients the hero holds (never more than it needs). */
+export interface IngredientCount extends Ingredient {
+  have: number;
+  need: number;
+}
+
+/** What the hero holds of each different ingredient of a recipe ("1 of 2 Might"). */
+export function ingredientCounts(
+  save: SaveData,
+  sources: readonly RuneSource[],
+  recipe: RecipeId,
+): IngredientCount[] {
+  const owned = ownedRunes(save, sources);
+  const out: IngredientCount[] = [];
+  for (const { kind, tier } of RECIPES[recipe].inputs) {
+    const same = out.find((c) => c.kind === kind && c.tier === tier);
+    if (same) same.need++;
+    else out.push({ kind, tier, have: 0, need: 1 });
+  }
+  for (const c of out)
+    c.have = Math.min(c.need, owned.filter((r) => r.kind === c.kind && r.tier === c.tier).length);
+  return out;
+}
+
+/** One of the hero's numbers that a forging changes, as the player reads it. */
+export interface StatChange {
+  label: string;
+  before: string;
+  after: string;
+  better: boolean;
+}
+
+export interface ForgePreview {
+  changes: StatChange[];
+  /** The new blessing waits in the bag (neither ingredient was set), so nothing changes yet. */
+  toBag: boolean;
+}
+
+/** The hero's numbers a blessing can change. Damage is worked out as on the Character screen. */
+const STATS: readonly {
+  label: string;
+  of: (l: RuneLoadout) => number;
+  show: (n: number) => string;
+}[] = [
+  { label: 'Attack', of: (l) => l.hero.attack * TUNING.attack.base, show: String },
+  {
+    label: 'Right-answer hit',
+    of: (l) => Math.round(l.hero.attack * TUNING.attack.powered * (1 + l.poweredBonus)),
+    show: String,
+  },
+  { label: 'Max HP', of: (l) => l.hero.maxHp, show: String },
+  {
+    label: 'Block chance',
+    // Every whole 100% is one sure block, so this can pass 100.
+    of: (l) => Math.round(l.startingBlockChance * 100),
+    show: (n) => `${n}%`,
+  },
+  {
+    label: 'Heal orbs',
+    of: (l) => Math.round(l.healPower * TUNING.breastplate.orbHeal * 100),
+    show: (n) => `${n}%`,
+  },
+  { label: 'Right-answer heal', of: (l) => l.healOnCorrect, show: (n) => `${n} HP` },
+  { label: 'Starting energy', of: (l) => l.bonusEnergy, show: (n) => `+${n}` },
+  { label: 'First orb', of: (l) => l.firstOrbEnergy, show: (n) => `+${n}` },
+];
+
+/** What forging this recipe now would change, or null when it can't be forged. */
+export function forgePreview(
+  save: SaveData,
+  sources: readonly RuneSource[],
+  recipe: RecipeId,
+): ForgePreview | null {
+  if (!canForge(save, sources, recipe)) return null;
+  const used = forgeIngredients(save, sources, recipe)!;
+  const now = heroLoadout(save, sources);
+  const then = heroLoadout(forge(save, sources, recipe), sources);
+  const changes = STATS.flatMap(({ label, of, show }) => {
+    const [a, b] = [of(now), of(then)];
+    return a === b ? [] : [{ label, before: show(a), after: show(b), better: b > a }];
+  });
+  return { changes, toBag: !used.some((r) => r.slot) };
 }
 
 // ── Setting blessings ───────────────────────────────────────────────────────

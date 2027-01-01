@@ -251,6 +251,8 @@ export interface TestState {
     ready: string[];
     selected: string | null;
     made: string | null;
+    /** What the chosen recipe's panel says forging would change ("Attack 17 → 20"). */
+    preview: string[];
     /** The fire's loop is playing (false: the still painting shows). */
     burning: boolean;
   } | null;

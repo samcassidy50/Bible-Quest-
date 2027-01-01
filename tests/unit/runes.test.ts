@@ -42,6 +42,8 @@ import {
   forge,
   forgeIngredients,
   forgeableCount,
+  forgePreview,
+  ingredientCounts,
   knownRecipes,
   markRecipesSeen,
   newRecipes,
@@ -406,7 +408,65 @@ describe('the Forge', () => {
     // With no bagged pair left, set ones are used, and the result takes the first one's slot.
     s = setRune(s, FORGE_ENC, 'm4', 'sword', 1);
     s = forge(s, FORGE_ENC, 'might-2');
-    expect(validSlots(s, FORGE_ENC).sword).toEqual(['forge-2', null]);
+    // The slot that leaves empty is filled from the bag, with the highest tier waiting there.
+    expect(validSlots(s, FORGE_ENC).sword).toEqual(['forge-2', 'forge-1']);
+  });
+
+  it('fills the slot a forging empties with another kind first, or leaves it when the bag is bare', () => {
+    let s = win(newSave(), 'm1', 'm2', 'm3', 'z1', 'r2');
+    s = setRune(setRune(s, FORGE_ENC, 'm1', 'sword', 0), FORGE_ENC, 'm2', 'sword', 1);
+    // One Might in the bag is used first, so only one slot changes and nothing is moved in.
+    expect(validSlots(forge(s, FORGE_ENC, 'might-2'), FORGE_ENC).sword).toEqual(['forge-1', 'm2']);
+    s = win(newSave(), 'm1', 'm2', 'z1', 'r2');
+    s = setRune(setRune(s, FORGE_ENC, 'm1', 'sword', 0), FORGE_ENC, 'm2', 'sword', 1);
+    expect(validSlots(forge(s, FORGE_ENC, 'might-2'), FORGE_ENC).sword).toEqual(['forge-1', 'z1']);
+    s = win(newSave(), 'm1', 'm2', 'r2');
+    s = setRune(setRune(s, FORGE_ENC, 'm1', 'sword', 0), FORGE_ENC, 'm2', 'sword', 1);
+    expect(validSlots(forge(s, FORGE_ENC, 'might-2'), FORGE_ENC).sword).toEqual(['forge-1', null]);
+  });
+
+  it('counts what the hero holds of each ingredient', () => {
+    const s = win(newSave(), 'm1', 'r2', 'rv');
+    expect(ingredientCounts(s, FORGE_ENC, 'might-2')).toEqual([
+      { kind: 'might', tier: 1, have: 1, need: 2 },
+    ]);
+    expect(ingredientCounts(s, FORGE_ENC, 'valor')).toEqual([
+      { kind: 'might', tier: 1, have: 1, need: 1 },
+      { kind: 'zeal', tier: 1, have: 0, need: 1 },
+    ]);
+    // Never more than the recipe needs.
+    expect(ingredientCounts(earned('r2'), FORGE_ENC, 'might-2')[0]!.have).toBe(2);
+  });
+
+  it('previews what a forging changes, better or worse, without changing the save', () => {
+    let s = win(newSave(), 'm1', 'm2', 'r2');
+    expect(forgePreview(win(newSave(), 'm1', 'r2'), FORGE_ENC, 'might-2')).toBeNull();
+    expect(forgePreview(s, FORGE_ENC, 'valor')).toBeNull(); // recipe not found
+    // Both in the bag: the result waits there too.
+    expect(forgePreview(s, FORGE_ENC, 'might-2')).toEqual({ changes: [], toBag: true });
+    s = setRune(s, FORGE_ENC, 'm1', 'sword', 0);
+    expect(forgePreview(s, FORGE_ENC, 'might-2')).toEqual({
+      changes: [
+        { label: 'Attack', before: '11', after: '13', better: true },
+        { label: 'Right-answer hit', before: '33', after: '39', better: true },
+      ],
+      toBag: false,
+    });
+    expect(s.forged).toEqual([]);
+    // Two set tier IIs into one tier III, with nothing to fill the gap: honestly shown as less.
+    let t = earned('r2', 'r3');
+    t = forge(forge(t, FORGE_ENC, 'might-2'), FORGE_ENC, 'might-2');
+    t = setRune(setRune(t, FORGE_ENC, 'forge-1', 'sword', 0), FORGE_ENC, 'forge-2', 'sword', 1);
+    t = {
+      ...t,
+      completed: Object.fromEntries(Object.entries(t.completed).filter(([k]) => k !== 'z1')),
+    };
+    expect(forgePreview(t, FORGE_ENC, 'might-3')!.changes[0]).toEqual({
+      label: 'Attack',
+      before: '16',
+      after: '14',
+      better: false,
+    });
   });
 
   it('counts the recipes ready to forge', () => {
