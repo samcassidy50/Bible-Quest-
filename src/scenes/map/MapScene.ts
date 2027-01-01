@@ -350,7 +350,9 @@ export class MapScene extends Phaser.Scene {
           onTap: () => this.switchTo(id),
         }),
     );
-    const panel = this.add.container(x, y, [panelBox(this, 0, 0, w, h), ...buttons]).setDepth(60);
+    // The list takes its own taps, so none reach the locations under it.
+    const bg = panelBox(this, 0, 0, w, h).setInteractive();
+    const panel = this.add.container(x, y, [bg, ...buttons]).setDepth(60);
     pinToScreen(panel);
     this.mapList = {
       panel,
