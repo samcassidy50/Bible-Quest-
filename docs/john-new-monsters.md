@@ -1,6 +1,6 @@
 # New monsters for John: the final list
 
-Status (2027-01-01): **fourteen to paint, one to reuse.** John's 236 fights share 24 pictures; this list gives 90 of them, 45 of them bosses, a look of their own. Names, verses and questions stay as they are.
+Status (2027-01-01): **all fourteen painted in code and approved, one to reuse.** John's 236 fights share 24 pictures; this list gives 90 of them, 45 of them bosses, a look of their own. Names, verses and questions stay as they are.
 
 Each one is painted in code first, as a guide, in a file of its own (`scripts/art/foes/<name>.py`, the `/new-foe`
 skill, step 1). The user approves the painted preview, and only then is it redrawn smooth and put in the game. No
@@ -26,8 +26,8 @@ None of them stands for a person in the story, and beating one never suggests th
 | Babble Imp      | `babble-imp`      | 6      | 2      | 4                  |
 | Boulder-Heart   | `stone-golem`     | 7      | 2      | Reuse: no painting |
 
-All eleven painted guides, second attacks included, were **approved by the user on 2027-01-01** and wait for their smooth redraw.
-The user then asked for three more (batch 4), first sketched in `docs/new-foes-plan.md`: Murk, Shiverling and Babble Imp.
+All fourteen painted guides, second attacks included, were **approved by the user on 2027-01-01** and wait for their smooth redraw.
+The last three were added later (batch 4), first sketched in `docs/new-foes-plan.md`: Murk, Shiverling and Babble Imp.
 
 Batch 1 is painted first, one session each: the most fights, and shapes unlike anything in the game. Batch 3 is worth
 doing only if John still feels repetitive after the first two.

@@ -87,7 +87,7 @@ each.
 
 ## Batch 5: shared by Genesis and John (2027-01-01)
 
-Status: **being painted in code; drafts.** Six feelings that both books still draw with weather and slime sheets. The
+Status: **painted in code; guides approved by the user on 2027-01-01**, waiting for their smooth redraw. Six feelings that both books still draw with weather and slime sheets. The
 swaps are drafts too; nothing changes in the game yet. Grudge Snail takes the place of `grudge-stone` above and Envy
 Chameleon that of `green-eye`: do not paint both. Murk, Babble Imp, Slump, Puffer Toad (`swellhead`), Shiverling and
 Painted Mask (`fibber-mask`) are in `docs/john-new-monsters.md`.
@@ -120,7 +120,7 @@ them yet.** What they could be for:
 
 ## Batch 6: shared by Genesis and John (2027-01-01)
 
-Status: **being painted in code; drafts**, like batch 5. Dazzle Trap is only for passages that come after plants are made.
+Status: **painted in code; guides approved by the user on 2027-01-01**, like batch 5. Dazzle Trap is only for passages that come after plants are made.
 
 | Foe                               | Attack                                        | Move                                                  | Guard                                              | Trick                                | Heavy attack                                                 |
 | --------------------------------- | --------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
