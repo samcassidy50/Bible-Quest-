@@ -2,7 +2,7 @@
  * Builds the online review page: a private Claude page where two people read, hear and note every
  * verse, question and answer (docs/big-projects-plan.md, "Online review page").
  *
- *   npx vite-node scripts/content/build_online_review.ts jhn-028 jhn-060 jhn-092
+ *   npx vite-node scripts/content/build_online_review.ts jhn
  *
  * Writes dist-review/: index.html (from online-review/index.html), passages.json, and for each
  * passage <id>.json with its lines and <id>.mp3 with all its clips one after another. The page
@@ -26,9 +26,11 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(join(AUDIO, 
 const verseClips = readJson('manifest.json') as ClipManifest;
 const lineClips = readJson('lines.json') as LineManifest;
 
-const ids = process.argv.slice(2).filter((a) => /^[a-z0-9]{3}-\d{3}$/.test(a));
-const chosen = ENCOUNTERS.filter((e) => ids.includes(e.id));
-const unknown = ids.filter((id) => !chosen.some((e) => e.id === id));
+// A passage id, or the start of one for a whole book: jhn.
+const ids = process.argv.slice(2).filter((a) => /^[a-z0-9]{3}(-\d{3})?$/.test(a));
+const wanted = (e: { id: string }, a: string): boolean => e.id === a || e.id.startsWith(`${a}-`);
+const chosen = ENCOUNTERS.filter((e) => ids.some((a) => wanted(e, a)));
+const unknown = ids.filter((a) => !chosen.some((e) => wanted(e, a)));
 if (ids.length === 0 || unknown.length > 0) {
   console.error(unknown.length ? `No such passage: ${unknown.join(', ')}` : 'Name the passages.');
   process.exit(1);

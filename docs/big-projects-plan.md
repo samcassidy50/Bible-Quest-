@@ -51,12 +51,17 @@ Its monsters and moving cards may come after.
 A private Claude page with the text, the audio and a note for each line, shared by you with the second
 reviewer. First test a small version: can they open it and save notes, and does the audio fit?
 
-The small version is made (1 January 2027): https://claude.ai/artifact/EE4hf8AQsfNMDVRyF4QFst, with `jhn-028`,
-`jhn-060` and `jhn-092`. Build it with `npx vite-node scripts/content/build_online_review.ts <id…>` and update
-that page from `dist-review/`. Each passage is one JSON and one MP3 of about half a megabyte, so all of John is
-about 54 MB in 205 files. Notes are in the page's database (collection `notes`, with the same keys as
-`content/review/edits.json`); nothing brings them into that file yet. Still to find out: whether the second
-reviewer can open it and save a note. Someone outside your Claude organization has to be invited as an Editor.
+It is made (1 January 2027), with all 102 passages of John: https://claude.ai/artifact/EE4hf8AQsfNMDVRyF4QFst.
+The second reviewer has still to be invited and to save a note; someone outside your Claude organization has to be
+invited as an Editor.
+
+- **After changing John's text or recordings:** `npx vite-node scripts/content/build_online_review.ts jhn`, then
+  update that page with the changed files from `dist-review/` (two files for each passage, 53 MB in all; send the
+  passages first and `index.html` last). Notes stay: they are in the page's database.
+- **To act on the notes:** save the database's `notes` collection to a file (`db_list` with `as_file`), run
+  `npx vite-node scripts/content/import_online_notes.ts <file>`, then `apply_review_edits.ts`, which lists them.
+  A note that was acted on does not come back unless its writer changes it. Its `done` collection says who has
+  finished which passage.
 
 ## Documents to change in step 1
 

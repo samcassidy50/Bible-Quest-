@@ -22,6 +22,8 @@ export interface ReviewEditsFile {
   updatedAt?: string;
   reviewed: Record<string, boolean>;
   edits: Record<string, ReviewEdit>;
+  /** Online notes already brought in (note id → when it was written), so none comes back. */
+  imported?: Record<string, string>;
 }
 
 /** What an edits.json key points at. */
@@ -117,4 +119,43 @@ export function replaceVerse(vpl: string, book: string, ref: string, text: strin
     return `${m[0]}${text}`;
   });
   return found ? out.join('\n') : null;
+}
+
+/** One note from the online review page's database (scripts/content/online-review/index.html). */
+export interface OnlineNote {
+  id: string;
+  key: string;
+  text: string;
+  original: string;
+  /** When it was last written (ISO). */
+  at: string;
+}
+
+/**
+ * Adds the online page's notes to edits.json. Each version of a note comes in once: after someone
+ * has acted on it and removed it here, importing again does not bring it back. Two reviewers'
+ * notes on one line are kept as separate lines of its note.
+ */
+export function mergeOnlineNotes(
+  file: ReviewEditsFile,
+  notes: readonly OnlineNote[],
+): { file: ReviewEditsFile; added: string[]; unknown: string[] } {
+  const out = { ...file, edits: { ...file.edits }, imported: { ...file.imported } };
+  const added: string[] = [];
+  const unknown: string[] = [];
+  for (const n of notes) {
+    const text = clean(n.text);
+    if (!text || out.imported[n.id] === n.at) continue;
+    if (parseEditKey(n.key) === null) {
+      unknown.push(n.key);
+      continue;
+    }
+    const entry = out.edits[n.key] ?? { original: n.original };
+    const lines = clean(entry.note);
+    if (!lines.split('\n').includes(text))
+      out.edits[n.key] = { ...entry, note: lines ? `${lines}\n${text}` : text };
+    out.imported[n.id] = n.at;
+    added.push(n.key);
+  }
+  return { file: out, added, unknown };
 }

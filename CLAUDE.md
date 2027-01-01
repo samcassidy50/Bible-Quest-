@@ -44,7 +44,7 @@ Before saying a task is done, run: `npm run lint && npm run typecheck && npm run
 - Foes are personified obstacles, chaos, or temptations, never biblical people.
 - AI-drafted questions are **drafts**: say so in the PR so a human reviews them.
 - Content review page (dev only): `npm run dev`, open `/review.html`. Every verse, question and answer with its narration clip and an edit/note field per line. Edits save to `content/review/edits.json` (keys like `verse GEN 1:1`, `gen-002-q1 choice 0`; each keeps the `original` it was made against). `npx vite-node scripts/content/apply_review_edits.ts` applies those whose original still matches (`/retell` runs it first and acts on the notes).
-- Online review page (a private Claude page for two reviewers, notes only): built by `npx vite-node scripts/content/build_online_review.ts <id…>` into `dist-review/` from `scripts/content/online-review/index.html`. Its link and what is still to test are in `docs/big-projects-plan.md`.
+- Online review page (a private Claude page with all of John, for two reviewers, notes only): built by `npx vite-node scripts/content/build_online_review.ts jhn` into `dist-review/` from `scripts/content/online-review/index.html`; its notes come back through `scripts/content/import_online_notes.ts`. Link and steps in `docs/big-projects-plan.md`.
 
 ## Testing and verification
 

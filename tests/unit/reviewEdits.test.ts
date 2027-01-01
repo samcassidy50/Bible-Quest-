@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyReviewEdits,
+  mergeOnlineNotes,
   parseEditKey,
   replaceVerse,
   type ContentStore,
@@ -132,5 +133,52 @@ describe('replaceVerse', () => {
 
   it('returns null for a verse that is not there', () => {
     expect(replaceVerse(vpl, 'GEN', '2:1', 'x')).toBeNull();
+  });
+});
+
+describe('mergeOnlineNotes', () => {
+  const note = (id: string, text: string, at = '1', key = 'verse JHN 6:10') => ({
+    id,
+    key,
+    text,
+    original: 'Old',
+    at,
+  });
+
+  it('adds a note with the text it was written against', () => {
+    const r = mergeOnlineNotes(file({}), [note('a', ' Too hard ')]);
+    expect(r.file.edits).toEqual({ 'verse JHN 6:10': { original: 'Old', note: 'Too hard' } });
+    expect(r.added).toEqual(['verse JHN 6:10']);
+  });
+
+  it('keeps both reviewers and an edit that was already there', () => {
+    const before = file({ 'verse JHN 6:10': { original: 'Old', revised: 'New' } });
+    const r = mergeOnlineNotes(before, [note('a', 'One'), note('b', 'Two')]);
+    expect(r.file.edits['verse JHN 6:10']).toEqual({
+      original: 'Old',
+      revised: 'New',
+      note: 'One\nTwo',
+    });
+    expect(before.edits['verse JHN 6:10']?.note).toBeUndefined();
+  });
+
+  it('does not bring back a note someone acted on, unless it was changed since', () => {
+    const first = mergeOnlineNotes(file({}), [note('a', 'One')]).file;
+    const acted = { ...first, edits: {} };
+    expect(mergeOnlineNotes(acted, [note('a', 'One')]).file.edits).toEqual({});
+    const again = mergeOnlineNotes(acted, [note('a', 'Still wrong', '2')]);
+    expect(again.file.edits['verse JHN 6:10']?.note).toBe('Still wrong');
+  });
+
+  it('survives applying the edits', () => {
+    const merged = mergeOnlineNotes(file({}), [note('a', 'One')]).file;
+    const applied = applyReviewEdits(merged, store({ 'verse JHN 6:10': 'Old' }));
+    expect(applied.file.imported).toEqual({ a: '1' });
+  });
+
+  it('reports a key it does not know and skips an empty note', () => {
+    const r = mergeOnlineNotes(file({}), [note('a', 'x', '1', 'nonsense'), note('b', '  ')]);
+    expect(r.unknown).toEqual(['nonsense']);
+    expect(r.file.edits).toEqual({});
   });
 });

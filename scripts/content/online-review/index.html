@@ -78,22 +78,42 @@
         gap: 8px;
         padding-bottom: 18px;
       }
-      nav a {
+      nav select,
+      nav button,
+      .next {
         color: #fff;
-        border: 2px solid #ffffff70;
+        background: #ffffff1f;
+        border: 2px solid #ffffff90;
         border-radius: 10px;
-        padding: 8px 14px;
-        text-decoration: none;
-        min-height: 44px;
+        min-height: 48px;
+        padding: 0 14px;
       }
-      nav a[aria-current] {
+      nav select {
+        flex: 1 1 100%;
+        max-width: 100%;
+        font: inherit;
+        text-overflow: ellipsis;
+      }
+      nav option,
+      nav optgroup {
+        color: #211a33;
         background: #fff;
-        color: #3a2270;
-        border-color: #fff;
       }
-      nav small {
-        display: block;
-        font-size: 14px;
+      nav button {
+        flex: 1;
+      }
+      nav button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      nav p {
+        flex: 1 1 100%;
+        margin: 4px 0 0;
+        color: #fff;
+      }
+      .next {
+        background: var(--top);
+        font-weight: 700;
       }
       main {
         padding-block: 26px 80px;
@@ -182,6 +202,10 @@
         font-weight: 700;
         margin: 6px 0 12px;
       }
+      .add:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
       .add {
         border: 0;
         background: none;
@@ -248,7 +272,7 @@
         outline: 3px solid var(--act);
         outline-offset: 2px;
       }
-      nav a:focus-visible,
+      nav :focus-visible,
       .done :focus-visible {
         outline-color: #fff;
       }
@@ -266,7 +290,12 @@
       </p>
       <p id="who" role="status">Getting your notes…</p>
     </header>
-    <nav id="list" aria-label="Passages"></nav>
+    <nav aria-label="Passages">
+      <select id="pick" aria-label="Choose a passage"></select>
+      <button id="back" type="button">Previous</button>
+      <button id="forward" type="button">Next</button>
+      <p id="progress"></p>
+    </nav>
     <main id="page"><p>Loading the passage…</p></main>
     <script>
       {
@@ -374,6 +403,7 @@
             state = el('span', 'state'),
             box = el('textarea');
           add.type = 'button';
+          add.disabled = true; // until the saved notes are known, so that none is overwritten
           box.hidden = true;
           box.id = 'note-' + safe(item.key);
           box.setAttribute('aria-label', 'Your note on: ' + item.text);
@@ -483,6 +513,7 @@
         const paintNotes = async () => {
           await learn(notes.map((n) => n.by).filter((i) => i !== me));
           for (const [key, L] of lines) {
+            L.add.disabled = !ready;
             const own = notes.find((n) => n.key === key && n.by === me),
               text = own?.text || '';
             if (!L.busy && document.activeElement !== L.box && !L.dirty()) {
@@ -504,10 +535,11 @@
         };
         const paintDone = async () => {
           await learn(done.map((d) => d.by).filter((i) => i !== me));
-          for (const a of $('list').children) {
-            const n = done.filter((d) => d.passage === a.dataset.id).length;
-            a.querySelector('small').textContent = a.dataset.ref + (n ? ` · read by ${n}` : '');
-          }
+          const read = new Set(done.filter((d) => d.by === me).map((d) => d.passage));
+          for (const o of $('pick').querySelectorAll('option'))
+            o.textContent = (read.has(o.value) ? '✓ ' : '') + o.dataset.name;
+          const count = passages.filter((p) => read.has(p.id)).length;
+          $('progress').textContent = me ? `You have finished ${count} of ${passages.length}.` : '';
           const box = $('finished');
           if (!box) return;
           if (!box.dataset.busy)
@@ -542,8 +574,17 @@
             );
         };
 
+        const step = (by) => {
+          const p = passages[passages.indexOf(now) + by];
+          if (!p) return;
+          location.hash = p.id;
+          scrollTo(0, 0);
+        };
         const open = async () => {
-          const p = passages.find((x) => x.id === location.hash.slice(1)) || passages[0],
+          const p =
+              passages.find((x) => x.id === location.hash.slice(1)) ||
+              passages.find((x) => x.id === store.get('bq-passage')) ||
+              passages[0],
             mark = ++turn;
           for (const L of lines.values()) L.save();
           stop();
@@ -552,10 +593,12 @@
           now = p;
           sound = null;
           lines.clear();
-          for (const a of $('list').children)
-            a.dataset.id === p.id
-              ? a.setAttribute('aria-current', 'page')
-              : a.removeAttribute('aria-current');
+          ready = false;
+          const at = passages.indexOf(p);
+          $('pick').value = p.id;
+          $('back').disabled = at === 0;
+          $('forward').disabled = at === passages.length - 1;
+          store.set('bq-passage', p.id);
           const page = $('page');
           page.replaceChildren(el('p', '', 'Loading the passage…'));
           try {
@@ -624,7 +667,11 @@
             label.append(box, 'I have read and listened to this whole passage');
             const also = el('p');
             also.id = 'also';
+            const more = el('button', 'next', 'Next passage');
+            more.type = 'button';
+            more.onclick = () => step(1);
             out.push(label, also);
+            if (at < passages.length - 1) out.push(more);
             page.replaceChildren(...out);
             paintDone();
             watchNotes();
@@ -688,16 +735,28 @@
             );
             return;
           }
-          $('list').replaceChildren(
-            ...passages.map((p) => {
-              const a = el('a', '', p.title);
-              a.href = '#' + p.id;
-              a.dataset.id = p.id;
-              a.dataset.ref = p.reference;
-              a.append(el('small', '', p.reference));
-              return a;
-            }),
-          );
+          const groups = new Map();
+          for (const p of passages) {
+            const chapter = p.reference.split(':')[0];
+            if (!groups.has(chapter)) {
+              const g = el('optgroup');
+              g.label = chapter;
+              groups.set(chapter, g);
+            }
+            const o = el('option');
+            o.value = p.id;
+            o.dataset.name = `${p.reference.replace(/^John /, '')}  ${p.title}`;
+            o.textContent = o.dataset.name;
+            groups.get(chapter).append(o);
+          }
+          $('pick').replaceChildren(...groups.values());
+          $('pick').onchange = () => (location.hash = $('pick').value);
+          $('back').onclick = () => step(-1);
+          $('forward').onclick = () => step(1);
+          // Leaving the page or switching app saves what is typed, without waiting for the pause.
+          addEventListener('visibilitychange', () => {
+            if (document.hidden) for (const L of lines.values()) L.save();
+          });
           addEventListener('hashchange', open);
           open();
           connect();
