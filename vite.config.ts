@@ -2,6 +2,19 @@
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { HIDDEN_BOOKS, leftOutBooks } from './src/core/content/hiddenBooks';
+
+/**
+ * The hidden books to include (VITE_INCLUDE_BOOKS, book codes separated by commas). A build leaves
+ * them all out unless it asks; the dev server, the review page and the unit tests include them all.
+ * Only a real environment variable counts, so a forgotten .env file can't release a book.
+ */
+function includeBooks(command: 'build' | 'serve'): string {
+  const include =
+    process.env.VITE_INCLUDE_BOOKS ?? (command === 'serve' ? HIDDEN_BOOKS.join(',') : '');
+  leftOutBooks(include); // stops here on a name that isn't a hidden book
+  return include;
+}
 
 /** Where the content review page (review.html) keeps proposed wording changes. */
 const REVIEW_EDITS = resolve(__dirname, 'content/review/edits.json');
@@ -73,7 +86,10 @@ function guideArt(): Plugin {
   return { name: 'guide-art', configureServer: serve, configurePreviewServer: serve };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define: {
+    'import.meta.env.VITE_INCLUDE_BOOKS': JSON.stringify(includeBooks(command)),
+  },
   // Relative base so the build works inside Capacitor's native WebView.
   base: './',
   plugins: [reviewEdits(), guideArt()],
@@ -89,4 +105,4 @@ export default defineConfig({
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },
   },
-});
+}));

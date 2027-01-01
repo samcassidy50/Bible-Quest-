@@ -18,8 +18,9 @@ if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk
 if (-not $env:JAVA_HOME -and -not (Get-Command java -ErrorAction SilentlyContinue)) { throw 'Java 17+ is needed for Gradle.' }
 
 Set-Location (Split-Path $PSScriptRoot -Parent)
-npm run cap:sync
-if ($LASTEXITCODE) { throw 'cap:sync failed' }
+# Testers get the Gospel of John, which ordinary builds leave out (src/core/content/hiddenBooks.ts).
+npm run cap:sync:john
+if ($LASTEXITCODE) { throw 'cap:sync:john failed' }
 Push-Location android
 .\gradlew.bat assembleDebug
 if ($LASTEXITCODE) { throw 'gradle build failed' }

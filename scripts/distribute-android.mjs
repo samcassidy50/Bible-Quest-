@@ -34,7 +34,8 @@ function run(cmd, args, cwd = '.') {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-run('npm', ['run', 'cap:sync']);
+// Testers get the Gospel of John, which ordinary builds leave out (src/core/content/hiddenBooks.ts).
+run('npm', ['run', 'cap:sync:john']);
 run(win ? '.\\gradlew.bat' : './gradlew', ['assembleDebug'], 'android');
 
 const args = [

@@ -1,3 +1,4 @@
+import { NO_BOOKS, type LeftOutBooks } from '../content/hiddenBooks';
 import type { SaveData } from '../progress/progress';
 import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads';
 
@@ -14,6 +15,9 @@ import { cumulative, pointAt, slicePath, smoothPath, type Point } from './roads'
  *
  * A map may list locations whose passages aren't written yet. Pass `built` to the reveal rules:
  * such a location shows as "coming soon" when it would otherwise be open.
+ *
+ * A hidden book's maps are listed here too. Pass the books this build leaves out (`leftOut`) to the
+ * reveal rules: their maps and places are then absent, not even "coming soon".
  */
 export const WORLD_H = 720;
 
@@ -39,6 +43,8 @@ export interface MapPath {
 
 export interface WorldMap {
   id: MapId;
+  /** The code of the book its passages are from (`GEN`): a build may leave that book out. */
+  book: string;
   /** Shown on the plate at the top of the map. */
   title: string;
   /** Short name, for the signpost and the map switch button. */
@@ -105,6 +111,7 @@ export const MAP_PATHS: readonly MapPath[] = [
 export const WORLD_MAPS: readonly WorldMap[] = [
   {
     id: 'genesis',
+    book: 'GEN',
     title: 'Genesis 1–11 · Beginnings',
     short: 'Beginnings',
     width: 4200,
@@ -118,6 +125,7 @@ export const WORLD_MAPS: readonly WorldMap[] = [
   },
   {
     id: 'egypt',
+    book: 'GEN',
     title: 'Genesis 37–50 · Joseph',
     short: 'Joseph in Egypt',
     width: 4700,
@@ -136,6 +144,7 @@ export const WORLD_MAPS: readonly WorldMap[] = [
   },
   {
     id: 'john-1',
+    book: 'JHN',
     title: 'John 1–6 · Signs',
     short: 'John: Signs',
     width: 3900,
@@ -152,6 +161,7 @@ export const WORLD_MAPS: readonly WorldMap[] = [
   },
   {
     id: 'john-2',
+    book: 'JHN',
     title: 'John 7–12 · The Light',
     short: 'John: The Light',
     width: 3900,
@@ -168,6 +178,7 @@ export const WORLD_MAPS: readonly WorldMap[] = [
   },
   {
     id: 'john-3',
+    book: 'JHN',
     title: 'John 13–21 · The Hour',
     short: 'John: The Hour',
     width: 4100,
@@ -482,23 +493,38 @@ export function alwaysBefore(id: string): string[] | null {
 export function trialStates(
   save: SaveData,
   unlockAll = false,
+  leftOut = NO_BOOKS,
 ): { id: string; state: Exclude<NodeState, 'soon'> }[] {
-  return TRIAL_NODES.map((n) => {
+  return TRIAL_NODES.filter((n) => !isLeftOut(n.map, leftOut)).map((n) => {
     if ((save.trials[n.id]?.wins ?? 0) > 0) return { id: n.id, state: 'done' as const };
     if (unlockAll || n.after in save.completed) return { id: n.id, state: 'open' as const };
     return { id: n.id, state: 'hidden' as const };
   });
 }
 
-/** True once the player may see a map: the first always, a later one after its `opensAfter`. */
-export function mapUnlocked(save: SaveData, map: MapId, unlockAll = false): boolean {
+/** True when a map belongs to a book this build leaves out. */
+function isLeftOut(map: MapId, leftOut: LeftOutBooks): boolean {
+  return leftOut.has(worldMap(map).book);
+}
+
+/**
+ * True once the player may see a map: the first always, a later one after its `opensAfter`, and
+ * one of a book left out never.
+ */
+export function mapUnlocked(
+  save: SaveData,
+  map: MapId,
+  unlockAll = false,
+  leftOut = NO_BOOKS,
+): boolean {
+  if (isLeftOut(map, leftOut)) return false;
   const opens = worldMap(map).opensAfter;
   return unlockAll || !opens || opens in save.completed;
 }
 
 /** The maps the player can visit, in order. */
-export function unlockedMaps(save: SaveData, unlockAll = false): MapId[] {
-  return MAP_IDS.filter((m) => mapUnlocked(save, m, unlockAll));
+export function unlockedMaps(save: SaveData, unlockAll = false, leftOut = NO_BOOKS): MapId[] {
+  return MAP_IDS.filter((m) => mapUnlocked(save, m, unlockAll, leftOut));
 }
 
 /**
@@ -512,12 +538,14 @@ export type NodeState = 'done' | 'open' | 'soon' | 'hidden';
 export type IsBuilt = (id: string) => boolean;
 const ALL_BUILT: IsBuilt = () => true;
 
+/** The state of every location, except those of books left out. */
 export function nodeStates(
   save: SaveData,
   unlockAll = false,
   built: IsBuilt = ALL_BUILT,
+  leftOut = NO_BOOKS,
 ): { id: string; state: NodeState }[] {
-  return MAP_NODES.map((n) => {
+  return MAP_NODES.filter((n) => !isLeftOut(n.map, leftOut)).map((n) => {
     if (n.id in save.completed) return { id: n.id, state: 'done' as const };
     const reachable = n.after ? n.after in save.completed : mapUnlocked(save, n.map);
     if (!unlockAll && !reachable) return { id: n.id, state: 'hidden' as const };
@@ -526,8 +554,13 @@ export function nodeStates(
 }
 
 /** Visible locations the player hasn't seen appear yet (they get the reveal animation). */
-export function newlyRevealed(save: SaveData, unlockAll = false, built?: IsBuilt): string[] {
-  return nodeStates(save, unlockAll, built)
+export function newlyRevealed(
+  save: SaveData,
+  unlockAll = false,
+  built?: IsBuilt,
+  leftOut = NO_BOOKS,
+): string[] {
+  return nodeStates(save, unlockAll, built, leftOut)
     .filter((n) => n.state !== 'hidden' && !save.seenOnMap.includes(n.id))
     .map((n) => n.id);
 }
@@ -580,22 +613,32 @@ export function choosingPath(save: SaveData, unlockAll = false, map: MapId = 'ge
  * opened (by winning, not by `unlockAll`) that has a playable location, so a map whose passages
  * are all still coming soon doesn't take over, and debug unlocking doesn't move the start.
  */
-export function startMap(save: SaveData, unlockAll = false, built?: IsBuilt): MapId {
-  const states = new Map(nodeStates(save, unlockAll, built).map((s) => [s.id, s.state]));
-  const playable = unlockedMaps(save).filter((m) =>
+export function startMap(
+  save: SaveData,
+  unlockAll = false,
+  built?: IsBuilt,
+  leftOut = NO_BOOKS,
+): MapId {
+  const states = new Map(nodeStates(save, unlockAll, built, leftOut).map((s) => [s.id, s.state]));
+  const playable = unlockedMaps(save, false, leftOut).filter((m) =>
     nodesOn(m).some((n) => states.get(n.id) === 'open' || states.get(n.id) === 'done'),
   );
   return playable[playable.length - 1] ?? 'genesis';
 }
 
 /** A map whose signpost stands on `map` and is unlocked (the next map to travel to), if any. */
-export function signpostsOn(save: SaveData, map: MapId, unlockAll = false): WorldMap[] {
+export function signpostsOn(
+  save: SaveData,
+  map: MapId,
+  unlockAll = false,
+  leftOut = NO_BOOKS,
+): WorldMap[] {
   return WORLD_MAPS.filter(
     (m) =>
       m.opensAfter &&
       m.signpost &&
       mapNode(m.opensAfter)?.map === map &&
-      mapUnlocked(save, m.id, unlockAll),
+      mapUnlocked(save, m.id, unlockAll, leftOut),
   );
 }
 

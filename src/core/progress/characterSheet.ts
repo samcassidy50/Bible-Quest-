@@ -9,7 +9,7 @@ import {
   type RuneId,
   type SetRune,
 } from '../battle/runes';
-import { ownedArmor, totalStars, type SaveData } from './progress';
+import { ownedArmor, totalStars, wonPassages, type SaveData } from './progress';
 import { heroLoadout, setRuneKinds, type RuneSource } from './runes';
 
 /** One line on the character sheet. */
@@ -150,7 +150,7 @@ export function characterSheet(save: SaveData, encounters: readonly RuneSource[]
     stats,
     armor: owned.specials,
     ultimate: owned.ultimate,
-    stars: totalStars(save),
-    passagesDone: Object.keys(save.completed).length,
+    stars: totalStars(save, encounters),
+    passagesDone: wonPassages(save, encounters).length,
   };
 }

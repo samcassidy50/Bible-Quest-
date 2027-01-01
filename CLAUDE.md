@@ -13,6 +13,7 @@ The design doc is the source of truth: `docs/DESIGN.md`. Read the relevant secti
 | Lint / typecheck / format               | `npm run lint` / `npm run typecheck` / `npm run format` |
 | Validate encounter content              | `npm run validate:content`                              |
 | Build web + copy into native projects   | `npm run cap:sync`                                      |
+| Same, with the hidden Gospel of John    | `npm run cap:sync:john`                                 |
 | Run on Android emulator / iOS simulator | `npm run android` / `npm run ios`                       |
 | Android debug APK                       | `cd android && ./gradlew assembleDebug`                 |
 

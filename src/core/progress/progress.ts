@@ -215,8 +215,19 @@ export function loadSave(raw: string | null | undefined): SaveData {
 
 // ── Queries and updates (all return new objects) ──────────────────────────
 
-export function totalStars(save: SaveData): number {
-  return Object.values(save.completed).reduce((sum, c) => sum + c.stars, 0);
+/**
+ * The wins on the passages of this build. The save may hold others, of a hidden book this build
+ * leaves out (core/content/hiddenBooks.ts): they stay there but count for nothing meanwhile.
+ */
+export function wonPassages<P extends { id: string }>(
+  save: SaveData,
+  passages: readonly P[],
+): SaveData['completed'][string][] {
+  return passages.flatMap((p) => save.completed[p.id] ?? []);
+}
+
+export function totalStars(save: SaveData, passages: readonly { id: string }[]): number {
+  return wonPassages(save, passages).reduce((sum, c) => sum + c.stars, 0);
 }
 
 /** Records a win; keeps the best stars and accuracy. Returns whether it was a new best. */

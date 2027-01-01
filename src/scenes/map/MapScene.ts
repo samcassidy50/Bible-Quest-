@@ -3,6 +3,7 @@ import { buttonBox, panelBox } from '../ui/pixelUi';
 
 /** Parchment tint for the name plates. */
 const PLATE = 0xfff0c8;
+import { LEFT_OUT_BOOKS } from '../../config';
 import { ENCOUNTERS, getTrial, isBuilt, RUNE_SOURCES } from '../../content';
 import type { DebugParams } from '../../core/debugParams';
 import { unlockAllOn } from '../quickTest';
@@ -136,7 +137,9 @@ export class MapScene extends Phaser.Scene {
     const unlockAll = this.unlockAll();
     const want = (this.registry.get('mapId') as MapId | undefined) ?? this.debug.map;
     this.mapId =
-      want && mapUnlocked(save, want, unlockAll) ? want : startMap(save, unlockAll, isBuilt);
+      want && mapUnlocked(save, want, unlockAll, LEFT_OUT_BOOKS)
+        ? want
+        : startMap(save, unlockAll, isBuilt, LEFT_OUT_BOOKS);
     this.registry.set('mapId', this.mapId);
     this.world = worldMap(this.mapId);
     loadMapArt(this, this.mapId);
@@ -167,10 +170,14 @@ export class MapScene extends Phaser.Scene {
     const mapH = Math.max(WORLD_H, H);
     this.cameras.main.setBounds(0, 0, this.world.width, mapH);
 
-    const states = new Map(nodeStates(save, unlockAll, isBuilt).map((s) => [s.id, s.state]));
+    const states = new Map(
+      nodeStates(save, unlockAll, isBuilt, LEFT_OUT_BOOKS).map((s) => [s.id, s.state]),
+    );
     // Animate a single reveal or the paths of one fork; big jumps (like ?unlockAll) just appear.
     const here = new Set(nodes.map((n) => n.id));
-    const fresh = newlyRevealed(save, unlockAll, isBuilt).filter((id) => here.has(id));
+    const fresh = newlyRevealed(save, unlockAll, isBuilt, LEFT_OUT_BOOKS).filter((id) =>
+      here.has(id),
+    );
     const animate = revealsToAnimate(fresh);
     if (animate.length === 0 && fresh.length > 0) progress.update((s) => markSeenOnMap(s, fresh));
 
@@ -197,7 +204,7 @@ export class MapScene extends Phaser.Scene {
     const focus = focusNode(save, unlockAll, this.mapId, isBuilt);
     const firstNew = animate.length > 0 ? mapNode(animate[0]!) : undefined;
     // A signpost to a map the player hasn't visited yet: the hero waits beside it.
-    const newPost = signpostsOn(save, this.mapId, unlockAll).find(
+    const newPost = signpostsOn(save, this.mapId, unlockAll, LEFT_OUT_BOOKS).find(
       (m) => !save.seenOnMap.includes(nodesOn(m.id)[0]!.id),
     );
     const start =
@@ -212,7 +219,7 @@ export class MapScene extends Phaser.Scene {
 
     this.choiceSign = this.makeChoiceSign();
     this.choiceSign?.setAlpha(animate.length > 1 ? 0 : 1);
-    for (const m of signpostsOn(save, this.mapId, unlockAll)) this.makeSignpost(m);
+    for (const m of signpostsOn(save, this.mapId, unlockAll, LEFT_OUT_BOOKS)) this.makeSignpost(m);
     this.buildHud(W, H);
     this.setupDrag();
 
@@ -469,7 +476,7 @@ export class MapScene extends Phaser.Scene {
     );
     const stars = fixed(
       this.add
-        .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save)}`, {
+        .text(W - ins.right - 30, ins.top + 41, `★ ${totalStars(progress.save, ENCOUNTERS)}`, {
           fontFamily: FONT_READ,
           fontSize: '30px',
           fontStyle: 'bold',
@@ -496,7 +503,7 @@ export class MapScene extends Phaser.Scene {
     );
 
     // With two maps open, a button at the top left goes to the other one; with more, it opens a list.
-    const maps = unlockedMaps(progress.save, this.unlockAll());
+    const maps = unlockedMaps(progress.save, this.unlockAll(), LEFT_OUT_BOOKS);
     if (maps.length > 1) {
       const other = maps.length === 2 ? maps.find((m) => m !== this.mapId)! : undefined;
       const b = fixed(
@@ -638,7 +645,9 @@ export class MapScene extends Phaser.Scene {
 
   /** Each open cave on this map: a short dotted spur off its passage, and a cave mouth. */
   private drawCaves(unlockAll: boolean): void {
-    const states = new Map(trialStates(progress.save, unlockAll).map((t) => [t.id, t.state]));
+    const states = new Map(
+      trialStates(progress.save, unlockAll, LEFT_OUT_BOOKS).map((t) => [t.id, t.state]),
+    );
     for (const node of TRIAL_NODES) {
       const state = states.get(node.id);
       if (node.map !== this.mapId || !state || state === 'hidden') continue;
@@ -843,7 +852,7 @@ export class MapScene extends Phaser.Scene {
         y: Math.round(this.card.y + this.beginBtn.y),
       };
     }
-    const states = nodeStates(progress.save, this.unlockAll(), isBuilt);
+    const states = nodeStates(progress.save, this.unlockAll(), isBuilt, LEFT_OUT_BOOKS);
     updateTestState({
       mapId: this.mapId,
       gameWidth: width,
@@ -864,7 +873,7 @@ export class MapScene extends Phaser.Scene {
       mapChoosing: !!this.choiceSign,
       mapEquipmentGlow: this.equipmentGlow,
       mapCardsGlow: this.cardsGlow,
-      mapTrials: trialStates(progress.save, this.unlockAll()),
+      mapTrials: trialStates(progress.save, this.unlockAll(), LEFT_OUT_BOOKS),
     });
   }
 }

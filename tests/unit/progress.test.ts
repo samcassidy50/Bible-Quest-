@@ -34,7 +34,7 @@ describe('stars', () => {
     r = recordVictory(r.save, 'gen-001', 0, 5);
     expect(r).toMatchObject({ stars: 1, newBest: false });
     expect(r.save.completed['gen-001']).toEqual({ stars: 3, bestAccuracy: 1 });
-    expect(totalStars(r.save)).toBe(3);
+    expect(totalStars(r.save, [{ id: 'gen-001' }, { id: 'gen-002' }])).toBe(3);
   });
 });
 
