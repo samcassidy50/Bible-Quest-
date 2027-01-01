@@ -193,6 +193,9 @@ export function groundBlast(
   }
 }
 
+/** How long each shot from a distance takes to land once it starts. */
+export const SHOT_MS = { bolt: 110, gale: 260, blast: 920 } as const;
+
 /**
  * A giant bolt from `from` to `to`, calling `onImpact` as it arrives. It crackles there for a
  * moment, then thins away.
@@ -219,7 +222,7 @@ export async function lightningStrike(
   };
   const run = (props: Partial<typeof state>, duration: number) =>
     tweenAsync(scene, { targets: state, ...props, duration, onUpdate: draw });
-  await run({ reach: 1 }, 110);
+  await run({ reach: 1 }, SHOT_MS.bolt);
   drawBolt(g, rng, from, to, 1, state.width);
   groundBlast(scene, to.x, to.y, groundY, tint);
   onImpact();
@@ -259,7 +262,7 @@ export async function powerBlast(
     ease: 'Back.out',
   });
   onRelease();
-  const ms = 300;
+  const ms = SHOT_MS.blast - 620;
   // Embers dropped along its path.
   for (let i = 1; i < 9; i++) {
     const u = (i / 9) ** 2;
@@ -367,7 +370,7 @@ export async function gale(
   };
   const run = (props: Partial<typeof state>, duration: number) =>
     tweenAsync(scene, { targets: state, ...props, duration, onUpdate: draw });
-  await run({ time: 0.35, power: 1 }, 260);
+  await run({ time: 0.35, power: 1 }, SHOT_MS.gale);
   groundBlast(scene, to.x, to.y, groundY, tint);
   onImpact();
   await run({ time: 1.3 }, 720);

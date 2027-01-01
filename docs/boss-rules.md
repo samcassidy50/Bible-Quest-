@@ -8,7 +8,7 @@ One special rule for each of the 68 passage bosses (the foe of each passage's la
 
 - Attack always works. A player who only knows the answers can win without using the boss's rule.
 - A special rule never takes the hero's last bit of health. A missed rule costs a little health, a weaker hit or a turn.
-- Nothing is timed. Tap to block (`claude/dreamy-brown-3qwchz`) may help but is never needed.
+- Nothing is timed. Tap to block (docs/DESIGN.md §2.2) may help but is never needed.
 - Verses and question wording are never changed or hidden. In Spot the lie the player is clearly asked to judge a claim, and always sees the true verse afterwards.
 - Story buttons (Rest, Build, Calm…) sit beside Attack and cost no energy unless the rule says so. They ask a question like any other action.
 

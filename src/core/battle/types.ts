@@ -1,3 +1,4 @@
+import type { BlockGrade } from './block';
 import type { GuardId, HabitId, MoveId } from './habits';
 
 /** The four pieces of armor the hero earns along the map; blessings are set into these. */
@@ -126,9 +127,11 @@ export interface EnemyTurnResult {
   weakened: boolean;
   /** The hit set the hero burning. */
   burning: boolean;
-  /** Damage dealt to the hero after blocks. */
+  /** Damage dealt to the hero after blocks (Shield or a well-timed tap). */
   damage: number;
   blocked: boolean;
+  /** How well the player's tap softened the blow; 'none' when there was nothing to soften. */
+  guard: BlockGrade;
   /** Health the foe drained back from its hit. */
   healed: number;
   defeat: boolean;

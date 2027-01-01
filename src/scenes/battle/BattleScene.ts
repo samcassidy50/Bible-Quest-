@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { BattleEngine } from '../../core/battle/BattleEngine';
+import { gradeBlock, timeRing, type BlockGrade } from '../../core/battle/block';
 import {
   QUESTION_TIME_S,
   READING_SPEEDS,
+  markBlockLearned,
   markHabitsSeen,
   recordAsked,
   recordVictory,
@@ -36,6 +38,7 @@ import { readSafeAreaInsets, toGameInsets, type Insets } from '../../services/sa
 import { updateTestState } from '../../services/testHooks';
 import { FONT_TITLE, FONT_UI, stopTweensOnDestroy, tweenAsync, wait } from '../util';
 import { ActionBar } from './ActionBar';
+import { BlockRing } from './BlockRing';
 import { drawWaveBar } from './waveBar';
 import { ACTION_INFO, COLOR } from './actionInfo';
 import { Fighter } from './Fighter';
@@ -132,6 +135,10 @@ export class BattleScene extends Phaser.Scene {
   private habitCard?: { card: HabitCard; title: string };
   private wavePips!: Phaser.GameObjects.Graphics;
   private actionBar!: ActionBar;
+  /** The tap-to-block ring while a foe strikes, the grade its tap earned, and past grades. */
+  private blockRing?: BlockRing;
+  private guard: BlockGrade = 'none';
+  private guards: BlockGrade[] = [];
   private card?: QuestionCard;
   /** Read-aloud mode (settings → Read questions aloud); undefined when it is off. */
   private voice?: CardVoice;
@@ -195,6 +202,9 @@ export class BattleScene extends Phaser.Scene {
     this.winSettled = false;
     this.leaveConfirm = undefined;
     this.habitCard = undefined;
+    this.blockRing = undefined;
+    this.guard = 'none';
+    this.guards = [];
     this.busy = true;
     this.reviving = false;
     this.foeStrikeGap = null;
@@ -240,11 +250,13 @@ export class BattleScene extends Phaser.Scene {
     this.buildScene();
     this.layout();
     this.scale.on('resize', this.layout, this);
+    this.input.on('pointerdown', this.onBlockTap, this);
     // Phaser keeps a scene's own listeners across restarts, so take every one off at shutdown.
     this.events.on('card-continue-ready', this.sync, this);
     this.events.on('card-selected', this.sync, this);
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.layout, this);
+      this.input.off('pointerdown', this.onBlockTap, this);
       this.events.off('card-continue-ready', this.sync, this);
       this.events.off('card-selected', this.sync, this);
     });
@@ -536,6 +548,7 @@ export class BattleScene extends Phaser.Scene {
     this.leaveConfirm?.root.setPosition(W / 2, H / 2);
     this.card?.setPosition(W / 2, H / 2);
     this.habitCard?.card.setPosition(W / 2, H / 2);
+    this.blockRing?.setPosition(this.hero.x, this.hero.y - 95);
     this.result?.setPosition(W / 2, H / 2);
     this.blessingCard?.setPosition(W / 2, H / 2);
     this.stone?.setPosition(this.frontX, this.groundY);
@@ -823,8 +836,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     await wait(this, 300);
-    const enemy = this.engine.enemyTurn();
-    await this.playEnemy(enemy);
+    const enemy = await this.playEnemy();
     if (enemy.defeat) {
       await this.heroFalls();
       return;
@@ -1096,18 +1108,63 @@ export class BattleScene extends Phaser.Scene {
     this.back?.setDizzy(dizzy(this.engine.backStun), this.debug.freeze);
   }
 
-  private async playEnemy(res: EnemyTurnResult): Promise<void> {
+  /** An attack is `blowMs` from landing: shows the ring, unless the Shield will stop the blow. */
+  private async raiseBlockRing(blowMs: number): Promise<void> {
+    if (this.engine.blocks > 0) return;
+    const learning = !progress.save.blockLearned;
+    const { holdMs, delayMs, leadMs } = timeRing(blowMs, learning);
+    const pause = (duration: number) =>
+      new Promise<void>((resolve) =>
+        this.tweens.addCounter({ duration, onComplete: () => resolve() }),
+      );
+    const show = () => {
+      this.blockRing = new BlockRing(this, this.hero.x, this.hero.y - 95, leadMs, learning);
+      if (this.debug.autoBlock) this.setGuard(this.debug.autoBlock);
+      this.sync();
+    };
+    if (delayMs > 0) void pause(delayMs).then(show);
+    else show();
+    if (holdMs > 0) await pause(holdMs);
+  }
+
+  /** A tap anywhere while the ring is up is the one try at blocking this attack. */
+  private onBlockTap(_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
+    // Not taps on the Leave button or its prompt (whose buttons are already gone once tapped).
+    if (!this.blockRing || this.leaveConfirm || over.some((o) => !o.active)) return;
+    const offset = this.blockRing.tap();
+    if (offset === null) return;
+    const grade = gradeBlock(offset, progress.save.settings.easyBlock);
+    if (grade === 'none')
+      this.floatText(this.hero.x, this.hero.y - 230, 'Too soon!', '#ffffff', 36);
+    this.setGuard(grade);
+  }
+
+  private setGuard(grade: BlockGrade): void {
+    this.guard = grade;
+    if (grade !== 'none') void hapticTap(grade === 'perfect');
+    this.sync();
+  }
+
+  /**
+   * Plays the foe's turn and returns what it did. The engine resolves an attack only as the blow
+   * lands, once any tap is in.
+   */
+  private async playEnemy(): Promise<EnemyTurnResult> {
     // The foe walks up to the hero, attacks there (the blow lands on the attack's impact frame),
     // then walks back to its spot.
-    const attacker = res.attacker === 'back' && this.back ? this.back : this.foe;
-    if (res.move === 'charge') {
+    const back = this.engine.nextAttacker === 'back';
+    const attacker = back && this.back ? this.back : this.foe;
+    const move = back ? this.engine.backNextMove : this.engine.nextMove;
+    if (move === 'charge') {
+      const res = this.engine.enemyTurn();
       sfx.play('foeCharge');
       await attacker.foePowerUp();
       this.placeFoeBar(); // clear of a body that has swelled up
       this.sync();
-      return;
+      return res;
     }
-    if (res.move === 'stunned') {
+    if (move === 'stunned') {
+      const res = this.engine.enemyTurn();
       sfx.play('stunned');
       const y = attacker.y - attacker.figureHeight * 0.45;
       this.floatText(attacker.x, y, 'Misses its turn!', COLOR.powered, 32);
@@ -1115,9 +1172,12 @@ export class BattleScene extends Phaser.Scene {
       this.refreshDizzy();
       this.placeFoeBar(); // a broken charge may have left it smaller
       this.sync();
-      return;
+      return res;
     }
-    const strike = res.move === 'strike';
+    const strike = move === 'strike';
+    this.guard = 'none';
+    let landed: EnemyTurnResult | undefined;
+    const aim = (blowMs: number) => this.raiseBlockRing(blowMs);
     const startX = attacker.x;
     const strikeX = Math.min(startX, this.hero.x + attacker.attackDistance);
     this.foeStrikeGap = Math.round(strikeX - this.hero.x);
@@ -1127,6 +1187,13 @@ export class BattleScene extends Phaser.Scene {
       else sfx.play(foeVoice(attacker.spriteId), { vary: true });
     };
     const hit = () => {
+      const res = this.engine.enemyTurn(this.guard);
+      landed = res;
+      const tapped = res.guard !== 'none';
+      if (!res.blocked) this.guards.push(res.guard);
+      void this.blockRing?.close(tapped);
+      this.blockRing = undefined;
+      if (tapped) progress.update(markBlockLearned);
       attacker.setCharged(false);
       this.refreshDizzy(); // a weakened boss's stars go with the hit they softened
       if (strike) sfx.play('foeStrike');
@@ -1136,8 +1203,18 @@ export class BattleScene extends Phaser.Scene {
         sfx.play('block');
         void this.hero.act('block');
       } else {
-        sfx.play('hurt', { vary: true });
-        void this.hero.act('hurt');
+        if (tapped) {
+          const perfect = res.guard === 'perfect';
+          this.floatText(
+            this.hero.x,
+            this.hero.y - 290,
+            perfect ? 'Perfect block!' : 'Good block!',
+            perfect ? '#ffd34d' : '#85c1e9',
+            perfect ? 48 : 40,
+          );
+        }
+        sfx.play(tapped ? 'block' : 'hurt', { vary: true });
+        void this.hero.act(tapped ? 'block' : 'hurt');
         this.cameras.main.shake(strike ? 300 : 150, strike ? 0.014 : 0.006);
         this.floatText(
           this.hero.x,
@@ -1160,16 +1237,16 @@ export class BattleScene extends Phaser.Scene {
       const bar = attacker === this.back && this.backBar ? this.backBar : this.foeBar;
       this.tweens.add({ targets: bar, alpha: 0, duration: 180 });
       cry();
-      await attacker.foeHeavy({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
+      await attacker.foeHeavy({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit, aim);
       this.placeFoeBar();
       this.tweens.add({ targets: bar, alpha: 1, duration: 180 });
     } else if (attacker.foeSprite?.beamOffset) {
       cry();
-      await attacker.foeBeam({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit);
+      await attacker.foeBeam({ x: this.hero.x + 10, y: this.hero.y - 90 }, hit, aim);
     } else {
       if (attacker.foeSprite?.charges) {
         cry();
-        await attacker.foeCharge(strikeX, hit);
+        await attacker.foeCharge(strikeX, hit, aim);
       } else {
         attacker.foeMove(-1);
         await tweenAsync(this, {
@@ -1179,10 +1256,11 @@ export class BattleScene extends Phaser.Scene {
           ease: 'Sine.inOut',
         });
         attacker.foeStop();
-        cry();
         // A charged blow is always its main attack; an ordinary one may be its second.
         const blow = strike ? 'attack' : nextBlow(this.lookRng, this.lastBlow.get(attacker));
         this.lastBlow.set(attacker, blow);
+        await aim(attacker.strikeMs(blow));
+        cry();
         await attacker.foeStrike(hit, blow);
       }
       attacker.foeMove(1);
@@ -1195,6 +1273,8 @@ export class BattleScene extends Phaser.Scene {
       attacker.foeStop();
     }
     this.sync();
+    if (!landed) throw new Error('The attack ended without a blow');
+    return landed;
   }
 
   private async foeDefeated(foe: Fighter = this.foe): Promise<void> {
@@ -1695,6 +1775,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.giftContinue) targets['gift-continue'] = center(this.giftContinue);
     if (this.armorPage) targets['armor-continue'] = center(this.armorPage.continueButton);
+    if (this.blockRing?.waiting) targets['block'] = center(this.blockRing);
     if (this.leaveButton.visible) targets['leave'] = center(this.leaveButton);
     if (this.leaveConfirm) {
       targets['leave-confirm'] = center(this.leaveConfirm.leave);
@@ -1744,6 +1825,8 @@ export class BattleScene extends Phaser.Scene {
         target: e.target,
         faith: e.faith,
         blocks: e.blocks,
+        blockRing: this.blockRing?.waiting ?? false,
+        guards: this.guards.concat(),
         available: this.busy ? [] : e.availableActions(),
         unlocked: e.specialsAvailable.concat(),
         energy: e.energy,

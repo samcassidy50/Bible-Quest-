@@ -1,4 +1,5 @@
 import type { Rng } from '../rng';
+import { softenDamage, type BlockGrade } from './block';
 import { burnTick, moveOf, movePower, readyFoe, type MoveId } from './habits';
 import { TUNING } from './tuning';
 import {
@@ -150,6 +151,10 @@ export class BattleEngine {
   /** A standing foe has thorns, so a Sword hit that does not defeat it hurts the hero. */
   get thorny(): boolean {
     return this._front.guard === 'thorns' || this._back?.guard === 'thorns';
+  }
+  /** Which foe acts on the next enemy turn: a pair takes turns. */
+  get nextAttacker(): 'front' | 'back' {
+    return this._back && this._attacks % 2 === 1 ? 'back' : 'front';
   }
   /** What the front foe will do on its next turn. */
   get nextMove(): MoveId {
@@ -327,11 +332,12 @@ export class BattleEngine {
 
   /**
    * Runs the foe's turn: its next move (core/battle/habits.ts). One shield block absorbs a whole
-   * hit and anything that comes with it; otherwise the hit damages the hero.
+   * hit and anything that comes with it; otherwise the hit damages the hero. `guard` is how well the
+   * player's tap was timed: it softens the blow, and does nothing while a block is up.
    */
-  enemyTurn(): EnemyTurnResult {
+  enemyTurn(guard: BlockGrade = 'none'): EnemyTurnResult {
     this.expectPhase('ENEMY_TURN');
-    const attacker = this._back && this._attacks % 2 === 1 ? 'back' : 'front';
+    const attacker = this.nextAttacker;
     const foe = attacker === 'back' ? (this._back as FoeSpec) : this._front;
     this._attacks++;
     const { move, weakened } = this.takeTurn(attacker);
@@ -343,6 +349,7 @@ export class BattleEngine {
       burning: false,
       damage: 0,
       blocked: false,
+      guard: 'none',
       healed: 0,
       defeat: false,
     };
@@ -354,7 +361,8 @@ export class BattleEngine {
       result.blocked = true;
     } else {
       const power = movePower(foe, move) * (weakened ? TUNING.sling.bossWeaken : 1);
-      result.damage = this.roll(foe.attack * power);
+      result.guard = guard;
+      result.damage = softenDamage(this.roll(foe.attack * power), guard);
       this._heroHp = Math.max(0, this._heroHp - result.damage);
       if (move === 'burn' && this._heroHp > 0) {
         result.burning = true;

@@ -840,6 +840,12 @@ export class FoeSprite extends Phaser.GameObjects.Container {
     return this.sheet.impact ?? Math.round(this.sheet.frames.attack * 0.6);
   }
 
+  /** How long after its attack (or its second one) starts the blow lands. */
+  impactMs(blow: 'attack' | 'trick' = 'attack'): number {
+    if (blow === 'trick' && this.has('trick')) return TRICK_IMPACT * TRICK_FRAME_MS;
+    return (this.naturalMs('attack') / this.sheet.frames.attack) * this.impactFrame;
+  }
+
   /** Default length of a state played once. */
   naturalMs(anim: Exclude<FoeAnim, 'idle'>): number {
     if (anim === 'attack' && this.sheet.attackMs) return this.sheet.attackMs;

@@ -11,6 +11,7 @@ import {
   groundBlast,
   lightningStrike,
   powerBlast,
+  SHOT_MS,
   rushTrail,
   splash,
   type Point,
@@ -62,6 +63,16 @@ function drawBeam(
     g.fillCircle(from.x + dx, from.y + dy, size * 0.6 * width);
   }
 }
+
+/** How long a placeholder foe lunges before its blow lands. */
+const PLACEHOLDER_STRIKE_MS = 180;
+
+/**
+ * Called once in an attack, when its blow is exactly `blowMs` away; the attack waits for it. The
+ * battle shows the tap-to-block ring with it, and holds a quick attack back until it can be seen.
+ */
+export type Aim = (blowMs: number) => Promise<void>;
+const noAim: Aim = () => Promise.resolve();
 
 /**
  * A combatant on the field. The hero is the sprite (scenes/hero/HeroSprite.ts);
@@ -241,6 +252,11 @@ export class Fighter extends Phaser.GameObjects.Container {
     this.idle();
   }
 
+  /** How long after `foeStrike` starts its blow lands. */
+  strikeMs(blow: 'attack' | 'trick' = 'attack'): number {
+    return this.foeSprite?.impactMs(blow) ?? PLACEHOLDER_STRIKE_MS;
+  }
+
   /**
    * Plays a foe's attack and calls `onImpact` on the frame where the blow lands (once, and at
    * the latest when the attack ends). `trick` is its second attack, if it has one. Placeholder foes
@@ -265,7 +281,7 @@ export class Fighter extends Phaser.GameObjects.Container {
         this.scene.tweens.add({
           targets: this.figure,
           x: -40,
-          duration: 180,
+          duration: PLACEHOLDER_STRIKE_MS,
           yoyo: true,
           ease: 'Quad.in',
           onYoyo: land,
@@ -280,7 +296,7 @@ export class Fighter extends Phaser.GameObjects.Container {
    * A charging foe's attack: it lowers its head where it stands, runs to `toX` and strikes
    * (calling `onImpact`), then tosses its horn. The caller walks it back.
    */
-  async foeCharge(toX: number, onImpact: () => void): Promise<void> {
+  async foeCharge(toX: number, onImpact: () => void, aim: Aim = noAim): Promise<void> {
     const foe = this.foeSprite;
     if (!foe) return;
     const hold = (frame: number, ms: number) => {
@@ -289,14 +305,17 @@ export class Fighter extends Phaser.GameObjects.Container {
         this.scene.tweens.addCounter({ duration: ms, onComplete: () => resolve() }),
       );
     };
+    const runMs = Math.max(360, Math.abs(this.x - toX) * 0.8);
     foe.beginAttack();
+    foe.attackFrame(1);
+    await aim(130 + 380 + runMs);
     await hold(1, 130);
     await hold(2, 380);
     foe.gallop();
     await tweenAsync(this.scene, {
       targets: this,
       x: toX,
-      duration: Math.max(360, Math.abs(this.x - toX) * 0.8),
+      duration: runMs,
       ease: 'Quad.in',
     });
     foe.attackFrame(5);
@@ -310,7 +329,7 @@ export class Fighter extends Phaser.GameObjects.Container {
    * A beam foe's whole turn: it crouches, floats up, fires a beam at `target` (calling `onImpact`
    * when the beam reaches it) and floats back down. Its shadow stays on the ground underneath.
    */
-  async foeBeam(target: { x: number; y: number }, onImpact: () => void): Promise<void> {
+  async foeBeam(target: Point, onImpact: () => void, aim: Aim = noAim): Promise<void> {
     const foe = this.foeSprite;
     const offset = foe?.beamOffset;
     if (!foe || !offset) return;
@@ -320,6 +339,7 @@ export class Fighter extends Phaser.GameObjects.Container {
     foe.pose(0);
     await lift(0, 300);
     foe.pose(1);
+    await aim(450 + 250 + 180);
     await lift(height, 450);
     foe.pose(2);
     await lift(height + 8, 250);
@@ -344,7 +364,7 @@ export class Fighter extends Phaser.GameObjects.Container {
    * A charged foe's heavy attack: it crouches as the sky darkens, lets go in its own style (calling
    * `onImpact` as the blow lands on `target`), then goes back to its spot.
    */
-  async foeHeavy(target: Point, onImpact: () => void): Promise<void> {
+  async foeHeavy(target: Point, onImpact: () => void, aim: Aim = noAim): Promise<void> {
     const foe = this.foeSprite;
     const style = foe?.heavyStyle;
     if (!foe || !style) return;
@@ -353,8 +373,8 @@ export class Fighter extends Phaser.GameObjects.Container {
     const lightBack = darkenSky(this.scene, 500);
     await this.pause(200);
     if (style === 'ram' || style === 'leap' || style === 'crash')
-      await this.heavyRush(foe, target, style, onImpact, lightBack);
-    else await this.heavyShot(foe, target, style, onImpact, lightBack);
+      await this.heavyRush(foe, target, style, onImpact, lightBack, aim);
+    else await this.heavyShot(foe, target, style, onImpact, lightBack, aim);
     foe.stop();
   }
 
@@ -384,6 +404,7 @@ export class Fighter extends Phaser.GameObjects.Container {
     style: 'bolt' | 'gale' | 'blast',
     onImpact: () => void,
     lightBack: () => void,
+    aim: Aim,
   ): Promise<void> {
     const home = this.x;
     foe.heavyFrames([1]);
@@ -392,6 +413,7 @@ export class Fighter extends Phaser.GameObjects.Container {
     const height = foe.floats
       ? Phaser.Math.Clamp(this.y - this.figureHeight * 1.12 - 70, 20, most)
       : 0;
+    await aim(480 + (style === 'blast' ? 0 : 220) + SHOT_MS[style]);
     await this.fly(Math.min(home, target.x + 330 + foe.frontReach * 0.5), height, 480);
     const mouth = foe.heavyOffset;
     const from = { x: this.x + mouth.x, y: this.y - height + mouth.y };
@@ -420,13 +442,15 @@ export class Fighter extends Phaser.GameObjects.Container {
     style: 'ram' | 'leap' | 'crash',
     onImpact: () => void,
     lightBack: () => void,
+    aim: Aim,
   ): Promise<void> {
     const home = this.x;
     const toX = Math.min(home, target.x + this.attackDistance * (style === 'crash' ? 0.8 : 0.9));
+    const ms = Math.max(260, Math.abs(home + 46 - toX) * (foe.charges ? 0.8 : 0.6));
     foe.heavyFrames([1]);
+    await aim(380 + 160 + ms);
     await this.fly(home + 46, 0, 380); // draws back
     await this.pause(160);
-    const ms = Math.max(260, Math.abs(this.x - toX) * (foe.charges ? 0.8 : 0.6));
     if (foe.charges) foe.gallop(true);
     else foe.heavyFrames([2, 3], 70);
     const fiery = this.spriteId && FOE_FAMILY[this.spriteId] === 'fire';

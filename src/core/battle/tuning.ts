@@ -53,6 +53,23 @@ export const TUNING = {
   },
 
   /**
+   * Tap to block (core/battle/block.ts). `softens`: share of a blow each grade takes off, kept
+   * small so perfect blocks can't win a fight whose questions are all missed (balance.test.ts). A tap
+   * within `perfectMs` of the ring closing is perfect, one up to `earlyMs` before it is good, and
+   * the blow lands `lateMs` after. `ringMs`: how long before the blow the ring appears, the same
+   * for every kind of attack (a foe whose attack is quicker holds still first); longer
+   * (`learnRingMs`) until the player's first block, with a "Tap to block!" hint.
+   */
+  block: {
+    softens: { good: 0.15, perfect: 0.25 },
+    perfectMs: 110,
+    earlyMs: 300,
+    lateMs: 130,
+    ringMs: 1_050,
+    learnRingMs: 1_850,
+  },
+
+  /**
    * Cave Run trial (core/caveRun): right answers needed to reach the treasure; how long each
    * question may take (the time bar); how long the hero runs up to each obstacle; and how long a
    * clear or a miss plays. One miss ends the run (a free retry follows). `stones`: what the
