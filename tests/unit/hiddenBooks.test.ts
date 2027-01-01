@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENCOUNTERS, loadContent } from '../../src/content';
+import { ENCOUNTERS, RUNE_SOURCES, loadContent } from '../../src/content';
 import { RECIPE_IDS, previousTier, type RecipeId } from '../../src/core/battle/recipes';
 import { HIDDEN_BOOKS, leftOutBooks } from '../../src/core/content/hiddenBooks';
 import {
@@ -20,7 +20,18 @@ import {
   recordVictory,
   totalStars,
 } from '../../src/core/progress/progress';
-import { forge, knownRecipes } from '../../src/core/progress/runes';
+import {
+  autoSetOnFirstWin,
+  autoSetOnTrialWin,
+  clearSlot,
+  forge,
+  freeSlot,
+  heroLoadout,
+  knownRecipes,
+  ownedRunes,
+  setRune,
+  validSlots,
+} from '../../src/core/progress/runes';
 import { cardPages, newCards, storyGroups } from '../../src/core/progress/storyCards';
 
 /** What an ordinary build leaves out: nothing set, so every hidden book. */
@@ -154,5 +165,140 @@ describe('the game with John hidden: Story Cards and progress', () => {
     // Back in a build with John, the player carries on where they were.
     expect(startMap(save)).toBe('john-1');
     expect(nodeStates(save).find((n) => n.id === 'jhn-003')!.state).toBe('open');
+  });
+});
+
+describe('the game with John hidden: blessings', () => {
+  const HIDDEN = genesis.RUNE_SOURCES;
+  const EMPTY = { sword: [null, null], shield: [null, null] };
+  /** Two of John's blessings in every item. */
+  const JOHN_SLOTS = {
+    sword: ['jhn-001', 'jhn-004'], // Might, Zeal
+    shield: ['jhn-002', 'jhn-006'],
+    breastplate: ['jhn-005', 'jhn-008'],
+    sandals: ['jhn-003', 'jhn-007'],
+  };
+  const JOHN_IDS = Object.values(JOHN_SLOTS).flat();
+  const johnSet = { ...win(genesisWon, ...JOHN_IDS), runes: JOHN_SLOTS };
+
+  it('has no John blessing in the bag, in a slot or in a fight', () => {
+    expect(ownedRunes(johnSet, HIDDEN).filter((r) => isJohn(r.id))).toEqual([]);
+    expect(validSlots(johnSet, HIDDEN)).toMatchObject(EMPTY);
+    expect(heroLoadout(johnSet, HIDDEN)).toEqual(heroLoadout(genesisWon, HIDDEN));
+  });
+
+  it('keeps every John blessing in its slot when new ones are won meanwhile', () => {
+    let s = recordTrialWin(johnSet, 'cave-creation').save;
+    s = autoSetOnTrialWin(s, HIDDEN, 'cave-creation');
+    s = autoSetOnFirstWin(s, HIDDEN, 'gen-005'); // opened the Shield
+    s = loadSave(JSON.stringify(s));
+    expect(validSlots(s, RUNE_SOURCES)).toEqual(JOHN_SLOTS);
+  });
+
+  it('sets a blessing won meanwhile into a slot that is really empty', () => {
+    const s = { ...johnSet, runes: { ...JOHN_SLOTS, sword: ['jhn-001', null] } };
+    expect(autoSetOnFirstWin(s, HIDDEN, 'gen-001').runes).toEqual({
+      ...JOHN_SLOTS,
+      sword: ['jhn-001', 'gen-001'],
+    });
+  });
+
+  it('lets the player use a slot, and changes no other one', () => {
+    let s = setRune(johnSet, HIDDEN, 'gen-001', 'sword', 1);
+    expect(validSlots(s, HIDDEN).sword).toEqual([null, 'gen-001']);
+    expect(validSlots(s, RUNE_SOURCES)).toEqual({ ...JOHN_SLOTS, sword: ['jhn-001', 'gen-001'] });
+    // Taken out again, the slot stays empty: the player chose that.
+    s = clearSlot(s, HIDDEN, 'sword', 1);
+    expect(validSlots(s, RUNE_SOURCES)).toEqual({ ...JOHN_SLOTS, sword: ['jhn-001', null] });
+    // The John blessing it took the place of is still owned.
+    expect(ownedRunes(s, RUNE_SOURCES).find((r) => r.id === 'jhn-004')!.slot).toBeNull();
+    // A slot that looks empty has nothing to take out.
+    expect(clearSlot(johnSet, HIDDEN, 'sword', 0)).toBe(johnSet);
+  });
+
+  it('offers a really empty slot before one that a John blessing holds', () => {
+    const s = { ...johnSet, runes: { ...JOHN_SLOTS, sword: ['jhn-001', null] } };
+    expect(freeSlot(s, HIDDEN, 'sword')).toBe(1);
+    expect(freeSlot(johnSet, HIDDEN, 'sword')).toBe(0);
+    expect(freeSlot(johnSet, RUNE_SOURCES, 'sword')).toBeNull();
+  });
+
+  it('keeps John slots when something is forged meanwhile', () => {
+    const s = forge(johnSet, HIDDEN, 'might-2');
+    expect(s.forged).toHaveLength(1);
+    expect(validSlots(s, RUNE_SOURCES)).toEqual(JOHN_SLOTS);
+  });
+
+  it('still drops John ids from a save that never won them, or has them twice', () => {
+    const runes = { ...JOHN_SLOTS, sword: ['jhn-001', 'jhn-001'], shield: ['jhn-050', 'jhn-999'] };
+    const s = setRune({ ...johnSet, runes }, HIDDEN, 'gen-007', 'breastplate', 0);
+    expect(s.runes).toEqual({
+      ...JOHN_SLOTS,
+      sword: ['jhn-001', null],
+      shield: [null, null],
+      breastplate: ['gen-007', 'jhn-008'],
+    });
+  });
+
+  describe('forged with a John blessing', () => {
+    const forged = (id: string, recipe: RecipeId, ...from: [string, string]) => ({
+      id,
+      recipe,
+      from,
+    });
+    /** One Might II from Genesis and John, and one from John alone. */
+    const made = {
+      ...win(johnSet, 'jhn-027', 'jhn-033'),
+      runes: newSave().runes,
+      forged: [
+        forged('forge-1', 'might-2', 'gen-001', 'jhn-001'),
+        forged('forge-2', 'might-2', 'jhn-027', 'jhn-033'),
+      ],
+    };
+    const might = (s: typeof made, sources: typeof HIDDEN) =>
+      ownedRunes(s, sources)
+        .filter((r) => r.kind === 'might' && !isJohn(r.id))
+        .map((r) => `${r.id} ${r.tier}`);
+
+    it('stays forged and set, and its ingredients stay used up', () => {
+      const s = setRune(made, RUNE_SOURCES, 'forge-1', 'sword', 1);
+      expect(might(s, HIDDEN)).toEqual(might(s, RUNE_SOURCES));
+      expect(might(s, HIDDEN)).toContain('forge-1 2');
+      expect(might(s, HIDDEN)).not.toContain('gen-001 1');
+      expect(validSlots(s, HIDDEN).sword).toEqual([null, 'forge-1']);
+    });
+
+    it('can be forged further, and nothing is lost or doubled when John is back', () => {
+      let s = forge(made, HIDDEN, 'might-2');
+      expect(s.forged[2]!.from).toEqual(['gen-003', 'gen-118']); // not gen-001
+      s = forge(s, HIDDEN, 'might-3');
+      expect(s.forged[3]!.from).toEqual(['forge-1', 'forge-2']);
+      const now = might(s, HIDDEN);
+      expect(now.slice(-2)).toEqual(['forge-3 2', 'forge-4 3']);
+      expect(might(loadSave(JSON.stringify(s)), RUNE_SOURCES)).toEqual(now);
+    });
+
+    it('still ignores forgings the rules do not allow', () => {
+      for (const from of [
+        ['gen-001', 'jhn-050'], // never won
+        ['gen-002', 'jhn-001'], // gen-002 is Zeal
+        ['jhn-001', 'jhn-001'], // one blessing twice
+        ['gen-001', 'gen-999'], // no such passage
+      ] as [string, string][]) {
+        const s = { ...johnSet, forged: [forged('forge-1', 'might-2', ...from)] };
+        expect(might(s, HIDDEN), String(from)).toEqual(might({ ...s, forged: [] }, HIDDEN));
+      }
+      // A John blessing already used up can't be used again, nor be set.
+      const twice = {
+        ...made,
+        forged: [...made.forged, forged('forge-3', 'might-2', 'gen-003', 'jhn-001')],
+        runes: JOHN_SLOTS,
+      };
+      expect(might(twice, HIDDEN)).toEqual(might(made, HIDDEN));
+      expect(setRune(twice, HIDDEN, 'gen-007', 'breastplate', 0).runes.sword).toEqual([
+        null,
+        'jhn-004',
+      ]);
+    });
   });
 });

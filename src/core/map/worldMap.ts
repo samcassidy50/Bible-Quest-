@@ -466,6 +466,12 @@ export function trialNode(id: string): TrialNode | undefined {
   return TRIAL_NODES.find((n) => n.id === id);
 }
 
+/** The code of the book a passage or a cave belongs to, by the map it stands on; else undefined. */
+export function bookOfPlace(id: string): string | undefined {
+  const place = trialNode(id) ?? byId.get(id);
+  return place && worldMap(place.map).book;
+}
+
 /**
  * The passages always won before reaching a passage or a cave, whatever path the player took:
  * everything up its trail, and for a later map, everything before the location that opens it.
